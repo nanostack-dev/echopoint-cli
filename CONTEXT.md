@@ -21,6 +21,11 @@
 | Analytics window | `24h`, `7d` or `30d` lookback of execution analytics; a run counts in the window its completion time falls in. |
 | Measured run | Finished run whose runner recorded its HTTP call count; analytics call totals cover measured runs only. |
 | Endpoint | Analytics grouping of HTTP calls by method, host and unresolved path template, such as `/users/{{userId}}`. |
+| Chaos | `echopoint chaos stripe`: captures Stripe test events and delivers them to a loopback app with faults. It works offline and sends nothing to Echopoint. |
+| Window | The events one chaos run captures: it closes after 1 s without an event or 10 s, at most 50. |
+| Schedule | One fault pattern a chaos run delivers the window with: `baseline`, `duplicate`, `reorder`, `burst` or `stale_signature`. |
+| Finding | What a chaos schedule reports: `none`, `status_failed`, `accepts_stale_signature` or `check_failed`. |
+| Seed | The integer that fixes the chaos reorder shuffle; always printed, `--seed` reruns it. |
 | Action version | Floating Action contract tag such as `v1`; independent from the CLI's semantic release version. |
 
 [Command conventions](docs/development/command-conventions.md) own help/argument vocabulary. [Integration contracts](docs/technical/integration-contracts.md) own cross-repository compatibility.
