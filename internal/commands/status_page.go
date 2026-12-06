@@ -36,6 +36,31 @@ func offlineWithStoredCredentials() map[string]string {
 	return map[string]string{offlineAnnotation: annotationEnabled, storedCredentialsAnnotation: annotationEnabled}
 }
 
+// storedCredentialsFlagAnnotation names a bool flag: the offline command reads
+// stored credentials only when that flag is set.
+const storedCredentialsFlagAnnotation = "echopoint/stored-credentials-flag"
+
+func offlineWithCredentialsOnFlag(flag string) map[string]string {
+	annotations := offline()
+	annotations[storedCredentialsAnnotation] = annotationEnabled
+	annotations[storedCredentialsFlagAnnotation] = flag
+	return annotations
+}
+
+// usesStoredCredentials reports whether an offline command resolves stored
+// credentials for this invocation.
+func usesStoredCredentials(cmd *cobra.Command) bool {
+	if cmd.Annotations[storedCredentialsAnnotation] != annotationEnabled {
+		return false
+	}
+	name := cmd.Annotations[storedCredentialsFlagAnnotation]
+	if name == "" {
+		return true
+	}
+	flag := cmd.Flags().Lookup(name)
+	return flag != nil && flag.Value.String() == "true"
+}
+
 // draftAction routes two local CLI commands; it is not an API/domain enum.
 type draftAction int
 

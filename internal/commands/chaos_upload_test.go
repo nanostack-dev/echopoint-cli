@@ -138,12 +138,29 @@ func TestChaosUploadSendsOnlyTheSummary(t *testing.T) { // A14
 	assert.Contains(t, stderr, "uploaded chaos run 6f1d1c1e-8a6e-4c43-9a3e-0d3f1f6a0a11")
 }
 
-func TestChaosUploadWithoutASessionStillReportsThenExitsTwo(t *testing.T) {
+func TestChaosUploadWithoutASessionExitsTwoBeforeStripeStarts(t *testing.T) { // F5
 	api := newChaosAPI(t, http.StatusCreated)
-	stdout, stderr, err := runChaosUpload(t, api.URL)
+	fake := &refusingStripe{}
+	original := newStripeCLI
+	newStripeCLI = func() chaos.Stripe { return fake }
+	defer func() { newStripeCLI = original }()
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("ECHOPOINT_API_KEY", "")
+	t.Setenv("ECHOPOINT_TOKEN", "")
+
+	root := NewRootCmd()
+	var stdout, stderr bytes.Buffer
+	root.SetOut(&stdout)
+	root.SetErr(&stderr)
+	root.SetArgs(
+		[]string{"chaos", "stripe", "--forward-to", "http://127.0.0.1:9/hook", "--upload", "--api-url", api.URL},
+	)
+	err := root.Execute()
+
 	assert.Equal(t, 2, exitCodeFrom(err))
-	assert.True(t, json.Valid([]byte(stdout)), "the local report is kept: %q", stdout)
-	assert.Contains(t, stderr, "sign in with 'echopoint auth login' to upload")
+	assert.False(t, fake.called, "nothing started")
+	assert.Empty(t, stdout.String())
+	assert.Contains(t, stderr.String(), "echopoint auth login")
 	assert.Empty(t, api.bodies)
 }
 

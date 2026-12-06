@@ -5,11 +5,17 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
+	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"slices"
+	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -43,7 +49,7 @@ func TestDuplicateKeepsIDAndBodyWithFreshValidTimestamps(t *testing.T) { // A1, 
 	require.Equal(t, ExitPassed, res.code, res.stderr)
 	calls := app.snapshot()
 	require.GreaterOrEqual(t, len(calls), 3)
-	first, second := calls[1], calls[2] // baseline is calls[0]
+	first, second := calls[10], calls[11] // burst (2 x 5 copies) comes first
 	assert.Equal(t, first.body, second.body)
 	assert.Contains(t, string(first.body), `"id":"evt_1"`)
 	assert.NotEqual(t, first.t, second.t)
@@ -72,10 +78,10 @@ func TestBurstStartsWithinFiftyMilliseconds(t *testing.T) { // A3
 	require.Equal(t, ExitPassed, res.code, res.stderr)
 
 	calls := app.snapshot()
-	// baseline 1, duplicate 2, reorder 1, then 5 copies x repeat 2, then stale 1
-	require.Len(t, calls, 1+2+1+10+1)
+	// 5 copies x repeat 2, then duplicate 2, then stale 1
+	require.Len(t, calls, 10+2+1)
 	for burst := range 2 {
-		group := calls[4+burst*5 : 4+burst*5+5]
+		group := calls[burst*5 : burst*5+5]
 		spread := group[len(group)-1].at.Sub(group[0].at)
 		assert.Less(t, spread, 50*time.Millisecond)
 	}
@@ -107,8 +113,16 @@ func TestStrictAppPasses(t *testing.T) { // A5
 	assert.Equal(t, []string{"a.b", "c.d"}, s.EventTypes)
 	assert.Equal(t, int64(7341), s.Seed)
 	assert.Equal(t, "vtest", s.CLIVersion)
-	assert.Len(t, s.Schedules, 5)
-	assert.Contains(t, s.Rerun, "echopoint chaos stripe --forward-to "+app.url()+" --seed 7341")
+	require.Len(t, s.Schedules, 3)
+	for i, name := range []string{scheduleBur, scheduleDup, scheduleStal} {
+		assert.Equal(t, name, s.Schedules[i].Name)
+	}
+	assert.Equal(
+		t,
+		"echopoint chaos stripe --forward-to "+app.url()+" --repeat 2",
+		s.Rerun,
+		"a default run has no seed",
+	)
 }
 
 func TestLiveOrUnknownLivemodeStopsEverything(t *testing.T) { // A7
@@ -204,16 +218,67 @@ func TestProxyEnvironmentIsIgnored(t *testing.T) {
 	assert.Zero(t, proxied.Load())
 }
 
-func TestBaselineRejectionStopsBeforeFaults(t *testing.T) { // A11
-	app := newFixtureApp(t, "whsec_a_different_secret")
-	res := execRun(
-		t,
-		baseOptions(newFake(eventBody("evt_1", "a.b", false), eventBody("evt_2", "a.b", false)), app.url()),
-	)
+func TestFirstBurstWaveWithNo2xxStopsTheRunWithTheStatus(t *testing.T) { // A11
+	for status, hint := range map[int]bool{400: true, 401: true, 403: true, 500: false, 404: false} {
+		t.Run(strconv.Itoa(status), func(t *testing.T) {
+			app := newFixtureApp(t, testSecret)
+			app.status = status
+			res := execRun(
+				t,
+				baseOptions(newFake(eventBody("evt_1", "a.b", false), eventBody("evt_2", "a.b", false)), app.url()),
+			)
+			assert.Equal(t, ExitUsage, res.code)
+			assert.Len(t, app.snapshot(), burstCopies, "stops after the first wave")
+			assert.Contains(t, res.stderr, "HTTP "+strconv.Itoa(status))
+			assert.Equal(t, hint, strings.Contains(res.stderr, "different secret than stripe listen"), res.stderr)
+			assert.Empty(t, res.stdout)
+		})
+	}
+}
+
+func TestBurstIsNotStoppedWhenSomeCopyIsAccepted(t *testing.T) {
+	app := newFixtureApp(t, testSecret)
+	var n atomic.Int32
+	app.handlerAfter = func(w http.ResponseWriter, _ *http.Request, _ []byte) {
+		if n.Add(1) == 1 {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+	}
+	res := execRun(t, baseOptions(newFake(eventBody("evt_1", "a.b", false)), app.url()))
+	assert.Equal(t, ExitFinding, res.code, res.stderr)
+	assert.Equal(t, FindingStatus, findingOf(decodeSummary(t, res.stdout), scheduleBur))
+}
+
+func TestScheduleBaselineSendsEachEventOnceAndStopsAtARejection(t *testing.T) {
+	app := newFixtureApp(t, testSecret)
+	o := baseOptions(newFake(eventBody("evt_1", "a.b", false), eventBody("evt_2", "a.b", false)), app.url())
+	o.Schedule = ScheduleBaseline
+	res := execRun(t, o)
+	require.Equal(t, ExitPassed, res.code, res.stderr)
+	assert.Len(t, app.snapshot(), 2)
+	s := decodeSummary(t, res.stdout)
+	require.Len(t, s.Schedules, 1)
+	assert.Equal(t, scheduleBase, s.Schedules[0].Name)
+	assert.Equal(t, "echopoint chaos stripe --forward-to "+app.url()+" --schedule baseline --repeat 2", s.Rerun)
+
+	rejecting := newFixtureApp(t, "whsec_a_different_secret")
+	o = baseOptions(newFake(eventBody("evt_1", "a.b", false), eventBody("evt_2", "a.b", false)), rejecting.url())
+	o.Schedule = ScheduleBaseline
+	res = execRun(t, o)
 	assert.Equal(t, ExitUsage, res.code)
-	assert.Len(t, app.snapshot(), 1, "stops at the first rejected baseline delivery")
-	assert.Contains(t, res.stderr, "may verify with a different secret than stripe listen")
-	assert.Empty(t, res.stdout)
+	assert.Len(t, rejecting.snapshot(), 1)
+	assert.Contains(t, res.stderr, "HTTP 400")
+}
+
+func TestUnknownScheduleIsAUsageError(t *testing.T) {
+	app := newFixtureApp(t, testSecret)
+	o := baseOptions(newFake(), app.url())
+	o.Schedule = "chaos"
+	res := execRun(t, o)
+	assert.Equal(t, ExitUsage, res.code)
+	assert.Contains(t, res.stderr, "--schedule")
 }
 
 func TestEventsFilterIsPassedToStripeListen(t *testing.T) { // A13
@@ -244,25 +309,37 @@ func TestForeignEventsWithInvalidSignaturesAreIgnored(t *testing.T) {
 
 func TestNothingLeaksIntoOutput(t *testing.T) {
 	for _, format := range []string{"json", "table"} {
-		t.Run(format, func(t *testing.T) {
-			app := newFixtureApp(t, testSecret)
-			app.acceptStale = true
-			app.handlerAfter = func(w http.ResponseWriter, _ *http.Request, _ []byte) {
-				_, _ = w.Write([]byte("APP_RESPONSE_TEXT"))
-			}
-			o := baseOptions(newFake(eventBody("evt_1", "a.b", false)), app.url())
-			if format == "table" {
-				o.Format = "table"
-			}
-			res := execRun(t, o)
-			all := res.stdout + res.stderr
-			for _, secret := range []string{testSecret, "whsec_", bodyMarker, "APP_RESPONSE_TEXT", "v1="} {
-				assert.NotContains(t, all, secret)
-			}
-			if format == "json" {
-				decodeSummary(t, res.stdout)
-			}
-		})
+		for _, withCheck := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s check=%v", format, withCheck), func(t *testing.T) {
+				app := newFixtureApp(t, testSecret)
+				app.acceptStale = true
+				app.handlerAfter = func(w http.ResponseWriter, _ *http.Request, _ []byte) {
+					_, _ = w.Write([]byte("APP_RESPONSE_TEXT"))
+				}
+				o := baseOptions(newFake(eventBody("evt_1", "a.b", false)), app.url())
+				if format == "table" {
+					o.Format = "table"
+				}
+				if withCheck {
+					// the app's /orders answers {"count":"APP_RESPONSE_VALUE_4242"}: the check fails
+					o.CheckFile = writeFlow(t, ordersFlow(app.URL))
+				}
+				res := execRun(t, o)
+				all := res.stdout + res.stderr
+				for _, secret := range []string{
+					testSecret, "whsec_", bodyMarker, "APP_RESPONSE_TEXT", responseMarker, "v1=", "actual=",
+				} {
+					assert.NotContains(t, all, secret)
+				}
+				if withCheck {
+					assert.Contains(t, res.stderr, "check failed", "the check did fail and say so")
+					assert.Contains(t, res.stderr, "expected=1")
+				}
+				if format == "json" {
+					decodeSummary(t, res.stdout)
+				}
+			})
+		}
 	}
 }
 
@@ -278,33 +355,147 @@ func TestSeededShuffleIsDeterministic(t *testing.T) {
 	assert.Equal(t, "a", events[0].ID, "the window itself is not reordered")
 }
 
-func TestReorderDeliversTheSeededOrder(t *testing.T) {
+func TestReorderDeliversTheSeededOrderAsTheFirstDelivery(t *testing.T) {
 	var bodies []string
 	var events []Event
 	for _, id := range []string{"evt_1", "evt_2", "evt_3", "evt_4", "evt_5", "evt_6"} {
 		bodies = append(bodies, eventBody(id, "a.b", false))
-		events = append(events, Event{ID: id})
+		events = append(events, Event{ID: id, Type: "a.b"})
 	}
 	order := func() []string {
 		app := newFixtureApp(t, testSecret)
 		o := baseOptions(newFake(bodies...), app.url())
-		o.Repeat = 1
-		require.Equal(t, ExitPassed, execRun(t, o).code)
+		o.Schedule = ScheduleReorder
+		res := execRun(t, o)
+		require.Equal(t, ExitPassed, res.code, res.stderr)
+		assert.Contains(t, res.stderr, "seed: 7341")
+		s := decodeSummary(t, res.stdout)
+		require.Len(t, s.Schedules, 1)
+		assert.Equal(t, scheduleReo, s.Schedules[0].Name)
+		assert.Contains(t, s.Rerun, "--schedule reorder --seed 7341")
 		calls := app.snapshot()
-		start := 6 + 12 // baseline, duplicates
+		require.Len(t, calls, 6, "reorder is the only schedule and the first delivery")
 		var ids []string
-		for _, c := range calls[start : start+6] {
-			ids = append(ids, string(c.body[7 : 12+1-1+0])[:0]+idOf(c.body))
+		for _, c := range calls {
+			ids = append(ids, idOf(c.body))
 		}
 		return ids
 	}
 	first := order()
 	assert.Equal(t, first, order())
 	var want []string
-	for _, e := range shuffled(events, 7341) {
+	for _, e := range reorderSequence(events, 7341) {
 		want = append(want, e.ID)
 	}
 	assert.Equal(t, want, first)
+}
+
+func TestReorderNeedsTwoEvents(t *testing.T) {
+	app := newFixtureApp(t, testSecret)
+	o := baseOptions(newFake(eventBody("evt_1", "a.b", false)), app.url())
+	o.Schedule = ScheduleReorder
+	res := execRun(t, o)
+	assert.Equal(t, ExitUsage, res.code)
+	assert.Contains(t, res.stderr, "at least two events")
+	assert.Empty(t, app.snapshot(), "nothing is delivered and nothing is reported as tested")
+	assert.Empty(t, res.stdout)
+}
+
+func TestSortByTypeBeforeShuffleMakesTheSeedIndependentOfArrivalOrder(t *testing.T) { // F7b
+	mk := func(types ...string) []Event {
+		var evs []Event
+		for _, typ := range types {
+			evs = append(evs, Event{ID: "id_" + typ, Type: typ})
+		}
+		return evs
+	}
+	sequence := func(evs []Event) string {
+		var s []string
+		for _, e := range reorderSequence(evs, 7341) {
+			s = append(s, e.Type)
+		}
+		return strings.Join(s, ">")
+	}
+	assert.Equal(t, sequence(mk("A", "B", "C", "D")), sequence(mk("B", "A", "D", "C")))
+	// the sort is stable: events of one type keep their arrival order
+	same := []Event{{ID: "1", Type: "a"}, {ID: "2", Type: "a"}}
+	assert.Equal(
+		t,
+		same,
+		slices.SortedStableFunc(slices.Values(same), func(x, y Event) int { return strings.Compare(x.Type, y.Type) }),
+	)
+}
+
+// An app that dedups by event id and keeps the last status it was told, with no
+// ordering guard: the bug a reorder must expose (R2b).
+type subscriptionApp struct {
+	*httptest.Server
+	mu     sync.Mutex
+	seen   map[string]bool
+	status string
+}
+
+func newSubscriptionApp(t *testing.T) *subscriptionApp {
+	t.Helper()
+	app := &subscriptionApp{seen: map[string]bool{}}
+	app.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		if !Verify(testSecret, r.Header.Get(signatureHeader), body, time.Now()) {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		var ev struct{ ID, Status string }
+		_ = json.Unmarshal(body, &ev)
+		app.mu.Lock()
+		if !app.seen[ev.ID] {
+			app.seen[ev.ID] = true
+			app.status = ev.Status
+		}
+		app.mu.Unlock()
+		w.WriteHeader(http.StatusOK)
+	}))
+	t.Cleanup(app.Close)
+	return app
+}
+
+func (a *subscriptionApp) finalStatus() string {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.status
+}
+
+func TestReorderAsTheFirstDeliveryExposesAnOrderingBugAndTheDefaultRunHasNoReorder(t *testing.T) { // R2b, R3
+	created := `{"id":"evt_created","type":"customer.subscription.created","status":"incomplete","livemode":false}`
+	updated := `{"id":"evt_updated","type":"customer.subscription.updated","status":"active","livemode":false}`
+	evs := []Event{{ID: "evt_created", Type: "customer.subscription.created"},
+		{ID: "evt_updated", Type: "customer.subscription.updated"}}
+	seed := int64(0)
+	for reorderSequence(evs, seed)[0].ID != "evt_updated" { // a seed that delivers the update first
+		seed++
+	}
+
+	app := newSubscriptionApp(t)
+	o := baseOptions(newFake(created, updated), app.URL)
+	o.Schedule, o.Seed = ScheduleReorder, seed
+	res := execRun(t, o)
+	require.Equal(t, ExitPassed, res.code, res.stderr)
+	assert.Equal(t, "incomplete", app.finalStatus(), "the subscription regressed: the bug is exposed")
+
+	app = newSubscriptionApp(t)
+	o = baseOptions(newFake(created, updated), app.URL)
+	o.Seed = seed
+	res = execRun(t, o)
+	s := decodeSummary(t, res.stdout)
+	for _, sc := range s.Schedules {
+		assert.NotContains(t, []string{scheduleReo, scheduleBase}, sc.Name)
+	}
+	assert.Equal(t, "active", app.finalStatus(), "arrival order only: the default run does not claim to test ordering")
+}
+
+func TestEventTypesIsAlwaysAnArray(t *testing.T) {
+	raw, err := json.Marshal(Summary{EventTypes: eventTypes([]Event{{ID: "evt_1"}})})
+	require.NoError(t, err)
+	assert.Contains(t, string(raw), `"event_types":[]`)
 }
 
 func idOf(body []byte) string {
@@ -315,7 +506,36 @@ func idOf(body []byte) string {
 
 func TestRepeatMustBePositive(t *testing.T) {
 	app := newFixtureApp(t, testSecret)
-	o := baseOptions(newFake(), app.url())
-	o.Repeat = -1
-	assert.Equal(t, ExitUsage, execRun(t, o).code)
+	for _, repeat := range []int{-1, 0} {
+		o := baseOptions(newFake(), app.url())
+		o.Repeat, o.RepeatSet = repeat, true
+		assert.Equal(t, ExitUsage, execRun(t, o).code, repeat)
+	}
+}
+
+func TestMissingForwardToIsAUsageError(t *testing.T) { // A7b
+	res := execRun(t, baseOptions(newFake(), ""))
+	assert.Equal(t, ExitUsage, res.code)
+	assert.Contains(t, res.stderr, "--forward-to is required")
+}
+
+func TestEveryLoopbackAddressIsTriedInTurn(t *testing.T) { // F4, A2: localhost is [::1, 127.0.0.1]
+	app := newFixtureApp(t, testSecret) // httptest binds 127.0.0.1 only
+	_, port, _ := net.SplitHostPort(strings.TrimPrefix(app.URL, "http://"))
+	target := "http://localhost:" + port + "/webhook"
+	dualStack := func(context.Context, string) ([]net.IP, error) {
+		return []net.IP{net.ParseIP("::1"), net.ParseIP("127.0.0.1")}, nil
+	}
+
+	parsed, err := ParseTarget(t.Context(), target, dualStack)
+	require.NoError(t, err)
+	assert.Len(t, parsed.IPs, 2)
+	resp, err := parsed.Client().Post(target, "application/json", strings.NewReader("{}"))
+	require.NoError(t, err)
+	_ = resp.Body.Close()
+
+	o := baseOptions(newFake(eventBody("evt_1", "a.b", false)), target)
+	o.Resolver = dualStack
+	res := execRun(t, o)
+	assert.Equal(t, ExitPassed, res.code, res.stderr)
 }

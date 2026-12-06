@@ -37,6 +37,10 @@ type collector struct {
 	secret  string
 	now     func() time.Time
 	onFatal func(error)
+	// onRejected runs once, on the first delivery whose signature does not
+	// match the secret. Set it before the collector serves.
+	onRejected func()
+	rejected   sync.Once
 
 	mu      sync.Mutex
 	events  []Event
@@ -56,6 +60,9 @@ func (c *collector) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	body, err := io.ReadAll(io.LimitReader(r.Body, maxEventBytes))
 	if err != nil || !Verify(c.secret, r.Header.Get(signatureHeader), body, c.now()) {
 		w.WriteHeader(http.StatusBadRequest)
+		if c.onRejected != nil {
+			c.rejected.Do(c.onRejected)
+		}
 		return
 	}
 	var parsed struct {
@@ -88,12 +95,18 @@ func (c *collector) count() int {
 	return len(c.events)
 }
 
-// window waits for the first event, then closes after quiet of silence, max
-// since the first event, or maxWindowEvents events.
-func (c *collector) window(ctx context.Context, quiet, maxOpen time.Duration) ([]Event, error) {
+var errNoEvent = errors.New("no event arrived in time")
+
+// window waits up to firstWait for the first event, then closes after quiet of
+// silence, max since the first event, or maxWindowEvents events.
+func (c *collector) window(ctx context.Context, firstWait, quiet, maxOpen time.Duration) ([]Event, error) {
+	firstTimer := time.NewTimer(firstWait)
+	defer firstTimer.Stop()
 	select {
 	case <-ctx.Done():
 		return nil, ctx.Err()
+	case <-firstTimer.C:
+		return nil, errNoEvent
 	case <-c.arrived:
 	}
 	maxTimer := time.NewTimer(maxOpen)
@@ -127,7 +140,7 @@ func serve(ln net.Listener, handler http.Handler) *http.Server {
 
 func eventTypes(events []Event) []string {
 	seen := map[string]bool{}
-	var types []string
+	types := []string{}
 	for _, e := range events {
 		if e.Type != "" && !seen[e.Type] {
 			seen[e.Type] = true

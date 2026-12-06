@@ -22,6 +22,9 @@ const testSecret = "whsec_unit_test_secret_0123456789"
 // bodyMarker is placed in every event body; it must never be printed.
 const bodyMarker = "CUSTOMER_PII_MARKER_8431"
 
+// responseMarker is the value an app's response holds; a failed check must not print it.
+const responseMarker = "APP_RESPONSE_VALUE_4242"
+
 func eventBody(id, typ string, livemode any) string {
 	live := ""
 	switch v := livemode.(type) {
@@ -100,6 +103,11 @@ func newFixtureApp(t *testing.T, secret string) *fixtureApp {
 	app := &fixtureApp{secret: secret}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/webhook", app.handle)
+	// a check endpoint whose answer holds a marker that must never be printed
+	mux.HandleFunc("/orders", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"count":"` + responseMarker + `"}`))
+	})
 	app.Server = httptest.NewServer(mux)
 	t.Cleanup(app.Close)
 	return app

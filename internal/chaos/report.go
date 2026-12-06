@@ -2,7 +2,6 @@ package chaos
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"regexp"
@@ -44,10 +43,6 @@ type Summary struct {
 
 func (s Summary) failed() bool { return s.Status == statusFailed }
 
-// ErrNotSignedIn is what an Uploader returns when there is no session; the run
-// still reports, then exits 2.
-var ErrNotSignedIn = errors.New("sign in with 'echopoint auth login' to upload")
-
 // Uploader stores a finished summary and returns the stored run id. It is nil
 // unless --upload was given.
 type Uploader func(ctx context.Context, s Summary) (string, error)
@@ -62,11 +57,13 @@ func shellQuote(s string) string {
 }
 
 func rerunCommand(o Options, seed int64) string {
-	parts := []string{
-		"echopoint chaos stripe --forward-to",
-		shellQuote(o.ForwardTo),
-		"--seed",
-		strconv.FormatInt(seed, 10),
+	parts := []string{"echopoint chaos stripe --forward-to", shellQuote(o.ForwardTo)}
+	switch o.Schedule {
+	case ScheduleReorder:
+		// only the reorder schedule uses the seed
+		parts = append(parts, "--schedule reorder --seed", strconv.FormatInt(seed, 10))
+	case ScheduleBaseline:
+		parts = append(parts, "--schedule baseline")
 	}
 	if len(o.Events) > 0 {
 		parts = append(parts, "--events", shellQuote(strings.Join(o.Events, ",")))

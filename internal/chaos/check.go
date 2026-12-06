@@ -97,6 +97,9 @@ func refuseControlPlane(raw []byte) error {
 	collectLoopVars(def.Nodes, &allowed)
 	for _, match := range referencePatt.FindAllStringSubmatch(string(raw), -1) {
 		ref := match[1]
+		if strings.HasPrefix(ref, "$") {
+			continue // a dynamic variable such as $uuid resolves offline
+		}
 		root, _, dotted := strings.Cut(ref, ".")
 		if slices.Contains(controlPlaneRoots, root) {
 			return fmt.Errorf("it reads %q, an environment or secret variable; that needs Echopoint, "+
@@ -153,7 +156,7 @@ func collectLoopVars(nodes []map[string]any, allowed *[]string) {
 
 // run executes the flow offline. passed is false when an assertion failed;
 // err means the engine could not run the flow at all.
-func (c *checkFlow) run(ctx context.Context, schedule string, events []Event) (bool, error) {
+func (c *checkFlow) run(ctx context.Context, schedule string, events []Event) (bool, string, error) {
 	ids := make([]any, 0, len(events))
 	types := make([]any, 0, len(events))
 	for _, e := range events {
@@ -172,11 +175,50 @@ func (c *checkFlow) run(ctx context.Context, schedule string, events []Event) (b
 		MaxHTTPCallsPerExecution: maxCheckHTTPCalls,
 	}, runner.WithContext(ctx))
 	if result.Status == statusCompleted {
-		return true, nil
+		return true, "", nil
 	}
 	if result.Result == nil {
 		// no execution record: the engine refused the flow before running it
-		return false, errors.New("the check flow could not run on the embedded engine")
+		return false, "", errors.New("the check flow could not run on the embedded engine")
 	}
-	return false, nil
+	return false, failureDetail(result), nil
+}
+
+var failedAssertion = regexp.MustCompile(`^assertion \d+ failed: .* expected=`)
+
+// failureDetail names the failing node and its assertion up to `expected=`.
+// The engine's message goes on with `actual=<value of the app's response>`,
+// which is never printed: nor is any message of another shape.
+func failureDetail(result ephemeral.Result) string {
+	node, message := "", ""
+	if result.Result != nil {
+		results, _ := (*result.Result)["execution_results"].(map[string]any)
+		ids := make([]string, 0, len(results))
+		for id := range results {
+			ids = append(ids, id)
+		}
+		slices.Sort(ids)
+		for _, id := range ids {
+			entry, _ := results[id].(map[string]any)
+			if msg, _ := entry["error_message"].(string); msg != "" {
+				node, message = id, msg
+				break
+			}
+		}
+	}
+	if message == "" && result.ErrorMessage != nil {
+		message = *result.ErrorMessage
+	}
+	if !failedAssertion.MatchString(message) {
+		return withNode(node, "the check failed (details withheld: they may hold the app's response)")
+	}
+	cut, _, _ := strings.Cut(message, " actual=")
+	return withNode(node, cut)
+}
+
+func withNode(node, text string) string {
+	if node == "" {
+		return text
+	}
+	return fmt.Sprintf("node %q: %s", node, text)
 }

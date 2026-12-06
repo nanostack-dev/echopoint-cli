@@ -84,7 +84,7 @@ latest release.
 - Tab completion of flows, folders, executions, collections, environments and profiles
 - Configuration profiles for switching between API targets
 - Built-in self-update from GitHub releases
-- `echopoint chaos stripe --forward-to <loopback URL>`: deliver captured Stripe test events to your local app with duplicates, reordering, bursts and stale signatures; no sign-in, nothing leaves your machine ([webhook chaos](docs/technical/chaos.md))
+- `echopoint chaos stripe --forward-to <loopback URL>`: deliver captured Stripe test events to your local app with duplicates, reordering, bursts and stale signatures; no sign-in, nothing leaves your machine unless you pass `--upload` ([webhook chaos](docs/technical/chaos.md))
 - `echopoint api <path>`: call any API endpoint with the CLI's credentials, like `gh api` ([raw API calls](docs/api.md))
 
 ## Quick Start

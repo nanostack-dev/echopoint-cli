@@ -7,6 +7,7 @@ import (
 	"math/rand"
 	"net/http"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 )
@@ -79,6 +80,9 @@ type scheduleRun struct {
 	staleAcc   bool
 	latencies  []time.Duration
 	checkFails bool
+	// rejected is set when the first delivery of the run got no 2xx and the run
+	// stopped there: the app does not accept valid deliveries at all.
+	rejected *delivery
 }
 
 func (s *scheduleRun) record(d delivery, wantClient bool) {
@@ -107,18 +111,19 @@ func (s *scheduleRun) finding() string {
 	return FindingNone
 }
 
-// baseline sends each event once, in arrival order, and reports the first
+// baseline sends each event once, in arrival order, and stops at the first
 // delivery the app did not accept.
-func (d *deliverer) baseline(ctx context.Context, events []Event) (*scheduleRun, *delivery) {
+func (d *deliverer) baseline(ctx context.Context, events []Event) *scheduleRun {
 	run := &scheduleRun{name: scheduleBase, order: events}
 	for _, ev := range events {
 		got := d.send(ctx, ev, d.now().Unix())
 		run.record(got, false)
 		if !got.ok() {
-			return run, &got
+			run.rejected = &got
+			return run
 		}
 	}
-	return run, nil
+	return run
 }
 
 func (d *deliverer) duplicate(ctx context.Context, events []Event) *scheduleRun {
@@ -133,12 +138,21 @@ func (d *deliverer) duplicate(ctx context.Context, events []Event) *scheduleRun 
 }
 
 func (d *deliverer) reorder(ctx context.Context, events []Event, seed int64) *scheduleRun {
-	order := shuffled(events, seed)
+	order := reorderSequence(events, seed)
 	run := &scheduleRun{name: scheduleReo, order: order}
 	for _, ev := range order {
 		run.record(d.send(ctx, ev, d.now().Unix()), false)
 	}
 	return run
+}
+
+// reorderSequence sorts the window by event type (stable), so the same seed
+// gives the same type sequence whatever order the events arrived in, then
+// shuffles it.
+func reorderSequence(events []Event, seed int64) []Event {
+	sorted := slices.Clone(events)
+	slices.SortStableFunc(sorted, func(a, b Event) int { return strings.Compare(a.Type, b.Type) })
+	return shuffled(sorted, seed)
 }
 
 func shuffled(events []Event, seed int64) []Event {
@@ -150,14 +164,37 @@ func shuffled(events []Event, seed int64) []Event {
 
 func (d *deliverer) burst(ctx context.Context, events []Event, repeat int) *scheduleRun {
 	run := &scheduleRun{name: scheduleBur, order: events}
-	for _, ev := range events {
-		for range repeat {
-			for _, got := range d.burstOnce(ctx, ev) {
+	for i, ev := range events {
+		for j := range repeat {
+			wave := d.burstOnce(ctx, ev)
+			for _, got := range wave {
 				run.record(got, false)
+			}
+			if i == 0 && j == 0 && ctx.Err() == nil {
+				if first := firstRejection(wave); first != nil {
+					run.rejected = first
+					return run
+				}
 			}
 		}
 	}
 	return run
+}
+
+// firstRejection is the delivery to blame when no copy of a wave got a 2xx:
+// one that got an answer, else the first. It is nil when any copy was accepted.
+func firstRejection(wave []delivery) *delivery {
+	for _, got := range wave {
+		if got.ok() {
+			return nil
+		}
+	}
+	for _, got := range wave {
+		if got.err == nil {
+			return &got
+		}
+	}
+	return &wave[0]
 }
 
 // burstOnce builds and signs every copy first, then releases them together.

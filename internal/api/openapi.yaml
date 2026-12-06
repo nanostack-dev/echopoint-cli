@@ -1281,7 +1281,7 @@ paths:
       tags:
         - Chaos
       summary: List Chaos Runs
-      description: Lists the workspace's chaos runs, newest first (`created_at` DESC, then `id`). A workspace keeps runs for 90 days, and older ones are deleted when it stores its next run, so until then they are still listed. Page with `cursor`, from the `next_cursor` of the previous page, until it is absent. A malformed cursor answers 400 INVALID_CURSOR.
+      description: Lists the workspace's chaos runs, newest first (`created_at` DESC, then `id`). A workspace keeps runs for 90 days; the list hides older ones at once, and the workspace's next upload deletes them. Page with `cursor`, from the `next_cursor` of the previous page, until it is absent. A malformed cursor answers 400 INVALID_CURSOR.
       operationId: listChaosRuns
       parameters:
         - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
@@ -9877,7 +9877,7 @@ components:
         provider:
           $ref: '#/components/schemas/ChaosProvider'
         seed:
-          description: The seed that reruns the same schedules.
+          description: Seeds the shuffle of the reorder schedule. It reproduces a reorder run only on the same set of event types; it does not rerun the other schedules.
           type: integer
           format: int64
         cli_version:
@@ -9887,7 +9887,7 @@ components:
         event_count:
           type: integer
           format: int32
-          minimum: 0
+          minimum: 1
           maximum: 50
         event_types:
           description: The Stripe event types the run redelivered.

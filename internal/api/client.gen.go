@@ -3558,7 +3558,7 @@ type CreateChaosRunRequest struct {
 	Provider  ChaosProvider   `json:"provider"`
 	Schedules []ChaosSchedule `json:"schedules"`
 
-	// Seed The seed that reruns the same schedules.
+	// Seed Seeds the shuffle of the reorder schedule. It reproduces a reorder run only on the same set of event types; it does not rerun the other schedules.
 	Seed int64 `json:"seed"`
 
 	// Status `failed` when any schedule has a finding.
@@ -13093,7 +13093,7 @@ type ClientInterface interface {
 
 	// ListChaosRuns List Chaos Runs
 	//
-	// Lists the workspace's chaos runs, newest first (`created_at` DESC, then `id`). A workspace keeps runs for 90 days, and older ones are deleted when it stores its next run, so until then they are still listed. Page with `cursor`, from the `next_cursor` of the previous page, until it is absent. A malformed cursor answers 400 INVALID_CURSOR.
+	// Lists the workspace's chaos runs, newest first (`created_at` DESC, then `id`). A workspace keeps runs for 90 days; the list hides older ones at once, and the workspace's next upload deletes them. Page with `cursor`, from the `next_cursor` of the previous page, until it is absent. A malformed cursor answers 400 INVALID_CURSOR.
 	//
 	// Corresponds with GET /chaos-runs (the `ListChaosRuns` operationId).
 	ListChaosRuns(ctx context.Context, params *ListChaosRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -16400,7 +16400,7 @@ func (c *Client) UpdateAPIKey(ctx context.Context, id ApiKeyIdParameter, params 
 
 // ListChaosRuns List Chaos Runs
 //
-// Lists the workspace's chaos runs, newest first (`created_at` DESC, then `id`). A workspace keeps runs for 90 days, and older ones are deleted when it stores its next run, so until then they are still listed. Page with `cursor`, from the `next_cursor` of the previous page, until it is absent. A malformed cursor answers 400 INVALID_CURSOR.
+// Lists the workspace's chaos runs, newest first (`created_at` DESC, then `id`). A workspace keeps runs for 90 days; the list hides older ones at once, and the workspace's next upload deletes them. Page with `cursor`, from the `next_cursor` of the previous page, until it is absent. A malformed cursor answers 400 INVALID_CURSOR.
 //
 // Corresponds with GET /chaos-runs (the `ListChaosRuns` operationId).
 func (c *Client) ListChaosRuns(ctx context.Context, params *ListChaosRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -35611,7 +35611,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListChaosRunsWithResponse List Chaos Runs
 	//
-	// Lists the workspace's chaos runs, newest first (`created_at` DESC, then `id`). A workspace keeps runs for 90 days, and older ones are deleted when it stores its next run, so until then they are still listed. Page with `cursor`, from the `next_cursor` of the previous page, until it is absent. A malformed cursor answers 400 INVALID_CURSOR.
+	// Lists the workspace's chaos runs, newest first (`created_at` DESC, then `id`). A workspace keeps runs for 90 days; the list hides older ones at once, and the workspace's next upload deletes them. Page with `cursor`, from the `next_cursor` of the previous page, until it is absent. A malformed cursor answers 400 INVALID_CURSOR.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -53433,7 +53433,7 @@ func (c *ClientWithResponses) UpdateAPIKeyWithResponse(ctx context.Context, id A
 
 // ListChaosRunsWithResponse List Chaos Runs
 //
-// Lists the workspace's chaos runs, newest first (`created_at` DESC, then `id`). A workspace keeps runs for 90 days, and older ones are deleted when it stores its next run, so until then they are still listed. Page with `cursor`, from the `next_cursor` of the previous page, until it is absent. A malformed cursor answers 400 INVALID_CURSOR.
+// Lists the workspace's chaos runs, newest first (`created_at` DESC, then `id`). A workspace keeps runs for 90 days; the list hides older ones at once, and the workspace's next upload deletes them. Page with `cursor`, from the `next_cursor` of the previous page, until it is absent. A malformed cursor answers 400 INVALID_CURSOR.
 //
 // Returns a wrapper object for the known response body format(s).
 //

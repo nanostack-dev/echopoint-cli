@@ -30,10 +30,12 @@ func DefaultResolver(ctx context.Context, host string) ([]net.IP, error) {
 	return ips, nil
 }
 
-// Target is a validated delivery target whose address is pinned.
+// Target is a validated delivery target whose addresses are pinned. Every
+// resolved loopback address is kept: `localhost` often resolves to [::1,
+// 127.0.0.1] while the app listens on one of them only.
 type Target struct {
 	URL string
-	IP  net.IP
+	IPs []net.IP
 }
 
 var errRedirectRefused = errors.New("the app answered with a redirect, which chaos refuses to follow")
@@ -75,10 +77,10 @@ func ParseTarget(ctx context.Context, raw string, resolve Resolver) (*Target, er
 			)
 		}
 	}
-	return &Target{URL: raw, IP: ips[0]}, nil
+	return &Target{URL: raw, IPs: ips}, nil
 }
 
-// Client returns an HTTP client that only dials the pinned address, ignores
+// Client returns an HTTP client that only dials the pinned addresses, ignores
 // proxies and refuses every redirect.
 func (t *Target) Client() *http.Client {
 	dialer := &net.Dialer{Timeout: deliveryTimeout}
@@ -89,7 +91,18 @@ func (t *Target) Client() *http.Client {
 			if err != nil {
 				return nil, err
 			}
-			return dialer.DialContext(ctx, network, net.JoinHostPort(t.IP.String(), port))
+			var last error
+			for _, ip := range t.IPs {
+				conn, dialErr := dialer.DialContext(ctx, network, net.JoinHostPort(ip.String(), port))
+				if dialErr == nil {
+					return conn, nil
+				}
+				last = dialErr
+				if ctx.Err() != nil {
+					break
+				}
+			}
+			return nil, last
 		},
 		MaxIdleConnsPerHost: 8,
 	}
