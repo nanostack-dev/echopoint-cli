@@ -14,6 +14,7 @@ const (
 	flowCommandName        = "flow"
 	getVerb                = "get"
 	listVerb               = "list"
+	chaosCommandName       = "chaos"
 	monitorCommandName     = "monitor"
 	orgCommandName         = "org"
 	profileCommandName     = "profile"

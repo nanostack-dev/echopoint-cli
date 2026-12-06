@@ -195,6 +195,7 @@ claude mcp add --transport http echopoint https://apidev.echopoint.dev/mcp`,
 		newProfileCmd(state),
 		newConfigCmd(state),
 		newAPICmd(state),
+		newChaosCmd(state),
 		newVersionCmd(),
 		newUpdateCmd(),
 	)
