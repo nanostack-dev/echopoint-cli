@@ -31,10 +31,9 @@ func (r *refusingStripe) Listen(context.Context, string, []string) (io.Closer, e
 func TestChaosStripeIsRegisteredAndDocumented(t *testing.T) {
 	stdout, _, code := runCLI(t, "chaos", "stripe", "--help")
 	assert.Zero(t, code)
-	for _, want := range []string{"--forward-to", "--events", "--seed", "--repeat", "--check", "Exit codes:", "stripe trigger"} {
+	for _, want := range []string{"--forward-to", "--events", "--seed", "--repeat", "--check", "--upload", "Exit codes:", "stripe trigger"} {
 		assert.Contains(t, stdout, want)
 	}
-	assert.NotContains(t, stdout, "--upload")
 	help, _, _ := runCLI(t, "--help")
 	assert.Contains(t, help, "chaos")
 }

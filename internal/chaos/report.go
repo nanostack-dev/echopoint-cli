@@ -2,6 +2,7 @@ package chaos
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"regexp"
@@ -43,9 +44,13 @@ type Summary struct {
 
 func (s Summary) failed() bool { return s.Status == statusFailed }
 
-// publish is the seam for a later `--upload`: it receives the finished
-// summary after the report is printed. v1 sends nothing anywhere.
-func publish(_ context.Context, _ Summary) error { return nil }
+// ErrNotSignedIn is what an Uploader returns when there is no session; the run
+// still reports, then exits 2.
+var ErrNotSignedIn = errors.New("sign in with 'echopoint auth login' to upload")
+
+// Uploader stores a finished summary and returns the stored run id. It is nil
+// unless --upload was given.
+type Uploader func(ctx context.Context, s Summary) (string, error)
 
 var shellSafe = regexp.MustCompile(`^[A-Za-z0-9_@%+=:,./-]+$`)
 

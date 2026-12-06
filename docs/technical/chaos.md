@@ -54,7 +54,18 @@ The default output is a table (schedule, steps, failed steps, finding, p50 and m
 
 ## What never leaves the machine
 
-Event bodies, the signing secret and the app's response text are never printed, logged or written to disk, and nothing is sent to Echopoint. The secret lives in memory only. The summary struct (`Summary` in `internal/chaos/report.go`) holds counts, event types and findings only; it is the payload a later upload would send. That upload is not built: `publish` in `report.go` is its seam and does nothing in v1.
+Event bodies, event ids, the target URL, check flow text, the signing secret and the app's response text are never printed, logged or written to disk, and nothing is sent to Echopoint unless you pass `--upload`. The secret lives in memory only.
+
+## `--upload`
+
+`--upload` stores the run's summary in your workspace (`POST /chaos-runs`, permission `workspace.flows:execute`) after the local report is printed. It sends exactly the fields of `CreateChaosRunRequest` (`provider`, `seed`, `cli_version`, `event_count`, `event_types`, `duration_ms`, `status`, `schedules`): counts, Stripe event types, schedule names and findings. `rerun` is not sent. The API refuses any other field and any body over 16 KB.
+
+- Without a signed-in session (or API key), the run still happens and prints its report, then the command exits 2 with `sign in with 'echopoint auth login' to upload`.
+- On success the stored run id is printed on stderr (stdout stays the report).
+- An upload failure prints a warning on stderr and keeps the run's own exit code (0 or 1).
+- Random seeds are below 2^53 so they survive a JSON number in JavaScript; `--seed` accepts any int64.
+
+The `Summary` struct in `internal/chaos/report.go` is both the `-o json` output and the upload source; `uploader` in `internal/commands/chaos.go` maps it to the generated request.
 
 ## Limits
 

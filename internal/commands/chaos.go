@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"context"
 	"errors"
 	"os"
 	"os/signal"
@@ -8,6 +9,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"echopoint-cli/internal/api"
 	"echopoint-cli/internal/chaos"
 )
 
@@ -37,6 +39,7 @@ func newChaosStripeCmd(state *AppState) *cobra.Command {
 		seed      int64
 		repeat    int
 		check     string
+		upload    bool
 	)
 	cmd := &cobra.Command{
 		Use:   chaosProvider,
@@ -64,6 +67,11 @@ waits.
 A live-mode event stops the run: nothing is delivered. Stop any other
 'stripe listen' that forwards to your app, or it delivers every event twice.
 
+--upload stores the summary of the run in your workspace (needs a signed-in
+session; the local report is printed first, and a failed upload only warns).
+The stored summary holds counts, Stripe event types, the seed, schedule names
+and findings, never a body, event id, target URL, app response or secret.
+
 Output: -o table (the default) prints the report; -o json prints one JSON
 object on stdout. Bodies, secrets and app responses are never printed.
 
@@ -76,7 +84,7 @@ Exit codes:
   echopoint chaos stripe --forward-to http://localhost:3000/stripe --seed 7341 --repeat 20 -o json
   echopoint chaos stripe --forward-to http://localhost:3000/stripe --check orders.flow.yaml`,
 		Args:          cobra.NoArgs,
-		Annotations:   offline(),
+		Annotations:   offlineWithStoredCredentials(),
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -97,6 +105,7 @@ Exit codes:
 				Out:        cmd.OutOrStdout(),
 				Err:        cmd.ErrOrStderr(),
 				Stripe:     newStripeCLI(),
+				Upload:     uploader(cmd, state, upload),
 			})
 			if code != 0 {
 				return &exitCodeError{code: code}
@@ -112,6 +121,47 @@ Exit codes:
 	cmd.Flags().IntVar(&repeat, "repeat", chaosRepeatDefault, "How many times each event is sent as a burst")
 	cmd.Flags().StringVar(&check, "check", "",
 		"Flow file (*.flow.yaml) to run offline after each fault schedule")
+	cmd.Flags().BoolVar(&upload, "upload", false,
+		"Store the run summary (counts, event types, seed, findings; never bodies, ids or URLs) in your workspace")
 	_ = cmd.MarkFlagFilename("check", "yaml", "yml")
 	return cmd
+}
+
+// uploader returns the --upload step, or nil without the flag. It sends only
+// the fields of CreateChaosRunRequest.
+func uploader(cmd *cobra.Command, state *AppState, upload bool) chaos.Uploader {
+	if !upload {
+		return nil
+	}
+	return func(_ context.Context, s chaos.Summary) (string, error) {
+		if state.Token == "" && state.APIKey == "" {
+			return "", chaos.ErrNotSignedIn
+		}
+		schedules := make([]api.ChaosSchedule, 0, len(s.Schedules))
+		for _, sc := range s.Schedules {
+			schedules = append(schedules, api.ChaosSchedule{
+				Name:        api.ChaosScheduleName(sc.Name),
+				Steps:       int32(sc.Steps),
+				FailedSteps: int32(sc.FailedSteps),
+				Finding:     api.ChaosFinding(sc.Finding),
+			})
+		}
+		resp, err := state.Client.API().CreateChaosRunWithResponse(cmd.Context(), nil, api.CreateChaosRunRequest{
+			Provider:   api.ChaosProvider(s.Provider),
+			Seed:       s.Seed,
+			CliVersion: s.CLIVersion,
+			EventCount: int32(s.EventCount),
+			EventTypes: s.EventTypes,
+			DurationMs: s.DurationMs,
+			Status:     api.ChaosRunStatus(s.Status),
+			Schedules:  schedules,
+		})
+		if err != nil {
+			return "", err
+		}
+		if resp.JSON201 == nil {
+			return "", formatAPIError(resp.HTTPResponse, resp.Body)
+		}
+		return resp.JSON201.Id.String(), nil
+	}
 }

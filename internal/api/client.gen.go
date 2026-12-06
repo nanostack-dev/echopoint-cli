@@ -157,6 +157,90 @@ func (e BranchFlowNodeType) Valid() bool {
 	}
 }
 
+// Defines values for ChaosFinding.
+const (
+	ChaosFindingAcceptsStaleSignature ChaosFinding = "accepts_stale_signature"
+	ChaosFindingCheckFailed           ChaosFinding = "check_failed"
+	ChaosFindingNone                  ChaosFinding = "none"
+	ChaosFindingStatusFailed          ChaosFinding = "status_failed"
+)
+
+// Valid indicates whether the value is a known member of the ChaosFinding enum.
+func (e ChaosFinding) Valid() bool {
+	switch e {
+	case ChaosFindingAcceptsStaleSignature:
+		return true
+	case ChaosFindingCheckFailed:
+		return true
+	case ChaosFindingNone:
+		return true
+	case ChaosFindingStatusFailed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ChaosProvider.
+const (
+	ChaosProviderStripe ChaosProvider = "stripe"
+)
+
+// Valid indicates whether the value is a known member of the ChaosProvider enum.
+func (e ChaosProvider) Valid() bool {
+	switch e {
+	case ChaosProviderStripe:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ChaosRunStatus.
+const (
+	ChaosRunStatusFailed ChaosRunStatus = "failed"
+	ChaosRunStatusPassed ChaosRunStatus = "passed"
+)
+
+// Valid indicates whether the value is a known member of the ChaosRunStatus enum.
+func (e ChaosRunStatus) Valid() bool {
+	switch e {
+	case ChaosRunStatusFailed:
+		return true
+	case ChaosRunStatusPassed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ChaosScheduleName.
+const (
+	Baseline       ChaosScheduleName = "baseline"
+	Burst          ChaosScheduleName = "burst"
+	Duplicate      ChaosScheduleName = "duplicate"
+	Reorder        ChaosScheduleName = "reorder"
+	StaleSignature ChaosScheduleName = "stale_signature"
+)
+
+// Valid indicates whether the value is a known member of the ChaosScheduleName enum.
+func (e ChaosScheduleName) Valid() bool {
+	switch e {
+	case Baseline:
+		return true
+	case Burst:
+		return true
+	case Duplicate:
+		return true
+	case Reorder:
+		return true
+	case StaleSignature:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CloudFleetSettingsSource.
 const (
 	AdminOverride      CloudFleetSettingsSource = "admin_override"
@@ -967,6 +1051,63 @@ func (e McpPermissionMode) Valid() bool {
 	case Allow:
 		return true
 	case Deny:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for McpServerAuthKind.
+const (
+	McpServerAuthKindBearer McpServerAuthKind = "bearer"
+	McpServerAuthKindNone   McpServerAuthKind = "none"
+	McpServerAuthKindOauth  McpServerAuthKind = "oauth"
+)
+
+// Valid indicates whether the value is a known member of the McpServerAuthKind enum.
+func (e McpServerAuthKind) Valid() bool {
+	switch e {
+	case McpServerAuthKindBearer:
+		return true
+	case McpServerAuthKindNone:
+		return true
+	case McpServerAuthKindOauth:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for McpServerCatalogStatus.
+const (
+	Available  McpServerCatalogStatus = "available"
+	ComingSoon McpServerCatalogStatus = "coming_soon"
+)
+
+// Valid indicates whether the value is a known member of the McpServerCatalogStatus enum.
+func (e McpServerCatalogStatus) Valid() bool {
+	switch e {
+	case Available:
+		return true
+	case ComingSoon:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for McpServerScope.
+const (
+	Personal McpServerScope = "personal"
+	Shared   McpServerScope = "shared"
+)
+
+// Valid indicates whether the value is a known member of the McpServerScope enum.
+func (e McpServerScope) Valid() bool {
+	switch e {
+	case Personal:
+		return true
+	case Shared:
 		return true
 	default:
 		return false
@@ -2334,22 +2475,22 @@ func (e WebhookRequestSearchRequestSortBy) Valid() bool {
 
 // Defines values for WebhookSignatureScheme.
 const (
-	HmacSha256       WebhookSignatureScheme = "hmac_sha256"
-	StandardWebhooks WebhookSignatureScheme = "standard_webhooks"
-	Stripe           WebhookSignatureScheme = "stripe"
-	Twilio           WebhookSignatureScheme = "twilio"
+	WebhookSignatureSchemeHmacSha256       WebhookSignatureScheme = "hmac_sha256"
+	WebhookSignatureSchemeStandardWebhooks WebhookSignatureScheme = "standard_webhooks"
+	WebhookSignatureSchemeStripe           WebhookSignatureScheme = "stripe"
+	WebhookSignatureSchemeTwilio           WebhookSignatureScheme = "twilio"
 )
 
 // Valid indicates whether the value is a known member of the WebhookSignatureScheme enum.
 func (e WebhookSignatureScheme) Valid() bool {
 	switch e {
-	case HmacSha256:
+	case WebhookSignatureSchemeHmacSha256:
 		return true
-	case StandardWebhooks:
+	case WebhookSignatureSchemeStandardWebhooks:
 		return true
-	case Stripe:
+	case WebhookSignatureSchemeStripe:
 		return true
-	case Twilio:
+	case WebhookSignatureSchemeTwilio:
 		return true
 	default:
 		return false
@@ -2887,6 +3028,64 @@ type BulkMoveFlowsResult struct {
 	MovedFlows int `json:"moved_flows"`
 }
 
+// ChaosFinding What a schedule found. `status_failed` is a delivery the app answered with a failing status; `accepts_stale_signature` is a stale signature the app accepted; `check_failed` is a failed check flow.
+type ChaosFinding string
+
+// ChaosProvider The service whose events a chaos run redelivered.
+type ChaosProvider string
+
+// ChaosRun A stored chaos run summary.
+type ChaosRun struct {
+	CliVersion string    `json:"cli_version"`
+	CreatedAt  time.Time `json:"created_at"`
+
+	// CreatedBy The member who uploaded the run.
+	CreatedBy  string             `json:"created_by"`
+	DurationMs int64              `json:"duration_ms"`
+	EventCount int32              `json:"event_count"`
+	EventTypes []string           `json:"event_types"`
+	Id         openapi_types.UUID `json:"id"`
+
+	// Provider The service whose events a chaos run redelivered.
+	Provider  ChaosProvider   `json:"provider"`
+	Schedules []ChaosSchedule `json:"schedules"`
+	Seed      int64           `json:"seed"`
+
+	// Status `failed` when any schedule has a finding.
+	Status ChaosRunStatus `json:"status"`
+}
+
+// ChaosRunListResponse defines model for ChaosRunListResponse.
+type ChaosRunListResponse struct {
+	// Count The number of items returned in this response.
+	Count int        `json:"count"`
+	Items []ChaosRun `json:"items"`
+
+	// NextCursor Cursor for the next page. Absent on the last page: iterate until it is absent. Never infer the end from count or total.
+	NextCursor *string `json:"next_cursor,omitempty"`
+
+	// Total Number of items matching the filter, independent of the cursor.
+	Total int64 `json:"total"`
+}
+
+// ChaosRunStatus `failed` when any schedule has a finding.
+type ChaosRunStatus string
+
+// ChaosSchedule The result of one schedule of a chaos run.
+type ChaosSchedule struct {
+	FailedSteps int32 `json:"failed_steps"`
+
+	// Finding What a schedule found. `status_failed` is a delivery the app answered with a failing status; `accepts_stale_signature` is a stale signature the app accepted; `check_failed` is a failed check flow.
+	Finding ChaosFinding `json:"finding"`
+
+	// Name The fault one schedule applied.
+	Name  ChaosScheduleName `json:"name"`
+	Steps int32             `json:"steps"`
+}
+
+// ChaosScheduleName The fault one schedule applied.
+type ChaosScheduleName string
+
 // CloudFleetSettingsSource Whether the effective settings come from deployment configuration or a saved Echopoint staff override.
 type CloudFleetSettingsSource string
 
@@ -3344,6 +3543,26 @@ type CompositeAssertion struct {
 
 	// OperatorType Operator to apply in assertions
 	OperatorType OperatorType `json:"operator_type"`
+}
+
+// CreateChaosRunRequest The summary of one chaos run.
+type CreateChaosRunRequest struct {
+	CliVersion string `json:"cli_version"`
+	DurationMs int64  `json:"duration_ms"`
+	EventCount int32  `json:"event_count"`
+
+	// EventTypes The Stripe event types the run redelivered.
+	EventTypes []string `json:"event_types"`
+
+	// Provider The service whose events a chaos run redelivered.
+	Provider  ChaosProvider   `json:"provider"`
+	Schedules []ChaosSchedule `json:"schedules"`
+
+	// Seed The seed that reruns the same schedules.
+	Seed int64 `json:"seed"`
+
+	// Status `failed` when any schedule has a finding.
+	Status ChaosRunStatus `json:"status"`
 }
 
 // CreateCollectionRequest defines model for CreateCollectionRequest.
@@ -5557,6 +5776,12 @@ type LicenseRules struct {
 	// MaxInboxSizeMib What the inbox of one run stores, in MiB, counted on the headers, text, HTML and attachment metadata of its messages. A full inbox refuses new mail until its run ends.
 	MaxInboxSizeMib int64 `json:"max_inbox_size_mib"`
 
+	// MaxMcpServersPerMember Personal connectors (remote MCP servers) one member may hold. Past it a new one is refused with 409 MCP_SERVER_LIMIT.
+	MaxMcpServersPerMember int64 `json:"max_mcp_servers_per_member"`
+
+	// MaxMcpServersPerWorkspace Shared connectors one workspace may hold. Past it a new one is refused with 409 MCP_SERVER_LIMIT.
+	MaxMcpServersPerWorkspace int64 `json:"max_mcp_servers_per_workspace"`
+
 	// MinScheduledRunIntervalSeconds A schedule that would run more often is rejected on save.
 	MinScheduledRunIntervalSeconds int64 `json:"min_scheduled_run_interval_seconds"`
 }
@@ -5741,7 +5966,10 @@ type McpAction struct {
 
 	// Permission The role permission every tool of the action needs. Absent when every member may call them.
 	Permission *string `json:"permission,omitempty"`
-	Title      string  `json:"title"`
+
+	// RemoteToolSha256 For a remote MCP server's tool, the SHA-256 of the tool definition the snapshot pins (ADR-0046); absent for a catalog action. A change to the action's mode sends it back, and a setting holds only for that definition.
+	RemoteToolSha256 *string `json:"remote_tool_sha256,omitempty"`
+	Title            string  `json:"title"`
 
 	// Tools Code-mode tool names, namespace.name.
 	Tools []string `json:"tools"`
@@ -5773,6 +6001,9 @@ type McpPermissionSetting struct {
 	// Mode allow: the agent's call runs. deny: the call is refused with MCP_DENIED_BY_MEMBER, and only the member changes it in the web app.
 	Mode McpPermissionMode `json:"mode"`
 
+	// RemoteToolSha256 For a remote MCP server's tool, the SHA-256 of the definition the mode holds for. A change sends the hash of the definition the member read, the tool's sha256 in the remote MCP server answer (equal to the action's remote_tool_sha256 in GET /mcp-permissions while the snapshot stands). It is required for a remote tool and ignored for a catalog action.
+	RemoteToolSha256 *string `json:"remote_tool_sha256,omitempty"`
+
 	// WorkspaceId The workspace; absent for an organization action.
 	WorkspaceId *string `json:"workspace_id,omitempty"`
 }
@@ -5781,13 +6012,280 @@ type McpPermissionSetting struct {
 type McpPermissionsResponse struct {
 	Areas []McpActionArea `json:"areas"`
 
-	// Settings Only the actions the member set; every other action takes its default_mode.
+	// Settings Only the actions the member set; every other action takes its default_mode. A remote tool's setting for a definition the snapshot no longer pins is left out.
 	Settings []McpPermissionSetting `json:"settings"`
 }
 
 // McpPermissionsUpdateRequest defines model for McpPermissionsUpdateRequest.
 type McpPermissionsUpdateRequest struct {
 	Changes []McpPermissionSetting `json:"changes"`
+}
+
+// McpServer defines model for McpServer.
+type McpServer struct {
+	// AuthKind none: Echopoint sends no credential. bearer: it sends Authorization: Bearer <secret>. oauth: the member signed in to the vendor (ADR-0048); Echopoint sends the access token as a bearer token and refreshes it. A create takes none or bearer only; oauth goes through POST /mcp-servers/oauth/start.
+	AuthKind  McpServerAuthKind `json:"auth_kind"`
+	CreatedAt time.Time         `json:"created_at"`
+
+	// Cut Tools the snapshot neither holds nor names in `left_out`, those past the first 200 by name and those left out once `left_out` holds 200 entries. Each tool of the pages read is in `tools`, in `left_out` or counted here; `pages_left` says when pages were not read.
+	Cut int `json:"cut"`
+
+	// Host The URL's host, with its port when the URL names one.
+	Host string             `json:"host"`
+	Id   openapi_types.UUID `json:"id"`
+
+	// LeftOut Tools the snapshot leaves out (a name a program cannot call, a duplicate, an input schema over 64 KB or whose keys collide once cleaned, a tool past the 2 MB of pinned tools), with the reason; at most 200. `cut` counts the ones past that.
+	LeftOut []McpServerLeftOutTool `json:"left_out"`
+	Name    string                 `json:"name"`
+
+	// Namespace The code-mode namespace of the server's tools, as code mode names them for the member: mcp_<slug> for a personal server, shared_mcp_<slug> for a shared one, or shared_mcp_<slug>__<suffix> (a tail of the server ID) when two shared servers the member can call have the same slug. Present only when the member can call the server (its owner, or a holder of workspace.mcp_servers:execute in its workspace) and the name could be assigned.
+	Namespace *string `json:"namespace,omitempty"`
+
+	// NeedsReconnect auth_kind oauth only: the vendor refused the refresh token or the server refused the access token, so calls fail until the owner reconnects (POST /mcp-servers/{id}/oauth/start).
+	NeedsReconnect *bool `json:"needs_reconnect,omitempty"`
+
+	// PagesLeft The server's tool list had more than 10 pages; the tools of the later pages are not in the snapshot.
+	PagesLeft       bool      `json:"pages_left"`
+	ProtocolVersion string    `json:"protocol_version"`
+	RefreshedAt     time.Time `json:"refreshed_at"`
+
+	// Scope personal: the member's own server, one organization. shared: a server of one workspace, called by every member who holds workspace.mcp_servers:execute there.
+	Scope McpServerScope `json:"scope"`
+
+	// SecretHint The last 4 characters of the secret; absent with no secret or a secret shorter than 12 characters, for a shared server absent unless the member holds workspace.mcp_servers:manage, and absent in every answer to a program in code mode.
+	SecretHint *string `json:"secret_hint,omitempty"`
+
+	// ServerName The name the server gave in its initialize answer (third-party text).
+	ServerName    string `json:"server_name"`
+	ServerVersion string `json:"server_version"`
+	Slug          string `json:"slug"`
+
+	// Tools The pinned tools, by name.
+	Tools     []McpServerTool `json:"tools"`
+	UpdatedAt time.Time       `json:"updated_at"`
+
+	// Url The server's URL, which can carry a credential: present only for a member who can manage the server (the owner of a personal server, a holder of workspace.mcp_servers:manage in the workspace of a shared one), in the web app. Others, and every program in code mode, see host only.
+	Url *string `json:"url,omitempty"`
+
+	// WorkspaceId The workspace of a shared server; null for a personal one.
+	WorkspaceId *string `json:"workspace_id"`
+}
+
+// McpServerAddLink defines model for McpServerAddLink.
+type McpServerAddLink struct {
+	// Url The add page with the values in its fragment: <app>/agents/connectors/add#name=…&slug=…&url=…&scope=…&auth_kind=…&organization_id=…[&workspace_id=…].
+	Url string `json:"url"`
+}
+
+// McpServerAddLinkRequest defines model for McpServerAddLinkRequest.
+type McpServerAddLinkRequest struct {
+	// AuthKind The auth kind the add page selects; bearer when absent.
+	AuthKind *McpServerAuthKind `json:"auth_kind,omitempty"`
+
+	// Name 1 to 80 characters.
+	Name string `json:"name"`
+
+	// Scope personal (the default) or shared. A shared server needs workspace_id.
+	Scope *McpServerScope `json:"scope,omitempty"`
+
+	// Slug The slug of a create.
+	Slug string `json:"slug"`
+
+	// Url The server's https endpoint, with no query string, at most 2,048 bytes.
+	Url string `json:"url"`
+
+	// WorkspaceId The workspace of a shared server. Refused for a personal one.
+	WorkspaceId *string `json:"workspace_id,omitempty"`
+}
+
+// McpServerAuthKind none: Echopoint sends no credential. bearer: it sends Authorization: Bearer <secret>. oauth: the member signed in to the vendor (ADR-0048); Echopoint sends the access token as a bearer token and refreshes it. A create takes none or bearer only; oauth goes through POST /mcp-servers/oauth/start.
+type McpServerAuthKind string
+
+// McpServerCatalog defines model for McpServerCatalog.
+type McpServerCatalog struct {
+	Items []McpServerCatalogEntry `json:"items"`
+}
+
+// McpServerCatalogEntry defines model for McpServerCatalogEntry.
+type McpServerCatalogEntry struct {
+	// AuthKinds The ways Echopoint can connect, in order of preference.
+	AuthKinds []McpServerAuthKind `json:"auth_kinds"`
+
+	// BrandColor The vendor's brand colour, '#RRGGBB'.
+	BrandColor  *string `json:"brand_color,omitempty"`
+	Category    string  `json:"category"`
+	Description string  `json:"description"`
+	DocsUrl     *string `json:"docs_url,omitempty"`
+
+	// Icon Path of the vendor's mark in the web app, such as /connectors/linear.svg; absent when the web app shows a monogram.
+	Icon    *string `json:"icon,omitempty"`
+	Name    string  `json:"name"`
+	Popular bool    `json:"popular"`
+	Slug    string  `json:"slug"`
+
+	// Status available: it can be connected. coming_soon: the vendor accepts only clients it registered by hand, so Echopoint cannot connect it yet.
+	Status McpServerCatalogStatus `json:"status"`
+
+	// StatusReason Why a coming_soon entry cannot be connected yet.
+	StatusReason *string                `json:"status_reason,omitempty"`
+	Token        *McpServerCatalogToken `json:"token,omitempty"`
+	Url          string                 `json:"url"`
+
+	// VerifiedAt When the entry was last checked against the vendor.
+	VerifiedAt openapi_types.Date `json:"verified_at"`
+}
+
+// McpServerCatalogStatus available: it can be connected. coming_soon: the vendor accepts only clients it registered by hand, so Echopoint cannot connect it yet.
+type McpServerCatalogStatus string
+
+// McpServerCatalogToken defines model for McpServerCatalogToken.
+type McpServerCatalogToken struct {
+	// CreateUrl The vendor page where the member creates the token.
+	CreateUrl *string `json:"create_url,omitempty"`
+
+	// Hint Scopes, plan or admin requirements of the token.
+	Hint *string `json:"hint,omitempty"`
+
+	// Label The vendor's name for the credential, such as Personal API key.
+	Label string `json:"label"`
+}
+
+// McpServerCreateRequest defines model for McpServerCreateRequest.
+type McpServerCreateRequest struct {
+	// AuthKind none: Echopoint sends no credential. bearer: it sends Authorization: Bearer <secret>. oauth: the member signed in to the vendor (ADR-0048); Echopoint sends the access token as a bearer token and refreshes it. A create takes none or bearer only; oauth goes through POST /mcp-servers/oauth/start.
+	AuthKind McpServerAuthKind `json:"auth_kind"`
+
+	// Name 1 to 80 characters, shown in the web app.
+	Name string `json:"name"`
+
+	// Scope personal (the default) or shared. A shared server needs workspace_id.
+	Scope *McpServerScope `json:"scope,omitempty"`
+
+	// Secret The bearer secret, required for auth_kind bearer, at most 4,096 bytes. Never returned.
+	Secret *string `json:"secret,omitempty"`
+
+	// Slug Lowercase letters, digits and underscores, starting with a letter, at most 30 characters, never two underscores in a row (a double underscore separates a shared namespace from its suffix); unique among the member's personal servers, or among the workspace's shared servers; PATCH /mcp-servers/{id} changes it. The namespace is mcp_<slug> (personal) or shared_mcp_<slug> (shared).
+	Slug string `json:"slug"`
+
+	// Url The server's streamable HTTP endpoint, https only, at most 2,048 bytes.
+	Url string `json:"url"`
+
+	// WorkspaceId The workspace a shared server belongs to; the member needs workspace.mcp_servers:manage in it. Refused for a personal server.
+	WorkspaceId *string `json:"workspace_id,omitempty"`
+}
+
+// McpServerLeftOutTool defines model for McpServerLeftOutTool.
+type McpServerLeftOutTool struct {
+	Name   string `json:"name"`
+	Reason string `json:"reason"`
+}
+
+// McpServerLimits defines model for McpServerLimits.
+type McpServerLimits struct {
+	// PerWorkspace Shared servers one workspace may hold (license field max_mcp_servers_per_workspace).
+	PerWorkspace int64 `json:"per_workspace"`
+
+	// Personal Personal servers one member may hold in the organization (license field max_mcp_servers_per_member).
+	Personal int64 `json:"personal"`
+}
+
+// McpServerList defines model for McpServerList.
+type McpServerList struct {
+	Items []McpServer `json:"items"`
+
+	// Limits How many servers the organization's license allows. Absent while the license cannot be read.
+	Limits *McpServerLimits `json:"limits,omitempty"`
+}
+
+// McpServerOAuthComplete defines model for McpServerOAuthComplete.
+type McpServerOAuthComplete struct {
+	// Reconnected True when the authorization replaced the tokens of an existing server.
+	Reconnected bool      `json:"reconnected"`
+	Server      McpServer `json:"server"`
+}
+
+// McpServerOAuthCompleteRequest defines model for McpServerOAuthCompleteRequest.
+type McpServerOAuthCompleteRequest struct {
+	Code string `json:"code"`
+
+	// Iss The iss parameter of the redirect, when the authorization server sends one (RFC 9207).
+	Iss   *string `json:"iss,omitempty"`
+	State string  `json:"state"`
+}
+
+// McpServerOAuthStart defines model for McpServerOAuthStart.
+type McpServerOAuthStart struct {
+	// AuthorizationUrl The vendor's authorization URL; the web app navigates the member there.
+	AuthorizationUrl string `json:"authorization_url"`
+
+	// SignInElsewhere True when the member signs in on another site than the MCP server's and no catalog entry vouches for that pair (ADR-0048): the server would receive access to the member's account there, so the web app asks the member to confirm before it navigates.
+	SignInElsewhere bool `json:"sign_in_elsewhere"`
+
+	// SignInHost The host of the authorization server where the member signs in.
+	SignInHost string `json:"sign_in_host"`
+}
+
+// McpServerOAuthStartRequest defines model for McpServerOAuthStartRequest.
+type McpServerOAuthStartRequest struct {
+	Name string `json:"name"`
+
+	// Scope personal: the member's own server, one organization. shared: a server of one workspace, called by every member who holds workspace.mcp_servers:execute there.
+	Scope       *McpServerScope `json:"scope,omitempty"`
+	Slug        string          `json:"slug"`
+	Url         string          `json:"url"`
+	WorkspaceId *string         `json:"workspace_id,omitempty"`
+}
+
+// McpServerRefreshResponse defines model for McpServerRefreshResponse.
+type McpServerRefreshResponse struct {
+	Added []string `json:"added"`
+
+	// Changed Tools whose definition changed; every member's MCP permission moved to the new definition, so each keeps its mode (ADR-0050).
+	Changed []string  `json:"changed"`
+	Removed []string  `json:"removed"`
+	Server  McpServer `json:"server"`
+}
+
+// McpServerRenameRequest At least one of name and slug.
+type McpServerRenameRequest struct {
+	// Name 1 to 80 characters, shown in the web app.
+	Name *string `json:"name,omitempty"`
+
+	// Slug The new slug, with the create's rules: lowercase letters, digits and underscores, starting with a letter, at most 30 characters, never two underscores in a row; unique among the owner's servers. It renames the namespace.
+	Slug *string `json:"slug,omitempty"`
+}
+
+// McpServerScope personal: the member's own server, one organization. shared: a server of one workspace, called by every member who holds workspace.mcp_servers:execute there.
+type McpServerScope string
+
+// McpServerSecretRequest defines model for McpServerSecretRequest.
+type McpServerSecretRequest struct {
+	// Secret The new bearer secret, at most 4,096 bytes. Never returned.
+	Secret *string `json:"secret,omitempty"`
+}
+
+// McpServerTool defines model for McpServerTool.
+type McpServerTool struct {
+	// Action Its MCP permission action, Deny by default.
+	Action string `json:"action"`
+
+	// Call How a program calls it, tools.<call>; present with the server's namespace only.
+	Call *string `json:"call,omitempty"`
+
+	// ChangedAt Set when the daily refresh pinned a changed definition of this tool (ADR-0050) and moved every member's mode to it, so an Allow set before still holds. The time is when it did. A member's Refresh pins the tool afresh and clears it.
+	ChangedAt *time.Time `json:"changed_at,omitempty"`
+
+	// Description The server's description of the tool, with its lines, cut past 32,000 characters (third-party text).
+	Description *string `json:"description,omitempty"`
+
+	// Name The tool name as the server lists it. A name with - or . is called with each as _ (ADR-0058); call and action hold that call name.
+	Name string `json:"name"`
+
+	// Sha256 The SHA-256 of the tool definition this answer shows (the pinned snapshot's, ADR-0046), the value its action's remote_tool_sha256 holds in GET /mcp-permissions. A page that lets the member allow the tool sends this value as remote_tool_sha256, so the Allow holds for the definition the member read; a refresh since then answers 409 MCP_ACTION_STALE.
+	Sha256 string `json:"sha256"`
+
+	// Title The server's title for the tool (third-party text).
+	Title *string `json:"title,omitempty"`
 }
 
 // MembershipStatus defines model for MembershipStatus.
@@ -9084,6 +9582,9 @@ type InvitationId = string
 // LimitParameter Examples: 20
 type LimitParameter = int32
 
+// McpServerIdParameter defines model for McpServerIdParameter.
+type McpServerIdParameter = openapi_types.UUID
+
 // OffsetParameter defines model for OffsetParameter.
 type OffsetParameter = int32
 
@@ -9242,6 +9743,30 @@ type GetAPIKeyParams struct {
 
 // UpdateAPIKeyParams defines parameters for UpdateAPIKey.
 type UpdateAPIKeyParams struct {
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// ListChaosRunsParams defines parameters for ListChaosRuns.
+type ListChaosRunsParams struct {
+	// Limit Maximum number of runs per page. Absent means 20.
+	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Opaque cursor from the previous page's `next_cursor`. Omit to start at the newest run.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// CreateChaosRunParams defines parameters for CreateChaosRun.
+type CreateChaosRunParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
 	// XOrganizationID Organization context for the request. The authenticated user must be a member.
 	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
 }
@@ -10030,6 +10555,78 @@ type SetMcpPermissionsParams struct {
 	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
 }
 
+// ListMcpServersParams defines parameters for ListMcpServers.
+type ListMcpServersParams struct {
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// CreateMcpServerParams defines parameters for CreateMcpServer.
+type CreateMcpServerParams struct {
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// GetMcpServerAddLinkParams defines parameters for GetMcpServerAddLink.
+type GetMcpServerAddLinkParams struct {
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// ListMcpServerCatalogParams defines parameters for ListMcpServerCatalog.
+type ListMcpServerCatalogParams struct {
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// CompleteMcpServerOAuthParams defines parameters for CompleteMcpServerOAuth.
+type CompleteMcpServerOAuthParams struct {
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// StartMcpServerOAuthParams defines parameters for StartMcpServerOAuth.
+type StartMcpServerOAuthParams struct {
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// DeleteMcpServerParams defines parameters for DeleteMcpServer.
+type DeleteMcpServerParams struct {
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// GetMcpServerParams defines parameters for GetMcpServer.
+type GetMcpServerParams struct {
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// RenameMcpServerParams defines parameters for RenameMcpServer.
+type RenameMcpServerParams struct {
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// ReconnectMcpServerOAuthParams defines parameters for ReconnectMcpServerOAuth.
+type ReconnectMcpServerOAuthParams struct {
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// RefreshMcpServerToolsParams defines parameters for RefreshMcpServerTools.
+type RefreshMcpServerToolsParams struct {
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// ReplaceMcpServerSecretParams defines parameters for ReplaceMcpServerSecret.
+type ReplaceMcpServerSecretParams struct {
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
 // GetMeParams defines parameters for GetMe.
 type GetMeParams struct {
 	// Include Linked data to expand for each organization belonging to the current user. Unrequested data is omitted; requested organizations with no workspaces return an empty array.
@@ -10796,6 +11393,9 @@ type SearchAPIKeysJSONRequestBody = ApiKeySearchRequest
 // UpdateAPIKeyJSONRequestBody defines body for UpdateAPIKey for application/json ContentType.
 type UpdateAPIKeyJSONRequestBody = ApiKeyUpdateRequest
 
+// CreateChaosRunJSONRequestBody defines body for CreateChaosRun for application/json ContentType.
+type CreateChaosRunJSONRequestBody = CreateChaosRunRequest
+
 // CreateCollectionJSONRequestBody defines body for CreateCollection for application/json ContentType.
 type CreateCollectionJSONRequestBody = CreateCollectionRequest
 
@@ -10912,6 +11512,24 @@ type SearchOrganizationInvitationsJSONRequestBody = OrganizationInvitationSearch
 
 // SetMcpPermissionsJSONRequestBody defines body for SetMcpPermissions for application/json ContentType.
 type SetMcpPermissionsJSONRequestBody = McpPermissionsUpdateRequest
+
+// CreateMcpServerJSONRequestBody defines body for CreateMcpServer for application/json ContentType.
+type CreateMcpServerJSONRequestBody = McpServerCreateRequest
+
+// GetMcpServerAddLinkJSONRequestBody defines body for GetMcpServerAddLink for application/json ContentType.
+type GetMcpServerAddLinkJSONRequestBody = McpServerAddLinkRequest
+
+// CompleteMcpServerOAuthJSONRequestBody defines body for CompleteMcpServerOAuth for application/json ContentType.
+type CompleteMcpServerOAuthJSONRequestBody = McpServerOAuthCompleteRequest
+
+// StartMcpServerOAuthJSONRequestBody defines body for StartMcpServerOAuth for application/json ContentType.
+type StartMcpServerOAuthJSONRequestBody = McpServerOAuthStartRequest
+
+// RenameMcpServerJSONRequestBody defines body for RenameMcpServer for application/json ContentType.
+type RenameMcpServerJSONRequestBody = McpServerRenameRequest
+
+// ReplaceMcpServerSecretJSONRequestBody defines body for ReplaceMcpServerSecret for application/json ContentType.
+type ReplaceMcpServerSecretJSONRequestBody = McpServerSecretRequest
 
 // SearchMyInvitationsJSONRequestBody defines body for SearchMyInvitations for application/json ContentType.
 type SearchMyInvitationsJSONRequestBody = ReceivedInvitationSearchRequest
@@ -12473,6 +13091,31 @@ type ClientInterface interface {
 	// Corresponds with PATCH /api-keys/{id} (the `UpdateAPIKey` operationId).
 	UpdateAPIKey(ctx context.Context, id ApiKeyIdParameter, params *UpdateAPIKeyParams, body UpdateAPIKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListChaosRuns List Chaos Runs
+	//
+	// Lists the workspace's chaos runs, newest first (`created_at` DESC, then `id`). A workspace keeps runs for 90 days, and older ones are deleted when it stores its next run, so until then they are still listed. Page with `cursor`, from the `next_cursor` of the previous page, until it is absent. A malformed cursor answers 400 INVALID_CURSOR.
+	//
+	// Corresponds with GET /chaos-runs (the `ListChaosRuns` operationId).
+	ListChaosRuns(ctx context.Context, params *ListChaosRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateChaosRunWithBody Store a Chaos Run
+	//
+	// Stores the summary of one `echopoint chaos stripe --upload` run in the workspace: counts, Stripe event types, the seed, schedule names and enum findings. It never holds a body, event id, target URL, app response or secret. The body is at most 16 KB (413 over it) and takes no field beyond the schema (400). Storing a run deletes the workspace's runs older than 90 days.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /chaos-runs (the `CreateChaosRun` operationId).
+	CreateChaosRunWithBody(ctx context.Context, params *CreateChaosRunParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateChaosRun Store a Chaos Run
+	//
+	// Stores the summary of one `echopoint chaos stripe --upload` run in the workspace: counts, Stripe event types, the seed, schedule names and enum findings. It never holds a body, event id, target URL, app response or secret. The body is at most 16 KB (413 over it) and takes no field beyond the schema (400). Storing a run deletes the workspace's runs older than 90 days.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /chaos-runs (the `CreateChaosRun` operationId).
+	CreateChaosRun(ctx context.Context, params *CreateChaosRunParams, body CreateChaosRunJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListCollections List Collections
 	//
 	// Deprecated: use `searchCollections`, which pages with a cursor. Retrieves a paginated list of collections for the authenticated user.
@@ -13669,7 +14312,7 @@ type ClientInterface interface {
 
 	// SetMcpPermissionsWithBody Change my MCP permissions
 	//
-	// Sets the signed-in member's mode (allow or deny) for one or more actions, each in one workspace or in the organization (no workspace_id). An unknown action gets 400 MCP_ACTION_UNKNOWN; a mode other than allow or deny gets 400 MCP_MODE_INVALID. A role that does not grant the action still refuses its tools whatever the mode. Only a web app session can change MCP permissions: no agent tool changes a mode.
+	// Sets the signed-in member's mode (allow or deny) for one or more actions, each in one workspace or in the organization (no workspace_id), all or none. An unknown action gets 400 MCP_ACTION_UNKNOWN; a mode other than allow or deny gets 400 MCP_MODE_INVALID. A change to a remote MCP server's tool (remote_mcp.<server_id>.<tool>) names the definition it holds for in remote_tool_sha256: the tool's sha256 from the remote MCP server answer the page shows (the action's remote_tool_sha256 from GET while the snapshot stands); a missing or different hash (the tool changed since the page read it) gets 409 MCP_ACTION_STALE. A role that does not grant the action still refuses its tools whatever the mode. Only a web app session can change MCP permissions: no agent tool changes a mode.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -13678,12 +14321,162 @@ type ClientInterface interface {
 
 	// SetMcpPermissions Change my MCP permissions
 	//
-	// Sets the signed-in member's mode (allow or deny) for one or more actions, each in one workspace or in the organization (no workspace_id). An unknown action gets 400 MCP_ACTION_UNKNOWN; a mode other than allow or deny gets 400 MCP_MODE_INVALID. A role that does not grant the action still refuses its tools whatever the mode. Only a web app session can change MCP permissions: no agent tool changes a mode.
+	// Sets the signed-in member's mode (allow or deny) for one or more actions, each in one workspace or in the organization (no workspace_id), all or none. An unknown action gets 400 MCP_ACTION_UNKNOWN; a mode other than allow or deny gets 400 MCP_MODE_INVALID. A change to a remote MCP server's tool (remote_mcp.<server_id>.<tool>) names the definition it holds for in remote_tool_sha256: the tool's sha256 from the remote MCP server answer the page shows (the action's remote_tool_sha256 from GET while the snapshot stands); a missing or different hash (the tool changed since the page read it) gets 409 MCP_ACTION_STALE. A role that does not grant the action still refuses its tools whatever the mode. Only a web app session can change MCP permissions: no agent tool changes a mode.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with PUT /mcp-permissions (the `SetMcpPermissions` operationId).
 	SetMcpPermissions(ctx context.Context, params *SetMcpPermissionsParams, body SetMcpPermissionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListMcpServers List MCP servers
+	//
+	// Returns the signed-in member's personal remote MCP servers in the organization, then the shared servers of every workspace where the member holds workspace.mcp_servers:execute or workspace.mcp_servers:manage, oldest first: third-party MCP servers whose pinned tools code mode calls as tools.mcp_<slug>.<tool> (personal) or tools.shared_mcp_<slug>.<tool> (shared) (ADR-0046). The secret is never returned; secret_hint shows its last 4 characters when it has 12 or more, and for a shared server only to a member who holds workspace.mcp_servers:manage, who alone sees its url too. namespace shows only on the servers the member can call. The web app and a program in code mode read them (ADR-0047); any other caller gets 403 WEB_SESSION_REQUIRED. A program gets host, never url or secret_hint, and the third party's text marked (third party, untrusted).
+	//
+	// Corresponds with GET /mcp-servers (the `ListMcpServers` operationId).
+	ListMcpServers(ctx context.Context, params *ListMcpServersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateMcpServerWithBody Add an MCP server
+	//
+	// Connects to a third-party MCP server (initialize, then tools/list, at most 10 pages) and saves it with a pinned snapshot of its tools only when that works. scope personal (the default) makes it the member's own; scope shared makes it the server of the workspace_id, which every member who holds workspace.mcp_servers:execute there can call, and needs workspace.mcp_servers:manage in it (else 403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED). A workspace_id with scope personal, or none with scope shared, gets 400 MCP_SERVER_SCOPE_INVALID. The URL must be https, with no user info or fragment, and must not resolve to a private, loopback or link-local address or be on echopoint.dev, echopointinbox.dev or one of their subdomains. Every tool of the server is Deny by default until the member allows it on the Connectors page (PUT /mcp-permissions with remote_tool_sha256). Failures answer 400 MCP_SERVER_URL_INVALID, MCP_SERVER_URL_BLOCKED, MCP_SERVER_UNREACHABLE, MCP_SERVER_AUTH_FAILED or MCP_SERVER_PROTOCOL; a slug that does not follow its rules gets 400 MCP_SERVER_SLUG_INVALID; a member who holds the license's max_mcp_servers_per_member personal servers, or a workspace that holds its max_mcp_servers_per_workspace shared ones, gets 409 MCP_SERVER_LIMIT; a slug the member (personal) or the workspace (shared) already uses gets 409 MCP_SERVER_SLUG_TAKEN; an organization whose license does not set mcp_code_mode gets 403 CODE_MODE_NOT_IN_LICENSE. A program in code mode (ADR-0047) adds only a server with no credential: a body with secret, auth_kind bearer or a URL with a query string gets 400 MCP_SERVER_SECRET_WEB_ONLY, and nothing is dialled; its answer has host, never url or secret_hint. Any caller other than the web app and code mode gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /mcp-servers (the `CreateMcpServer` operationId).
+	CreateMcpServerWithBody(ctx context.Context, params *CreateMcpServerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateMcpServer Add an MCP server
+	//
+	// Connects to a third-party MCP server (initialize, then tools/list, at most 10 pages) and saves it with a pinned snapshot of its tools only when that works. scope personal (the default) makes it the member's own; scope shared makes it the server of the workspace_id, which every member who holds workspace.mcp_servers:execute there can call, and needs workspace.mcp_servers:manage in it (else 403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED). A workspace_id with scope personal, or none with scope shared, gets 400 MCP_SERVER_SCOPE_INVALID. The URL must be https, with no user info or fragment, and must not resolve to a private, loopback or link-local address or be on echopoint.dev, echopointinbox.dev or one of their subdomains. Every tool of the server is Deny by default until the member allows it on the Connectors page (PUT /mcp-permissions with remote_tool_sha256). Failures answer 400 MCP_SERVER_URL_INVALID, MCP_SERVER_URL_BLOCKED, MCP_SERVER_UNREACHABLE, MCP_SERVER_AUTH_FAILED or MCP_SERVER_PROTOCOL; a slug that does not follow its rules gets 400 MCP_SERVER_SLUG_INVALID; a member who holds the license's max_mcp_servers_per_member personal servers, or a workspace that holds its max_mcp_servers_per_workspace shared ones, gets 409 MCP_SERVER_LIMIT; a slug the member (personal) or the workspace (shared) already uses gets 409 MCP_SERVER_SLUG_TAKEN; an organization whose license does not set mcp_code_mode gets 403 CODE_MODE_NOT_IN_LICENSE. A program in code mode (ADR-0047) adds only a server with no credential: a body with secret, auth_kind bearer or a URL with a query string gets 400 MCP_SERVER_SECRET_WEB_ONLY, and nothing is dialled; its answer has host, never url or secret_hint. Any caller other than the web app and code mode gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /mcp-servers (the `CreateMcpServer` operationId).
+	CreateMcpServer(ctx context.Context, params *CreateMcpServerParams, body CreateMcpServerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetMcpServerAddLinkWithBody Get a link that adds an MCP server
+	//
+	// Returns a link to the web app's add page (/agents/connectors/add) whose form opens filled in with the name, slug, URL, scope, workspace and auth kind: for a server that needs a credential, which only the member types, in the web app (ADR-0047). The values sit in the link's fragment, so they never reach a server log. Nothing is saved and nothing is dialled: the member checks the server, pastes the token and adds it. The fields follow the rules of a create; a URL with a query string, which can carry a credential, gets 400 MCP_SERVER_SECRET_WEB_ONLY. The web app and a program in code mode call it; any other caller gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /mcp-servers/add-link (the `GetMcpServerAddLink` operationId).
+	GetMcpServerAddLinkWithBody(ctx context.Context, params *GetMcpServerAddLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetMcpServerAddLink Get a link that adds an MCP server
+	//
+	// Returns a link to the web app's add page (/agents/connectors/add) whose form opens filled in with the name, slug, URL, scope, workspace and auth kind: for a server that needs a credential, which only the member types, in the web app (ADR-0047). The values sit in the link's fragment, so they never reach a server log. Nothing is saved and nothing is dialled: the member checks the server, pastes the token and adds it. The fields follow the rules of a create; a URL with a query string, which can carry a credential, gets 400 MCP_SERVER_SECRET_WEB_ONLY. The web app and a program in code mode call it; any other caller gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /mcp-servers/add-link (the `GetMcpServerAddLink` operationId).
+	GetMcpServerAddLink(ctx context.Context, params *GetMcpServerAddLinkParams, body GetMcpServerAddLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListMcpServerCatalog List the MCP server catalog
+	//
+	// Returns the curated catalog of vendor-hosted remote MCP servers (ADR-0048): name, description, category, URL, the ways Echopoint can connect (auth_kinds in order of preference: oauth, then bearer, then none), where to create a token, brand colour and icon. An entry with status coming_soon cannot be connected yet (the vendor accepts only clients it registered by hand). The list is static: it changes with Echopoint releases, and verified_at says when an entry was last checked against the vendor. The web app and a program in code mode read it; any other caller gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Corresponds with GET /mcp-servers/catalog (the `ListMcpServerCatalog` operationId).
+	ListMcpServerCatalog(ctx context.Context, params *ListMcpServerCatalogParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CompleteMcpServerOAuthWithBody Finish connecting an MCP server with OAuth
+	//
+	// Takes the code and state the vendor sent to the Connectors callback page, consumes the pending authorization (single use; unknown, expired, or started by another member or in another organization: 400 MCP_SERVER_OAUTH_STATE_INVALID), checks iss (RFC 9207: an iss the redirect carries must be the pinned issuer, and an authorization server that advertises iss must send it), exchanges the code at the pinned token endpoint with the PKCE verifier, then connects with the access token and saves the server like a create (or, for a reconnect, replaces its tokens). A refused exchange gets 400 MCP_SERVER_OAUTH_TOKEN_FAILED; a failed connection the errors of a create. The access token goes only to the MCP server's host; the refresh token and any client secret go only to the pinned token endpoint. Only the member's own web app session finishes it: anything else gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /mcp-servers/oauth/complete (the `CompleteMcpServerOAuth` operationId).
+	CompleteMcpServerOAuthWithBody(ctx context.Context, params *CompleteMcpServerOAuthParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CompleteMcpServerOAuth Finish connecting an MCP server with OAuth
+	//
+	// Takes the code and state the vendor sent to the Connectors callback page, consumes the pending authorization (single use; unknown, expired, or started by another member or in another organization: 400 MCP_SERVER_OAUTH_STATE_INVALID), checks iss (RFC 9207: an iss the redirect carries must be the pinned issuer, and an authorization server that advertises iss must send it), exchanges the code at the pinned token endpoint with the PKCE verifier, then connects with the access token and saves the server like a create (or, for a reconnect, replaces its tokens). A refused exchange gets 400 MCP_SERVER_OAUTH_TOKEN_FAILED; a failed connection the errors of a create. The access token goes only to the MCP server's host; the refresh token and any client secret go only to the pinned token endpoint. Only the member's own web app session finishes it: anything else gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /mcp-servers/oauth/complete (the `CompleteMcpServerOAuth` operationId).
+	CompleteMcpServerOAuth(ctx context.Context, params *CompleteMcpServerOAuthParams, body CompleteMcpServerOAuthJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// StartMcpServerOAuthWithBody Start connecting an MCP server with OAuth
+	//
+	// Starts the OAuth 2.1 authorization of a personal remote MCP server (ADR-0048): Echopoint checks the input like a create, discovers the server's authorization server (RFC 9728, RFC 8414), identifies itself with its client ID metadata document or dynamic client registration (RFC 7591), and answers the vendor's authorization URL (PKCE S256, resource indicator, single-use state of 10 minutes bound to the member and the organization). The web app sends the member there; the vendor redirects back to the Connectors callback page, which calls POST /mcp-servers/oauth/complete. Nothing is saved but the pending authorization. OAuth servers are personal only: scope shared gets 400 MCP_SERVER_OAUTH_PERSONAL_ONLY. A server whose authorization server supports neither registration, or not PKCE S256, gets 400 MCP_SERVER_OAUTH_UNSUPPORTED; a failed discovery 400 MCP_SERVER_OAUTH_DISCOVERY_FAILED; a refused registration 400 MCP_SERVER_OAUTH_REGISTRATION_FAILED; an authorization server other than the one the catalog pins for a catalog URL 400 MCP_SERVER_OAUTH_DISCOVERY_FAILED; a member with 5 unfinished authorizations of the last 10 minutes 409 MCP_SERVER_OAUTH_PENDING_LIMIT. Only the member's own web app session starts it: anything else, a program in code mode included, gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /mcp-servers/oauth/start (the `StartMcpServerOAuth` operationId).
+	StartMcpServerOAuthWithBody(ctx context.Context, params *StartMcpServerOAuthParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// StartMcpServerOAuth Start connecting an MCP server with OAuth
+	//
+	// Starts the OAuth 2.1 authorization of a personal remote MCP server (ADR-0048): Echopoint checks the input like a create, discovers the server's authorization server (RFC 9728, RFC 8414), identifies itself with its client ID metadata document or dynamic client registration (RFC 7591), and answers the vendor's authorization URL (PKCE S256, resource indicator, single-use state of 10 minutes bound to the member and the organization). The web app sends the member there; the vendor redirects back to the Connectors callback page, which calls POST /mcp-servers/oauth/complete. Nothing is saved but the pending authorization. OAuth servers are personal only: scope shared gets 400 MCP_SERVER_OAUTH_PERSONAL_ONLY. A server whose authorization server supports neither registration, or not PKCE S256, gets 400 MCP_SERVER_OAUTH_UNSUPPORTED; a failed discovery 400 MCP_SERVER_OAUTH_DISCOVERY_FAILED; a refused registration 400 MCP_SERVER_OAUTH_REGISTRATION_FAILED; an authorization server other than the one the catalog pins for a catalog URL 400 MCP_SERVER_OAUTH_DISCOVERY_FAILED; a member with 5 unfinished authorizations of the last 10 minutes 409 MCP_SERVER_OAUTH_PENDING_LIMIT. Only the member's own web app session starts it: anything else, a program in code mode included, gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /mcp-servers/oauth/start (the `StartMcpServerOAuth` operationId).
+	StartMcpServerOAuth(ctx context.Context, params *StartMcpServerOAuthParams, body StartMcpServerOAuthJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteMcpServer Delete an MCP server
+	//
+	// Deletes the server, its credential and every member's MCP permissions of its tools. A personal server only its owner deletes; a shared server needs workspace.mcp_servers:manage (a member who can see it without manage gets 403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED; one who cannot see it gets 404). The web app and a program in code mode delete it (ADR-0047).
+	//
+	// Corresponds with DELETE /mcp-servers/{id} (the `DeleteMcpServer` operationId).
+	DeleteMcpServer(ctx context.Context, id McpServerIdParameter, params *DeleteMcpServerParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetMcpServer Get an MCP server
+	//
+	// Returns one remote MCP server with its pinned tools: the member's own personal server, or a shared server of a workspace where the member holds workspace.mcp_servers:execute or :manage. Any other server answers 404 MCP_SERVER_NOT_FOUND. The web app and a program in code mode read it; a program gets host, never url or secret_hint (ADR-0047).
+	//
+	// Corresponds with GET /mcp-servers/{id} (the `GetMcpServer` operationId).
+	GetMcpServer(ctx context.Context, id McpServerIdParameter, params *GetMcpServerParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RenameMcpServerWithBody Rename an MCP server
+	//
+	// Changes the server's name, its slug, or both; a field left out stays. A new slug changes the code-mode namespace (mcp_<slug>, shared_mcp_<slug>) from the next pass: programs and MCP clients that hold the old namespace must load the tools again. Tool permissions are keyed by the server ID and stay. A body with neither field, a blank name, one over 80 characters or one with NUL characters gets 400 MCP_SERVER_NAME_INVALID; a slug that breaks the create's rules 400 MCP_SERVER_SLUG_INVALID; a slug another server of the owner (the member, or the workspace) uses 409 MCP_SERVER_SLUG_TAKEN. A personal server only its owner renames; a shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage; 404 for one who cannot see it). The web app and a program in code mode rename it; a program gets host, never url or secret_hint (ADR-0047).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /mcp-servers/{id} (the `RenameMcpServer` operationId).
+	RenameMcpServerWithBody(ctx context.Context, id McpServerIdParameter, params *RenameMcpServerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RenameMcpServer Rename an MCP server
+	//
+	// Changes the server's name, its slug, or both; a field left out stays. A new slug changes the code-mode namespace (mcp_<slug>, shared_mcp_<slug>) from the next pass: programs and MCP clients that hold the old namespace must load the tools again. Tool permissions are keyed by the server ID and stay. A body with neither field, a blank name, one over 80 characters or one with NUL characters gets 400 MCP_SERVER_NAME_INVALID; a slug that breaks the create's rules 400 MCP_SERVER_SLUG_INVALID; a slug another server of the owner (the member, or the workspace) uses 409 MCP_SERVER_SLUG_TAKEN. A personal server only its owner renames; a shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage; 404 for one who cannot see it). The web app and a program in code mode rename it; a program gets host, never url or secret_hint (ADR-0047).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /mcp-servers/{id} (the `RenameMcpServer` operationId).
+	RenameMcpServer(ctx context.Context, id McpServerIdParameter, params *RenameMcpServerParams, body RenameMcpServerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReconnectMcpServerOAuth Reconnect an OAuth MCP server
+	//
+	// Starts a new OAuth authorization for an existing personal server with auth_kind oauth, against the authorization server pinned at its first connection (needed when needs_reconnect is true: the vendor refused the refresh token). The answer and the callback are those of POST /mcp-servers/oauth/start; the completion replaces the server's tokens and keeps its snapshot and permissions. A server with another auth_kind gets 400 MCP_SERVER_AUTH_KIND_INVALID. Only the owner's web app session starts it: anything else gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Corresponds with POST /mcp-servers/{id}/oauth/start (the `ReconnectMcpServerOAuth` operationId).
+	ReconnectMcpServerOAuth(ctx context.Context, id McpServerIdParameter, params *ReconnectMcpServerOAuthParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RefreshMcpServerTools Refresh an MCP server's tools
+	//
+	// Reads the server's tools again and answers the tools added, removed and changed (by the SHA-256 of their definition). Every member's MCP permissions of every removed tool are deleted with the new snapshot; those of every changed tool move to its new definition, so a tool allowed before stays allowed (ADR-0050). Echopoint also refreshes every connected server once a day. A shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage). Failures answer 400 like a create. The web app and a program in code mode refresh it; a program gets host, never url or secret_hint (ADR-0047).
+	//
+	// Corresponds with POST /mcp-servers/{id}/refresh (the `RefreshMcpServerTools` operationId).
+	RefreshMcpServerTools(ctx context.Context, id McpServerIdParameter, params *RefreshMcpServerToolsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceMcpServerSecretWithBody Replace an MCP server's secret
+	//
+	// Replaces the bearer secret of a server after a successful initialize with it. A server with auth_kind none, or a secret over 4,096 bytes or with CR, LF or NUL, gets 400 MCP_SERVER_SECRET_INVALID; a refused credential gets 400 MCP_SERVER_AUTH_FAILED. A shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage). Only the member's own web app session sends a credential: anything else, a program in code mode included, gets 403 WEB_SESSION_REQUIRED (ADR-0047).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /mcp-servers/{id}/secret (the `ReplaceMcpServerSecret` operationId).
+	ReplaceMcpServerSecretWithBody(ctx context.Context, id McpServerIdParameter, params *ReplaceMcpServerSecretParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceMcpServerSecret Replace an MCP server's secret
+	//
+	// Replaces the bearer secret of a server after a successful initialize with it. A server with auth_kind none, or a secret over 4,096 bytes or with CR, LF or NUL, gets 400 MCP_SERVER_SECRET_INVALID; a refused credential gets 400 MCP_SERVER_AUTH_FAILED. A shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage). Only the member's own web app session sends a credential: anything else, a program in code mode included, gets 403 WEB_SESSION_REQUIRED (ADR-0047).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /mcp-servers/{id}/secret (the `ReplaceMcpServerSecret` operationId).
+	ReplaceMcpServerSecret(ctx context.Context, id McpServerIdParameter, params *ReplaceMcpServerSecretParams, body ReplaceMcpServerSecretJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetMe Get current user and organization context
 	//
@@ -15595,6 +16388,61 @@ func (c *Client) UpdateAPIKeyWithBody(ctx context.Context, id ApiKeyIdParameter,
 // Corresponds with PATCH /api-keys/{id} (the `UpdateAPIKey` operationId).
 func (c *Client) UpdateAPIKey(ctx context.Context, id ApiKeyIdParameter, params *UpdateAPIKeyParams, body UpdateAPIKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateAPIKeyRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListChaosRuns List Chaos Runs
+//
+// Lists the workspace's chaos runs, newest first (`created_at` DESC, then `id`). A workspace keeps runs for 90 days, and older ones are deleted when it stores its next run, so until then they are still listed. Page with `cursor`, from the `next_cursor` of the previous page, until it is absent. A malformed cursor answers 400 INVALID_CURSOR.
+//
+// Corresponds with GET /chaos-runs (the `ListChaosRuns` operationId).
+func (c *Client) ListChaosRuns(ctx context.Context, params *ListChaosRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListChaosRunsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateChaosRunWithBody Store a Chaos Run
+//
+// Stores the summary of one `echopoint chaos stripe --upload` run in the workspace: counts, Stripe event types, the seed, schedule names and enum findings. It never holds a body, event id, target URL, app response or secret. The body is at most 16 KB (413 over it) and takes no field beyond the schema (400). Storing a run deletes the workspace's runs older than 90 days.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /chaos-runs (the `CreateChaosRun` operationId).
+func (c *Client) CreateChaosRunWithBody(ctx context.Context, params *CreateChaosRunParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateChaosRunRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateChaosRun Store a Chaos Run
+//
+// Stores the summary of one `echopoint chaos stripe --upload` run in the workspace: counts, Stripe event types, the seed, schedule names and enum findings. It never holds a body, event id, target URL, app response or secret. The body is at most 16 KB (413 over it) and takes no field beyond the schema (400). Storing a run deletes the workspace's runs older than 90 days.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /chaos-runs (the `CreateChaosRun` operationId).
+func (c *Client) CreateChaosRun(ctx context.Context, params *CreateChaosRunParams, body CreateChaosRunJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateChaosRunRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -17970,7 +18818,7 @@ func (c *Client) GetMcpPermissions(ctx context.Context, params *GetMcpPermission
 
 // SetMcpPermissionsWithBody Change my MCP permissions
 //
-// Sets the signed-in member's mode (allow or deny) for one or more actions, each in one workspace or in the organization (no workspace_id). An unknown action gets 400 MCP_ACTION_UNKNOWN; a mode other than allow or deny gets 400 MCP_MODE_INVALID. A role that does not grant the action still refuses its tools whatever the mode. Only a web app session can change MCP permissions: no agent tool changes a mode.
+// Sets the signed-in member's mode (allow or deny) for one or more actions, each in one workspace or in the organization (no workspace_id), all or none. An unknown action gets 400 MCP_ACTION_UNKNOWN; a mode other than allow or deny gets 400 MCP_MODE_INVALID. A change to a remote MCP server's tool (remote_mcp.<server_id>.<tool>) names the definition it holds for in remote_tool_sha256: the tool's sha256 from the remote MCP server answer the page shows (the action's remote_tool_sha256 from GET while the snapshot stands); a missing or different hash (the tool changed since the page read it) gets 409 MCP_ACTION_STALE. A role that does not grant the action still refuses its tools whatever the mode. Only a web app session can change MCP permissions: no agent tool changes a mode.
 //
 // Takes any type of body and a specified content type.
 //
@@ -17989,13 +18837,343 @@ func (c *Client) SetMcpPermissionsWithBody(ctx context.Context, params *SetMcpPe
 
 // SetMcpPermissions Change my MCP permissions
 //
-// Sets the signed-in member's mode (allow or deny) for one or more actions, each in one workspace or in the organization (no workspace_id). An unknown action gets 400 MCP_ACTION_UNKNOWN; a mode other than allow or deny gets 400 MCP_MODE_INVALID. A role that does not grant the action still refuses its tools whatever the mode. Only a web app session can change MCP permissions: no agent tool changes a mode.
+// Sets the signed-in member's mode (allow or deny) for one or more actions, each in one workspace or in the organization (no workspace_id), all or none. An unknown action gets 400 MCP_ACTION_UNKNOWN; a mode other than allow or deny gets 400 MCP_MODE_INVALID. A change to a remote MCP server's tool (remote_mcp.<server_id>.<tool>) names the definition it holds for in remote_tool_sha256: the tool's sha256 from the remote MCP server answer the page shows (the action's remote_tool_sha256 from GET while the snapshot stands); a missing or different hash (the tool changed since the page read it) gets 409 MCP_ACTION_STALE. A role that does not grant the action still refuses its tools whatever the mode. Only a web app session can change MCP permissions: no agent tool changes a mode.
 //
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with PUT /mcp-permissions (the `SetMcpPermissions` operationId).
 func (c *Client) SetMcpPermissions(ctx context.Context, params *SetMcpPermissionsParams, body SetMcpPermissionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSetMcpPermissionsRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListMcpServers List MCP servers
+//
+// Returns the signed-in member's personal remote MCP servers in the organization, then the shared servers of every workspace where the member holds workspace.mcp_servers:execute or workspace.mcp_servers:manage, oldest first: third-party MCP servers whose pinned tools code mode calls as tools.mcp_<slug>.<tool> (personal) or tools.shared_mcp_<slug>.<tool> (shared) (ADR-0046). The secret is never returned; secret_hint shows its last 4 characters when it has 12 or more, and for a shared server only to a member who holds workspace.mcp_servers:manage, who alone sees its url too. namespace shows only on the servers the member can call. The web app and a program in code mode read them (ADR-0047); any other caller gets 403 WEB_SESSION_REQUIRED. A program gets host, never url or secret_hint, and the third party's text marked (third party, untrusted).
+//
+// Corresponds with GET /mcp-servers (the `ListMcpServers` operationId).
+func (c *Client) ListMcpServers(ctx context.Context, params *ListMcpServersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListMcpServersRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateMcpServerWithBody Add an MCP server
+//
+// Connects to a third-party MCP server (initialize, then tools/list, at most 10 pages) and saves it with a pinned snapshot of its tools only when that works. scope personal (the default) makes it the member's own; scope shared makes it the server of the workspace_id, which every member who holds workspace.mcp_servers:execute there can call, and needs workspace.mcp_servers:manage in it (else 403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED). A workspace_id with scope personal, or none with scope shared, gets 400 MCP_SERVER_SCOPE_INVALID. The URL must be https, with no user info or fragment, and must not resolve to a private, loopback or link-local address or be on echopoint.dev, echopointinbox.dev or one of their subdomains. Every tool of the server is Deny by default until the member allows it on the Connectors page (PUT /mcp-permissions with remote_tool_sha256). Failures answer 400 MCP_SERVER_URL_INVALID, MCP_SERVER_URL_BLOCKED, MCP_SERVER_UNREACHABLE, MCP_SERVER_AUTH_FAILED or MCP_SERVER_PROTOCOL; a slug that does not follow its rules gets 400 MCP_SERVER_SLUG_INVALID; a member who holds the license's max_mcp_servers_per_member personal servers, or a workspace that holds its max_mcp_servers_per_workspace shared ones, gets 409 MCP_SERVER_LIMIT; a slug the member (personal) or the workspace (shared) already uses gets 409 MCP_SERVER_SLUG_TAKEN; an organization whose license does not set mcp_code_mode gets 403 CODE_MODE_NOT_IN_LICENSE. A program in code mode (ADR-0047) adds only a server with no credential: a body with secret, auth_kind bearer or a URL with a query string gets 400 MCP_SERVER_SECRET_WEB_ONLY, and nothing is dialled; its answer has host, never url or secret_hint. Any caller other than the web app and code mode gets 403 WEB_SESSION_REQUIRED.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /mcp-servers (the `CreateMcpServer` operationId).
+func (c *Client) CreateMcpServerWithBody(ctx context.Context, params *CreateMcpServerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateMcpServerRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateMcpServer Add an MCP server
+//
+// Connects to a third-party MCP server (initialize, then tools/list, at most 10 pages) and saves it with a pinned snapshot of its tools only when that works. scope personal (the default) makes it the member's own; scope shared makes it the server of the workspace_id, which every member who holds workspace.mcp_servers:execute there can call, and needs workspace.mcp_servers:manage in it (else 403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED). A workspace_id with scope personal, or none with scope shared, gets 400 MCP_SERVER_SCOPE_INVALID. The URL must be https, with no user info or fragment, and must not resolve to a private, loopback or link-local address or be on echopoint.dev, echopointinbox.dev or one of their subdomains. Every tool of the server is Deny by default until the member allows it on the Connectors page (PUT /mcp-permissions with remote_tool_sha256). Failures answer 400 MCP_SERVER_URL_INVALID, MCP_SERVER_URL_BLOCKED, MCP_SERVER_UNREACHABLE, MCP_SERVER_AUTH_FAILED or MCP_SERVER_PROTOCOL; a slug that does not follow its rules gets 400 MCP_SERVER_SLUG_INVALID; a member who holds the license's max_mcp_servers_per_member personal servers, or a workspace that holds its max_mcp_servers_per_workspace shared ones, gets 409 MCP_SERVER_LIMIT; a slug the member (personal) or the workspace (shared) already uses gets 409 MCP_SERVER_SLUG_TAKEN; an organization whose license does not set mcp_code_mode gets 403 CODE_MODE_NOT_IN_LICENSE. A program in code mode (ADR-0047) adds only a server with no credential: a body with secret, auth_kind bearer or a URL with a query string gets 400 MCP_SERVER_SECRET_WEB_ONLY, and nothing is dialled; its answer has host, never url or secret_hint. Any caller other than the web app and code mode gets 403 WEB_SESSION_REQUIRED.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /mcp-servers (the `CreateMcpServer` operationId).
+func (c *Client) CreateMcpServer(ctx context.Context, params *CreateMcpServerParams, body CreateMcpServerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateMcpServerRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetMcpServerAddLinkWithBody Get a link that adds an MCP server
+//
+// Returns a link to the web app's add page (/agents/connectors/add) whose form opens filled in with the name, slug, URL, scope, workspace and auth kind: for a server that needs a credential, which only the member types, in the web app (ADR-0047). The values sit in the link's fragment, so they never reach a server log. Nothing is saved and nothing is dialled: the member checks the server, pastes the token and adds it. The fields follow the rules of a create; a URL with a query string, which can carry a credential, gets 400 MCP_SERVER_SECRET_WEB_ONLY. The web app and a program in code mode call it; any other caller gets 403 WEB_SESSION_REQUIRED.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /mcp-servers/add-link (the `GetMcpServerAddLink` operationId).
+func (c *Client) GetMcpServerAddLinkWithBody(ctx context.Context, params *GetMcpServerAddLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMcpServerAddLinkRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetMcpServerAddLink Get a link that adds an MCP server
+//
+// Returns a link to the web app's add page (/agents/connectors/add) whose form opens filled in with the name, slug, URL, scope, workspace and auth kind: for a server that needs a credential, which only the member types, in the web app (ADR-0047). The values sit in the link's fragment, so they never reach a server log. Nothing is saved and nothing is dialled: the member checks the server, pastes the token and adds it. The fields follow the rules of a create; a URL with a query string, which can carry a credential, gets 400 MCP_SERVER_SECRET_WEB_ONLY. The web app and a program in code mode call it; any other caller gets 403 WEB_SESSION_REQUIRED.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /mcp-servers/add-link (the `GetMcpServerAddLink` operationId).
+func (c *Client) GetMcpServerAddLink(ctx context.Context, params *GetMcpServerAddLinkParams, body GetMcpServerAddLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMcpServerAddLinkRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListMcpServerCatalog List the MCP server catalog
+//
+// Returns the curated catalog of vendor-hosted remote MCP servers (ADR-0048): name, description, category, URL, the ways Echopoint can connect (auth_kinds in order of preference: oauth, then bearer, then none), where to create a token, brand colour and icon. An entry with status coming_soon cannot be connected yet (the vendor accepts only clients it registered by hand). The list is static: it changes with Echopoint releases, and verified_at says when an entry was last checked against the vendor. The web app and a program in code mode read it; any other caller gets 403 WEB_SESSION_REQUIRED.
+//
+// Corresponds with GET /mcp-servers/catalog (the `ListMcpServerCatalog` operationId).
+func (c *Client) ListMcpServerCatalog(ctx context.Context, params *ListMcpServerCatalogParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListMcpServerCatalogRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CompleteMcpServerOAuthWithBody Finish connecting an MCP server with OAuth
+//
+// Takes the code and state the vendor sent to the Connectors callback page, consumes the pending authorization (single use; unknown, expired, or started by another member or in another organization: 400 MCP_SERVER_OAUTH_STATE_INVALID), checks iss (RFC 9207: an iss the redirect carries must be the pinned issuer, and an authorization server that advertises iss must send it), exchanges the code at the pinned token endpoint with the PKCE verifier, then connects with the access token and saves the server like a create (or, for a reconnect, replaces its tokens). A refused exchange gets 400 MCP_SERVER_OAUTH_TOKEN_FAILED; a failed connection the errors of a create. The access token goes only to the MCP server's host; the refresh token and any client secret go only to the pinned token endpoint. Only the member's own web app session finishes it: anything else gets 403 WEB_SESSION_REQUIRED.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /mcp-servers/oauth/complete (the `CompleteMcpServerOAuth` operationId).
+func (c *Client) CompleteMcpServerOAuthWithBody(ctx context.Context, params *CompleteMcpServerOAuthParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCompleteMcpServerOAuthRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CompleteMcpServerOAuth Finish connecting an MCP server with OAuth
+//
+// Takes the code and state the vendor sent to the Connectors callback page, consumes the pending authorization (single use; unknown, expired, or started by another member or in another organization: 400 MCP_SERVER_OAUTH_STATE_INVALID), checks iss (RFC 9207: an iss the redirect carries must be the pinned issuer, and an authorization server that advertises iss must send it), exchanges the code at the pinned token endpoint with the PKCE verifier, then connects with the access token and saves the server like a create (or, for a reconnect, replaces its tokens). A refused exchange gets 400 MCP_SERVER_OAUTH_TOKEN_FAILED; a failed connection the errors of a create. The access token goes only to the MCP server's host; the refresh token and any client secret go only to the pinned token endpoint. Only the member's own web app session finishes it: anything else gets 403 WEB_SESSION_REQUIRED.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /mcp-servers/oauth/complete (the `CompleteMcpServerOAuth` operationId).
+func (c *Client) CompleteMcpServerOAuth(ctx context.Context, params *CompleteMcpServerOAuthParams, body CompleteMcpServerOAuthJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCompleteMcpServerOAuthRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// StartMcpServerOAuthWithBody Start connecting an MCP server with OAuth
+//
+// Starts the OAuth 2.1 authorization of a personal remote MCP server (ADR-0048): Echopoint checks the input like a create, discovers the server's authorization server (RFC 9728, RFC 8414), identifies itself with its client ID metadata document or dynamic client registration (RFC 7591), and answers the vendor's authorization URL (PKCE S256, resource indicator, single-use state of 10 minutes bound to the member and the organization). The web app sends the member there; the vendor redirects back to the Connectors callback page, which calls POST /mcp-servers/oauth/complete. Nothing is saved but the pending authorization. OAuth servers are personal only: scope shared gets 400 MCP_SERVER_OAUTH_PERSONAL_ONLY. A server whose authorization server supports neither registration, or not PKCE S256, gets 400 MCP_SERVER_OAUTH_UNSUPPORTED; a failed discovery 400 MCP_SERVER_OAUTH_DISCOVERY_FAILED; a refused registration 400 MCP_SERVER_OAUTH_REGISTRATION_FAILED; an authorization server other than the one the catalog pins for a catalog URL 400 MCP_SERVER_OAUTH_DISCOVERY_FAILED; a member with 5 unfinished authorizations of the last 10 minutes 409 MCP_SERVER_OAUTH_PENDING_LIMIT. Only the member's own web app session starts it: anything else, a program in code mode included, gets 403 WEB_SESSION_REQUIRED.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /mcp-servers/oauth/start (the `StartMcpServerOAuth` operationId).
+func (c *Client) StartMcpServerOAuthWithBody(ctx context.Context, params *StartMcpServerOAuthParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStartMcpServerOAuthRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// StartMcpServerOAuth Start connecting an MCP server with OAuth
+//
+// Starts the OAuth 2.1 authorization of a personal remote MCP server (ADR-0048): Echopoint checks the input like a create, discovers the server's authorization server (RFC 9728, RFC 8414), identifies itself with its client ID metadata document or dynamic client registration (RFC 7591), and answers the vendor's authorization URL (PKCE S256, resource indicator, single-use state of 10 minutes bound to the member and the organization). The web app sends the member there; the vendor redirects back to the Connectors callback page, which calls POST /mcp-servers/oauth/complete. Nothing is saved but the pending authorization. OAuth servers are personal only: scope shared gets 400 MCP_SERVER_OAUTH_PERSONAL_ONLY. A server whose authorization server supports neither registration, or not PKCE S256, gets 400 MCP_SERVER_OAUTH_UNSUPPORTED; a failed discovery 400 MCP_SERVER_OAUTH_DISCOVERY_FAILED; a refused registration 400 MCP_SERVER_OAUTH_REGISTRATION_FAILED; an authorization server other than the one the catalog pins for a catalog URL 400 MCP_SERVER_OAUTH_DISCOVERY_FAILED; a member with 5 unfinished authorizations of the last 10 minutes 409 MCP_SERVER_OAUTH_PENDING_LIMIT. Only the member's own web app session starts it: anything else, a program in code mode included, gets 403 WEB_SESSION_REQUIRED.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /mcp-servers/oauth/start (the `StartMcpServerOAuth` operationId).
+func (c *Client) StartMcpServerOAuth(ctx context.Context, params *StartMcpServerOAuthParams, body StartMcpServerOAuthJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStartMcpServerOAuthRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteMcpServer Delete an MCP server
+//
+// Deletes the server, its credential and every member's MCP permissions of its tools. A personal server only its owner deletes; a shared server needs workspace.mcp_servers:manage (a member who can see it without manage gets 403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED; one who cannot see it gets 404). The web app and a program in code mode delete it (ADR-0047).
+//
+// Corresponds with DELETE /mcp-servers/{id} (the `DeleteMcpServer` operationId).
+func (c *Client) DeleteMcpServer(ctx context.Context, id McpServerIdParameter, params *DeleteMcpServerParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteMcpServerRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetMcpServer Get an MCP server
+//
+// Returns one remote MCP server with its pinned tools: the member's own personal server, or a shared server of a workspace where the member holds workspace.mcp_servers:execute or :manage. Any other server answers 404 MCP_SERVER_NOT_FOUND. The web app and a program in code mode read it; a program gets host, never url or secret_hint (ADR-0047).
+//
+// Corresponds with GET /mcp-servers/{id} (the `GetMcpServer` operationId).
+func (c *Client) GetMcpServer(ctx context.Context, id McpServerIdParameter, params *GetMcpServerParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMcpServerRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RenameMcpServerWithBody Rename an MCP server
+//
+// Changes the server's name, its slug, or both; a field left out stays. A new slug changes the code-mode namespace (mcp_<slug>, shared_mcp_<slug>) from the next pass: programs and MCP clients that hold the old namespace must load the tools again. Tool permissions are keyed by the server ID and stay. A body with neither field, a blank name, one over 80 characters or one with NUL characters gets 400 MCP_SERVER_NAME_INVALID; a slug that breaks the create's rules 400 MCP_SERVER_SLUG_INVALID; a slug another server of the owner (the member, or the workspace) uses 409 MCP_SERVER_SLUG_TAKEN. A personal server only its owner renames; a shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage; 404 for one who cannot see it). The web app and a program in code mode rename it; a program gets host, never url or secret_hint (ADR-0047).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /mcp-servers/{id} (the `RenameMcpServer` operationId).
+func (c *Client) RenameMcpServerWithBody(ctx context.Context, id McpServerIdParameter, params *RenameMcpServerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRenameMcpServerRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RenameMcpServer Rename an MCP server
+//
+// Changes the server's name, its slug, or both; a field left out stays. A new slug changes the code-mode namespace (mcp_<slug>, shared_mcp_<slug>) from the next pass: programs and MCP clients that hold the old namespace must load the tools again. Tool permissions are keyed by the server ID and stay. A body with neither field, a blank name, one over 80 characters or one with NUL characters gets 400 MCP_SERVER_NAME_INVALID; a slug that breaks the create's rules 400 MCP_SERVER_SLUG_INVALID; a slug another server of the owner (the member, or the workspace) uses 409 MCP_SERVER_SLUG_TAKEN. A personal server only its owner renames; a shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage; 404 for one who cannot see it). The web app and a program in code mode rename it; a program gets host, never url or secret_hint (ADR-0047).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /mcp-servers/{id} (the `RenameMcpServer` operationId).
+func (c *Client) RenameMcpServer(ctx context.Context, id McpServerIdParameter, params *RenameMcpServerParams, body RenameMcpServerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRenameMcpServerRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReconnectMcpServerOAuth Reconnect an OAuth MCP server
+//
+// Starts a new OAuth authorization for an existing personal server with auth_kind oauth, against the authorization server pinned at its first connection (needed when needs_reconnect is true: the vendor refused the refresh token). The answer and the callback are those of POST /mcp-servers/oauth/start; the completion replaces the server's tokens and keeps its snapshot and permissions. A server with another auth_kind gets 400 MCP_SERVER_AUTH_KIND_INVALID. Only the owner's web app session starts it: anything else gets 403 WEB_SESSION_REQUIRED.
+//
+// Corresponds with POST /mcp-servers/{id}/oauth/start (the `ReconnectMcpServerOAuth` operationId).
+func (c *Client) ReconnectMcpServerOAuth(ctx context.Context, id McpServerIdParameter, params *ReconnectMcpServerOAuthParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReconnectMcpServerOAuthRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RefreshMcpServerTools Refresh an MCP server's tools
+//
+// Reads the server's tools again and answers the tools added, removed and changed (by the SHA-256 of their definition). Every member's MCP permissions of every removed tool are deleted with the new snapshot; those of every changed tool move to its new definition, so a tool allowed before stays allowed (ADR-0050). Echopoint also refreshes every connected server once a day. A shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage). Failures answer 400 like a create. The web app and a program in code mode refresh it; a program gets host, never url or secret_hint (ADR-0047).
+//
+// Corresponds with POST /mcp-servers/{id}/refresh (the `RefreshMcpServerTools` operationId).
+func (c *Client) RefreshMcpServerTools(ctx context.Context, id McpServerIdParameter, params *RefreshMcpServerToolsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRefreshMcpServerToolsRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReplaceMcpServerSecretWithBody Replace an MCP server's secret
+//
+// Replaces the bearer secret of a server after a successful initialize with it. A server with auth_kind none, or a secret over 4,096 bytes or with CR, LF or NUL, gets 400 MCP_SERVER_SECRET_INVALID; a refused credential gets 400 MCP_SERVER_AUTH_FAILED. A shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage). Only the member's own web app session sends a credential: anything else, a program in code mode included, gets 403 WEB_SESSION_REQUIRED (ADR-0047).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /mcp-servers/{id}/secret (the `ReplaceMcpServerSecret` operationId).
+func (c *Client) ReplaceMcpServerSecretWithBody(ctx context.Context, id McpServerIdParameter, params *ReplaceMcpServerSecretParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReplaceMcpServerSecretRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReplaceMcpServerSecret Replace an MCP server's secret
+//
+// Replaces the bearer secret of a server after a successful initialize with it. A server with auth_kind none, or a secret over 4,096 bytes or with CR, LF or NUL, gets 400 MCP_SERVER_SECRET_INVALID; a refused credential gets 400 MCP_SERVER_AUTH_FAILED. A shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage). Only the member's own web app session sends a credential: anything else, a program in code mode included, gets 403 WEB_SESSION_REQUIRED (ADR-0047).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /mcp-servers/{id}/secret (the `ReplaceMcpServerSecret` operationId).
+func (c *Client) ReplaceMcpServerSecret(ctx context.Context, id McpServerIdParameter, params *ReplaceMcpServerSecretParams, body ReplaceMcpServerSecretJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReplaceMcpServerSecretRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -21891,6 +23069,160 @@ func NewUpdateAPIKeyRequestWithBody(server string, id ApiKeyIdParameter, params 
 		}
 
 		req.Header.Set("X-Organization-ID", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewListChaosRunsRequest constructs an http.Request for the ListChaosRuns method
+func NewListChaosRunsRequest(server string, params *ListChaosRunsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/chaos-runs")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewCreateChaosRunRequest calls the generic CreateChaosRun builder with application/json body
+func NewCreateChaosRunRequest(server string, params *CreateChaosRunParams, body CreateChaosRunJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateChaosRunRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewCreateChaosRunRequestWithBody constructs an http.Request for the CreateChaosRun method, with any body, and a specified content type
+func NewCreateChaosRunRequestWithBody(server string, params *CreateChaosRunParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/chaos-runs")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
 
 	}
 
@@ -27353,6 +28685,606 @@ func NewSetMcpPermissionsRequestWithBody(server string, params *SetMcpPermission
 	}
 
 	operationPath := fmt.Sprintf("/mcp-permissions")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewListMcpServersRequest constructs an http.Request for the ListMcpServers method
+func NewListMcpServersRequest(server string, params *ListMcpServersParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/mcp-servers")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewCreateMcpServerRequest calls the generic CreateMcpServer builder with application/json body
+func NewCreateMcpServerRequest(server string, params *CreateMcpServerParams, body CreateMcpServerJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateMcpServerRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewCreateMcpServerRequestWithBody constructs an http.Request for the CreateMcpServer method, with any body, and a specified content type
+func NewCreateMcpServerRequestWithBody(server string, params *CreateMcpServerParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/mcp-servers")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewGetMcpServerAddLinkRequest calls the generic GetMcpServerAddLink builder with application/json body
+func NewGetMcpServerAddLinkRequest(server string, params *GetMcpServerAddLinkParams, body GetMcpServerAddLinkJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGetMcpServerAddLinkRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewGetMcpServerAddLinkRequestWithBody constructs an http.Request for the GetMcpServerAddLink method, with any body, and a specified content type
+func NewGetMcpServerAddLinkRequestWithBody(server string, params *GetMcpServerAddLinkParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/mcp-servers/add-link")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewListMcpServerCatalogRequest constructs an http.Request for the ListMcpServerCatalog method
+func NewListMcpServerCatalogRequest(server string, params *ListMcpServerCatalogParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/mcp-servers/catalog")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewCompleteMcpServerOAuthRequest calls the generic CompleteMcpServerOAuth builder with application/json body
+func NewCompleteMcpServerOAuthRequest(server string, params *CompleteMcpServerOAuthParams, body CompleteMcpServerOAuthJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCompleteMcpServerOAuthRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewCompleteMcpServerOAuthRequestWithBody constructs an http.Request for the CompleteMcpServerOAuth method, with any body, and a specified content type
+func NewCompleteMcpServerOAuthRequestWithBody(server string, params *CompleteMcpServerOAuthParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/mcp-servers/oauth/complete")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewStartMcpServerOAuthRequest calls the generic StartMcpServerOAuth builder with application/json body
+func NewStartMcpServerOAuthRequest(server string, params *StartMcpServerOAuthParams, body StartMcpServerOAuthJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewStartMcpServerOAuthRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewStartMcpServerOAuthRequestWithBody constructs an http.Request for the StartMcpServerOAuth method, with any body, and a specified content type
+func NewStartMcpServerOAuthRequestWithBody(server string, params *StartMcpServerOAuthParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/mcp-servers/oauth/start")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewDeleteMcpServerRequest constructs an http.Request for the DeleteMcpServer method
+func NewDeleteMcpServerRequest(server string, id McpServerIdParameter, params *DeleteMcpServerParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/mcp-servers/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewGetMcpServerRequest constructs an http.Request for the GetMcpServer method
+func NewGetMcpServerRequest(server string, id McpServerIdParameter, params *GetMcpServerParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/mcp-servers/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewRenameMcpServerRequest calls the generic RenameMcpServer builder with application/json body
+func NewRenameMcpServerRequest(server string, id McpServerIdParameter, params *RenameMcpServerParams, body RenameMcpServerJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRenameMcpServerRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewRenameMcpServerRequestWithBody constructs an http.Request for the RenameMcpServer method, with any body, and a specified content type
+func NewRenameMcpServerRequestWithBody(server string, id McpServerIdParameter, params *RenameMcpServerParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/mcp-servers/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewReconnectMcpServerOAuthRequest constructs an http.Request for the ReconnectMcpServerOAuth method
+func NewReconnectMcpServerOAuthRequest(server string, id McpServerIdParameter, params *ReconnectMcpServerOAuthParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/mcp-servers/%s/oauth/start", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewRefreshMcpServerToolsRequest constructs an http.Request for the RefreshMcpServerTools method
+func NewRefreshMcpServerToolsRequest(server string, id McpServerIdParameter, params *RefreshMcpServerToolsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/mcp-servers/%s/refresh", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewReplaceMcpServerSecretRequest calls the generic ReplaceMcpServerSecret builder with application/json body
+func NewReplaceMcpServerSecretRequest(server string, id McpServerIdParameter, params *ReplaceMcpServerSecretParams, body ReplaceMcpServerSecretJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewReplaceMcpServerSecretRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewReplaceMcpServerSecretRequestWithBody constructs an http.Request for the ReplaceMcpServerSecret method, with any body, and a specified content type
+func NewReplaceMcpServerSecretRequestWithBody(server string, id McpServerIdParameter, params *ReplaceMcpServerSecretParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/mcp-servers/%s/secret", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -33677,6 +35609,33 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /api-keys/{id} (the `UpdateAPIKey` operationId).
 	UpdateAPIKeyWithResponse(ctx context.Context, id ApiKeyIdParameter, params *UpdateAPIKeyParams, body UpdateAPIKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAPIKeyResponse, error)
 
+	// ListChaosRunsWithResponse List Chaos Runs
+	//
+	// Lists the workspace's chaos runs, newest first (`created_at` DESC, then `id`). A workspace keeps runs for 90 days, and older ones are deleted when it stores its next run, so until then they are still listed. Page with `cursor`, from the `next_cursor` of the previous page, until it is absent. A malformed cursor answers 400 INVALID_CURSOR.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /chaos-runs (the `ListChaosRuns` operationId).
+	ListChaosRunsWithResponse(ctx context.Context, params *ListChaosRunsParams, reqEditors ...RequestEditorFn) (*ListChaosRunsResponse, error)
+
+	// CreateChaosRunWithBodyWithResponse Store a Chaos Run
+	//
+	// Stores the summary of one `echopoint chaos stripe --upload` run in the workspace: counts, Stripe event types, the seed, schedule names and enum findings. It never holds a body, event id, target URL, app response or secret. The body is at most 16 KB (413 over it) and takes no field beyond the schema (400). Storing a run deletes the workspace's runs older than 90 days.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /chaos-runs (the `CreateChaosRun` operationId).
+	CreateChaosRunWithBodyWithResponse(ctx context.Context, params *CreateChaosRunParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateChaosRunResponse, error)
+
+	// CreateChaosRunWithResponse Store a Chaos Run
+	//
+	// Stores the summary of one `echopoint chaos stripe --upload` run in the workspace: counts, Stripe event types, the seed, schedule names and enum findings. It never holds a body, event id, target URL, app response or secret. The body is at most 16 KB (413 over it) and takes no field beyond the schema (400). Storing a run deletes the workspace's runs older than 90 days.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /chaos-runs (the `CreateChaosRun` operationId).
+	CreateChaosRunWithResponse(ctx context.Context, params *CreateChaosRunParams, body CreateChaosRunJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateChaosRunResponse, error)
+
 	// ListCollectionsWithResponse List Collections
 	//
 	// Deprecated: use `searchCollections`, which pages with a cursor. Retrieves a paginated list of collections for the authenticated user.
@@ -34955,7 +36914,7 @@ type ClientWithResponsesInterface interface {
 
 	// SetMcpPermissionsWithBodyWithResponse Change my MCP permissions
 	//
-	// Sets the signed-in member's mode (allow or deny) for one or more actions, each in one workspace or in the organization (no workspace_id). An unknown action gets 400 MCP_ACTION_UNKNOWN; a mode other than allow or deny gets 400 MCP_MODE_INVALID. A role that does not grant the action still refuses its tools whatever the mode. Only a web app session can change MCP permissions: no agent tool changes a mode.
+	// Sets the signed-in member's mode (allow or deny) for one or more actions, each in one workspace or in the organization (no workspace_id), all or none. An unknown action gets 400 MCP_ACTION_UNKNOWN; a mode other than allow or deny gets 400 MCP_MODE_INVALID. A change to a remote MCP server's tool (remote_mcp.<server_id>.<tool>) names the definition it holds for in remote_tool_sha256: the tool's sha256 from the remote MCP server answer the page shows (the action's remote_tool_sha256 from GET while the snapshot stands); a missing or different hash (the tool changed since the page read it) gets 409 MCP_ACTION_STALE. A role that does not grant the action still refuses its tools whatever the mode. Only a web app session can change MCP permissions: no agent tool changes a mode.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -34964,12 +36923,174 @@ type ClientWithResponsesInterface interface {
 
 	// SetMcpPermissionsWithResponse Change my MCP permissions
 	//
-	// Sets the signed-in member's mode (allow or deny) for one or more actions, each in one workspace or in the organization (no workspace_id). An unknown action gets 400 MCP_ACTION_UNKNOWN; a mode other than allow or deny gets 400 MCP_MODE_INVALID. A role that does not grant the action still refuses its tools whatever the mode. Only a web app session can change MCP permissions: no agent tool changes a mode.
+	// Sets the signed-in member's mode (allow or deny) for one or more actions, each in one workspace or in the organization (no workspace_id), all or none. An unknown action gets 400 MCP_ACTION_UNKNOWN; a mode other than allow or deny gets 400 MCP_MODE_INVALID. A change to a remote MCP server's tool (remote_mcp.<server_id>.<tool>) names the definition it holds for in remote_tool_sha256: the tool's sha256 from the remote MCP server answer the page shows (the action's remote_tool_sha256 from GET while the snapshot stands); a missing or different hash (the tool changed since the page read it) gets 409 MCP_ACTION_STALE. A role that does not grant the action still refuses its tools whatever the mode. Only a web app session can change MCP permissions: no agent tool changes a mode.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /mcp-permissions (the `SetMcpPermissions` operationId).
 	SetMcpPermissionsWithResponse(ctx context.Context, params *SetMcpPermissionsParams, body SetMcpPermissionsJSONRequestBody, reqEditors ...RequestEditorFn) (*SetMcpPermissionsResponse, error)
+
+	// ListMcpServersWithResponse List MCP servers
+	//
+	// Returns the signed-in member's personal remote MCP servers in the organization, then the shared servers of every workspace where the member holds workspace.mcp_servers:execute or workspace.mcp_servers:manage, oldest first: third-party MCP servers whose pinned tools code mode calls as tools.mcp_<slug>.<tool> (personal) or tools.shared_mcp_<slug>.<tool> (shared) (ADR-0046). The secret is never returned; secret_hint shows its last 4 characters when it has 12 or more, and for a shared server only to a member who holds workspace.mcp_servers:manage, who alone sees its url too. namespace shows only on the servers the member can call. The web app and a program in code mode read them (ADR-0047); any other caller gets 403 WEB_SESSION_REQUIRED. A program gets host, never url or secret_hint, and the third party's text marked (third party, untrusted).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /mcp-servers (the `ListMcpServers` operationId).
+	ListMcpServersWithResponse(ctx context.Context, params *ListMcpServersParams, reqEditors ...RequestEditorFn) (*ListMcpServersResponse, error)
+
+	// CreateMcpServerWithBodyWithResponse Add an MCP server
+	//
+	// Connects to a third-party MCP server (initialize, then tools/list, at most 10 pages) and saves it with a pinned snapshot of its tools only when that works. scope personal (the default) makes it the member's own; scope shared makes it the server of the workspace_id, which every member who holds workspace.mcp_servers:execute there can call, and needs workspace.mcp_servers:manage in it (else 403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED). A workspace_id with scope personal, or none with scope shared, gets 400 MCP_SERVER_SCOPE_INVALID. The URL must be https, with no user info or fragment, and must not resolve to a private, loopback or link-local address or be on echopoint.dev, echopointinbox.dev or one of their subdomains. Every tool of the server is Deny by default until the member allows it on the Connectors page (PUT /mcp-permissions with remote_tool_sha256). Failures answer 400 MCP_SERVER_URL_INVALID, MCP_SERVER_URL_BLOCKED, MCP_SERVER_UNREACHABLE, MCP_SERVER_AUTH_FAILED or MCP_SERVER_PROTOCOL; a slug that does not follow its rules gets 400 MCP_SERVER_SLUG_INVALID; a member who holds the license's max_mcp_servers_per_member personal servers, or a workspace that holds its max_mcp_servers_per_workspace shared ones, gets 409 MCP_SERVER_LIMIT; a slug the member (personal) or the workspace (shared) already uses gets 409 MCP_SERVER_SLUG_TAKEN; an organization whose license does not set mcp_code_mode gets 403 CODE_MODE_NOT_IN_LICENSE. A program in code mode (ADR-0047) adds only a server with no credential: a body with secret, auth_kind bearer or a URL with a query string gets 400 MCP_SERVER_SECRET_WEB_ONLY, and nothing is dialled; its answer has host, never url or secret_hint. Any caller other than the web app and code mode gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /mcp-servers (the `CreateMcpServer` operationId).
+	CreateMcpServerWithBodyWithResponse(ctx context.Context, params *CreateMcpServerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateMcpServerResponse, error)
+
+	// CreateMcpServerWithResponse Add an MCP server
+	//
+	// Connects to a third-party MCP server (initialize, then tools/list, at most 10 pages) and saves it with a pinned snapshot of its tools only when that works. scope personal (the default) makes it the member's own; scope shared makes it the server of the workspace_id, which every member who holds workspace.mcp_servers:execute there can call, and needs workspace.mcp_servers:manage in it (else 403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED). A workspace_id with scope personal, or none with scope shared, gets 400 MCP_SERVER_SCOPE_INVALID. The URL must be https, with no user info or fragment, and must not resolve to a private, loopback or link-local address or be on echopoint.dev, echopointinbox.dev or one of their subdomains. Every tool of the server is Deny by default until the member allows it on the Connectors page (PUT /mcp-permissions with remote_tool_sha256). Failures answer 400 MCP_SERVER_URL_INVALID, MCP_SERVER_URL_BLOCKED, MCP_SERVER_UNREACHABLE, MCP_SERVER_AUTH_FAILED or MCP_SERVER_PROTOCOL; a slug that does not follow its rules gets 400 MCP_SERVER_SLUG_INVALID; a member who holds the license's max_mcp_servers_per_member personal servers, or a workspace that holds its max_mcp_servers_per_workspace shared ones, gets 409 MCP_SERVER_LIMIT; a slug the member (personal) or the workspace (shared) already uses gets 409 MCP_SERVER_SLUG_TAKEN; an organization whose license does not set mcp_code_mode gets 403 CODE_MODE_NOT_IN_LICENSE. A program in code mode (ADR-0047) adds only a server with no credential: a body with secret, auth_kind bearer or a URL with a query string gets 400 MCP_SERVER_SECRET_WEB_ONLY, and nothing is dialled; its answer has host, never url or secret_hint. Any caller other than the web app and code mode gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /mcp-servers (the `CreateMcpServer` operationId).
+	CreateMcpServerWithResponse(ctx context.Context, params *CreateMcpServerParams, body CreateMcpServerJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateMcpServerResponse, error)
+
+	// GetMcpServerAddLinkWithBodyWithResponse Get a link that adds an MCP server
+	//
+	// Returns a link to the web app's add page (/agents/connectors/add) whose form opens filled in with the name, slug, URL, scope, workspace and auth kind: for a server that needs a credential, which only the member types, in the web app (ADR-0047). The values sit in the link's fragment, so they never reach a server log. Nothing is saved and nothing is dialled: the member checks the server, pastes the token and adds it. The fields follow the rules of a create; a URL with a query string, which can carry a credential, gets 400 MCP_SERVER_SECRET_WEB_ONLY. The web app and a program in code mode call it; any other caller gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /mcp-servers/add-link (the `GetMcpServerAddLink` operationId).
+	GetMcpServerAddLinkWithBodyWithResponse(ctx context.Context, params *GetMcpServerAddLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GetMcpServerAddLinkResponse, error)
+
+	// GetMcpServerAddLinkWithResponse Get a link that adds an MCP server
+	//
+	// Returns a link to the web app's add page (/agents/connectors/add) whose form opens filled in with the name, slug, URL, scope, workspace and auth kind: for a server that needs a credential, which only the member types, in the web app (ADR-0047). The values sit in the link's fragment, so they never reach a server log. Nothing is saved and nothing is dialled: the member checks the server, pastes the token and adds it. The fields follow the rules of a create; a URL with a query string, which can carry a credential, gets 400 MCP_SERVER_SECRET_WEB_ONLY. The web app and a program in code mode call it; any other caller gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /mcp-servers/add-link (the `GetMcpServerAddLink` operationId).
+	GetMcpServerAddLinkWithResponse(ctx context.Context, params *GetMcpServerAddLinkParams, body GetMcpServerAddLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*GetMcpServerAddLinkResponse, error)
+
+	// ListMcpServerCatalogWithResponse List the MCP server catalog
+	//
+	// Returns the curated catalog of vendor-hosted remote MCP servers (ADR-0048): name, description, category, URL, the ways Echopoint can connect (auth_kinds in order of preference: oauth, then bearer, then none), where to create a token, brand colour and icon. An entry with status coming_soon cannot be connected yet (the vendor accepts only clients it registered by hand). The list is static: it changes with Echopoint releases, and verified_at says when an entry was last checked against the vendor. The web app and a program in code mode read it; any other caller gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /mcp-servers/catalog (the `ListMcpServerCatalog` operationId).
+	ListMcpServerCatalogWithResponse(ctx context.Context, params *ListMcpServerCatalogParams, reqEditors ...RequestEditorFn) (*ListMcpServerCatalogResponse, error)
+
+	// CompleteMcpServerOAuthWithBodyWithResponse Finish connecting an MCP server with OAuth
+	//
+	// Takes the code and state the vendor sent to the Connectors callback page, consumes the pending authorization (single use; unknown, expired, or started by another member or in another organization: 400 MCP_SERVER_OAUTH_STATE_INVALID), checks iss (RFC 9207: an iss the redirect carries must be the pinned issuer, and an authorization server that advertises iss must send it), exchanges the code at the pinned token endpoint with the PKCE verifier, then connects with the access token and saves the server like a create (or, for a reconnect, replaces its tokens). A refused exchange gets 400 MCP_SERVER_OAUTH_TOKEN_FAILED; a failed connection the errors of a create. The access token goes only to the MCP server's host; the refresh token and any client secret go only to the pinned token endpoint. Only the member's own web app session finishes it: anything else gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /mcp-servers/oauth/complete (the `CompleteMcpServerOAuth` operationId).
+	CompleteMcpServerOAuthWithBodyWithResponse(ctx context.Context, params *CompleteMcpServerOAuthParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CompleteMcpServerOAuthResponse, error)
+
+	// CompleteMcpServerOAuthWithResponse Finish connecting an MCP server with OAuth
+	//
+	// Takes the code and state the vendor sent to the Connectors callback page, consumes the pending authorization (single use; unknown, expired, or started by another member or in another organization: 400 MCP_SERVER_OAUTH_STATE_INVALID), checks iss (RFC 9207: an iss the redirect carries must be the pinned issuer, and an authorization server that advertises iss must send it), exchanges the code at the pinned token endpoint with the PKCE verifier, then connects with the access token and saves the server like a create (or, for a reconnect, replaces its tokens). A refused exchange gets 400 MCP_SERVER_OAUTH_TOKEN_FAILED; a failed connection the errors of a create. The access token goes only to the MCP server's host; the refresh token and any client secret go only to the pinned token endpoint. Only the member's own web app session finishes it: anything else gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /mcp-servers/oauth/complete (the `CompleteMcpServerOAuth` operationId).
+	CompleteMcpServerOAuthWithResponse(ctx context.Context, params *CompleteMcpServerOAuthParams, body CompleteMcpServerOAuthJSONRequestBody, reqEditors ...RequestEditorFn) (*CompleteMcpServerOAuthResponse, error)
+
+	// StartMcpServerOAuthWithBodyWithResponse Start connecting an MCP server with OAuth
+	//
+	// Starts the OAuth 2.1 authorization of a personal remote MCP server (ADR-0048): Echopoint checks the input like a create, discovers the server's authorization server (RFC 9728, RFC 8414), identifies itself with its client ID metadata document or dynamic client registration (RFC 7591), and answers the vendor's authorization URL (PKCE S256, resource indicator, single-use state of 10 minutes bound to the member and the organization). The web app sends the member there; the vendor redirects back to the Connectors callback page, which calls POST /mcp-servers/oauth/complete. Nothing is saved but the pending authorization. OAuth servers are personal only: scope shared gets 400 MCP_SERVER_OAUTH_PERSONAL_ONLY. A server whose authorization server supports neither registration, or not PKCE S256, gets 400 MCP_SERVER_OAUTH_UNSUPPORTED; a failed discovery 400 MCP_SERVER_OAUTH_DISCOVERY_FAILED; a refused registration 400 MCP_SERVER_OAUTH_REGISTRATION_FAILED; an authorization server other than the one the catalog pins for a catalog URL 400 MCP_SERVER_OAUTH_DISCOVERY_FAILED; a member with 5 unfinished authorizations of the last 10 minutes 409 MCP_SERVER_OAUTH_PENDING_LIMIT. Only the member's own web app session starts it: anything else, a program in code mode included, gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /mcp-servers/oauth/start (the `StartMcpServerOAuth` operationId).
+	StartMcpServerOAuthWithBodyWithResponse(ctx context.Context, params *StartMcpServerOAuthParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*StartMcpServerOAuthResponse, error)
+
+	// StartMcpServerOAuthWithResponse Start connecting an MCP server with OAuth
+	//
+	// Starts the OAuth 2.1 authorization of a personal remote MCP server (ADR-0048): Echopoint checks the input like a create, discovers the server's authorization server (RFC 9728, RFC 8414), identifies itself with its client ID metadata document or dynamic client registration (RFC 7591), and answers the vendor's authorization URL (PKCE S256, resource indicator, single-use state of 10 minutes bound to the member and the organization). The web app sends the member there; the vendor redirects back to the Connectors callback page, which calls POST /mcp-servers/oauth/complete. Nothing is saved but the pending authorization. OAuth servers are personal only: scope shared gets 400 MCP_SERVER_OAUTH_PERSONAL_ONLY. A server whose authorization server supports neither registration, or not PKCE S256, gets 400 MCP_SERVER_OAUTH_UNSUPPORTED; a failed discovery 400 MCP_SERVER_OAUTH_DISCOVERY_FAILED; a refused registration 400 MCP_SERVER_OAUTH_REGISTRATION_FAILED; an authorization server other than the one the catalog pins for a catalog URL 400 MCP_SERVER_OAUTH_DISCOVERY_FAILED; a member with 5 unfinished authorizations of the last 10 minutes 409 MCP_SERVER_OAUTH_PENDING_LIMIT. Only the member's own web app session starts it: anything else, a program in code mode included, gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /mcp-servers/oauth/start (the `StartMcpServerOAuth` operationId).
+	StartMcpServerOAuthWithResponse(ctx context.Context, params *StartMcpServerOAuthParams, body StartMcpServerOAuthJSONRequestBody, reqEditors ...RequestEditorFn) (*StartMcpServerOAuthResponse, error)
+
+	// DeleteMcpServerWithResponse Delete an MCP server
+	//
+	// Deletes the server, its credential and every member's MCP permissions of its tools. A personal server only its owner deletes; a shared server needs workspace.mcp_servers:manage (a member who can see it without manage gets 403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED; one who cannot see it gets 404). The web app and a program in code mode delete it (ADR-0047).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /mcp-servers/{id} (the `DeleteMcpServer` operationId).
+	DeleteMcpServerWithResponse(ctx context.Context, id McpServerIdParameter, params *DeleteMcpServerParams, reqEditors ...RequestEditorFn) (*DeleteMcpServerResponse, error)
+
+	// GetMcpServerWithResponse Get an MCP server
+	//
+	// Returns one remote MCP server with its pinned tools: the member's own personal server, or a shared server of a workspace where the member holds workspace.mcp_servers:execute or :manage. Any other server answers 404 MCP_SERVER_NOT_FOUND. The web app and a program in code mode read it; a program gets host, never url or secret_hint (ADR-0047).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /mcp-servers/{id} (the `GetMcpServer` operationId).
+	GetMcpServerWithResponse(ctx context.Context, id McpServerIdParameter, params *GetMcpServerParams, reqEditors ...RequestEditorFn) (*GetMcpServerResponse, error)
+
+	// RenameMcpServerWithBodyWithResponse Rename an MCP server
+	//
+	// Changes the server's name, its slug, or both; a field left out stays. A new slug changes the code-mode namespace (mcp_<slug>, shared_mcp_<slug>) from the next pass: programs and MCP clients that hold the old namespace must load the tools again. Tool permissions are keyed by the server ID and stay. A body with neither field, a blank name, one over 80 characters or one with NUL characters gets 400 MCP_SERVER_NAME_INVALID; a slug that breaks the create's rules 400 MCP_SERVER_SLUG_INVALID; a slug another server of the owner (the member, or the workspace) uses 409 MCP_SERVER_SLUG_TAKEN. A personal server only its owner renames; a shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage; 404 for one who cannot see it). The web app and a program in code mode rename it; a program gets host, never url or secret_hint (ADR-0047).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /mcp-servers/{id} (the `RenameMcpServer` operationId).
+	RenameMcpServerWithBodyWithResponse(ctx context.Context, id McpServerIdParameter, params *RenameMcpServerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RenameMcpServerResponse, error)
+
+	// RenameMcpServerWithResponse Rename an MCP server
+	//
+	// Changes the server's name, its slug, or both; a field left out stays. A new slug changes the code-mode namespace (mcp_<slug>, shared_mcp_<slug>) from the next pass: programs and MCP clients that hold the old namespace must load the tools again. Tool permissions are keyed by the server ID and stay. A body with neither field, a blank name, one over 80 characters or one with NUL characters gets 400 MCP_SERVER_NAME_INVALID; a slug that breaks the create's rules 400 MCP_SERVER_SLUG_INVALID; a slug another server of the owner (the member, or the workspace) uses 409 MCP_SERVER_SLUG_TAKEN. A personal server only its owner renames; a shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage; 404 for one who cannot see it). The web app and a program in code mode rename it; a program gets host, never url or secret_hint (ADR-0047).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /mcp-servers/{id} (the `RenameMcpServer` operationId).
+	RenameMcpServerWithResponse(ctx context.Context, id McpServerIdParameter, params *RenameMcpServerParams, body RenameMcpServerJSONRequestBody, reqEditors ...RequestEditorFn) (*RenameMcpServerResponse, error)
+
+	// ReconnectMcpServerOAuthWithResponse Reconnect an OAuth MCP server
+	//
+	// Starts a new OAuth authorization for an existing personal server with auth_kind oauth, against the authorization server pinned at its first connection (needed when needs_reconnect is true: the vendor refused the refresh token). The answer and the callback are those of POST /mcp-servers/oauth/start; the completion replaces the server's tokens and keeps its snapshot and permissions. A server with another auth_kind gets 400 MCP_SERVER_AUTH_KIND_INVALID. Only the owner's web app session starts it: anything else gets 403 WEB_SESSION_REQUIRED.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /mcp-servers/{id}/oauth/start (the `ReconnectMcpServerOAuth` operationId).
+	ReconnectMcpServerOAuthWithResponse(ctx context.Context, id McpServerIdParameter, params *ReconnectMcpServerOAuthParams, reqEditors ...RequestEditorFn) (*ReconnectMcpServerOAuthResponse, error)
+
+	// RefreshMcpServerToolsWithResponse Refresh an MCP server's tools
+	//
+	// Reads the server's tools again and answers the tools added, removed and changed (by the SHA-256 of their definition). Every member's MCP permissions of every removed tool are deleted with the new snapshot; those of every changed tool move to its new definition, so a tool allowed before stays allowed (ADR-0050). Echopoint also refreshes every connected server once a day. A shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage). Failures answer 400 like a create. The web app and a program in code mode refresh it; a program gets host, never url or secret_hint (ADR-0047).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /mcp-servers/{id}/refresh (the `RefreshMcpServerTools` operationId).
+	RefreshMcpServerToolsWithResponse(ctx context.Context, id McpServerIdParameter, params *RefreshMcpServerToolsParams, reqEditors ...RequestEditorFn) (*RefreshMcpServerToolsResponse, error)
+
+	// ReplaceMcpServerSecretWithBodyWithResponse Replace an MCP server's secret
+	//
+	// Replaces the bearer secret of a server after a successful initialize with it. A server with auth_kind none, or a secret over 4,096 bytes or with CR, LF or NUL, gets 400 MCP_SERVER_SECRET_INVALID; a refused credential gets 400 MCP_SERVER_AUTH_FAILED. A shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage). Only the member's own web app session sends a credential: anything else, a program in code mode included, gets 403 WEB_SESSION_REQUIRED (ADR-0047).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /mcp-servers/{id}/secret (the `ReplaceMcpServerSecret` operationId).
+	ReplaceMcpServerSecretWithBodyWithResponse(ctx context.Context, id McpServerIdParameter, params *ReplaceMcpServerSecretParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReplaceMcpServerSecretResponse, error)
+
+	// ReplaceMcpServerSecretWithResponse Replace an MCP server's secret
+	//
+	// Replaces the bearer secret of a server after a successful initialize with it. A server with auth_kind none, or a secret over 4,096 bytes or with CR, LF or NUL, gets 400 MCP_SERVER_SECRET_INVALID; a refused credential gets 400 MCP_SERVER_AUTH_FAILED. A shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage). Only the member's own web app session sends a credential: anything else, a program in code mode included, gets 403 WEB_SESSION_REQUIRED (ADR-0047).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /mcp-servers/{id}/secret (the `ReplaceMcpServerSecret` operationId).
+	ReplaceMcpServerSecretWithResponse(ctx context.Context, id McpServerIdParameter, params *ReplaceMcpServerSecretParams, body ReplaceMcpServerSecretJSONRequestBody, reqEditors ...RequestEditorFn) (*ReplaceMcpServerSecretResponse, error)
 
 	// GetMeWithResponse Get current user and organization context
 	//
@@ -37627,6 +39748,130 @@ func (r UpdateAPIKeyResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateAPIKeyResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListChaosRunsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ChaosRunListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListChaosRunsResponse) GetJSON200() *ChaosRunListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListChaosRunsResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListChaosRunsResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListChaosRunsResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r ListChaosRunsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListChaosRunsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListChaosRunsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListChaosRunsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateChaosRunResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *ChaosRun
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateChaosRunResponse) GetJSON201() *ChaosRun {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateChaosRunResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateChaosRunResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateChaosRunResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateChaosRunResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateChaosRunResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateChaosRunResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateChaosRunResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -43087,6 +45332,8 @@ type SetMcpPermissionsResponse struct {
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Forbidden
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -43107,6 +45354,11 @@ func (r SetMcpPermissionsResponse) GetJSON401() *Unauthorized {
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
 func (r SetMcpPermissionsResponse) GetJSON403() *Forbidden {
 	return r.JSON403
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r SetMcpPermissionsResponse) GetJSON409() *Conflict {
+	return r.JSON409
 }
 
 // GetBody returns the raw response body bytes
@@ -43132,6 +45384,792 @@ func (r SetMcpPermissionsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SetMcpPermissionsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListMcpServersResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *McpServerList
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListMcpServersResponse) GetJSON200() *McpServerList {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListMcpServersResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListMcpServersResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r ListMcpServersResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListMcpServersResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListMcpServersResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListMcpServersResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateMcpServerResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *McpServer
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateMcpServerResponse) GetJSON201() *McpServer {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateMcpServerResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateMcpServerResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateMcpServerResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CreateMcpServerResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateMcpServerResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateMcpServerResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateMcpServerResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateMcpServerResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetMcpServerAddLinkResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *McpServerAddLink
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetMcpServerAddLinkResponse) GetJSON200() *McpServerAddLink {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetMcpServerAddLinkResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetMcpServerAddLinkResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetMcpServerAddLinkResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r GetMcpServerAddLinkResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetMcpServerAddLinkResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetMcpServerAddLinkResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetMcpServerAddLinkResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListMcpServerCatalogResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *McpServerCatalog
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListMcpServerCatalogResponse) GetJSON200() *McpServerCatalog {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListMcpServerCatalogResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListMcpServerCatalogResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r ListMcpServerCatalogResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListMcpServerCatalogResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListMcpServerCatalogResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListMcpServerCatalogResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CompleteMcpServerOAuthResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *McpServerOAuthComplete
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CompleteMcpServerOAuthResponse) GetJSON200() *McpServerOAuthComplete {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CompleteMcpServerOAuthResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CompleteMcpServerOAuthResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CompleteMcpServerOAuthResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CompleteMcpServerOAuthResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CompleteMcpServerOAuthResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetBody returns the raw response body bytes
+func (r CompleteMcpServerOAuthResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CompleteMcpServerOAuthResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CompleteMcpServerOAuthResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CompleteMcpServerOAuthResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type StartMcpServerOAuthResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *McpServerOAuthStart
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r StartMcpServerOAuthResponse) GetJSON200() *McpServerOAuthStart {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r StartMcpServerOAuthResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r StartMcpServerOAuthResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r StartMcpServerOAuthResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r StartMcpServerOAuthResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetBody returns the raw response body bytes
+func (r StartMcpServerOAuthResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r StartMcpServerOAuthResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r StartMcpServerOAuthResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r StartMcpServerOAuthResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteMcpServerResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteMcpServerResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteMcpServerResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteMcpServerResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteMcpServerResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteMcpServerResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteMcpServerResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteMcpServerResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetMcpServerResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *McpServer
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetMcpServerResponse) GetJSON200() *McpServer {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetMcpServerResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetMcpServerResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetMcpServerResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r GetMcpServerResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetMcpServerResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetMcpServerResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetMcpServerResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RenameMcpServerResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *McpServer
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RenameMcpServerResponse) GetJSON200() *McpServer {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RenameMcpServerResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RenameMcpServerResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RenameMcpServerResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RenameMcpServerResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r RenameMcpServerResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetBody returns the raw response body bytes
+func (r RenameMcpServerResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RenameMcpServerResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RenameMcpServerResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RenameMcpServerResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ReconnectMcpServerOAuthResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *McpServerOAuthStart
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ReconnectMcpServerOAuthResponse) GetJSON200() *McpServerOAuthStart {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ReconnectMcpServerOAuthResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ReconnectMcpServerOAuthResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ReconnectMcpServerOAuthResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ReconnectMcpServerOAuthResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r ReconnectMcpServerOAuthResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ReconnectMcpServerOAuthResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ReconnectMcpServerOAuthResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ReconnectMcpServerOAuthResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RefreshMcpServerToolsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *McpServerRefreshResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RefreshMcpServerToolsResponse) GetJSON200() *McpServerRefreshResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RefreshMcpServerToolsResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RefreshMcpServerToolsResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RefreshMcpServerToolsResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RefreshMcpServerToolsResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r RefreshMcpServerToolsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RefreshMcpServerToolsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RefreshMcpServerToolsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RefreshMcpServerToolsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ReplaceMcpServerSecretResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *McpServer
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ReplaceMcpServerSecretResponse) GetJSON200() *McpServer {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ReplaceMcpServerSecretResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ReplaceMcpServerSecretResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ReplaceMcpServerSecretResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ReplaceMcpServerSecretResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r ReplaceMcpServerSecretResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ReplaceMcpServerSecretResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ReplaceMcpServerSecretResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ReplaceMcpServerSecretResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -50393,6 +53431,51 @@ func (c *ClientWithResponses) UpdateAPIKeyWithResponse(ctx context.Context, id A
 	return ParseUpdateAPIKeyResponse(rsp)
 }
 
+// ListChaosRunsWithResponse List Chaos Runs
+//
+// Lists the workspace's chaos runs, newest first (`created_at` DESC, then `id`). A workspace keeps runs for 90 days, and older ones are deleted when it stores its next run, so until then they are still listed. Page with `cursor`, from the `next_cursor` of the previous page, until it is absent. A malformed cursor answers 400 INVALID_CURSOR.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /chaos-runs (the `ListChaosRuns` operationId).
+func (c *ClientWithResponses) ListChaosRunsWithResponse(ctx context.Context, params *ListChaosRunsParams, reqEditors ...RequestEditorFn) (*ListChaosRunsResponse, error) {
+	rsp, err := c.ListChaosRuns(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListChaosRunsResponse(rsp)
+}
+
+// CreateChaosRunWithBodyWithResponse Store a Chaos Run
+//
+// Stores the summary of one `echopoint chaos stripe --upload` run in the workspace: counts, Stripe event types, the seed, schedule names and enum findings. It never holds a body, event id, target URL, app response or secret. The body is at most 16 KB (413 over it) and takes no field beyond the schema (400). Storing a run deletes the workspace's runs older than 90 days.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /chaos-runs (the `CreateChaosRun` operationId).
+func (c *ClientWithResponses) CreateChaosRunWithBodyWithResponse(ctx context.Context, params *CreateChaosRunParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateChaosRunResponse, error) {
+	rsp, err := c.CreateChaosRunWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateChaosRunResponse(rsp)
+}
+
+// CreateChaosRunWithResponse Store a Chaos Run
+//
+// Stores the summary of one `echopoint chaos stripe --upload` run in the workspace: counts, Stripe event types, the seed, schedule names and enum findings. It never holds a body, event id, target URL, app response or secret. The body is at most 16 KB (413 over it) and takes no field beyond the schema (400). Storing a run deletes the workspace's runs older than 90 days.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /chaos-runs (the `CreateChaosRun` operationId).
+func (c *ClientWithResponses) CreateChaosRunWithResponse(ctx context.Context, params *CreateChaosRunParams, body CreateChaosRunJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateChaosRunResponse, error) {
+	rsp, err := c.CreateChaosRun(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateChaosRunResponse(rsp)
+}
+
 // ListCollectionsWithResponse List Collections
 //
 // Deprecated: use `searchCollections`, which pages with a cursor. Retrieves a paginated list of collections for the authenticated user.
@@ -52379,7 +55462,7 @@ func (c *ClientWithResponses) GetMcpPermissionsWithResponse(ctx context.Context,
 
 // SetMcpPermissionsWithBodyWithResponse Change my MCP permissions
 //
-// Sets the signed-in member's mode (allow or deny) for one or more actions, each in one workspace or in the organization (no workspace_id). An unknown action gets 400 MCP_ACTION_UNKNOWN; a mode other than allow or deny gets 400 MCP_MODE_INVALID. A role that does not grant the action still refuses its tools whatever the mode. Only a web app session can change MCP permissions: no agent tool changes a mode.
+// Sets the signed-in member's mode (allow or deny) for one or more actions, each in one workspace or in the organization (no workspace_id), all or none. An unknown action gets 400 MCP_ACTION_UNKNOWN; a mode other than allow or deny gets 400 MCP_MODE_INVALID. A change to a remote MCP server's tool (remote_mcp.<server_id>.<tool>) names the definition it holds for in remote_tool_sha256: the tool's sha256 from the remote MCP server answer the page shows (the action's remote_tool_sha256 from GET while the snapshot stands); a missing or different hash (the tool changed since the page read it) gets 409 MCP_ACTION_STALE. A role that does not grant the action still refuses its tools whatever the mode. Only a web app session can change MCP permissions: no agent tool changes a mode.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -52394,7 +55477,7 @@ func (c *ClientWithResponses) SetMcpPermissionsWithBodyWithResponse(ctx context.
 
 // SetMcpPermissionsWithResponse Change my MCP permissions
 //
-// Sets the signed-in member's mode (allow or deny) for one or more actions, each in one workspace or in the organization (no workspace_id). An unknown action gets 400 MCP_ACTION_UNKNOWN; a mode other than allow or deny gets 400 MCP_MODE_INVALID. A role that does not grant the action still refuses its tools whatever the mode. Only a web app session can change MCP permissions: no agent tool changes a mode.
+// Sets the signed-in member's mode (allow or deny) for one or more actions, each in one workspace or in the organization (no workspace_id), all or none. An unknown action gets 400 MCP_ACTION_UNKNOWN; a mode other than allow or deny gets 400 MCP_MODE_INVALID. A change to a remote MCP server's tool (remote_mcp.<server_id>.<tool>) names the definition it holds for in remote_tool_sha256: the tool's sha256 from the remote MCP server answer the page shows (the action's remote_tool_sha256 from GET while the snapshot stands); a missing or different hash (the tool changed since the page read it) gets 409 MCP_ACTION_STALE. A role that does not grant the action still refuses its tools whatever the mode. Only a web app session can change MCP permissions: no agent tool changes a mode.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -52405,6 +55488,276 @@ func (c *ClientWithResponses) SetMcpPermissionsWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParseSetMcpPermissionsResponse(rsp)
+}
+
+// ListMcpServersWithResponse List MCP servers
+//
+// Returns the signed-in member's personal remote MCP servers in the organization, then the shared servers of every workspace where the member holds workspace.mcp_servers:execute or workspace.mcp_servers:manage, oldest first: third-party MCP servers whose pinned tools code mode calls as tools.mcp_<slug>.<tool> (personal) or tools.shared_mcp_<slug>.<tool> (shared) (ADR-0046). The secret is never returned; secret_hint shows its last 4 characters when it has 12 or more, and for a shared server only to a member who holds workspace.mcp_servers:manage, who alone sees its url too. namespace shows only on the servers the member can call. The web app and a program in code mode read them (ADR-0047); any other caller gets 403 WEB_SESSION_REQUIRED. A program gets host, never url or secret_hint, and the third party's text marked (third party, untrusted).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /mcp-servers (the `ListMcpServers` operationId).
+func (c *ClientWithResponses) ListMcpServersWithResponse(ctx context.Context, params *ListMcpServersParams, reqEditors ...RequestEditorFn) (*ListMcpServersResponse, error) {
+	rsp, err := c.ListMcpServers(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListMcpServersResponse(rsp)
+}
+
+// CreateMcpServerWithBodyWithResponse Add an MCP server
+//
+// Connects to a third-party MCP server (initialize, then tools/list, at most 10 pages) and saves it with a pinned snapshot of its tools only when that works. scope personal (the default) makes it the member's own; scope shared makes it the server of the workspace_id, which every member who holds workspace.mcp_servers:execute there can call, and needs workspace.mcp_servers:manage in it (else 403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED). A workspace_id with scope personal, or none with scope shared, gets 400 MCP_SERVER_SCOPE_INVALID. The URL must be https, with no user info or fragment, and must not resolve to a private, loopback or link-local address or be on echopoint.dev, echopointinbox.dev or one of their subdomains. Every tool of the server is Deny by default until the member allows it on the Connectors page (PUT /mcp-permissions with remote_tool_sha256). Failures answer 400 MCP_SERVER_URL_INVALID, MCP_SERVER_URL_BLOCKED, MCP_SERVER_UNREACHABLE, MCP_SERVER_AUTH_FAILED or MCP_SERVER_PROTOCOL; a slug that does not follow its rules gets 400 MCP_SERVER_SLUG_INVALID; a member who holds the license's max_mcp_servers_per_member personal servers, or a workspace that holds its max_mcp_servers_per_workspace shared ones, gets 409 MCP_SERVER_LIMIT; a slug the member (personal) or the workspace (shared) already uses gets 409 MCP_SERVER_SLUG_TAKEN; an organization whose license does not set mcp_code_mode gets 403 CODE_MODE_NOT_IN_LICENSE. A program in code mode (ADR-0047) adds only a server with no credential: a body with secret, auth_kind bearer or a URL with a query string gets 400 MCP_SERVER_SECRET_WEB_ONLY, and nothing is dialled; its answer has host, never url or secret_hint. Any caller other than the web app and code mode gets 403 WEB_SESSION_REQUIRED.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /mcp-servers (the `CreateMcpServer` operationId).
+func (c *ClientWithResponses) CreateMcpServerWithBodyWithResponse(ctx context.Context, params *CreateMcpServerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateMcpServerResponse, error) {
+	rsp, err := c.CreateMcpServerWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateMcpServerResponse(rsp)
+}
+
+// CreateMcpServerWithResponse Add an MCP server
+//
+// Connects to a third-party MCP server (initialize, then tools/list, at most 10 pages) and saves it with a pinned snapshot of its tools only when that works. scope personal (the default) makes it the member's own; scope shared makes it the server of the workspace_id, which every member who holds workspace.mcp_servers:execute there can call, and needs workspace.mcp_servers:manage in it (else 403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED). A workspace_id with scope personal, or none with scope shared, gets 400 MCP_SERVER_SCOPE_INVALID. The URL must be https, with no user info or fragment, and must not resolve to a private, loopback or link-local address or be on echopoint.dev, echopointinbox.dev or one of their subdomains. Every tool of the server is Deny by default until the member allows it on the Connectors page (PUT /mcp-permissions with remote_tool_sha256). Failures answer 400 MCP_SERVER_URL_INVALID, MCP_SERVER_URL_BLOCKED, MCP_SERVER_UNREACHABLE, MCP_SERVER_AUTH_FAILED or MCP_SERVER_PROTOCOL; a slug that does not follow its rules gets 400 MCP_SERVER_SLUG_INVALID; a member who holds the license's max_mcp_servers_per_member personal servers, or a workspace that holds its max_mcp_servers_per_workspace shared ones, gets 409 MCP_SERVER_LIMIT; a slug the member (personal) or the workspace (shared) already uses gets 409 MCP_SERVER_SLUG_TAKEN; an organization whose license does not set mcp_code_mode gets 403 CODE_MODE_NOT_IN_LICENSE. A program in code mode (ADR-0047) adds only a server with no credential: a body with secret, auth_kind bearer or a URL with a query string gets 400 MCP_SERVER_SECRET_WEB_ONLY, and nothing is dialled; its answer has host, never url or secret_hint. Any caller other than the web app and code mode gets 403 WEB_SESSION_REQUIRED.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /mcp-servers (the `CreateMcpServer` operationId).
+func (c *ClientWithResponses) CreateMcpServerWithResponse(ctx context.Context, params *CreateMcpServerParams, body CreateMcpServerJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateMcpServerResponse, error) {
+	rsp, err := c.CreateMcpServer(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateMcpServerResponse(rsp)
+}
+
+// GetMcpServerAddLinkWithBodyWithResponse Get a link that adds an MCP server
+//
+// Returns a link to the web app's add page (/agents/connectors/add) whose form opens filled in with the name, slug, URL, scope, workspace and auth kind: for a server that needs a credential, which only the member types, in the web app (ADR-0047). The values sit in the link's fragment, so they never reach a server log. Nothing is saved and nothing is dialled: the member checks the server, pastes the token and adds it. The fields follow the rules of a create; a URL with a query string, which can carry a credential, gets 400 MCP_SERVER_SECRET_WEB_ONLY. The web app and a program in code mode call it; any other caller gets 403 WEB_SESSION_REQUIRED.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /mcp-servers/add-link (the `GetMcpServerAddLink` operationId).
+func (c *ClientWithResponses) GetMcpServerAddLinkWithBodyWithResponse(ctx context.Context, params *GetMcpServerAddLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GetMcpServerAddLinkResponse, error) {
+	rsp, err := c.GetMcpServerAddLinkWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetMcpServerAddLinkResponse(rsp)
+}
+
+// GetMcpServerAddLinkWithResponse Get a link that adds an MCP server
+//
+// Returns a link to the web app's add page (/agents/connectors/add) whose form opens filled in with the name, slug, URL, scope, workspace and auth kind: for a server that needs a credential, which only the member types, in the web app (ADR-0047). The values sit in the link's fragment, so they never reach a server log. Nothing is saved and nothing is dialled: the member checks the server, pastes the token and adds it. The fields follow the rules of a create; a URL with a query string, which can carry a credential, gets 400 MCP_SERVER_SECRET_WEB_ONLY. The web app and a program in code mode call it; any other caller gets 403 WEB_SESSION_REQUIRED.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /mcp-servers/add-link (the `GetMcpServerAddLink` operationId).
+func (c *ClientWithResponses) GetMcpServerAddLinkWithResponse(ctx context.Context, params *GetMcpServerAddLinkParams, body GetMcpServerAddLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*GetMcpServerAddLinkResponse, error) {
+	rsp, err := c.GetMcpServerAddLink(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetMcpServerAddLinkResponse(rsp)
+}
+
+// ListMcpServerCatalogWithResponse List the MCP server catalog
+//
+// Returns the curated catalog of vendor-hosted remote MCP servers (ADR-0048): name, description, category, URL, the ways Echopoint can connect (auth_kinds in order of preference: oauth, then bearer, then none), where to create a token, brand colour and icon. An entry with status coming_soon cannot be connected yet (the vendor accepts only clients it registered by hand). The list is static: it changes with Echopoint releases, and verified_at says when an entry was last checked against the vendor. The web app and a program in code mode read it; any other caller gets 403 WEB_SESSION_REQUIRED.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /mcp-servers/catalog (the `ListMcpServerCatalog` operationId).
+func (c *ClientWithResponses) ListMcpServerCatalogWithResponse(ctx context.Context, params *ListMcpServerCatalogParams, reqEditors ...RequestEditorFn) (*ListMcpServerCatalogResponse, error) {
+	rsp, err := c.ListMcpServerCatalog(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListMcpServerCatalogResponse(rsp)
+}
+
+// CompleteMcpServerOAuthWithBodyWithResponse Finish connecting an MCP server with OAuth
+//
+// Takes the code and state the vendor sent to the Connectors callback page, consumes the pending authorization (single use; unknown, expired, or started by another member or in another organization: 400 MCP_SERVER_OAUTH_STATE_INVALID), checks iss (RFC 9207: an iss the redirect carries must be the pinned issuer, and an authorization server that advertises iss must send it), exchanges the code at the pinned token endpoint with the PKCE verifier, then connects with the access token and saves the server like a create (or, for a reconnect, replaces its tokens). A refused exchange gets 400 MCP_SERVER_OAUTH_TOKEN_FAILED; a failed connection the errors of a create. The access token goes only to the MCP server's host; the refresh token and any client secret go only to the pinned token endpoint. Only the member's own web app session finishes it: anything else gets 403 WEB_SESSION_REQUIRED.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /mcp-servers/oauth/complete (the `CompleteMcpServerOAuth` operationId).
+func (c *ClientWithResponses) CompleteMcpServerOAuthWithBodyWithResponse(ctx context.Context, params *CompleteMcpServerOAuthParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CompleteMcpServerOAuthResponse, error) {
+	rsp, err := c.CompleteMcpServerOAuthWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCompleteMcpServerOAuthResponse(rsp)
+}
+
+// CompleteMcpServerOAuthWithResponse Finish connecting an MCP server with OAuth
+//
+// Takes the code and state the vendor sent to the Connectors callback page, consumes the pending authorization (single use; unknown, expired, or started by another member or in another organization: 400 MCP_SERVER_OAUTH_STATE_INVALID), checks iss (RFC 9207: an iss the redirect carries must be the pinned issuer, and an authorization server that advertises iss must send it), exchanges the code at the pinned token endpoint with the PKCE verifier, then connects with the access token and saves the server like a create (or, for a reconnect, replaces its tokens). A refused exchange gets 400 MCP_SERVER_OAUTH_TOKEN_FAILED; a failed connection the errors of a create. The access token goes only to the MCP server's host; the refresh token and any client secret go only to the pinned token endpoint. Only the member's own web app session finishes it: anything else gets 403 WEB_SESSION_REQUIRED.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /mcp-servers/oauth/complete (the `CompleteMcpServerOAuth` operationId).
+func (c *ClientWithResponses) CompleteMcpServerOAuthWithResponse(ctx context.Context, params *CompleteMcpServerOAuthParams, body CompleteMcpServerOAuthJSONRequestBody, reqEditors ...RequestEditorFn) (*CompleteMcpServerOAuthResponse, error) {
+	rsp, err := c.CompleteMcpServerOAuth(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCompleteMcpServerOAuthResponse(rsp)
+}
+
+// StartMcpServerOAuthWithBodyWithResponse Start connecting an MCP server with OAuth
+//
+// Starts the OAuth 2.1 authorization of a personal remote MCP server (ADR-0048): Echopoint checks the input like a create, discovers the server's authorization server (RFC 9728, RFC 8414), identifies itself with its client ID metadata document or dynamic client registration (RFC 7591), and answers the vendor's authorization URL (PKCE S256, resource indicator, single-use state of 10 minutes bound to the member and the organization). The web app sends the member there; the vendor redirects back to the Connectors callback page, which calls POST /mcp-servers/oauth/complete. Nothing is saved but the pending authorization. OAuth servers are personal only: scope shared gets 400 MCP_SERVER_OAUTH_PERSONAL_ONLY. A server whose authorization server supports neither registration, or not PKCE S256, gets 400 MCP_SERVER_OAUTH_UNSUPPORTED; a failed discovery 400 MCP_SERVER_OAUTH_DISCOVERY_FAILED; a refused registration 400 MCP_SERVER_OAUTH_REGISTRATION_FAILED; an authorization server other than the one the catalog pins for a catalog URL 400 MCP_SERVER_OAUTH_DISCOVERY_FAILED; a member with 5 unfinished authorizations of the last 10 minutes 409 MCP_SERVER_OAUTH_PENDING_LIMIT. Only the member's own web app session starts it: anything else, a program in code mode included, gets 403 WEB_SESSION_REQUIRED.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /mcp-servers/oauth/start (the `StartMcpServerOAuth` operationId).
+func (c *ClientWithResponses) StartMcpServerOAuthWithBodyWithResponse(ctx context.Context, params *StartMcpServerOAuthParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*StartMcpServerOAuthResponse, error) {
+	rsp, err := c.StartMcpServerOAuthWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStartMcpServerOAuthResponse(rsp)
+}
+
+// StartMcpServerOAuthWithResponse Start connecting an MCP server with OAuth
+//
+// Starts the OAuth 2.1 authorization of a personal remote MCP server (ADR-0048): Echopoint checks the input like a create, discovers the server's authorization server (RFC 9728, RFC 8414), identifies itself with its client ID metadata document or dynamic client registration (RFC 7591), and answers the vendor's authorization URL (PKCE S256, resource indicator, single-use state of 10 minutes bound to the member and the organization). The web app sends the member there; the vendor redirects back to the Connectors callback page, which calls POST /mcp-servers/oauth/complete. Nothing is saved but the pending authorization. OAuth servers are personal only: scope shared gets 400 MCP_SERVER_OAUTH_PERSONAL_ONLY. A server whose authorization server supports neither registration, or not PKCE S256, gets 400 MCP_SERVER_OAUTH_UNSUPPORTED; a failed discovery 400 MCP_SERVER_OAUTH_DISCOVERY_FAILED; a refused registration 400 MCP_SERVER_OAUTH_REGISTRATION_FAILED; an authorization server other than the one the catalog pins for a catalog URL 400 MCP_SERVER_OAUTH_DISCOVERY_FAILED; a member with 5 unfinished authorizations of the last 10 minutes 409 MCP_SERVER_OAUTH_PENDING_LIMIT. Only the member's own web app session starts it: anything else, a program in code mode included, gets 403 WEB_SESSION_REQUIRED.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /mcp-servers/oauth/start (the `StartMcpServerOAuth` operationId).
+func (c *ClientWithResponses) StartMcpServerOAuthWithResponse(ctx context.Context, params *StartMcpServerOAuthParams, body StartMcpServerOAuthJSONRequestBody, reqEditors ...RequestEditorFn) (*StartMcpServerOAuthResponse, error) {
+	rsp, err := c.StartMcpServerOAuth(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStartMcpServerOAuthResponse(rsp)
+}
+
+// DeleteMcpServerWithResponse Delete an MCP server
+//
+// Deletes the server, its credential and every member's MCP permissions of its tools. A personal server only its owner deletes; a shared server needs workspace.mcp_servers:manage (a member who can see it without manage gets 403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED; one who cannot see it gets 404). The web app and a program in code mode delete it (ADR-0047).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /mcp-servers/{id} (the `DeleteMcpServer` operationId).
+func (c *ClientWithResponses) DeleteMcpServerWithResponse(ctx context.Context, id McpServerIdParameter, params *DeleteMcpServerParams, reqEditors ...RequestEditorFn) (*DeleteMcpServerResponse, error) {
+	rsp, err := c.DeleteMcpServer(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteMcpServerResponse(rsp)
+}
+
+// GetMcpServerWithResponse Get an MCP server
+//
+// Returns one remote MCP server with its pinned tools: the member's own personal server, or a shared server of a workspace where the member holds workspace.mcp_servers:execute or :manage. Any other server answers 404 MCP_SERVER_NOT_FOUND. The web app and a program in code mode read it; a program gets host, never url or secret_hint (ADR-0047).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /mcp-servers/{id} (the `GetMcpServer` operationId).
+func (c *ClientWithResponses) GetMcpServerWithResponse(ctx context.Context, id McpServerIdParameter, params *GetMcpServerParams, reqEditors ...RequestEditorFn) (*GetMcpServerResponse, error) {
+	rsp, err := c.GetMcpServer(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetMcpServerResponse(rsp)
+}
+
+// RenameMcpServerWithBodyWithResponse Rename an MCP server
+//
+// Changes the server's name, its slug, or both; a field left out stays. A new slug changes the code-mode namespace (mcp_<slug>, shared_mcp_<slug>) from the next pass: programs and MCP clients that hold the old namespace must load the tools again. Tool permissions are keyed by the server ID and stay. A body with neither field, a blank name, one over 80 characters or one with NUL characters gets 400 MCP_SERVER_NAME_INVALID; a slug that breaks the create's rules 400 MCP_SERVER_SLUG_INVALID; a slug another server of the owner (the member, or the workspace) uses 409 MCP_SERVER_SLUG_TAKEN. A personal server only its owner renames; a shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage; 404 for one who cannot see it). The web app and a program in code mode rename it; a program gets host, never url or secret_hint (ADR-0047).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /mcp-servers/{id} (the `RenameMcpServer` operationId).
+func (c *ClientWithResponses) RenameMcpServerWithBodyWithResponse(ctx context.Context, id McpServerIdParameter, params *RenameMcpServerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RenameMcpServerResponse, error) {
+	rsp, err := c.RenameMcpServerWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRenameMcpServerResponse(rsp)
+}
+
+// RenameMcpServerWithResponse Rename an MCP server
+//
+// Changes the server's name, its slug, or both; a field left out stays. A new slug changes the code-mode namespace (mcp_<slug>, shared_mcp_<slug>) from the next pass: programs and MCP clients that hold the old namespace must load the tools again. Tool permissions are keyed by the server ID and stay. A body with neither field, a blank name, one over 80 characters or one with NUL characters gets 400 MCP_SERVER_NAME_INVALID; a slug that breaks the create's rules 400 MCP_SERVER_SLUG_INVALID; a slug another server of the owner (the member, or the workspace) uses 409 MCP_SERVER_SLUG_TAKEN. A personal server only its owner renames; a shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage; 404 for one who cannot see it). The web app and a program in code mode rename it; a program gets host, never url or secret_hint (ADR-0047).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /mcp-servers/{id} (the `RenameMcpServer` operationId).
+func (c *ClientWithResponses) RenameMcpServerWithResponse(ctx context.Context, id McpServerIdParameter, params *RenameMcpServerParams, body RenameMcpServerJSONRequestBody, reqEditors ...RequestEditorFn) (*RenameMcpServerResponse, error) {
+	rsp, err := c.RenameMcpServer(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRenameMcpServerResponse(rsp)
+}
+
+// ReconnectMcpServerOAuthWithResponse Reconnect an OAuth MCP server
+//
+// Starts a new OAuth authorization for an existing personal server with auth_kind oauth, against the authorization server pinned at its first connection (needed when needs_reconnect is true: the vendor refused the refresh token). The answer and the callback are those of POST /mcp-servers/oauth/start; the completion replaces the server's tokens and keeps its snapshot and permissions. A server with another auth_kind gets 400 MCP_SERVER_AUTH_KIND_INVALID. Only the owner's web app session starts it: anything else gets 403 WEB_SESSION_REQUIRED.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /mcp-servers/{id}/oauth/start (the `ReconnectMcpServerOAuth` operationId).
+func (c *ClientWithResponses) ReconnectMcpServerOAuthWithResponse(ctx context.Context, id McpServerIdParameter, params *ReconnectMcpServerOAuthParams, reqEditors ...RequestEditorFn) (*ReconnectMcpServerOAuthResponse, error) {
+	rsp, err := c.ReconnectMcpServerOAuth(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReconnectMcpServerOAuthResponse(rsp)
+}
+
+// RefreshMcpServerToolsWithResponse Refresh an MCP server's tools
+//
+// Reads the server's tools again and answers the tools added, removed and changed (by the SHA-256 of their definition). Every member's MCP permissions of every removed tool are deleted with the new snapshot; those of every changed tool move to its new definition, so a tool allowed before stays allowed (ADR-0050). Echopoint also refreshes every connected server once a day. A shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage). Failures answer 400 like a create. The web app and a program in code mode refresh it; a program gets host, never url or secret_hint (ADR-0047).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /mcp-servers/{id}/refresh (the `RefreshMcpServerTools` operationId).
+func (c *ClientWithResponses) RefreshMcpServerToolsWithResponse(ctx context.Context, id McpServerIdParameter, params *RefreshMcpServerToolsParams, reqEditors ...RequestEditorFn) (*RefreshMcpServerToolsResponse, error) {
+	rsp, err := c.RefreshMcpServerTools(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRefreshMcpServerToolsResponse(rsp)
+}
+
+// ReplaceMcpServerSecretWithBodyWithResponse Replace an MCP server's secret
+//
+// Replaces the bearer secret of a server after a successful initialize with it. A server with auth_kind none, or a secret over 4,096 bytes or with CR, LF or NUL, gets 400 MCP_SERVER_SECRET_INVALID; a refused credential gets 400 MCP_SERVER_AUTH_FAILED. A shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage). Only the member's own web app session sends a credential: anything else, a program in code mode included, gets 403 WEB_SESSION_REQUIRED (ADR-0047).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /mcp-servers/{id}/secret (the `ReplaceMcpServerSecret` operationId).
+func (c *ClientWithResponses) ReplaceMcpServerSecretWithBodyWithResponse(ctx context.Context, id McpServerIdParameter, params *ReplaceMcpServerSecretParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReplaceMcpServerSecretResponse, error) {
+	rsp, err := c.ReplaceMcpServerSecretWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReplaceMcpServerSecretResponse(rsp)
+}
+
+// ReplaceMcpServerSecretWithResponse Replace an MCP server's secret
+//
+// Replaces the bearer secret of a server after a successful initialize with it. A server with auth_kind none, or a secret over 4,096 bytes or with CR, LF or NUL, gets 400 MCP_SERVER_SECRET_INVALID; a refused credential gets 400 MCP_SERVER_AUTH_FAILED. A shared server needs workspace.mcp_servers:manage (403 MCP_SERVER_WORKSPACE_PERMISSION_REQUIRED for a member who can see it without manage). Only the member's own web app session sends a credential: anything else, a program in code mode included, gets 403 WEB_SESSION_REQUIRED (ADR-0047).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /mcp-servers/{id}/secret (the `ReplaceMcpServerSecret` operationId).
+func (c *ClientWithResponses) ReplaceMcpServerSecretWithResponse(ctx context.Context, id McpServerIdParameter, params *ReplaceMcpServerSecretParams, body ReplaceMcpServerSecretJSONRequestBody, reqEditors ...RequestEditorFn) (*ReplaceMcpServerSecretResponse, error) {
+	rsp, err := c.ReplaceMcpServerSecret(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReplaceMcpServerSecretResponse(rsp)
 }
 
 // GetMeWithResponse Get current user and organization context
@@ -55739,6 +59092,100 @@ func ParseUpdateAPIKeyResponse(rsp *http.Response) (*UpdateAPIKeyResponse, error
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListChaosRunsResponse parses an HTTP response from a ListChaosRunsWithResponse call
+func ParseListChaosRunsResponse(rsp *http.Response) (*ListChaosRunsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListChaosRunsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ChaosRunListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateChaosRunResponse parses an HTTP response from a CreateChaosRunWithResponse call
+func ParseCreateChaosRunResponse(rsp *http.Response) (*CreateChaosRunResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateChaosRunResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ChaosRun
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	}
 
@@ -60068,6 +63515,622 @@ func ParseSetMcpPermissionsResponse(rsp *http.Response) (*SetMcpPermissionsRespo
 			return nil, err
 		}
 		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListMcpServersResponse parses an HTTP response from a ListMcpServersWithResponse call
+func ParseListMcpServersResponse(rsp *http.Response) (*ListMcpServersResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListMcpServersResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest McpServerList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateMcpServerResponse parses an HTTP response from a CreateMcpServerWithResponse call
+func ParseCreateMcpServerResponse(rsp *http.Response) (*CreateMcpServerResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateMcpServerResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest McpServer
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetMcpServerAddLinkResponse parses an HTTP response from a GetMcpServerAddLinkWithResponse call
+func ParseGetMcpServerAddLinkResponse(rsp *http.Response) (*GetMcpServerAddLinkResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetMcpServerAddLinkResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest McpServerAddLink
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListMcpServerCatalogResponse parses an HTTP response from a ListMcpServerCatalogWithResponse call
+func ParseListMcpServerCatalogResponse(rsp *http.Response) (*ListMcpServerCatalogResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListMcpServerCatalogResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest McpServerCatalog
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCompleteMcpServerOAuthResponse parses an HTTP response from a CompleteMcpServerOAuthWithResponse call
+func ParseCompleteMcpServerOAuthResponse(rsp *http.Response) (*CompleteMcpServerOAuthResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CompleteMcpServerOAuthResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest McpServerOAuthComplete
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseStartMcpServerOAuthResponse parses an HTTP response from a StartMcpServerOAuthWithResponse call
+func ParseStartMcpServerOAuthResponse(rsp *http.Response) (*StartMcpServerOAuthResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &StartMcpServerOAuthResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest McpServerOAuthStart
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteMcpServerResponse parses an HTTP response from a DeleteMcpServerWithResponse call
+func ParseDeleteMcpServerResponse(rsp *http.Response) (*DeleteMcpServerResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteMcpServerResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetMcpServerResponse parses an HTTP response from a GetMcpServerWithResponse call
+func ParseGetMcpServerResponse(rsp *http.Response) (*GetMcpServerResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetMcpServerResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest McpServer
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRenameMcpServerResponse parses an HTTP response from a RenameMcpServerWithResponse call
+func ParseRenameMcpServerResponse(rsp *http.Response) (*RenameMcpServerResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RenameMcpServerResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest McpServer
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseReconnectMcpServerOAuthResponse parses an HTTP response from a ReconnectMcpServerOAuthWithResponse call
+func ParseReconnectMcpServerOAuthResponse(rsp *http.Response) (*ReconnectMcpServerOAuthResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ReconnectMcpServerOAuthResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest McpServerOAuthStart
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRefreshMcpServerToolsResponse parses an HTTP response from a RefreshMcpServerToolsWithResponse call
+func ParseRefreshMcpServerToolsResponse(rsp *http.Response) (*RefreshMcpServerToolsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RefreshMcpServerToolsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest McpServerRefreshResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseReplaceMcpServerSecretResponse parses an HTTP response from a ReplaceMcpServerSecretWithResponse call
+func ParseReplaceMcpServerSecretResponse(rsp *http.Response) (*ReplaceMcpServerSecretResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ReplaceMcpServerSecretResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest McpServer
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	}
 

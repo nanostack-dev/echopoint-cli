@@ -41,6 +41,9 @@ type Options struct {
 	Now         func() time.Time
 	QuietWindow time.Duration
 	MaxWindow   time.Duration
+
+	// Upload stores the summary after the report; nil means --upload was not given.
+	Upload Uploader
 }
 
 // Run captures a window of Stripe test events, delivers it to the target with
@@ -102,8 +105,16 @@ func execute(parent context.Context, o *Options) error {
 	if err := printReport(o.Out, o.Format, summary); err != nil {
 		return err
 	}
-	if err := publish(ctx, summary); err != nil {
-		return err
+	if o.Upload != nil {
+		id, err := o.Upload(ctx, summary)
+		switch {
+		case errors.Is(err, ErrNotSignedIn):
+			return err
+		case err != nil:
+			fmt.Fprintf(o.Err, "warning: the run was not uploaded: %v\n", err)
+		default:
+			fmt.Fprintf(o.Err, "uploaded chaos run %s\n", id)
+		}
 	}
 	if summary.failed() {
 		return errFinding
@@ -137,7 +148,8 @@ func randomSeed() (int64, error) {
 	if _, err := crand.Read(b[:]); err != nil {
 		return 0, err
 	}
-	return int64(binary.BigEndian.Uint64(b[:]) >> 1), nil
+	// below 2^53 so the seed survives a JSON number in JavaScript
+	return int64(binary.BigEndian.Uint64(b[:]) & (1<<53 - 1)), nil
 }
 
 // capture starts the receiver and `stripe listen`, then waits for the window.
