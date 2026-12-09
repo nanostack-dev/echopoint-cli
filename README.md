@@ -412,6 +412,14 @@ echopoint flow node remove <flow-id> <node-id>
 echopoint flow node update <flow-id> <node-id> --name "New Name"
 ```
 
+### Database Steps
+
+A `postgres` or `redis` step writes to a database the workspace connected for
+the environment (Postgres, Redis or Valkey) and shows the write worked: the
+rows a statement returned or the reply of a command. Such a flow runs only on a
+self-hosted runner or with `echopoint flow run`, which must reach the database.
+See [docs/flows.md](docs/flows.md) for the flow-file syntax.
+
 ### Module Nodes (Flow Reuse)
 
 A **module node** runs another flow as a step inside the current flow, so a flow
