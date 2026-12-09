@@ -238,6 +238,29 @@ nodes:
 
 Echopoint saves and launches such a flow. The run gets an inbox, and `{{inbox.address}}` is its address. A runner that does not declare `email_wait` (a CLI or runner older than echopoint-runner v0.108.0) is refused the run with `RUNNER_UPGRADE_REQUIRED`.
 
+A `postgres` or `redis` node writes to a database the workspace connected for the environment, and shows what it wrote:
+
+```yaml
+name: signup stores the user
+nodes:
+  save:
+    postgres:
+      statement: INSERT INTO users (email) VALUES ($1) RETURNING id
+      params: ["{{$email}}"]
+    expect: "$.rows_affected equals 1"
+    outputs:
+      id: $.rows[0].id
+    next: cache
+  cache:
+    redis:
+      database: valkey
+      command: SET
+      args: ["user:{{save.id}}", "{{$email}}"]
+    expect: "$.reply equals OK"
+```
+
+`database` names the database package (`postgres` by default for a `postgres` node, `redis` for a `redis` node). Values go in `params` or `args`, never in the statement or command. Launch fills the connection URL and whether writes are allowed, so the file refuses `url` and `writes_allowed`. Such a flow runs only on a self-hosted runner or with `flow run`, and the runner must reach the database. A runner that does not declare `postgres_node` or `redis_node` (older than echopoint-runner v0.126.0) is refused the run with `RUNNER_UPGRADE_REQUIRED`.
+
 The same output name on two nodes is normal: each one is `{{that-node.id}}`. A module infers one public output per name, so a repeated public name is a warning and that name is not inferred. List `outputs` on the file to choose which names a caller receives.
 
 A JSONPath that contains a space is quoted, so a filter survives: `"$.items[?(@.name == 'a b')].id" equals 1`. A poll or loop body has `nodes` only. Compile rebuilds its edges. A name or version stored on that body is not part of the file.
