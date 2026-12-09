@@ -127,11 +127,24 @@ func newIntegrationViewCmd(state *AppState) *cobra.Command {
 			}
 			fmt.Fprintf(os.Stdout, "%s (%s)  API %s  %s\n", integration.Name, integration.Id,
 				integration.ApiVersion, licensedLabel(integration.Licensed))
-			fmt.Fprintf(os.Stdout, "%d operations, %d events. Docs: %s\n\nCurated nodes:\n",
-				integration.OperationCount, integration.EventCount, integration.DocsUrl)
+			if integration.Protocol != nil {
+				fmt.Fprintf(
+					os.Stdout,
+					"Database: %s. Docs: %s\n\nCurated nodes:\n",
+					*integration.Protocol,
+					integration.DocsUrl,
+				)
+			} else {
+				fmt.Fprintf(os.Stdout, "%d operations, %d events. Docs: %s\n\nCurated nodes:\n",
+					integration.OperationCount, integration.EventCount, integration.DocsUrl)
+			}
 			rows := make([][]string, 0, len(integration.Curated))
 			for _, node := range integration.Curated {
-				rows = append(rows, []string{node.Key, node.Title, string(node.Kind), node.ItemKey})
+				kind := "step"
+				if node.Kind != nil {
+					kind = string(*node.Kind)
+				}
+				rows = append(rows, []string{node.Key, node.Title, kind, valueOr(node.ItemKey, "-")})
 			}
 			return output.PrintTableTo(os.Stdout, []string{columnKey, "Title", "Kind", "Item"}, rows)
 		},
@@ -294,10 +307,13 @@ func newIntegrationConnectionsCmd(state *AppState) *cobra.Command {
 				for _, connection := range page.Items {
 					rows = append(rows, []string{
 						connection.EnvironmentKey, connection.KeyHint, valueOr(connection.AccountId, "-"),
-						signedLabel(connection.Signed), connection.CheckedAt.Format("2006-01-02 15:04"),
+						eventsLabel(connection), writesLabel(connection.WritesAllowed),
+						connection.CheckedAt.Format("2006-01-02 15:04"),
 					})
 				}
-				return output.PrintTableTo(w, []string{"Environment", columnKey, "Account", "Events", "Checked"}, rows)
+				return output.PrintTableTo(
+					w, []string{"Environment", columnKey, "Account", "Events", "Writes", "Checked"}, rows,
+				)
 			})
 		},
 	}
@@ -312,6 +328,15 @@ func valueOr(value *string, fallback string) string {
 	return *value
 }
 
+// eventsLabel says whether the connection's capture webhook checks signatures;
+// a database connection has no capture webhook.
+func eventsLabel(connection api.IntegrationConnection) string {
+	if connection.CaptureWebhookId == nil {
+		return "-"
+	}
+	return signedLabel(connection.Signed)
+}
+
 func signedLabel(signed bool) string {
 	if signed {
 		return "signed"
@@ -319,31 +344,56 @@ func signedLabel(signed bool) string {
 	return "not delivered"
 }
 
+func writesLabel(allowed bool) string {
+	if allowed {
+		return "allowed"
+	}
+	return "-"
+}
+
 func newIntegrationConnectCmd(state *AppState) *cobra.Command {
-	var environment string
+	var (
+		environment string
+		allowWrites bool
+	)
 	cmd := &cobra.Command{
 		Use:   "connect <integration-id> --env <environment>",
-		Short: "Connect an integration for one environment with a restricted test key",
-		Long: `Connect an integration for one environment of the workspace.
+		Short: "Connect an integration or a database for one environment",
+		Long: `Connect an integration or a database for one environment of the workspace.
 
-The key is read from standard input, so it never appears in your shell history
-or the process list. Echopoint refuses live keys, checks the key with the
-vendor, creates a capture webhook, registers it with the vendor and stores the
-vendor's signing secret on it. Connecting the same environment again replaces
-the connection.`,
+The secret is read from standard input, so it never appears in your shell
+history or the process list. Connecting the same environment again replaces
+the connection.
+
+For an integration with a vendor API, the secret is a restricted test key.
+Echopoint refuses live keys, checks the key with the vendor, creates a capture
+webhook, registers it with the vendor and stores the vendor's signing secret
+on it.
+
+For a database (postgres, redis, valkey), the secret is the connection URL,
+such as postgres://user:password@host:5432/db or rediss://:password@host:6379/0.
+Echopoint stores it encrypted and never connects to it: the self-hosted runner
+or the CLI that runs a database step does. Steps may only read unless you pass
+--allow-writes.`,
 		Example: `  printf '%s' "$STRIPE_TEST_KEY" | echopoint integration connect stripe --env dev
-  echopoint integration connect stripe --env staging -o json < key.txt`,
+  echopoint integration connect stripe --env staging -o json < key.txt
+  printf '%s' "$DATABASE_URL" | echopoint integration connect postgres --env dev --allow-writes
+  printf '%s' "$REDIS_URL" | echopoint integration connect redis --env dev`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireToken(state); err != nil {
 				return err
 			}
-			key, err := readSecretKey(cmd.InOrStdin())
+			secret, err := readSecretKey(cmd.InOrStdin())
+			if err != nil {
+				return err
+			}
+			body, err := connectRequest(cmd.Context(), state, args[0], secret, allowWrites)
 			if err != nil {
 				return err
 			}
 			resp, err := state.Client.API().ConnectIntegrationWithResponse(
-				cmd.Context(), args[0], environment, nil, api.ConnectIntegrationJSONRequestBody{SecretKey: &key},
+				cmd.Context(), args[0], environment, nil, body,
 			)
 			if err != nil {
 				return err
@@ -358,12 +408,17 @@ the connection.`,
 			case output.FormatYAML:
 				return output.PrintYAML(os.Stdout, connection)
 			}
+			writes := ""
+			if connection.WritesAllowed {
+				writes = ", writes allowed"
+			}
 			fmt.Fprintf(
 				os.Stdout,
-				"Connected %s for %s with %s\n",
+				"Connected %s for %s with %s%s\n",
 				args[0],
 				connection.EnvironmentKey,
 				connection.KeyHint,
+				writes,
 			)
 			for _, check := range connection.Checks {
 				fmt.Fprintf(os.Stdout, "  %-8s %s: %s\n", check.Status, check.Name, check.Message)
@@ -372,11 +427,51 @@ the connection.`,
 		},
 	}
 	cmd.Flags().StringVar(&environment, "env", "", "The environment the connection serves, such as dev")
+	cmd.Flags().BoolVar(&allowWrites, "allow-writes", false,
+		"For a database: let its steps write (INSERT, SET, ...). Without it they may only read")
 	_ = cmd.MarkFlagRequired("env")
 	return cmd
 }
 
-// readSecretKey reads the first line of input: a key, never a file name.
+// connectRequest builds the connect body. A database package takes its URL
+// in the connection form's secret field and says whether its steps may write;
+// an integration with a vendor API takes a restricted test key.
+func connectRequest(
+	ctx context.Context, state *AppState, integrationID, secret string, allowWrites bool,
+) (api.ConnectIntegrationJSONRequestBody, error) {
+	resp, err := state.Client.API().GetIntegrationWithResponse(ctx, integrationID, nil)
+	if err != nil {
+		return api.ConnectIntegrationJSONRequestBody{}, err
+	}
+	if resp.JSON200 == nil {
+		return api.ConnectIntegrationJSONRequestBody{}, formatAPIError(resp.HTTPResponse, resp.Body)
+	}
+	integration := resp.JSON200
+	if integration.Protocol == nil {
+		if allowWrites {
+			return api.ConnectIntegrationJSONRequestBody{}, fmt.Errorf(
+				"--allow-writes applies only to a database (postgres, redis, valkey); %s has a vendor API",
+				integrationID,
+			)
+		}
+		return api.ConnectIntegrationJSONRequestBody{SecretKey: &secret}, nil
+	}
+	credentials := map[string]string{databaseURLField(integration.Connection.Fields): secret}
+	return api.ConnectIntegrationJSONRequestBody{Credentials: &credentials, WritesAllowed: &allowWrites}, nil
+}
+
+// databaseURLField names the form field that holds a database's URL: its
+// secret field, which every database package names url today.
+func databaseURLField(fields []api.IntegrationConnectionField) string {
+	for _, field := range fields {
+		if field.Secret {
+			return field.Name
+		}
+	}
+	return "url"
+}
+
+// readSecretKey reads the first line of input: a key or a database URL, never a file name.
 func readSecretKey(input io.Reader) (string, error) {
 	line, err := bufio.NewReader(input).ReadString('\n')
 	if err != nil && !errors.Is(err, io.EOF) {
@@ -385,7 +480,7 @@ func readSecretKey(input io.Reader) (string, error) {
 	key := strings.TrimSpace(line)
 	if key == "" {
 		return "", errors.New(
-			"pass the key on standard input, such as: printf '%s' \"$KEY\" | echopoint integration connect stripe --env dev",
+			"pass the key or database URL on standard input, such as: printf '%s' \"$KEY\" | echopoint integration connect stripe --env dev",
 		)
 	}
 	return key, nil

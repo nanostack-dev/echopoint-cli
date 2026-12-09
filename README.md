@@ -621,6 +621,8 @@ echopoint integration refuse stripe operation:customer.delete event:charge.dispu
 echopoint integration accept stripe operation:customer.delete
 echopoint integration connections stripe
 echopoint integration connect stripe --env dev < stripe-test-key.txt
+printf '%s' "$DATABASE_URL" | echopoint integration connect postgres --env dev --allow-writes
+printf '%s' "$REDIS_URL" | echopoint integration connect redis --env dev
 echopoint integration disconnect stripe --env dev --yes
 ```
 
@@ -629,6 +631,14 @@ which become expected webhook events. A workspace accepts every item until it
 refuses one. `connect` reads a restricted test key from standard input, refuses a
 live key, checks it with the vendor and registers a signed capture webhook. Using
 an integration's nodes needs it in the organization's plan.
+
+A database (`postgres`, `redis`, `valkey`) connects the same way with its
+connection URL on standard input. Echopoint stores the URL encrypted and never
+connects to it: a self-hosted runner or `echopoint flow run` runs the database
+steps, so the database only has to be reachable from there. Its steps may only
+read until you connect it with `--allow-writes`; connecting again without the
+flag takes writes away. `integration connections` shows the choice in its
+`Writes` column.
 
 ### Status Pages
 
