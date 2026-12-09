@@ -684,7 +684,7 @@ func TestIntegration_JSONOutputOnAPIError(t *testing.T) {
 
 // Echopoint refuses a Job to a claim that lacks a capability the flow needs:
 // secret outputs (ADR-0019), form bodies, email waits and input/output contract
-// nodes (ADR-0037). The embedded runner must declare every capability Echopoint
+// nodes (ADR-0037), and postgres and redis database steps. The embedded runner must declare every capability Echopoint
 // gates a node on, or `flow run` and the Action get 409 RUNNER_UPGRADE_REQUIRED
 // for that node type. Add a capability here when Echopoint gates a new one.
 func TestIntegration_EphemeralClaimDeclaresEveryGatedCapability(t *testing.T) {
@@ -711,7 +711,7 @@ func TestIntegration_EphemeralClaimDeclaresEveryGatedCapability(t *testing.T) {
 	state := makeState(t, "test-api-key", "", srv.URL)
 	executeFlows(context.Background(), state, []string{flowUUID().String()}, "", "", 1, "")
 
-	for _, want := range []string{"secret_outputs", "form_body", "email_wait", "contract_nodes"} {
+	for _, want := range []string{"secret_outputs", "form_body", "email_wait", "contract_nodes", "postgres_node", "redis_node"} {
 		if !slices.Contains(capabilities, want) {
 			t.Errorf("the ephemeral claim must declare %s, got %v", want, capabilities)
 		}
