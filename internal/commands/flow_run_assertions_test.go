@@ -13,13 +13,11 @@ func TestJobNodeReportUsesRedactedSerializedAssertionFields(t *testing.T) {
 	const secret = "private-assertion-value"
 	errorMessage := "Expected " + secret
 	original := &node.RequestExecutionResult{
-		BaseExecutionResult: spi.BaseExecutionResult{
-			NodeID: "step", DisplayName: "Step", NodeType: spi.KindRequest,
-			ErrorMsg: &errorMessage,
-			AssertionResults: []spi.AssertionResult{{
-				Expected: secret, Actual: secret, Error: errorMessage,
-			}},
-		},
+		NodeID: "step", DisplayName: "Step", NodeType: spi.KindRequest,
+		ErrorMsg: &errorMessage,
+		AssertionResults: []spi.AssertionResult{{
+			Expected: secret, Actual: secret, Error: errorMessage,
+		}},
 		DurationMs: 123,
 	}
 	masked := redact.New(map[string]any{"token": secret}, []string{"token"}).FlowResult(&spi.FlowExecutionResult{
