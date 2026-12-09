@@ -1,6 +1,8 @@
 module echopoint-cli
 
-go 1.26.10
+go 1.27
+
+toolchain go1.27.5
 
 require (
 	github.com/getkin/kin-openapi v0.149.0
