@@ -1281,6 +1281,86 @@ paths:
         - BearerAuth:
             - workspace.flows:execute
       x-ai-danger: 'Not a person action: runner protocol, machine-to-machine and authenticated by a job token.'
+  /chaos-runs:
+    parameters:
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    get:
+      tags:
+        - Chaos
+      summary: List Chaos Runs
+      description: Lists the workspace's chaos runs, newest first (`created_at` DESC, then `id`). A workspace keeps runs for 90 days; the list hides older ones at once, and the workspace's next upload deletes them. Page with `cursor`, from the `next_cursor` of the previous page, until it is absent. A malformed cursor answers 400 INVALID_CURSOR.
+      operationId: listChaosRuns
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+        - name: limit
+          in: query
+          description: Maximum number of runs per page. Absent means 20.
+          required: false
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 100
+        - name: cursor
+          in: query
+          description: Opaque cursor from the previous page's `next_cursor`. Omit to start at the newest run.
+          required: false
+          schema:
+            type: string
+            maxLength: 8192
+      responses:
+        "200":
+          description: Chaos runs retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChaosRunListResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      security:
+        - BearerAuth:
+            - workspace.flows:read
+        - ApiKeys:
+            - flows:read
+      x-ai-danger: 'Web app only: the history of `echopoint chaos` runs is for the web app and the CLI.'
+    post:
+      tags:
+        - Chaos
+      summary: Store a Chaos Run
+      description: 'Stores the summary of one `echopoint chaos stripe --upload` run in the workspace: counts, Stripe event types, the seed, schedule names and enum findings. It never holds a body, event id, target URL, app response or secret. The body is at most 16 KB (413 over it) and takes no field beyond the schema (400). Storing a run deletes the workspace''s runs older than 90 days.'
+      operationId: createChaosRun
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        description: The summary of the run.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateChaosRunRequest'
+        required: true
+      responses:
+        "201":
+          description: Chaos run stored.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChaosRun'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      security:
+        - BearerAuth:
+            - workspace.flows:execute
+        - ApiKeys:
+            - flows:execute
+      x-ai-danger: 'Not a person action: the CLI uploads the summary of its own run.'
   /runners:
     parameters:
       - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
@@ -9893,6 +9973,165 @@ components:
             sort_by:
               $ref: '#/components/schemas/WebhookSortField'
               description: Field to sort by.
+    ChaosProvider:
+      description: The service whose events a chaos run redelivered.
+      type: string
+      enum:
+        - stripe
+    ChaosRunStatus:
+      description: '`failed` when any schedule has a finding.'
+      type: string
+      enum:
+        - passed
+        - failed
+    ChaosScheduleName:
+      description: The fault one schedule applied.
+      type: string
+      enum:
+        - baseline
+        - duplicate
+        - reorder
+        - burst
+        - stale_signature
+    ChaosFinding:
+      description: What a schedule found. `status_failed` is a delivery the app answered with a failing status; `accepts_stale_signature` is a stale signature the app accepted; `check_failed` is a failed check flow.
+      type: string
+      enum:
+        - none
+        - status_failed
+        - accepts_stale_signature
+        - check_failed
+    ChaosSchedule:
+      description: The result of one schedule of a chaos run.
+      type: object
+      required:
+        - name
+        - steps
+        - failed_steps
+        - finding
+      properties:
+        name:
+          $ref: '#/components/schemas/ChaosScheduleName'
+        steps:
+          type: integer
+          format: int32
+          minimum: 0
+        failed_steps:
+          type: integer
+          format: int32
+          minimum: 0
+        finding:
+          $ref: '#/components/schemas/ChaosFinding'
+      additionalProperties: false
+    CreateChaosRunRequest:
+      description: The summary of one chaos run.
+      type: object
+      required:
+        - provider
+        - seed
+        - cli_version
+        - event_count
+        - event_types
+        - duration_ms
+        - status
+        - schedules
+      properties:
+        provider:
+          $ref: '#/components/schemas/ChaosProvider'
+        seed:
+          description: Seeds the shuffle of the reorder schedule. It reproduces a reorder run only on the same set of event types; it does not rerun the other schedules.
+          type: integer
+          format: int64
+        cli_version:
+          type: string
+          minLength: 1
+          maxLength: 64
+        event_count:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 50
+        event_types:
+          description: The Stripe event types the run redelivered.
+          type: array
+          maxItems: 50
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[a-z0-9_.]+$'
+        duration_ms:
+          type: integer
+          format: int64
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/ChaosRunStatus'
+        schedules:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/ChaosSchedule'
+      additionalProperties: false
+    ChaosRun:
+      description: A stored chaos run summary.
+      type: object
+      required:
+        - id
+        - created_at
+        - created_by
+        - provider
+        - seed
+        - cli_version
+        - event_count
+        - event_types
+        - duration_ms
+        - status
+        - schedules
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        created_by:
+          description: The member who uploaded the run.
+          type: string
+        provider:
+          $ref: '#/components/schemas/ChaosProvider'
+        seed:
+          type: integer
+          format: int64
+        cli_version:
+          type: string
+        event_count:
+          type: integer
+          format: int32
+        event_types:
+          type: array
+          items:
+            type: string
+        duration_ms:
+          type: integer
+          format: int64
+        status:
+          $ref: '#/components/schemas/ChaosRunStatus'
+        schedules:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChaosSchedule'
+    ChaosRunListResponse:
+      allOf:
+        - $ref: '#/components/schemas/PagedListResponse'
+        - type: object
+          required:
+            - items
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/ChaosRun'
     WebhookListResponse:
       allOf:
         - $ref: '#/components/schemas/PagedListResponse'
@@ -19061,6 +19300,8 @@ tags:
     description: Authentication and current user context operations.
   - name: Webhook
     description: Manage webhook endpoints and capture requests.
+  - name: Chaos
+    description: The history of `echopoint chaos` runs a workspace uploaded.
   - name: Inbox
     description: Email inboxes of flow runs.
   - name: Integration
