@@ -20,6 +20,7 @@ const (
 var rootCommandGroups = map[string]string{
 	analyticsCommandName:   resourcesGroupID,
 	flowCommandName:        resourcesGroupID,
+	stepCommandName:        resourcesGroupID,
 	monitorCommandName:     resourcesGroupID,
 	specCommandName:        resourcesGroupID,
 	collectionCommandName:  resourcesGroupID,

@@ -5498,6 +5498,161 @@ paths:
       x-ai-tool: true
       x-ai-title: Get node execution result
       x-ai-read-only: true
+  /flows/{flowId}/nodes/{nodeId}/runs:
+    parameters:
+      - name: flowId
+        in: path
+        description: The unique identifier of the flow.
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: nodeId
+        in: path
+        description: The id of a `postgres` or `redis` step of the saved flow, in the root flow or a loop or poll body.
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    post:
+      tags:
+        - Flows
+      summary: Run one step
+      description: |
+        Runs one step of the saved flow on its own: a step run. The run is a flow execution with
+        `step_node_id` set whose snapshot holds that step alone (assertions and outputs kept,
+        edges dropped). Environment, variables, database connection, inline `{{ }}` lowering and
+        runner routing are those of a launch. A step run never appears in the flow's run list,
+        the latest run, analytics or monitors; it appears in the step's node history, and it is
+        deleted 7 days after it ends. Follow it on `/flows/{flowId}/executions/{executionId}/stream`.
+
+        Only `postgres` and `redis` steps run; another kind answers 400 `STEP_RUN_UNSUPPORTED_NODE`.
+
+        `values` gives the outputs of the upstream steps the step reads, as
+        `{"<node id>": {"<output>": value}}`; a step in a loop or poll body also reads `item` and
+        `index`. A referenced step with no value answers 400 `STEP_RUN_INPUT_MISSING` naming the
+        references, and a key equal to a flow variable answers 400 `STEP_RUN_INPUT_CONFLICT`.
+        `secret_values` has the same shape for secret outputs: they are encrypted before storage
+        and masked as `***` in every result, event and log.
+
+        `writes` guards the database. `none` lets the runner refuse a write. `rollback` (the
+        default for a `postgres` step on a connection that allows writes) runs the statement in a
+        transaction that is always rolled back: the result shows the rows and `rolled_back: true`,
+        and nothing is kept. It needs a runner that declares `postgres_rollback`. `commit` keeps
+        the writes. A `redis` step defaults to `none`; `rollback` on it answers 400
+        `STEP_RUN_INVALID`. `rollback` or `commit` on a connection whose writes are off answers
+        409 `DATABASE_WRITES_NOT_ALLOWED`.
+
+        The whole flow decides the runner, as for a launch: a flow with a database step or an
+        internal request runs on a self-hosted runner without a `runner_type`, and `cloud`
+        answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
+        live runner of the organization declares the capabilities it needs: with none it answers
+        409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
+        lack `postgres_rollback` it answers 409 `RUNNER_UPGRADE_REQUIRED`; both create nothing.
+        A step run left unclaimed for 120 seconds fails with `STEP_RUN_NOT_CLAIMED`.
+
+        A member may start at most 10 step runs per minute; the next one answers 429
+        `STEP_RUN_RATE_LIMITED` with `Retry-After`. `introspection: true` runs a fixed catalog
+        query of the step's database instead of its statement (table and column names for the
+        editor), with writes `none`; it is not counted and not kept in node history.
+      operationId: runFlowStep
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepRunRequest'
+        required: true
+      responses:
+        "202":
+          description: Step run accepted. An ephemeral caller claims it at POST /runner/ephemeral/executions/{executionId}/claim.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaunchFlowAcceptedResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+        - BearerAuth:
+            - workspace.flows:execute
+        - ApiKeys:
+            - flows:execute
+      x-ai-description: Run one postgres or redis step of a saved flow on a self-hosted runner, with upstream values supplied, to try it without running the whole flow. Postgres writes are rolled back unless writes is commit.
+      x-ai-tool: true
+      x-ai-title: Run flow step
+      x-ai-read-only: false
+  /flows/{flowId}/nodes/{nodeId}/runs/{executionId}/cancel:
+    parameters:
+      - name: flowId
+        in: path
+        description: The unique identifier of the flow.
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: nodeId
+        in: path
+        description: The step id the step run was started for.
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: executionId
+        in: path
+        description: The step run's execution id.
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    post:
+      tags:
+        - Flows
+      summary: Cancel a waiting step run
+      description: |
+        Cancels a step run that no runner has claimed yet: it ends `cancelled` and its runner job
+        is failed, so no runner claims it later. A step run a runner already claimed answers 409
+        `STEP_RUN_ALREADY_CLAIMED` and finishes on its own (a step is bounded by its timeout).
+        A step run that already ended is returned as it is.
+      operationId: cancelStepRun
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      responses:
+        "200":
+          description: The step run, cancelled or already ended.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaunchFlowAcceptedResponse'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+      security:
+        - BearerAuth:
+            - workspace.flows:execute
+        - ApiKeys:
+            - flows:execute
+      x-ai-description: Cancel a step run that is still waiting for a runner.
+      x-ai-tool: true
+      x-ai-title: Cancel step run
+      x-ai-read-only: false
   /flows/{flowId}/nodes/{nodeId}/executions:
     parameters:
       - name: flowId
@@ -6548,7 +6703,7 @@ paths:
       tags:
         - Monitors
       summary: Create Monitor
-      description: 'Creates a monitor that runs the selected flows (explicit flow_ids or a tag selector) on a cadence: a cron expression, or an interval in seconds when the monitor has a health policy. Saving is never refused for the Cloud execution budget; use POST /monitors/estimate to see the plan. Callable by bearer users and API keys scoped with flows:update.'
+      description: 'Creates a monitor that runs the selected flows (explicit flow_ids or a tag selector) on a cadence: a cron expression, or an interval in seconds when the monitor has a health policy. Saving is never refused for the Cloud execution budget; use POST /monitors/estimate to see the plan. It answers 404 WORKSPACE_NOT_FOUND while the workspace is being deleted. Callable by bearer users and API keys scoped with flows:update.'
       operationId: createFlowSchedule
       parameters:
         - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
@@ -11113,19 +11268,32 @@ components:
         `private-network-data-stores`). `integration.id` names the database package, such as
         `postgres`. Launch fills `url` (the connection URL, as a secret runner input) and
         `writes_allowed` from the workspace's database connection for the launch environment, so
-        neither is stored and anything stored is overwritten. The step runs only on a self-hosted
-        runner or the CLI: a launch with no runner type goes to a self-hosted runner, and a launch on
-        a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`.
+        neither is stored and anything stored is overwritten. A step run that previews the
+        statement also sets `transaction: rollback`, which a launch removes when stored: the runner
+        then runs the statement in a transaction it always rolls back, reports `rolled_back: true`,
+        and keeps nothing (runner capability `postgres_rollback`). The result holds
+        `rows_affected`, `rows`, `command`, `rows_truncated` and, for a preview, `rolled_back`.
+        The step runs only on a self-hosted runner or the CLI: a launch with no runner type goes to
+        a self-hosted runner, and a launch on a Cloud runner is refused with
+        `FLOW_NEEDS_SELF_HOSTED_RUNNER`.
       type: object
       required:
         - statement
         - integration
       properties:
         statement:
-          description: One SQL statement with `$1`..`$n` placeholders. It holds no template references; pass values as `params`.
+          description: |
+            One SQL statement, in one of two styles. Inline: template references such as
+            `{{signup.email}}` sit in the statement and `params` is empty; save validation and
+            launch turn each into a `$n` placeholder bound as a parameter, so a value never becomes
+            SQL text, while the stored flow keeps the statement as written. Numbered: `$1`..`$n`
+            placeholders with their values in `params`. A statement may not mix the two styles, and
+            a template inside a quoted name, a comment, a dollar-quoted body or a prefixed string
+            is refused with `DATABASE_STEP_INVALID`.
           type: string
           minLength: 1
           examples:
+            - INSERT INTO accounts (email) VALUES ({{signup.email}}) RETURNING id
             - INSERT INTO accounts (email) VALUES ($1) RETURNING id
         params:
           description: The values bound to the placeholders, in order. String values support template variables.
@@ -12798,6 +12966,51 @@ components:
         - cloud
         - self_hosted
         - ephemeral
+    StepRunRequest:
+      description: How to run one step of a saved flow (`runFlowStep`).
+      type: object
+      properties:
+        environment_key:
+          description: Named environment, as for a launch. Defaults to the flow's target environment.
+          type: string
+          examples:
+            - dev
+        runner_type:
+          $ref: '#/components/schemas/RunnerType'
+        ephemeral_job_version:
+          description: Required when runner_type is ephemeral, as for a launch.
+          type: integer
+          enum:
+            - 1
+        writes:
+          description: |
+            `none`: the runner refuses writes. `rollback`: a `postgres` statement runs in a
+            transaction that is always rolled back. `commit`: writes are kept. Defaults to
+            `rollback` for a `postgres` step on a connection that allows writes, else `none`.
+          type: string
+          enum:
+            - none
+            - rollback
+            - commit
+        values:
+          description: Outputs of upstream steps the step reads, by node id then output name.
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: true
+          examples:
+            - signup:
+                email: ada@example.com
+        secret_values:
+          description: Like `values`, for secret outputs. Each value must be a string; it is encrypted before storage and masked in every report.
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: string
+        introspection:
+          description: Run the fixed catalog query of the step's database (tables and columns) instead of its statement. Only for `postgres` steps; not counted in the rate limit and not kept in node history.
+          type: boolean
     LaunchFlowRequest:
       description: Optional launch settings for selecting the execution backend and version.
       type: object
@@ -12937,6 +13150,11 @@ components:
           description: Last time the control plane observed the runner.
           type: string
           format: date-time
+        capabilities:
+          description: What the runner's latest claim declared. Absent until it claims once.
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerCapability'
     LiveRunnerListResponse:
       type: object
       required:
@@ -13015,7 +13233,9 @@ components:
         and `output` contract nodes (ADR-0037). `postgres_node` and `redis_node`: the runner can
         execute a `postgres` or `redis` database step (design `private-network-data-stores`);
         accepted so runners that declare them can claim, while launch hands out no database
-        step until the contract has those node kinds.
+        step until the contract has those node kinds. `postgres_rollback`: the runner runs a
+        `postgres` node whose `transaction` is `rollback` inside a transaction it always rolls
+        back, and reports `rolled_back` in the result (design `database-step-editor-and-step-runs`).
       type: string
       enum:
         - secret_outputs
@@ -13024,6 +13244,7 @@ components:
         - contract_nodes
         - postgres_node
         - redis_node
+        - postgres_rollback
     EphemeralJobClaimResponse:
       description: One-time delivery of the Job credential and runnable payload.
       type: object
@@ -13350,6 +13571,11 @@ components:
             - string
             - "null"
           format: uuid
+        step_node_id:
+          description: The step a step run ran (`runFlowStep`); null for a flow run.
+          type:
+            - string
+            - "null"
         timeout_seconds:
           description: Per-execution wall-clock bound enforced by the execution layer.
           type:

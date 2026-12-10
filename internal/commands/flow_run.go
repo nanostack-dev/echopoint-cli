@@ -32,6 +32,8 @@ const (
 	exitTimeout    = 4
 )
 
+const cliRunnerID = "echopoint-cli"
+
 const (
 	statusCompleted        = "completed"
 	statusFailed           = "failed"
@@ -585,7 +587,7 @@ func runSingleFlow(
 	runnerClient, clientErr := jobrunner.NewClient(jobrunner.Config{
 		BaseURL:  state.Client.BaseURL(),
 		JobToken: token,
-		RunnerID: "echopoint-cli",
+		RunnerID: cliRunnerID,
 		BootID:   bootID,
 		Timeout:  state.Config.API.Timeout,
 	})
@@ -704,7 +706,7 @@ func claimEphemeralJob(
 	capabilities := runnerCapabilities()
 	response, err := state.Client.API().ClaimEphemeralJobWithResponse(
 		ctx, executionID, params,
-		api.EphemeralJobClaimRequest{RunnerId: "echopoint-cli", BootId: bootID, Capabilities: &capabilities},
+		api.EphemeralJobClaimRequest{RunnerId: cliRunnerID, BootId: bootID, Capabilities: &capabilities},
 	)
 	if err != nil {
 		return jobrunner.Job{}, "", fmt.Errorf(

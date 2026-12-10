@@ -366,6 +366,17 @@ echopoint flow execution view <flow-id> <execution-id>
 `-e/--environment` overlays a named environment on both. `echopoint flows run ... -o json` is
 what the [GitHub Action](docs/github-action.md) runs; it is the same command as `flow run`.
 
+### Running One Step
+
+```bash
+# Run one postgres or redis step of a saved flow from this machine and print its rows or reply.
+echopoint step run <flow-id> <node-id> --env dev --value signup.email=ada@example.com
+echopoint step run <flow-id> <node-id> --writes rollback   # run the write, show the rows, keep nothing
+echopoint step run <flow-id> <node-id> --writes commit --yes
+```
+
+See [Run One Step](docs/flows.md#run-one-step).
+
 ### Flow Folders and Tags
 
 ```bash

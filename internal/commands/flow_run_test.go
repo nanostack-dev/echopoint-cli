@@ -711,7 +711,7 @@ func TestIntegration_EphemeralClaimDeclaresEveryGatedCapability(t *testing.T) {
 	state := makeState(t, "test-api-key", "", srv.URL)
 	executeFlows(context.Background(), state, []string{flowUUID().String()}, "", "", 1, "")
 
-	for _, want := range []string{"secret_outputs", "form_body", "email_wait", "contract_nodes", "postgres_node", "redis_node"} {
+	for _, want := range []string{"secret_outputs", "form_body", "email_wait", "contract_nodes", "postgres_node", "redis_node", "postgres_rollback"} {
 		if !slices.Contains(capabilities, want) {
 			t.Errorf("the ephemeral claim must declare %s, got %v", want, capabilities)
 		}

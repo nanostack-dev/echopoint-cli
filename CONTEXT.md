@@ -18,6 +18,7 @@
 | Self-hosted | Customer operates a long-lived runner. |
 | Ephemeral | Caller operates a short-lived runner; `flow run` embeds this mode locally. |
 | Launch | `flow launch` asks the API to execute; it is distinct from local `flow run`. |
+| Step run | One `postgres` or `redis` step of a saved flow run on its own (`step run`): a flow execution with a one-step snapshot, outside the flow's run list, analytics and monitors. Its writes mode is `none`, `rollback` (run, then roll back; the result shows `rolled_back`) or `commit` (kept). |
 | Analytics window | `24h`, `7d` or `30d` lookback of execution analytics; a run counts in the window its completion time falls in. |
 | Measured run | Finished run whose runner recorded its HTTP call count; analytics call totals cover measured runs only. |
 | Endpoint | Analytics grouping of HTTP calls by method, host and unresolved path template, such as `/users/{{userId}}`. |
