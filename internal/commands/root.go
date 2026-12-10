@@ -183,6 +183,7 @@ claude mcp add --transport http echopoint https://apidev.echopoint.dev/mcp`,
 
 	cmd.AddCommand(
 		newFlowCmd(state),
+		newStepCmd(state),
 		newMonitorCmd(state),
 		newSpecCmd(state),
 		newCollectionCmd(state),

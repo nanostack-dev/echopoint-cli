@@ -316,6 +316,26 @@ echopoint flow launch <flow-id> --input email=alice@example.com --input-json ret
 
 `-e/--environment` overlays a named organization environment (`dev`, `prd`) on the flow's variables, on both commands.
 
+### Run One Step
+
+`step run` runs one `postgres` or `redis` step of a saved flow on its own, with this CLI as the Ephemeral runner. It posts the step run (`runFlowStep`, `runner_type=ephemeral`), claims the Job like `flow run`, waits, and prints the step's result. The flow's environment, variables and database connection apply, and the database is reached from this machine. A step run is not in the flow's run list, analytics or monitors.
+
+```bash
+echopoint step run <flow-id> create_user
+echopoint step run <flow-id> find_user --env dev --value signup.email=ada@example.com
+echopoint step run <flow-id> charge --value order.total=1200 --secret-value login.token=... --writes rollback -o json
+echopoint step run <flow-id> seed --writes commit --yes
+```
+
+- `--value node.output=value` gives the output of an upstream step the step reads (the key splits at the first `.`, the value at the first `=`). A value is JSON when it parses as JSON (`42`, `true`, `{"a":1}`, `"text"`) and a string otherwise. `--secret-value` takes the same shape, always as a string; the result masks it. Both repeat.
+- `--env` (alias of `-e/--environment`) names the environment; the flow's target environment is the default.
+- `--writes none|rollback|commit` guards the database: `none` refuses a write, `rollback` runs a postgres statement in a transaction that is always rolled back and shows the rows with `rolled_back: true`, `commit` keeps the writes. A redis step refuses `rollback`. Without the flag the API picks `rollback` for a postgres step on a connection that allows writes, and `none` otherwise. Rollback needs a runner declaring `postgres_rollback`; the embedded runner does since runner v0.131.0.
+- `--writes commit` cannot be undone, so it asks `Run step <node> of flow <id> and keep its writes? [y/N]` on a terminal; `-y/--yes` skips the question, and without a terminal the command refuses without it.
+
+The result carries `status`, `success`, `error_message`, `assertions`, `output` (`rows`, `rows_affected`, `rows_truncated`, `command`, `rolled_back` for postgres; `reply` for redis) and `outputs` (the step's declared outputs). `table` (the default) prints it as text on stdout; `-o json` and `-o yaml` print the object. Exit codes: 0 passed, 1 the step failed, 2 cancelled or the confirmation declined, 3 an API, runner or request error, 4 timeout.
+
+The API refuses a request before running anything: 400 `STEP_RUN_INPUT_MISSING` names the references that need a `--value`, 400 `STEP_RUN_INPUT_CONFLICT` a key that a flow variable already supplies, 400 `STEP_RUN_UNSUPPORTED_NODE` a step that is not postgres or redis, 409 `DATABASE_WRITES_NOT_ALLOWED` a `rollback` or `commit` on a connection whose writes are off, and 429 `STEP_RUN_RATE_LIMITED` the eleventh step run in a minute (the message gives `retry_after_seconds`). All exit 3. The code is [step_run.go](../internal/commands/step_run.go).
+
 ### Executions
 ```bash
 echopoint flow execution list <flow-id>

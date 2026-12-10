@@ -25,6 +25,7 @@ func TestPluralAliasesReachTheSameCommands(t *testing.T) {
 	root := NewRootCmd()
 	for plural, singular := range map[string]string{
 		"flows":        "flow",
+		"steps":        "step",
 		"collections":  "collection",
 		"status-pages": "status-page",
 		"monitors":     "monitor",
@@ -127,6 +128,7 @@ func TestRootCommandsAreGroupedUnderTheirHeadings(t *testing.T) {
 			"org",
 			"spec",
 			"status-page",
+			"step",
 			"workspace",
 		},
 		"Account and setup": {"auth", "config", "profile"},
