@@ -245,8 +245,7 @@ name: signup stores the user
 nodes:
   save:
     postgres:
-      statement: INSERT INTO users (email) VALUES ($1) RETURNING id
-      params: ["{{$email}}"]
+      statement: INSERT INTO users (email) VALUES ({{$email}}) RETURNING id
     expect: "$.rows_affected equals 1"
     outputs:
       id: $.rows[0].id
@@ -259,7 +258,7 @@ nodes:
     expect: "$.reply equals OK"
 ```
 
-`database` names the database package (`postgres` by default for a `postgres` node, `redis` for a `redis` node). Values go in `params` or `args`, never in the statement or command. Launch fills the connection URL and whether writes are allowed, so the file refuses `url` and `writes_allowed`. Such a flow runs only on a self-hosted runner or with `flow run`, and the runner must reach the database. A runner that does not declare `postgres_node` or `redis_node` (older than echopoint-runner v0.126.0) is refused the run with `RUNNER_UPGRADE_REQUIRED`.
+`database` names the database package (`postgres` by default for a `postgres` node, `redis` for a `redis` node). A postgres statement takes its values inline, as above, or as `$1, $2` with a `params` list, never both. The flow keeps an inline statement as written, and Echopoint binds each `{{ }}` value as a `$n` parameter at launch, so a value never becomes SQL. A value cannot sit in a quoted name, a comment, a dollar-quoted body or an `E''` string, or be part of a name; `compile --check` reports the line and column. A redis command is one fixed word, and its values go in `args`. Launch fills the connection URL and whether writes are allowed, so the file refuses `url` and `writes_allowed`. Such a flow runs only on a self-hosted runner or with `flow run`, and the runner must reach the database. A runner that does not declare `postgres_node` or `redis_node` (older than echopoint-runner v0.126.0) is refused the run with `RUNNER_UPGRADE_REQUIRED`.
 
 The same output name on two nodes is normal: each one is `{{that-node.id}}`. A module infers one public output per name, so a repeated public name is a warning and that name is not inferred. List `outputs` on the file to choose which names a caller receives.
 

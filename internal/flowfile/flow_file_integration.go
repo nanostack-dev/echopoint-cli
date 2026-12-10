@@ -104,6 +104,9 @@ func CheckFlowFileReferences(ctx context.Context, cli *client.Client, req wire.C
 		return err
 	}
 	declareOperationOutputs(tree, catalog)
+	if err = prepareDatabaseNodes(tree); err != nil {
+		return err
+	}
 	if definition, err = json.Marshal(tree); err != nil {
 		return err
 	}
