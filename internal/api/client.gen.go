@@ -1809,12 +1809,13 @@ func (e ResourceSearchType) Valid() bool {
 
 // Defines values for RunnerCapability.
 const (
-	RunnerCapabilityContractNodes RunnerCapability = "contract_nodes"
-	RunnerCapabilityEmailWait     RunnerCapability = "email_wait"
-	RunnerCapabilityFormBody      RunnerCapability = "form_body"
-	RunnerCapabilityPostgresNode  RunnerCapability = "postgres_node"
-	RunnerCapabilityRedisNode     RunnerCapability = "redis_node"
-	RunnerCapabilitySecretOutputs RunnerCapability = "secret_outputs"
+	RunnerCapabilityContractNodes    RunnerCapability = "contract_nodes"
+	RunnerCapabilityEmailWait        RunnerCapability = "email_wait"
+	RunnerCapabilityFormBody         RunnerCapability = "form_body"
+	RunnerCapabilityPostgresNode     RunnerCapability = "postgres_node"
+	RunnerCapabilityPostgresRollback RunnerCapability = "postgres_rollback"
+	RunnerCapabilityRedisNode        RunnerCapability = "redis_node"
+	RunnerCapabilitySecretOutputs    RunnerCapability = "secret_outputs"
 )
 
 // Valid indicates whether the value is a known member of the RunnerCapability enum.
@@ -1827,6 +1828,8 @@ func (e RunnerCapability) Valid() bool {
 	case RunnerCapabilityFormBody:
 		return true
 	case RunnerCapabilityPostgresNode:
+		return true
+	case RunnerCapabilityPostgresRollback:
 		return true
 	case RunnerCapabilityRedisNode:
 		return true
@@ -2404,6 +2407,42 @@ func (e StatusPageTheme) Valid() bool {
 	case Orbit:
 		return true
 	case Signal:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for StepRunRequestEphemeralJobVersion.
+const (
+	StepRunRequestEphemeralJobVersionN1 StepRunRequestEphemeralJobVersion = 1
+)
+
+// Valid indicates whether the value is a known member of the StepRunRequestEphemeralJobVersion enum.
+func (e StepRunRequestEphemeralJobVersion) Valid() bool {
+	switch e {
+	case StepRunRequestEphemeralJobVersionN1:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for StepRunRequestWrites.
+const (
+	StepRunRequestWritesCommit   StepRunRequestWrites = "commit"
+	StepRunRequestWritesNone     StepRunRequestWrites = "none"
+	StepRunRequestWritesRollback StepRunRequestWrites = "rollback"
+)
+
+// Valid indicates whether the value is a known member of the StepRunRequestWrites enum.
+func (e StepRunRequestWrites) Valid() bool {
+	switch e {
+	case StepRunRequestWritesCommit:
+		return true
+	case StepRunRequestWritesNone:
+		return true
+	case StepRunRequestWritesRollback:
 		return true
 	default:
 		return false
@@ -4564,6 +4603,9 @@ type FlowExecution struct {
 	// Status Status of a flow execution
 	Status ExecutionStatus `json:"status"`
 
+	// StepNodeId The step a step run ran (`runFlowStep`); null for a flow run.
+	StepNodeId *string `json:"step_node_id,omitempty"`
+
 	// TimeoutSeconds Per-execution wall-clock bound enforced by the execution layer.
 	TimeoutSeconds *int `json:"timeout_seconds,omitempty"`
 
@@ -5847,6 +5889,9 @@ type LiveRunner struct {
 
 	// BootId Ephemeral identifier for the current runner process.
 	BootId openapi_types.UUID `json:"boot_id"`
+
+	// Capabilities What the runner's latest claim declared. Absent until it claims once.
+	Capabilities *[]RunnerCapability `json:"capabilities,omitempty"`
 
 	// LastSeenAt Last time the control plane observed the runner.
 	LastSeenAt time.Time `json:"last_seen_at"`
@@ -7483,9 +7528,14 @@ type PostgresFlowNode struct {
 	// `private-network-data-stores`). `integration.id` names the database package, such as
 	// `postgres`. Launch fills `url` (the connection URL, as a secret runner input) and
 	// `writes_allowed` from the workspace's database connection for the launch environment, so
-	// neither is stored and anything stored is overwritten. The step runs only on a self-hosted
-	// runner or the CLI: a launch with no runner type goes to a self-hosted runner, and a launch on
-	// a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`.
+	// neither is stored and anything stored is overwritten. A step run that previews the
+	// statement also sets `transaction: rollback`, which a launch removes when stored: the runner
+	// then runs the statement in a transaction it always rolls back, reports `rolled_back: true`,
+	// and keeps nothing (runner capability `postgres_rollback`). The result holds
+	// `rows_affected`, `rows`, `command`, `rows_truncated` and, for a preview, `rolled_back`.
+	// The step runs only on a self-hosted runner or the CLI: a launch with no runner type goes to
+	// a self-hosted runner, and a launch on a Cloud runner is refused with
+	// `FLOW_NEEDS_SELF_HOSTED_RUNNER`.
 	Data PostgresNodeData `json:"data"`
 
 	// DisplayName Human-readable name for the node
@@ -7513,9 +7563,14 @@ type PostgresFlowNodeType string
 // `private-network-data-stores`). `integration.id` names the database package, such as
 // `postgres`. Launch fills `url` (the connection URL, as a secret runner input) and
 // `writes_allowed` from the workspace's database connection for the launch environment, so
-// neither is stored and anything stored is overwritten. The step runs only on a self-hosted
-// runner or the CLI: a launch with no runner type goes to a self-hosted runner, and a launch on
-// a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`.
+// neither is stored and anything stored is overwritten. A step run that previews the
+// statement also sets `transaction: rollback`, which a launch removes when stored: the runner
+// then runs the statement in a transaction it always rolls back, reports `rolled_back: true`,
+// and keeps nothing (runner capability `postgres_rollback`). The result holds
+// `rows_affected`, `rows`, `command`, `rows_truncated` and, for a preview, `rolled_back`.
+// The step runs only on a self-hosted runner or the CLI: a launch with no runner type goes to
+// a self-hosted runner, and a launch on a Cloud runner is refused with
+// `FLOW_NEEDS_SELF_HOSTED_RUNNER`.
 type PostgresNodeData struct {
 	// Integration Makes the node an integration node (ADR-0024). Launch fills it from the integration: a
 	// request node gets the operation's method, URL, inputs, authentication, API version and
@@ -7531,9 +7586,16 @@ type PostgresNodeData struct {
 	// Examples: ["{{signup.email}}"]
 	Params *[]interface{} `json:"params,omitempty"`
 
-	// Statement One SQL statement with `$1`..`$n` placeholders. It holds no template references; pass values as `params`.
+	// Statement One SQL statement, in one of two styles. Inline: template references such as
+	// `{{signup.email}}` sit in the statement and `params` is empty; save validation and
+	// launch turn each into a `$n` placeholder bound as a parameter, so a value never becomes
+	// SQL text, while the stored flow keeps the statement as written. Numbered: `$1`..`$n`
+	// placeholders with their values in `params`. A statement may not mix the two styles, and
+	// a template inside a quoted name, a comment, a dollar-quoted body or a prefixed string
+	// is refused with `DATABASE_STEP_INVALID`.
 	//
-	// Examples: INSERT INTO accounts (email) VALUES ($1) RETURNING id
+	//
+	// Examples: INSERT INTO accounts (email) VALUES ({{signup.email}}) RETURNING id, INSERT INTO accounts (email) VALUES ($1) RETURNING id
 	Statement string `json:"statement"`
 
 	// TimeoutMs Bounds the whole step, connect and statement, in milliseconds.
@@ -8039,7 +8101,9 @@ type RunOpenAPISyncNowRequest struct {
 // and `output` contract nodes (ADR-0037). `postgres_node` and `redis_node`: the runner can
 // execute a `postgres` or `redis` database step (design `private-network-data-stores`);
 // accepted so runners that declare them can claim, while launch hands out no database
-// step until the contract has those node kinds.
+// step until the contract has those node kinds. `postgres_rollback`: the runner runs a
+// `postgres` node whose `transaction` is `rollback` inside a transaction it always rolls
+// back, and reports `rolled_back` in the result (design `database-step-editor-and-step-runs`).
 type RunnerCapability string
 
 // RunnerInputs Effective root inputs snapshot resolved for a runner execution.
@@ -8925,6 +8989,48 @@ type StatusPageServiceMessages struct {
 
 // StatusPageTheme defines model for StatusPageTheme.
 type StatusPageTheme string
+
+// StepRunRequest How to run one step of a saved flow (`runFlowStep`).
+type StepRunRequest struct {
+	// EnvironmentKey Named environment, as for a launch. Defaults to the flow's target environment.
+	//
+	// Examples: dev
+	EnvironmentKey *string `json:"environment_key,omitempty"`
+
+	// EphemeralJobVersion Required when runner_type is ephemeral, as for a launch.
+	EphemeralJobVersion *StepRunRequestEphemeralJobVersion `json:"ephemeral_job_version,omitempty"`
+
+	// Introspection Run the fixed catalog query of the step's database (tables and columns) instead of its statement. Only for `postgres` steps; not counted in the rate limit and not kept in node history.
+	Introspection *bool `json:"introspection,omitempty"`
+
+	// RunnerType Execution backend used to run a flow.
+	// `cloud` runs on Echopoint infrastructure, `self_hosted` is claimed by a long-lived
+	// customer runner, and `ephemeral` creates a one-shot Job for a caller-owned runner.
+	// A launch with no runner type runs on `cloud`, or on `self_hosted` when the flow has a
+	// step on a private network.
+	RunnerType *RunnerType `json:"runner_type,omitempty"`
+
+	// SecretValues Like `values`, for secret outputs. Each value must be a string; it is encrypted before storage and masked in every report.
+	SecretValues *map[string]map[string]string `json:"secret_values,omitempty"`
+
+	// Values Outputs of upstream steps the step reads, by node id then output name.
+	//
+	// Examples: {"signup":{"email":"ada@example.com"}}
+	Values *map[string]map[string]interface{} `json:"values,omitempty"`
+
+	// Writes `none`: the runner refuses writes. `rollback`: a `postgres` statement runs in a
+	// transaction that is always rolled back. `commit`: writes are kept. Defaults to
+	// `rollback` for a `postgres` step on a connection that allows writes, else `none`.
+	Writes *StepRunRequestWrites `json:"writes,omitempty"`
+}
+
+// StepRunRequestEphemeralJobVersion Required when runner_type is ephemeral, as for a launch.
+type StepRunRequestEphemeralJobVersion int
+
+// StepRunRequestWrites `none`: the runner refuses writes. `rollback`: a `postgres` statement runs in a
+// transaction that is always rolled back. `commit`: writes are kept. Defaults to
+// `rollback` for a `postgres` step on a connection that allows writes, else `none`.
+type StepRunRequestWrites string
 
 // TagMatchMode Whether any or all of the provided tags must match.
 type TagMatchMode string
@@ -10405,6 +10511,24 @@ type SearchNodeExecutionHistoryParams struct {
 	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
 }
 
+// RunFlowStepParams defines parameters for RunFlowStep.
+type RunFlowStepParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// CancelStepRunParams defines parameters for CancelStepRun.
+type CancelStepRunParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
 // DeleteFlowParams defines parameters for DeleteFlow.
 type DeleteFlowParams struct {
 	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
@@ -11588,6 +11712,9 @@ type SearchFlowsJSONRequestBody = FlowSearchRequest
 
 // SearchNodeExecutionHistoryJSONRequestBody defines body for SearchNodeExecutionHistory for application/json ContentType.
 type SearchNodeExecutionHistoryJSONRequestBody = NodeExecutionHistorySearchRequest
+
+// RunFlowStepJSONRequestBody defines body for RunFlowStep for application/json ContentType.
+type RunFlowStepJSONRequestBody = StepRunRequest
 
 // UpdateFlowJSONRequestBody defines body for UpdateFlow for application/json ContentType.
 type UpdateFlowJSONRequestBody = UpdateFlowRequest
@@ -13950,6 +14077,104 @@ type ClientInterface interface {
 	// Corresponds with POST /flows/{flowId}/nodes/{nodeId}/executions/search (the `SearchNodeExecutionHistory` operationId).
 	SearchNodeExecutionHistory(ctx context.Context, flowId openapi_types.UUID, nodeId string, params *SearchNodeExecutionHistoryParams, body SearchNodeExecutionHistoryJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// RunFlowStepWithBody Run one step
+	//
+	// Runs one step of the saved flow on its own: a step run. The run is a flow execution with
+	// `step_node_id` set whose snapshot holds that step alone (assertions and outputs kept,
+	// edges dropped). Environment, variables, database connection, inline `{{ }}` lowering and
+	// runner routing are those of a launch. A step run never appears in the flow's run list,
+	// the latest run, analytics or monitors; it appears in the step's node history, and it is
+	// deleted 7 days after it ends. Follow it on `/flows/{flowId}/executions/{executionId}/stream`.
+	//
+	// Only `postgres` and `redis` steps run; another kind answers 400 `STEP_RUN_UNSUPPORTED_NODE`.
+	//
+	// `values` gives the outputs of the upstream steps the step reads, as
+	// `{"<node id>": {"<output>": value}}`; a step in a loop or poll body also reads `item` and
+	// `index`. A referenced step with no value answers 400 `STEP_RUN_INPUT_MISSING` naming the
+	// references, and a key equal to a flow variable answers 400 `STEP_RUN_INPUT_CONFLICT`.
+	// `secret_values` has the same shape for secret outputs: they are encrypted before storage
+	// and masked as `***` in every result, event and log.
+	//
+	// `writes` guards the database. `none` lets the runner refuse a write. `rollback` (the
+	// default for a `postgres` step on a connection that allows writes) runs the statement in a
+	// transaction that is always rolled back: the result shows the rows and `rolled_back: true`,
+	// and nothing is kept. It needs a runner that declares `postgres_rollback`. `commit` keeps
+	// the writes. A `redis` step defaults to `none`; `rollback` on it answers 400
+	// `STEP_RUN_INVALID`. `rollback` or `commit` on a connection whose writes are off answers
+	// 409 `DATABASE_WRITES_NOT_ALLOWED`.
+	//
+	// The whole flow decides the runner, as for a launch: a flow with a database step or an
+	// internal request runs on a self-hosted runner without a `runner_type`, and `cloud`
+	// answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
+	// live runner of the organization declares the capabilities it needs: with none it answers
+	// 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
+	// lack `postgres_rollback` it answers 409 `RUNNER_UPGRADE_REQUIRED`; both create nothing.
+	// A step run left unclaimed for 120 seconds fails with `STEP_RUN_NOT_CLAIMED`.
+	//
+	// A member may start at most 10 step runs per minute; the next one answers 429
+	// `STEP_RUN_RATE_LIMITED` with `Retry-After`. `introspection: true` runs a fixed catalog
+	// query of the step's database instead of its statement (table and column names for the
+	// editor), with writes `none`; it is not counted and not kept in node history.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /flows/{flowId}/nodes/{nodeId}/runs (the `RunFlowStep` operationId).
+	RunFlowStepWithBody(ctx context.Context, flowId openapi_types.UUID, nodeId string, params *RunFlowStepParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RunFlowStep Run one step
+	//
+	// Runs one step of the saved flow on its own: a step run. The run is a flow execution with
+	// `step_node_id` set whose snapshot holds that step alone (assertions and outputs kept,
+	// edges dropped). Environment, variables, database connection, inline `{{ }}` lowering and
+	// runner routing are those of a launch. A step run never appears in the flow's run list,
+	// the latest run, analytics or monitors; it appears in the step's node history, and it is
+	// deleted 7 days after it ends. Follow it on `/flows/{flowId}/executions/{executionId}/stream`.
+	//
+	// Only `postgres` and `redis` steps run; another kind answers 400 `STEP_RUN_UNSUPPORTED_NODE`.
+	//
+	// `values` gives the outputs of the upstream steps the step reads, as
+	// `{"<node id>": {"<output>": value}}`; a step in a loop or poll body also reads `item` and
+	// `index`. A referenced step with no value answers 400 `STEP_RUN_INPUT_MISSING` naming the
+	// references, and a key equal to a flow variable answers 400 `STEP_RUN_INPUT_CONFLICT`.
+	// `secret_values` has the same shape for secret outputs: they are encrypted before storage
+	// and masked as `***` in every result, event and log.
+	//
+	// `writes` guards the database. `none` lets the runner refuse a write. `rollback` (the
+	// default for a `postgres` step on a connection that allows writes) runs the statement in a
+	// transaction that is always rolled back: the result shows the rows and `rolled_back: true`,
+	// and nothing is kept. It needs a runner that declares `postgres_rollback`. `commit` keeps
+	// the writes. A `redis` step defaults to `none`; `rollback` on it answers 400
+	// `STEP_RUN_INVALID`. `rollback` or `commit` on a connection whose writes are off answers
+	// 409 `DATABASE_WRITES_NOT_ALLOWED`.
+	//
+	// The whole flow decides the runner, as for a launch: a flow with a database step or an
+	// internal request runs on a self-hosted runner without a `runner_type`, and `cloud`
+	// answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
+	// live runner of the organization declares the capabilities it needs: with none it answers
+	// 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
+	// lack `postgres_rollback` it answers 409 `RUNNER_UPGRADE_REQUIRED`; both create nothing.
+	// A step run left unclaimed for 120 seconds fails with `STEP_RUN_NOT_CLAIMED`.
+	//
+	// A member may start at most 10 step runs per minute; the next one answers 429
+	// `STEP_RUN_RATE_LIMITED` with `Retry-After`. `introspection: true` runs a fixed catalog
+	// query of the step's database instead of its statement (table and column names for the
+	// editor), with writes `none`; it is not counted and not kept in node history.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /flows/{flowId}/nodes/{nodeId}/runs (the `RunFlowStep` operationId).
+	RunFlowStep(ctx context.Context, flowId openapi_types.UUID, nodeId string, params *RunFlowStepParams, body RunFlowStepJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CancelStepRun Cancel a waiting step run
+	//
+	// Cancels a step run that no runner has claimed yet: it ends `cancelled` and its runner job
+	// is failed, so no runner claims it later. A step run a runner already claimed answers 409
+	// `STEP_RUN_ALREADY_CLAIMED` and finishes on its own (a step is bounded by its timeout).
+	// A step run that already ended is returned as it is.
+	//
+	// Corresponds with POST /flows/{flowId}/nodes/{nodeId}/runs/{executionId}/cancel (the `CancelStepRun` operationId).
+	CancelStepRun(ctx context.Context, flowId openapi_types.UUID, nodeId string, executionId openapi_types.UUID, params *CancelStepRunParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// DeleteFlow Delete Flow
 	//
 	// Deletes a flow. This is a destructive operation.
@@ -14785,7 +15010,7 @@ type ClientInterface interface {
 
 	// CreateFlowScheduleWithBody Create Monitor
 	//
-	// Creates a monitor that runs the selected flows (explicit flow_ids or a tag selector) on a cadence: a cron expression, or an interval in seconds when the monitor has a health policy. Saving is never refused for the Cloud execution budget; use POST /monitors/estimate to see the plan. Callable by bearer users and API keys scoped with flows:update.
+	// Creates a monitor that runs the selected flows (explicit flow_ids or a tag selector) on a cadence: a cron expression, or an interval in seconds when the monitor has a health policy. Saving is never refused for the Cloud execution budget; use POST /monitors/estimate to see the plan. It answers 404 WORKSPACE_NOT_FOUND while the workspace is being deleted. Callable by bearer users and API keys scoped with flows:update.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -14794,7 +15019,7 @@ type ClientInterface interface {
 
 	// CreateFlowSchedule Create Monitor
 	//
-	// Creates a monitor that runs the selected flows (explicit flow_ids or a tag selector) on a cadence: a cron expression, or an interval in seconds when the monitor has a health policy. Saving is never refused for the Cloud execution budget; use POST /monitors/estimate to see the plan. Callable by bearer users and API keys scoped with flows:update.
+	// Creates a monitor that runs the selected flows (explicit flow_ids or a tag selector) on a cadence: a cron expression, or an interval in seconds when the monitor has a health policy. Saving is never refused for the Cloud execution budget; use POST /monitors/estimate to see the plan. It answers 404 WORKSPACE_NOT_FOUND while the workspace is being deleted. Callable by bearer users and API keys scoped with flows:update.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -18007,6 +18232,134 @@ func (c *Client) SearchNodeExecutionHistory(ctx context.Context, flowId openapi_
 	return c.Client.Do(req)
 }
 
+// RunFlowStepWithBody Run one step
+//
+// Runs one step of the saved flow on its own: a step run. The run is a flow execution with
+// `step_node_id` set whose snapshot holds that step alone (assertions and outputs kept,
+// edges dropped). Environment, variables, database connection, inline `{{ }}` lowering and
+// runner routing are those of a launch. A step run never appears in the flow's run list,
+// the latest run, analytics or monitors; it appears in the step's node history, and it is
+// deleted 7 days after it ends. Follow it on `/flows/{flowId}/executions/{executionId}/stream`.
+//
+// Only `postgres` and `redis` steps run; another kind answers 400 `STEP_RUN_UNSUPPORTED_NODE`.
+//
+// `values` gives the outputs of the upstream steps the step reads, as
+// `{"<node id>": {"<output>": value}}`; a step in a loop or poll body also reads `item` and
+// `index`. A referenced step with no value answers 400 `STEP_RUN_INPUT_MISSING` naming the
+// references, and a key equal to a flow variable answers 400 `STEP_RUN_INPUT_CONFLICT`.
+// `secret_values` has the same shape for secret outputs: they are encrypted before storage
+// and masked as `***` in every result, event and log.
+//
+// `writes` guards the database. `none` lets the runner refuse a write. `rollback` (the
+// default for a `postgres` step on a connection that allows writes) runs the statement in a
+// transaction that is always rolled back: the result shows the rows and `rolled_back: true`,
+// and nothing is kept. It needs a runner that declares `postgres_rollback`. `commit` keeps
+// the writes. A `redis` step defaults to `none`; `rollback` on it answers 400
+// `STEP_RUN_INVALID`. `rollback` or `commit` on a connection whose writes are off answers
+// 409 `DATABASE_WRITES_NOT_ALLOWED`.
+//
+// The whole flow decides the runner, as for a launch: a flow with a database step or an
+// internal request runs on a self-hosted runner without a `runner_type`, and `cloud`
+// answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
+// live runner of the organization declares the capabilities it needs: with none it answers
+// 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
+// lack `postgres_rollback` it answers 409 `RUNNER_UPGRADE_REQUIRED`; both create nothing.
+// A step run left unclaimed for 120 seconds fails with `STEP_RUN_NOT_CLAIMED`.
+//
+// A member may start at most 10 step runs per minute; the next one answers 429
+// `STEP_RUN_RATE_LIMITED` with `Retry-After`. `introspection: true` runs a fixed catalog
+// query of the step's database instead of its statement (table and column names for the
+// editor), with writes `none`; it is not counted and not kept in node history.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /flows/{flowId}/nodes/{nodeId}/runs (the `RunFlowStep` operationId).
+func (c *Client) RunFlowStepWithBody(ctx context.Context, flowId openapi_types.UUID, nodeId string, params *RunFlowStepParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRunFlowStepRequestWithBody(c.Server, flowId, nodeId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RunFlowStep Run one step
+//
+// Runs one step of the saved flow on its own: a step run. The run is a flow execution with
+// `step_node_id` set whose snapshot holds that step alone (assertions and outputs kept,
+// edges dropped). Environment, variables, database connection, inline `{{ }}` lowering and
+// runner routing are those of a launch. A step run never appears in the flow's run list,
+// the latest run, analytics or monitors; it appears in the step's node history, and it is
+// deleted 7 days after it ends. Follow it on `/flows/{flowId}/executions/{executionId}/stream`.
+//
+// Only `postgres` and `redis` steps run; another kind answers 400 `STEP_RUN_UNSUPPORTED_NODE`.
+//
+// `values` gives the outputs of the upstream steps the step reads, as
+// `{"<node id>": {"<output>": value}}`; a step in a loop or poll body also reads `item` and
+// `index`. A referenced step with no value answers 400 `STEP_RUN_INPUT_MISSING` naming the
+// references, and a key equal to a flow variable answers 400 `STEP_RUN_INPUT_CONFLICT`.
+// `secret_values` has the same shape for secret outputs: they are encrypted before storage
+// and masked as `***` in every result, event and log.
+//
+// `writes` guards the database. `none` lets the runner refuse a write. `rollback` (the
+// default for a `postgres` step on a connection that allows writes) runs the statement in a
+// transaction that is always rolled back: the result shows the rows and `rolled_back: true`,
+// and nothing is kept. It needs a runner that declares `postgres_rollback`. `commit` keeps
+// the writes. A `redis` step defaults to `none`; `rollback` on it answers 400
+// `STEP_RUN_INVALID`. `rollback` or `commit` on a connection whose writes are off answers
+// 409 `DATABASE_WRITES_NOT_ALLOWED`.
+//
+// The whole flow decides the runner, as for a launch: a flow with a database step or an
+// internal request runs on a self-hosted runner without a `runner_type`, and `cloud`
+// answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
+// live runner of the organization declares the capabilities it needs: with none it answers
+// 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
+// lack `postgres_rollback` it answers 409 `RUNNER_UPGRADE_REQUIRED`; both create nothing.
+// A step run left unclaimed for 120 seconds fails with `STEP_RUN_NOT_CLAIMED`.
+//
+// A member may start at most 10 step runs per minute; the next one answers 429
+// `STEP_RUN_RATE_LIMITED` with `Retry-After`. `introspection: true` runs a fixed catalog
+// query of the step's database instead of its statement (table and column names for the
+// editor), with writes `none`; it is not counted and not kept in node history.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /flows/{flowId}/nodes/{nodeId}/runs (the `RunFlowStep` operationId).
+func (c *Client) RunFlowStep(ctx context.Context, flowId openapi_types.UUID, nodeId string, params *RunFlowStepParams, body RunFlowStepJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRunFlowStepRequest(c.Server, flowId, nodeId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CancelStepRun Cancel a waiting step run
+//
+// Cancels a step run that no runner has claimed yet: it ends `cancelled` and its runner job
+// is failed, so no runner claims it later. A step run a runner already claimed answers 409
+// `STEP_RUN_ALREADY_CLAIMED` and finishes on its own (a step is bounded by its timeout).
+// A step run that already ended is returned as it is.
+//
+// Corresponds with POST /flows/{flowId}/nodes/{nodeId}/runs/{executionId}/cancel (the `CancelStepRun` operationId).
+func (c *Client) CancelStepRun(ctx context.Context, flowId openapi_types.UUID, nodeId string, executionId openapi_types.UUID, params *CancelStepRunParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCancelStepRunRequest(c.Server, flowId, nodeId, executionId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // DeleteFlow Delete Flow
 //
 // Deletes a flow. This is a destructive operation.
@@ -19547,7 +19900,7 @@ func (c *Client) ListFlowSchedules(ctx context.Context, params *ListFlowSchedule
 
 // CreateFlowScheduleWithBody Create Monitor
 //
-// Creates a monitor that runs the selected flows (explicit flow_ids or a tag selector) on a cadence: a cron expression, or an interval in seconds when the monitor has a health policy. Saving is never refused for the Cloud execution budget; use POST /monitors/estimate to see the plan. Callable by bearer users and API keys scoped with flows:update.
+// Creates a monitor that runs the selected flows (explicit flow_ids or a tag selector) on a cadence: a cron expression, or an interval in seconds when the monitor has a health policy. Saving is never refused for the Cloud execution budget; use POST /monitors/estimate to see the plan. It answers 404 WORKSPACE_NOT_FOUND while the workspace is being deleted. Callable by bearer users and API keys scoped with flows:update.
 //
 // Takes any type of body and a specified content type.
 //
@@ -19566,7 +19919,7 @@ func (c *Client) CreateFlowScheduleWithBody(ctx context.Context, params *CreateF
 
 // CreateFlowSchedule Create Monitor
 //
-// Creates a monitor that runs the selected flows (explicit flow_ids or a tag selector) on a cadence: a cron expression, or an interval in seconds when the monitor has a health policy. Saving is never refused for the Cloud execution budget; use POST /monitors/estimate to see the plan. Callable by bearer users and API keys scoped with flows:update.
+// Creates a monitor that runs the selected flows (explicit flow_ids or a tag selector) on a cadence: a cron expression, or an interval in seconds when the monitor has a health policy. Saving is never refused for the Cloud execution budget; use POST /monitors/estimate to see the plan. It answers 404 WORKSPACE_NOT_FOUND while the workspace is being deleted. Callable by bearer users and API keys scoped with flows:update.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -26771,6 +27124,156 @@ func NewSearchNodeExecutionHistoryRequestWithBody(server string, flowId openapi_
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewRunFlowStepRequest calls the generic RunFlowStep builder with application/json body
+func NewRunFlowStepRequest(server string, flowId openapi_types.UUID, nodeId string, params *RunFlowStepParams, body RunFlowStepJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRunFlowStepRequestWithBody(server, flowId, nodeId, params, "application/json", bodyReader)
+}
+
+// NewRunFlowStepRequestWithBody constructs an http.Request for the RunFlowStep method, with any body, and a specified content type
+func NewRunFlowStepRequestWithBody(server string, flowId openapi_types.UUID, nodeId string, params *RunFlowStepParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "flowId", flowId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "nodeId", nodeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/flows/%s/nodes/%s/runs", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewCancelStepRunRequest constructs an http.Request for the CancelStepRun method
+func NewCancelStepRunRequest(server string, flowId openapi_types.UUID, nodeId string, executionId openapi_types.UUID, params *CancelStepRunParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "flowId", flowId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "nodeId", nodeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "executionId", executionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/flows/%s/nodes/%s/runs/%s/cancel", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	if params != nil {
 
@@ -36308,6 +36811,106 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /flows/{flowId}/nodes/{nodeId}/executions/search (the `SearchNodeExecutionHistory` operationId).
 	SearchNodeExecutionHistoryWithResponse(ctx context.Context, flowId openapi_types.UUID, nodeId string, params *SearchNodeExecutionHistoryParams, body SearchNodeExecutionHistoryJSONRequestBody, reqEditors ...RequestEditorFn) (*SearchNodeExecutionHistoryResponse, error)
 
+	// RunFlowStepWithBodyWithResponse Run one step
+	//
+	// Runs one step of the saved flow on its own: a step run. The run is a flow execution with
+	// `step_node_id` set whose snapshot holds that step alone (assertions and outputs kept,
+	// edges dropped). Environment, variables, database connection, inline `{{ }}` lowering and
+	// runner routing are those of a launch. A step run never appears in the flow's run list,
+	// the latest run, analytics or monitors; it appears in the step's node history, and it is
+	// deleted 7 days after it ends. Follow it on `/flows/{flowId}/executions/{executionId}/stream`.
+	//
+	// Only `postgres` and `redis` steps run; another kind answers 400 `STEP_RUN_UNSUPPORTED_NODE`.
+	//
+	// `values` gives the outputs of the upstream steps the step reads, as
+	// `{"<node id>": {"<output>": value}}`; a step in a loop or poll body also reads `item` and
+	// `index`. A referenced step with no value answers 400 `STEP_RUN_INPUT_MISSING` naming the
+	// references, and a key equal to a flow variable answers 400 `STEP_RUN_INPUT_CONFLICT`.
+	// `secret_values` has the same shape for secret outputs: they are encrypted before storage
+	// and masked as `***` in every result, event and log.
+	//
+	// `writes` guards the database. `none` lets the runner refuse a write. `rollback` (the
+	// default for a `postgres` step on a connection that allows writes) runs the statement in a
+	// transaction that is always rolled back: the result shows the rows and `rolled_back: true`,
+	// and nothing is kept. It needs a runner that declares `postgres_rollback`. `commit` keeps
+	// the writes. A `redis` step defaults to `none`; `rollback` on it answers 400
+	// `STEP_RUN_INVALID`. `rollback` or `commit` on a connection whose writes are off answers
+	// 409 `DATABASE_WRITES_NOT_ALLOWED`.
+	//
+	// The whole flow decides the runner, as for a launch: a flow with a database step or an
+	// internal request runs on a self-hosted runner without a `runner_type`, and `cloud`
+	// answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
+	// live runner of the organization declares the capabilities it needs: with none it answers
+	// 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
+	// lack `postgres_rollback` it answers 409 `RUNNER_UPGRADE_REQUIRED`; both create nothing.
+	// A step run left unclaimed for 120 seconds fails with `STEP_RUN_NOT_CLAIMED`.
+	//
+	// A member may start at most 10 step runs per minute; the next one answers 429
+	// `STEP_RUN_RATE_LIMITED` with `Retry-After`. `introspection: true` runs a fixed catalog
+	// query of the step's database instead of its statement (table and column names for the
+	// editor), with writes `none`; it is not counted and not kept in node history.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /flows/{flowId}/nodes/{nodeId}/runs (the `RunFlowStep` operationId).
+	RunFlowStepWithBodyWithResponse(ctx context.Context, flowId openapi_types.UUID, nodeId string, params *RunFlowStepParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RunFlowStepResponse, error)
+
+	// RunFlowStepWithResponse Run one step
+	//
+	// Runs one step of the saved flow on its own: a step run. The run is a flow execution with
+	// `step_node_id` set whose snapshot holds that step alone (assertions and outputs kept,
+	// edges dropped). Environment, variables, database connection, inline `{{ }}` lowering and
+	// runner routing are those of a launch. A step run never appears in the flow's run list,
+	// the latest run, analytics or monitors; it appears in the step's node history, and it is
+	// deleted 7 days after it ends. Follow it on `/flows/{flowId}/executions/{executionId}/stream`.
+	//
+	// Only `postgres` and `redis` steps run; another kind answers 400 `STEP_RUN_UNSUPPORTED_NODE`.
+	//
+	// `values` gives the outputs of the upstream steps the step reads, as
+	// `{"<node id>": {"<output>": value}}`; a step in a loop or poll body also reads `item` and
+	// `index`. A referenced step with no value answers 400 `STEP_RUN_INPUT_MISSING` naming the
+	// references, and a key equal to a flow variable answers 400 `STEP_RUN_INPUT_CONFLICT`.
+	// `secret_values` has the same shape for secret outputs: they are encrypted before storage
+	// and masked as `***` in every result, event and log.
+	//
+	// `writes` guards the database. `none` lets the runner refuse a write. `rollback` (the
+	// default for a `postgres` step on a connection that allows writes) runs the statement in a
+	// transaction that is always rolled back: the result shows the rows and `rolled_back: true`,
+	// and nothing is kept. It needs a runner that declares `postgres_rollback`. `commit` keeps
+	// the writes. A `redis` step defaults to `none`; `rollback` on it answers 400
+	// `STEP_RUN_INVALID`. `rollback` or `commit` on a connection whose writes are off answers
+	// 409 `DATABASE_WRITES_NOT_ALLOWED`.
+	//
+	// The whole flow decides the runner, as for a launch: a flow with a database step or an
+	// internal request runs on a self-hosted runner without a `runner_type`, and `cloud`
+	// answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
+	// live runner of the organization declares the capabilities it needs: with none it answers
+	// 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
+	// lack `postgres_rollback` it answers 409 `RUNNER_UPGRADE_REQUIRED`; both create nothing.
+	// A step run left unclaimed for 120 seconds fails with `STEP_RUN_NOT_CLAIMED`.
+	//
+	// A member may start at most 10 step runs per minute; the next one answers 429
+	// `STEP_RUN_RATE_LIMITED` with `Retry-After`. `introspection: true` runs a fixed catalog
+	// query of the step's database instead of its statement (table and column names for the
+	// editor), with writes `none`; it is not counted and not kept in node history.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /flows/{flowId}/nodes/{nodeId}/runs (the `RunFlowStep` operationId).
+	RunFlowStepWithResponse(ctx context.Context, flowId openapi_types.UUID, nodeId string, params *RunFlowStepParams, body RunFlowStepJSONRequestBody, reqEditors ...RequestEditorFn) (*RunFlowStepResponse, error)
+
+	// CancelStepRunWithResponse Cancel a waiting step run
+	//
+	// Cancels a step run that no runner has claimed yet: it ends `cancelled` and its runner job
+	// is failed, so no runner claims it later. A step run a runner already claimed answers 409
+	// `STEP_RUN_ALREADY_CLAIMED` and finishes on its own (a step is bounded by its timeout).
+	// A step run that already ended is returned as it is.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /flows/{flowId}/nodes/{nodeId}/runs/{executionId}/cancel (the `CancelStepRun` operationId).
+	CancelStepRunWithResponse(ctx context.Context, flowId openapi_types.UUID, nodeId string, executionId openapi_types.UUID, params *CancelStepRunParams, reqEditors ...RequestEditorFn) (*CancelStepRunResponse, error)
+
 	// DeleteFlowWithResponse Delete Flow
 	//
 	// Deletes a flow. This is a destructive operation.
@@ -37199,7 +37802,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateFlowScheduleWithBodyWithResponse Create Monitor
 	//
-	// Creates a monitor that runs the selected flows (explicit flow_ids or a tag selector) on a cadence: a cron expression, or an interval in seconds when the monitor has a health policy. Saving is never refused for the Cloud execution budget; use POST /monitors/estimate to see the plan. Callable by bearer users and API keys scoped with flows:update.
+	// Creates a monitor that runs the selected flows (explicit flow_ids or a tag selector) on a cadence: a cron expression, or an interval in seconds when the monitor has a health policy. Saving is never refused for the Cloud execution budget; use POST /monitors/estimate to see the plan. It answers 404 WORKSPACE_NOT_FOUND while the workspace is being deleted. Callable by bearer users and API keys scoped with flows:update.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -37208,7 +37811,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateFlowScheduleWithResponse Create Monitor
 	//
-	// Creates a monitor that runs the selected flows (explicit flow_ids or a tag selector) on a cadence: a cron expression, or an interval in seconds when the monitor has a health policy. Saving is never refused for the Cloud execution budget; use POST /monitors/estimate to see the plan. Callable by bearer users and API keys scoped with flows:update.
+	// Creates a monitor that runs the selected flows (explicit flow_ids or a tag selector) on a cadence: a cron expression, or an interval in seconds when the monitor has a health policy. Saving is never refused for the Cloud execution budget; use POST /monitors/estimate to see the plan. It answers 404 WORKSPACE_NOT_FOUND while the workspace is being deleted. Callable by bearer users and API keys scoped with flows:update.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -43107,6 +43710,158 @@ func (r SearchNodeExecutionHistoryResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SearchNodeExecutionHistoryResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RunFlowStepResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *LaunchFlowAcceptedResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r RunFlowStepResponse) GetJSON202() *LaunchFlowAcceptedResponse {
+	return r.JSON202
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RunFlowStepResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RunFlowStepResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RunFlowStepResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RunFlowStepResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r RunFlowStepResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r RunFlowStepResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r RunFlowStepResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RunFlowStepResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RunFlowStepResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RunFlowStepResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CancelStepRunResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *LaunchFlowAcceptedResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CancelStepRunResponse) GetJSON200() *LaunchFlowAcceptedResponse {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CancelStepRunResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CancelStepRunResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CancelStepRunResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CancelStepRunResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetBody returns the raw response body bytes
+func (r CancelStepRunResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CancelStepRunResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CancelStepRunResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CancelStepRunResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -54455,6 +55210,124 @@ func (c *ClientWithResponses) SearchNodeExecutionHistoryWithResponse(ctx context
 	return ParseSearchNodeExecutionHistoryResponse(rsp)
 }
 
+// RunFlowStepWithBodyWithResponse Run one step
+//
+// Runs one step of the saved flow on its own: a step run. The run is a flow execution with
+// `step_node_id` set whose snapshot holds that step alone (assertions and outputs kept,
+// edges dropped). Environment, variables, database connection, inline `{{ }}` lowering and
+// runner routing are those of a launch. A step run never appears in the flow's run list,
+// the latest run, analytics or monitors; it appears in the step's node history, and it is
+// deleted 7 days after it ends. Follow it on `/flows/{flowId}/executions/{executionId}/stream`.
+//
+// Only `postgres` and `redis` steps run; another kind answers 400 `STEP_RUN_UNSUPPORTED_NODE`.
+//
+// `values` gives the outputs of the upstream steps the step reads, as
+// `{"<node id>": {"<output>": value}}`; a step in a loop or poll body also reads `item` and
+// `index`. A referenced step with no value answers 400 `STEP_RUN_INPUT_MISSING` naming the
+// references, and a key equal to a flow variable answers 400 `STEP_RUN_INPUT_CONFLICT`.
+// `secret_values` has the same shape for secret outputs: they are encrypted before storage
+// and masked as `***` in every result, event and log.
+//
+// `writes` guards the database. `none` lets the runner refuse a write. `rollback` (the
+// default for a `postgres` step on a connection that allows writes) runs the statement in a
+// transaction that is always rolled back: the result shows the rows and `rolled_back: true`,
+// and nothing is kept. It needs a runner that declares `postgres_rollback`. `commit` keeps
+// the writes. A `redis` step defaults to `none`; `rollback` on it answers 400
+// `STEP_RUN_INVALID`. `rollback` or `commit` on a connection whose writes are off answers
+// 409 `DATABASE_WRITES_NOT_ALLOWED`.
+//
+// The whole flow decides the runner, as for a launch: a flow with a database step or an
+// internal request runs on a self-hosted runner without a `runner_type`, and `cloud`
+// answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
+// live runner of the organization declares the capabilities it needs: with none it answers
+// 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
+// lack `postgres_rollback` it answers 409 `RUNNER_UPGRADE_REQUIRED`; both create nothing.
+// A step run left unclaimed for 120 seconds fails with `STEP_RUN_NOT_CLAIMED`.
+//
+// A member may start at most 10 step runs per minute; the next one answers 429
+// `STEP_RUN_RATE_LIMITED` with `Retry-After`. `introspection: true` runs a fixed catalog
+// query of the step's database instead of its statement (table and column names for the
+// editor), with writes `none`; it is not counted and not kept in node history.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /flows/{flowId}/nodes/{nodeId}/runs (the `RunFlowStep` operationId).
+func (c *ClientWithResponses) RunFlowStepWithBodyWithResponse(ctx context.Context, flowId openapi_types.UUID, nodeId string, params *RunFlowStepParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RunFlowStepResponse, error) {
+	rsp, err := c.RunFlowStepWithBody(ctx, flowId, nodeId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRunFlowStepResponse(rsp)
+}
+
+// RunFlowStepWithResponse Run one step
+//
+// Runs one step of the saved flow on its own: a step run. The run is a flow execution with
+// `step_node_id` set whose snapshot holds that step alone (assertions and outputs kept,
+// edges dropped). Environment, variables, database connection, inline `{{ }}` lowering and
+// runner routing are those of a launch. A step run never appears in the flow's run list,
+// the latest run, analytics or monitors; it appears in the step's node history, and it is
+// deleted 7 days after it ends. Follow it on `/flows/{flowId}/executions/{executionId}/stream`.
+//
+// Only `postgres` and `redis` steps run; another kind answers 400 `STEP_RUN_UNSUPPORTED_NODE`.
+//
+// `values` gives the outputs of the upstream steps the step reads, as
+// `{"<node id>": {"<output>": value}}`; a step in a loop or poll body also reads `item` and
+// `index`. A referenced step with no value answers 400 `STEP_RUN_INPUT_MISSING` naming the
+// references, and a key equal to a flow variable answers 400 `STEP_RUN_INPUT_CONFLICT`.
+// `secret_values` has the same shape for secret outputs: they are encrypted before storage
+// and masked as `***` in every result, event and log.
+//
+// `writes` guards the database. `none` lets the runner refuse a write. `rollback` (the
+// default for a `postgres` step on a connection that allows writes) runs the statement in a
+// transaction that is always rolled back: the result shows the rows and `rolled_back: true`,
+// and nothing is kept. It needs a runner that declares `postgres_rollback`. `commit` keeps
+// the writes. A `redis` step defaults to `none`; `rollback` on it answers 400
+// `STEP_RUN_INVALID`. `rollback` or `commit` on a connection whose writes are off answers
+// 409 `DATABASE_WRITES_NOT_ALLOWED`.
+//
+// The whole flow decides the runner, as for a launch: a flow with a database step or an
+// internal request runs on a self-hosted runner without a `runner_type`, and `cloud`
+// answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
+// live runner of the organization declares the capabilities it needs: with none it answers
+// 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
+// lack `postgres_rollback` it answers 409 `RUNNER_UPGRADE_REQUIRED`; both create nothing.
+// A step run left unclaimed for 120 seconds fails with `STEP_RUN_NOT_CLAIMED`.
+//
+// A member may start at most 10 step runs per minute; the next one answers 429
+// `STEP_RUN_RATE_LIMITED` with `Retry-After`. `introspection: true` runs a fixed catalog
+// query of the step's database instead of its statement (table and column names for the
+// editor), with writes `none`; it is not counted and not kept in node history.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /flows/{flowId}/nodes/{nodeId}/runs (the `RunFlowStep` operationId).
+func (c *ClientWithResponses) RunFlowStepWithResponse(ctx context.Context, flowId openapi_types.UUID, nodeId string, params *RunFlowStepParams, body RunFlowStepJSONRequestBody, reqEditors ...RequestEditorFn) (*RunFlowStepResponse, error) {
+	rsp, err := c.RunFlowStep(ctx, flowId, nodeId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRunFlowStepResponse(rsp)
+}
+
+// CancelStepRunWithResponse Cancel a waiting step run
+//
+// Cancels a step run that no runner has claimed yet: it ends `cancelled` and its runner job
+// is failed, so no runner claims it later. A step run a runner already claimed answers 409
+// `STEP_RUN_ALREADY_CLAIMED` and finishes on its own (a step is bounded by its timeout).
+// A step run that already ended is returned as it is.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /flows/{flowId}/nodes/{nodeId}/runs/{executionId}/cancel (the `CancelStepRun` operationId).
+func (c *ClientWithResponses) CancelStepRunWithResponse(ctx context.Context, flowId openapi_types.UUID, nodeId string, executionId openapi_types.UUID, params *CancelStepRunParams, reqEditors ...RequestEditorFn) (*CancelStepRunResponse, error) {
+	rsp, err := c.CancelStepRun(ctx, flowId, nodeId, executionId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCancelStepRunResponse(rsp)
+}
+
 // DeleteFlowWithResponse Delete Flow
 //
 // Deletes a flow. This is a destructive operation.
@@ -55772,7 +56645,7 @@ func (c *ClientWithResponses) ListFlowSchedulesWithResponse(ctx context.Context,
 
 // CreateFlowScheduleWithBodyWithResponse Create Monitor
 //
-// Creates a monitor that runs the selected flows (explicit flow_ids or a tag selector) on a cadence: a cron expression, or an interval in seconds when the monitor has a health policy. Saving is never refused for the Cloud execution budget; use POST /monitors/estimate to see the plan. Callable by bearer users and API keys scoped with flows:update.
+// Creates a monitor that runs the selected flows (explicit flow_ids or a tag selector) on a cadence: a cron expression, or an interval in seconds when the monitor has a health policy. Saving is never refused for the Cloud execution budget; use POST /monitors/estimate to see the plan. It answers 404 WORKSPACE_NOT_FOUND while the workspace is being deleted. Callable by bearer users and API keys scoped with flows:update.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -55787,7 +56660,7 @@ func (c *ClientWithResponses) CreateFlowScheduleWithBodyWithResponse(ctx context
 
 // CreateFlowScheduleWithResponse Create Monitor
 //
-// Creates a monitor that runs the selected flows (explicit flow_ids or a tag selector) on a cadence: a cron expression, or an interval in seconds when the monitor has a health policy. Saving is never refused for the Cloud execution budget; use POST /monitors/estimate to see the plan. Callable by bearer users and API keys scoped with flows:update.
+// Creates a monitor that runs the selected flows (explicit flow_ids or a tag selector) on a cadence: a cron expression, or an interval in seconds when the monitor has a health policy. Saving is never refused for the Cloud execution budget; use POST /monitors/estimate to see the plan. It answers 404 WORKSPACE_NOT_FOUND while the workspace is being deleted. Callable by bearer users and API keys scoped with flows:update.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -61558,6 +62431,128 @@ func ParseSearchNodeExecutionHistoryResponse(rsp *http.Response) (*SearchNodeExe
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRunFlowStepResponse parses an HTTP response from a RunFlowStepWithResponse call
+func ParseRunFlowStepResponse(rsp *http.Response) (*RunFlowStepResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RunFlowStepResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest LaunchFlowAcceptedResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCancelStepRunResponse parses an HTTP response from a CancelStepRunWithResponse call
+func ParseCancelStepRunResponse(rsp *http.Response) (*CancelStepRunResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CancelStepRunResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest LaunchFlowAcceptedResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	}
 
