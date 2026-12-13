@@ -16,6 +16,7 @@
 | Spec | OpenAPI document stored in Echopoint, addressed by a unique slug with a separate title. |
 | Cloud | Echopoint operates the execution runner. |
 | Self-hosted | Customer operates a long-lived runner. |
+| Runner label | Name (such as `dev-network`) a flow lists in `runner_labels`; only a Self-hosted runner that declares every one may run it. Cloud and Ephemeral runs ignore them. A flow file cannot carry them. |
 | Ephemeral | Caller operates a short-lived runner; `flow run` embeds this mode locally. |
 | Launch | `flow launch` asks the API to execute; it is distinct from local `flow run`. |
 | Step run | One `postgres` or `redis` step of a saved flow run on its own (`step run`): a flow execution with a one-step snapshot, outside the flow's run list, analytics and monitors. Its writes mode is `none`, `rollback` (run, then roll back; the result shows `rolled_back`) or `commit` (kept). |

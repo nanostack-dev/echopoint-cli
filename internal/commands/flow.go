@@ -566,9 +566,9 @@ func newFlowViewCmd(state *AppState) *cobra.Command {
 		Use:     "view <flow-id>",
 		Aliases: []string{getVerb, showVerb},
 		Short:   "Show a flow: a summary, or with -o json or yaml the whole flow",
-		Long: `Show a flow: its name, id, role,
+		Long: `Show a flow: its name, id, description, role, runner labels,
 version, dates, and how many nodes and edges it has. With -o json or -o yaml it
-shows the whole flow, definition included.`,
+prints the API's response as it is: the whole flow, definition included.`,
 		Example: `  echopoint flow view <flow-id>
   echopoint flow view <flow-id> -o json`,
 		Args: cobra.ExactArgs(1),

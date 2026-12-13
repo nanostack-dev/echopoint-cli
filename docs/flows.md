@@ -35,7 +35,7 @@ Listings in the CLI page by cursor (`--limit`, `--cursor`, `--all`; `--offset` s
 
 ### View a Flow
 ```bash
-# a summary: name, id, role, version, dates, node and edge counts
+# a summary: name, id, description, role, runner labels, version, dates, node and edge counts
 echopoint flow view <flow-id>
 
 # the whole flow, definition included
@@ -75,6 +75,7 @@ echopoint flow create -f flows/anchor/login.flow.yaml --root flows
 # a CreateFlowRequest JSON file, sent unchanged
 echopoint flow create -f flow-definition.json --json
 ```
+`--json` sends the file's bytes as they are; the CLI only checks that the file is one JSON object. A field the CLI's generated client does not know yet still reaches the API, and the API, not the CLI, checks the request: `flow_definition` needs its own `name`, `version`, `nodes` and `edges`. The output of `flow compile` and of `flow view -o json` already has them. `flow view`, `flow create` and `flow update` print the API's response itself in `-o json` and `-o yaml`.
 
 ### Compile a flow file
 
@@ -269,12 +270,25 @@ A poll or loop body does not see the parent flow's node outputs: it sees its own
 ### Update a Flow
 Pass a file, or flags; exactly one of the two.
 ```bash
-echopoint flow update <flow-id> -f updated-flow.json
+echopoint flow update <flow-id> -f flows/anchor/login.flow.yaml --root flows
+echopoint flow update <flow-id> -f update.json --json
 echopoint flow update <flow-id> --name "Checkout smoke test" --description "Runs after deploy"
 ```
-Only the flags given change; the other fields stay.
+Only the flags given change; the other fields stay. An `UpdateFlowRequest` file (`--json`) changes only the keys it has.
 
 With a flow file, the file replaces the name, version and graph. `tags`, `description` and `role` follow the file: a key the file leaves out keeps the stored value, and an explicit `tags: []` or `description: ""` clears it.
+
+### Runner labels
+`runner_labels` lists the labels a Self-hosted runner must declare to run the flow, such as `dev-network`. Cloud and Ephemeral runs ignore them. `flow view` shows them (`Runner labels:` in the summary, `runner_labels` in `-o json`). `flow list` does not: the API's flow search items have no `runner_labels`.
+
+A flow file cannot name runner labels, so `flow update -f <file>.flow.yaml` leaves them as they are. Set them with a `--json` file; a key the file leaves out keeps the stored labels, `[]` clears them, and a list replaces them:
+```bash
+echo '{"runner_labels": ["dev-network"]}' > labels.json
+echopoint flow update <flow-id> -f labels.json --json
+echo '{"runner_labels": []}' > clear.json
+echopoint flow update <flow-id> -f clear.json --json
+```
+A `CreateFlowRequest` file may set `runner_labels` too.
 
 ### Flow Role
 A flow is either **test** (the default: a test of its own) or a **function**: a reusable building block that other flows call through a module node (or callers invoke directly over HTTP / MCP). A Function flow can still be launched directly to test it, but a schedule skips it when its tags match the flow, unless the schedule sets `ignore_modules` to false (the API default is true). `flow run --tag` runs function flows too unless you pass `--ignore-modules`.

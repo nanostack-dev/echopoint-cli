@@ -291,7 +291,7 @@ echopoint flow view <flow-id>
 echopoint flow view <flow-id> -o json
 
 # Create: an empty flow, or one from a flow file (exactly one of --name and -f).
-# -f compiles *.flow.yaml and sends the JSON the API stores. --json sends a JSON file unchanged.
+# -f compiles *.flow.yaml and sends the JSON the API stores. --json sends a JSON file byte for byte.
 echopoint flow create --name "Checkout smoke"
 echopoint flow create -f flows/checkout.flow.yaml
 echopoint flow create -f flow.json --json
