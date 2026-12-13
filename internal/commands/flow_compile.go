@@ -122,15 +122,18 @@ func createRequestFromFile(
 	file, root string,
 	asJSON bool,
 	fill fillIntegrations,
-) (api.CreateFlowRequest, error) {
+) ([]byte, error) {
 	if asJSON && cmd.Flags().Changed("root") {
-		return api.CreateFlowRequest{}, errors.New("pass --root with a flow file, not with --json")
+		return nil, errors.New("pass --root with a flow file, not with --json")
 	}
 	if asJSON {
-		var req api.CreateFlowRequest
-		return req, loadJSONFile(file, &req)
+		return readJSONObjectFile(file)
 	}
-	return compileOneFlowFile(cmd, file, root, fill)
+	compiled, err := compileOneFlowFile(cmd, file, root, fill)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(compiled)
 }
 
 func updateRequestFromFile(
@@ -138,23 +141,24 @@ func updateRequestFromFile(
 	file, root string,
 	asJSON bool,
 	fill fillIntegrations,
-) (api.UpdateFlowRequest, error) {
+) ([]byte, error) {
 	if asJSON && cmd.Flags().Changed("root") {
-		return api.UpdateFlowRequest{}, errors.New("pass --root with a flow file, not with --json")
+		return nil, errors.New("pass --root with a flow file, not with --json")
 	}
 	if asJSON {
-		var req api.UpdateFlowRequest
-		return req, loadJSONFile(file, &req)
+		return readJSONObjectFile(file)
 	}
 	compiled, err := compileOneFlowFile(cmd, file, root, fill)
 	if err != nil {
-		return api.UpdateFlowRequest{}, err
+		return nil, err
 	}
 	if compiled.FolderId != nil {
 		fmt.Fprintln(cmd.ErrOrStderr(), "folder is applied by flow create; flow update leaves the folder where it is")
 	}
+	// A flow file cannot name runner labels, so the update leaves runner_labels
+	// out and the API keeps the flow's labels.
 	name := compiled.Name
-	return api.UpdateFlowRequest{
+	return json.Marshal(api.UpdateFlowRequest{
 		Name:           &name,
 		Description:    compiled.Description,
 		FlowDefinition: &compiled.FlowDefinition,
@@ -162,7 +166,25 @@ func updateRequestFromFile(
 		Role:           compiled.Role,
 		Tags:           compiled.Tags,
 		Version:        compiled.Version,
-	}, nil
+	})
+}
+
+// readJSONObjectFile reads a --json request file. The CLI sends its bytes
+// unchanged, so a field the generated client does not know yet still reaches
+// the API; it only checks that the file is one JSON object.
+func readJSONObjectFile(file string) ([]byte, error) {
+	body, err := os.ReadFile(file)
+	if err != nil {
+		return nil, err
+	}
+	var object map[string]json.RawMessage
+	if err := json.Unmarshal(body, &object); err != nil {
+		return nil, fmt.Errorf("%s is not a JSON object: %w", file, err)
+	}
+	if object == nil {
+		return nil, fmt.Errorf("%s is not a JSON object", file)
+	}
+	return body, nil
 }
 
 func compileOneFlowFile(

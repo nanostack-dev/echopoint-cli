@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -20,6 +21,8 @@ import (
 )
 
 const flowPluralAlias = "flows"
+
+const jsonContentType = "application/json"
 
 func newFlowCmd(state *AppState) *cobra.Command {
 	cmd := &cobra.Command{
@@ -587,7 +590,8 @@ shows the whole flow, definition included.`,
 				return formatAPIError(resp.HTTPResponse, resp.Body)
 			}
 
-			if printed, err := printStructured(cmd.OutOrStdout(), state.OutputFormat, resp.JSON200); printed {
+			printed, err := printStructured(cmd.OutOrStdout(), state.OutputFormat, json.RawMessage(resp.Body))
+			if printed {
 				return err
 			}
 			printFlowSummary(cmd.OutOrStdout(), *resp.JSON200)
@@ -598,6 +602,14 @@ shows the whole flow, definition included.`,
 	return cmd
 }
 
+func joinRunnerLabels(labels []api.RunnerLabel) string {
+	names := make([]string, len(labels))
+	for i, label := range labels {
+		names[i] = string(label)
+	}
+	return strings.Join(names, ", ")
+}
+
 func printFlowSummary(w io.Writer, flow api.Flow) {
 	fmt.Fprintf(w, "\nName: %s\n", flow.Name)
 	fmt.Fprintf(w, "ID: %s\n", flow.Id)
@@ -605,6 +617,9 @@ func printFlowSummary(w io.Writer, flow api.Flow) {
 		fmt.Fprintf(w, "Description: %s\n", *flow.Description)
 	}
 	fmt.Fprintf(w, "Role: %s\n", flow.Role)
+	if flow.RunnerLabels != nil && len(*flow.RunnerLabels) > 0 {
+		fmt.Fprintf(w, "Runner labels: %s\n", joinRunnerLabels(*flow.RunnerLabels))
+	}
 	fmt.Fprintf(w, "Version: %s\n", flow.Version)
 	fmt.Fprintf(w, "Created: %s\n", flow.CreatedAt)
 	fmt.Fprintf(w, "Updated: %s\n", flow.UpdatedAt)
@@ -636,12 +651,13 @@ func newFlowCreateCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			req, err := buildCreateFlowRequest(cmd, name, file, root, asJSON, catalogFiller(cmd, state))
+			body, err := buildCreateFlowRequest(cmd, name, file, root, asJSON, catalogFiller(cmd, state))
 			if err != nil {
 				return err
 			}
 
-			resp, err := state.Client.API().CreateFlowWithResponse(cmd.Context(), nil, req)
+			resp, err := state.Client.API().CreateFlowWithBodyWithResponse(
+				cmd.Context(), nil, jsonContentType, bytes.NewReader(body))
 			if err != nil {
 				return fmt.Errorf("request failed: %w", err)
 			}
@@ -654,7 +670,7 @@ func newFlowCreateCmd(state *AppState) *cobra.Command {
 			if resp.JSON201 == nil {
 				return formatAPIError(resp.HTTPResponse, resp.Body)
 			}
-			return printSavedFlow(cmd, state, resp.JSON201)
+			return printSavedFlow(cmd, state, resp.Body, resp.JSON201)
 		},
 	}
 
@@ -673,8 +689,10 @@ func newFlowCreateCmd(state *AppState) *cobra.Command {
 	return quietOnError(cmd)
 }
 
-func printSavedFlow(cmd *cobra.Command, state *AppState, flow *api.Flow) error {
-	if printed, err := printStructured(cmd.OutOrStdout(), state.OutputFormat, flow); printed {
+// printSavedFlow prints the API's response body itself in -o json and -o yaml,
+// so a field the generated client does not know yet is still shown.
+func printSavedFlow(cmd *cobra.Command, state *AppState, body []byte, flow *api.Flow) error {
+	if printed, err := printStructured(cmd.OutOrStdout(), state.OutputFormat, json.RawMessage(body)); printed {
 		return err
 	}
 	fmt.Fprintf(cmd.OutOrStdout(), "ID: %s\n", flow.Id)
@@ -687,29 +705,29 @@ func buildCreateFlowRequest(
 	name, file, root string,
 	asJSON bool,
 	fill fillIntegrations,
-) (api.CreateFlowRequest, error) {
+) ([]byte, error) {
 	named, fromFile := cmd.Flags().Changed("name"), cmd.Flags().Changed("file")
 	switch {
 	case named && fromFile:
-		return api.CreateFlowRequest{}, errors.New("pass either --name or -f, not both")
+		return nil, errors.New("pass either --name or -f, not both")
 	case !named && !fromFile:
-		return api.CreateFlowRequest{}, errors.New("pass --name for an empty flow, or -f for a flow file")
+		return nil, errors.New("pass --name for an empty flow, or -f for a flow file")
 	case fromFile:
 		return createRequestFromFile(cmd, file, root, asJSON, fill)
 	}
 	if asJSON || cmd.Flags().Changed("root") {
-		return api.CreateFlowRequest{}, errors.New("pass --json and --root with -f")
+		return nil, errors.New("pass --json and --root with -f")
 	}
 	if strings.TrimSpace(name) == "" {
-		return api.CreateFlowRequest{}, errors.New("--name must not be empty")
+		return nil, errors.New("--name must not be empty")
 	}
-	return api.CreateFlowRequest{
+	return json.Marshal(api.CreateFlowRequest{
 		Name: name,
 		FlowDefinition: api.FlowDefinition{
 			Nodes: []api.FlowNode{},
 			Edges: []api.FlowEdge{},
 		},
-	}, nil
+	})
 }
 
 func newFlowUpdateCmd(state *AppState) *cobra.Command {
@@ -739,19 +757,20 @@ func newFlowUpdateCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			req, err := buildUpdateFlowRequest(cmd, file, name, description, root, asJSON, catalogFiller(cmd, state))
+			body, err := buildUpdateFlowRequest(cmd, file, name, description, root, asJSON, catalogFiller(cmd, state))
 			if err != nil {
 				return err
 			}
 
-			resp, err := state.Client.API().UpdateFlowWithResponse(cmd.Context(), id, nil, req)
+			resp, err := state.Client.API().UpdateFlowWithBodyWithResponse(
+				cmd.Context(), id, nil, jsonContentType, bytes.NewReader(body))
 			if err != nil {
 				return err
 			}
 			if resp.JSON200 == nil {
 				return formatAPIError(resp.HTTPResponse, resp.Body)
 			}
-			return printSavedFlow(cmd, state, resp.JSON200)
+			return printSavedFlow(cmd, state, resp.Body, resp.JSON200)
 		},
 	}
 
@@ -775,32 +794,32 @@ func buildUpdateFlowRequest(
 	file, name, description, root string,
 	asJSON bool,
 	fill fillIntegrations,
-) (api.UpdateFlowRequest, error) {
+) ([]byte, error) {
 	flags := cmd.Flags()
 	fromFile := flags.Changed("file")
 	flagged := flags.Changed("name") || flags.Changed("description")
 	var req api.UpdateFlowRequest
 	switch {
 	case fromFile && flagged:
-		return req, errors.New("pass either -f or --name and --description, not both")
+		return nil, errors.New("pass either -f or --name and --description, not both")
 	case !fromFile && !flagged:
-		return req, errors.New("pass -f, or at least one of --name and --description")
+		return nil, errors.New("pass -f, or at least one of --name and --description")
 	case fromFile:
 		return updateRequestFromFile(cmd, file, root, asJSON, fill)
 	}
 	if asJSON || flags.Changed("root") {
-		return req, errors.New("pass --json and --root with -f")
+		return nil, errors.New("pass --json and --root with -f")
 	}
 	if flags.Changed("name") {
 		if strings.TrimSpace(name) == "" {
-			return req, errors.New("--name must not be empty")
+			return nil, errors.New("--name must not be empty")
 		}
 		req.Name = &name
 	}
 	if flags.Changed("description") {
 		req.Description = &description
 	}
-	return req, nil
+	return json.Marshal(req)
 }
 
 func newFlowDeleteCmd(state *AppState) *cobra.Command {
