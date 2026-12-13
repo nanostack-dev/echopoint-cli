@@ -43,6 +43,13 @@ func TestFlowJSONCreateAndUpdateSendTheFileUnchanged(t *testing.T) {
 	if got := put.header.Get("Content-Type"); got != "application/json" {
 		t.Errorf("content type %q", got)
 	}
+	// With no workspace selected the header is absent, not blank (postmortem
+	// 2026-10-22, blank workspace header).
+	for _, request := range stub.requests {
+		if values, has := request.header["X-Workspace-Id"]; has {
+			t.Errorf("%s %s sent X-Workspace-Id %q with no workspace selected", request.method, request.path, values)
+		}
+	}
 }
 
 func TestFlowJSONRefusesAFileThatIsNotAnObject(t *testing.T) {
