@@ -364,6 +364,174 @@ func (e CurrentUserInclude) Valid() bool {
 	}
 }
 
+// Defines values for DatabaseConnectionProtocol.
+const (
+	DatabaseConnectionProtocolPostgres DatabaseConnectionProtocol = "postgres"
+)
+
+// Valid indicates whether the value is a known member of the DatabaseConnectionProtocol enum.
+func (e DatabaseConnectionProtocol) Valid() bool {
+	switch e {
+	case DatabaseConnectionProtocolPostgres:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DatabaseFilterOperator.
+const (
+	DatabaseFilterOperatorContains    DatabaseFilterOperator = "contains"
+	DatabaseFilterOperatorEq          DatabaseFilterOperator = "eq"
+	DatabaseFilterOperatorGt          DatabaseFilterOperator = "gt"
+	DatabaseFilterOperatorGte         DatabaseFilterOperator = "gte"
+	DatabaseFilterOperatorIsNotNull   DatabaseFilterOperator = "is_not_null"
+	DatabaseFilterOperatorIsNull      DatabaseFilterOperator = "is_null"
+	DatabaseFilterOperatorLt          DatabaseFilterOperator = "lt"
+	DatabaseFilterOperatorLte         DatabaseFilterOperator = "lte"
+	DatabaseFilterOperatorNeq         DatabaseFilterOperator = "neq"
+	DatabaseFilterOperatorNotContains DatabaseFilterOperator = "not_contains"
+	DatabaseFilterOperatorStartsWith  DatabaseFilterOperator = "starts_with"
+)
+
+// Valid indicates whether the value is a known member of the DatabaseFilterOperator enum.
+func (e DatabaseFilterOperator) Valid() bool {
+	switch e {
+	case DatabaseFilterOperatorContains:
+		return true
+	case DatabaseFilterOperatorEq:
+		return true
+	case DatabaseFilterOperatorGt:
+		return true
+	case DatabaseFilterOperatorGte:
+		return true
+	case DatabaseFilterOperatorIsNotNull:
+		return true
+	case DatabaseFilterOperatorIsNull:
+		return true
+	case DatabaseFilterOperatorLt:
+		return true
+	case DatabaseFilterOperatorLte:
+		return true
+	case DatabaseFilterOperatorNeq:
+		return true
+	case DatabaseFilterOperatorNotContains:
+		return true
+	case DatabaseFilterOperatorStartsWith:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DatabaseRoleWarning.
+const (
+	DatabaseRoleWarningBypassRls     DatabaseRoleWarning = "bypass_rls"
+	DatabaseRoleWarningCreateRole    DatabaseRoleWarning = "create_role"
+	DatabaseRoleWarningDblink        DatabaseRoleWarning = "dblink"
+	DatabaseRoleWarningPostgresFdw   DatabaseRoleWarning = "postgres_fdw"
+	DatabaseRoleWarningSignalBackend DatabaseRoleWarning = "signal_backend"
+)
+
+// Valid indicates whether the value is a known member of the DatabaseRoleWarning enum.
+func (e DatabaseRoleWarning) Valid() bool {
+	switch e {
+	case DatabaseRoleWarningBypassRls:
+		return true
+	case DatabaseRoleWarningCreateRole:
+		return true
+	case DatabaseRoleWarningDblink:
+		return true
+	case DatabaseRoleWarningPostgresFdw:
+		return true
+	case DatabaseRoleWarningSignalBackend:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DatabaseRowsQueryMatch.
+const (
+	DatabaseRowsQueryMatchAll DatabaseRowsQueryMatch = "all"
+	DatabaseRowsQueryMatchAny DatabaseRowsQueryMatch = "any"
+)
+
+// Valid indicates whether the value is a known member of the DatabaseRowsQueryMatch enum.
+func (e DatabaseRowsQueryMatch) Valid() bool {
+	switch e {
+	case DatabaseRowsQueryMatchAll:
+		return true
+	case DatabaseRowsQueryMatchAny:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DatabaseSortDirection.
+const (
+	DatabaseSortDirectionAsc  DatabaseSortDirection = "asc"
+	DatabaseSortDirectionDesc DatabaseSortDirection = "desc"
+)
+
+// Valid indicates whether the value is a known member of the DatabaseSortDirection enum.
+func (e DatabaseSortDirection) Valid() bool {
+	switch e {
+	case DatabaseSortDirectionAsc:
+		return true
+	case DatabaseSortDirectionDesc:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DatabaseSqlRequestWrites.
+const (
+	DatabaseSqlRequestWritesCommit   DatabaseSqlRequestWrites = "commit"
+	DatabaseSqlRequestWritesNone     DatabaseSqlRequestWrites = "none"
+	DatabaseSqlRequestWritesRollback DatabaseSqlRequestWrites = "rollback"
+)
+
+// Valid indicates whether the value is a known member of the DatabaseSqlRequestWrites enum.
+func (e DatabaseSqlRequestWrites) Valid() bool {
+	switch e {
+	case DatabaseSqlRequestWritesCommit:
+		return true
+	case DatabaseSqlRequestWritesNone:
+		return true
+	case DatabaseSqlRequestWritesRollback:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DatabaseTableKind.
+const (
+	DatabaseTableKindForeignTable     DatabaseTableKind = "foreign_table"
+	DatabaseTableKindMaterializedView DatabaseTableKind = "materialized_view"
+	DatabaseTableKindTable            DatabaseTableKind = "table"
+	DatabaseTableKindView             DatabaseTableKind = "view"
+)
+
+// Valid indicates whether the value is a known member of the DatabaseTableKind enum.
+func (e DatabaseTableKind) Valid() bool {
+	switch e {
+	case DatabaseTableKindForeignTable:
+		return true
+	case DatabaseTableKindMaterializedView:
+		return true
+	case DatabaseTableKindTable:
+		return true
+	case DatabaseTableKindView:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DelayFlowNodeType.
 const (
 	DelayFlowNodeTypeDelay DelayFlowNodeType = "delay"
@@ -3619,6 +3787,9 @@ type CreateFlowRequest struct {
 	// Role How the flow may be run. Omitted defaults to `test`.
 	Role *FlowRole `json:"role,omitempty"`
 
+	// RunnerLabels Labels a self-hosted runner must declare to run this flow, such as `dev-network`. Omitted or empty means no requirement. Cloud and ephemeral runs ignore them.
+	RunnerLabels *[]RunnerLabel `json:"runner_labels,omitempty"`
+
 	// Source A flow file. When set, the server compiles it and stores that document. The file replaces name, version, flow_definition and auto_layout. For folder_id, tags, description, role and metadata a value the file sets wins, and a value sent beside the file applies when the file leaves it out. name and flow_definition stay required so a JSON client is unchanged; the file replaces both. Compile errors, including an invalid tag, more than 32 tags or a cycle, return 400 INVALID_FLOW_DEFINITION and create nothing.
 	Source *string `json:"source,omitempty"`
 
@@ -3835,6 +4006,238 @@ type CurrentUserWorkspace struct {
 	// Role The role the user holds on this workspace, or null when only their organization role reaches it.
 	Role *WorkspaceRoleRef `json:"role"`
 }
+
+// DatabaseCatalog defines model for DatabaseCatalog.
+type DatabaseCatalog struct {
+	// ReadAt When the runner read the catalog.
+	ReadAt time.Time `json:"read_at"`
+
+	// Role The database role the connection signs in as. Every request of the Databases section answers 409 `DATABASE_ROLE_TOO_POWERFUL` when the role can run programs or read or write files on the database host (a superuser, or a member of pg_execute_server_program, pg_read_server_files or pg_write_server_files): a read-only transaction does not stop those powers. Warnings name powers the section allows but shows.
+	Role DatabaseRole `json:"role"`
+
+	// Schemas Every schema holding a table the role can read, sorted, shown or not, so a member can choose which to show.
+	Schemas []string `json:"schemas"`
+
+	// Tables The tables of the schemas the connection shows (`browser_schemas`), or of every schema when it names none.
+	Tables []DatabaseTable `json:"tables"`
+}
+
+// DatabaseColumn defines model for DatabaseColumn.
+type DatabaseColumn struct {
+	// Category The PostgreSQL type category letter (`N` numeric, `S` text, `B` boolean, `D` date and time, `E` enum, `A` array, `U` user-defined).
+	Category   string    `json:"category"`
+	EnumValues *[]string `json:"enum_values,omitempty"`
+
+	// Generated Whether the database computes the column; it cannot be written.
+	Generated bool `json:"generated"`
+
+	// HasDefault Whether an insert that leaves the column out gets a value from the database.
+	HasDefault bool   `json:"has_default"`
+	Name       string `json:"name"`
+	Nullable   bool   `json:"nullable"`
+
+	// Type The database's own type name, such as `timestamp with time zone`.
+	Type string `json:"type"`
+}
+
+// DatabaseConnection One environment's connection of a database package, as the Databases section browses it.
+type DatabaseConnection struct {
+	// BrowserSchemas The schemas the section shows; empty shows every schema the role can see.
+	BrowserSchemas []string `json:"browser_schemas"`
+	EnvironmentKey string   `json:"environment_key"`
+
+	// Integration The database package id, such as `postgres`.
+	Integration string `json:"integration"`
+
+	// KeyHint The URL with the password replaced by `•••`.
+	KeyHint string `json:"key_hint"`
+
+	// Name The package's display name.
+	Name     string                     `json:"name"`
+	Protocol DatabaseConnectionProtocol `json:"protocol"`
+
+	// RunnerLabels Labels a self-hosted runner must declare to reach this database.
+	RunnerLabels  []RunnerLabel `json:"runner_labels"`
+	WritesAllowed bool          `json:"writes_allowed"`
+}
+
+// DatabaseConnectionProtocol defines model for DatabaseConnection.Protocol.
+type DatabaseConnectionProtocol string
+
+// DatabaseConnectionList defines model for DatabaseConnectionList.
+type DatabaseConnectionList struct {
+	Items []DatabaseConnection `json:"items"`
+}
+
+// DatabaseFilter defines model for DatabaseFilter.
+type DatabaseFilter struct {
+	Column   string                 `json:"column"`
+	Operator DatabaseFilterOperator `json:"operator"`
+
+	// Value The value to compare with; the database reads it as the column's type. `contains`, `not_contains` and `starts_with` match the column's text without case. `is_null` and `is_not_null` take none.
+	Value interface{} `json:"value,omitempty"`
+}
+
+// DatabaseFilterOperator defines model for DatabaseFilterOperator.
+type DatabaseFilterOperator string
+
+// DatabaseForeignKey Columns of this table whose values name a row of another table (or of this one).
+type DatabaseForeignKey struct {
+	// Columns This table's columns, in key order.
+	Columns    []string                 `json:"columns"`
+	References DatabaseForeignKeyTarget `json:"references"`
+}
+
+// DatabaseForeignKeyTarget defines model for DatabaseForeignKeyTarget.
+type DatabaseForeignKeyTarget struct {
+	// Columns The referenced columns, matching `columns` one for one.
+	Columns []string `json:"columns"`
+	Schema  string   `json:"schema"`
+	Table   string   `json:"table"`
+}
+
+// DatabaseRole The database role the connection signs in as. Every request of the Databases section answers 409 `DATABASE_ROLE_TOO_POWERFUL` when the role can run programs or read or write files on the database host (a superuser, or a member of pg_execute_server_program, pg_read_server_files or pg_write_server_files): a read-only transaction does not stop those powers. Warnings name powers the section allows but shows.
+type DatabaseRole struct {
+	Name     string                `json:"name"`
+	Warnings []DatabaseRoleWarning `json:"warnings"`
+}
+
+// DatabaseRoleWarning bypass_rls reads past row-level security; create_role creates and grants roles; signal_backend ends other sessions even in a read-only transaction; dblink writes through another connection past the read-only transaction; postgres_fdw reaches other databases.
+type DatabaseRoleWarning string
+
+// DatabaseRow A row as column name to value. A string, boolean, 2- or 4-byte integer or jsonb value keeps its JSON form; any other value is the database's own text for its type (a bigint, a date, a bytea as hex, an array literal), which it parses back unchanged.
+type DatabaseRow map[string]interface{}
+
+// DatabaseRowInsert defines model for DatabaseRowInsert.
+type DatabaseRowInsert struct {
+	// Values Column name to new value; null clears the cell.
+	Values DatabaseRowValues `json:"values"`
+}
+
+// DatabaseRowKey The whole primary key of one row, column name to value.
+type DatabaseRowKey map[string]interface{}
+
+// DatabaseRowUpdate defines model for DatabaseRowUpdate.
+type DatabaseRowUpdate struct {
+	// Key The whole primary key of one row, column name to value.
+	Key DatabaseRowKey `json:"key"`
+
+	// Values Column name to new value; null clears the cell.
+	Values DatabaseRowValues `json:"values"`
+}
+
+// DatabaseRowValues Column name to new value; null clears the cell.
+type DatabaseRowValues map[string]interface{}
+
+// DatabaseRowWritten defines model for DatabaseRowWritten.
+type DatabaseRowWritten struct {
+	// Row A row as column name to value. A string, boolean, 2- or 4-byte integer or jsonb value keeps its JSON form; any other value is the database's own text for its type (a bigint, a date, a bytea as hex, an array literal), which it parses back unchanged.
+	Row DatabaseRow `json:"row"`
+}
+
+// DatabaseRowsDelete defines model for DatabaseRowsDelete.
+type DatabaseRowsDelete struct {
+	Keys []DatabaseRowKey `json:"keys"`
+}
+
+// DatabaseRowsDeleted defines model for DatabaseRowsDeleted.
+type DatabaseRowsDeleted struct {
+	RowsAffected int64 `json:"rows_affected"`
+}
+
+// DatabaseRowsPage defines model for DatabaseRowsPage.
+type DatabaseRowsPage struct {
+	// Columns The column names in table order.
+	Columns []string `json:"columns"`
+
+	// Count Every row that passes the filters, when the query asked for it; absent past the last page.
+	Count *int64 `json:"count,omitempty"`
+
+	// DurationMs How long the runner took, from claim to result.
+	DurationMs int64 `json:"duration_ms"`
+
+	// HasMore Whether another page follows.
+	HasMore bool          `json:"has_more"`
+	Limit   int           `json:"limit"`
+	Offset  int           `json:"offset"`
+	Rows    []DatabaseRow `json:"rows"`
+}
+
+// DatabaseRowsQuery defines model for DatabaseRowsQuery.
+type DatabaseRowsQuery struct {
+	// Count Also count every row that passes the filters, in the same statement. It reads every such row, so ask only when the count is wanted.
+	Count   *bool             `json:"count,omitempty"`
+	Filters *[]DatabaseFilter `json:"filters,omitempty"`
+	Limit   *int              `json:"limit,omitempty"`
+
+	// Match `all`: a row passes every filter. `any`: it passes one.
+	Match  *DatabaseRowsQueryMatch `json:"match,omitempty"`
+	Offset *int                    `json:"offset,omitempty"`
+	Sorts  *[]DatabaseSort         `json:"sorts,omitempty"`
+}
+
+// DatabaseRowsQueryMatch `all`: a row passes every filter. `any`: it passes one.
+type DatabaseRowsQueryMatch string
+
+// DatabaseSort defines model for DatabaseSort.
+type DatabaseSort struct {
+	Column    string                 `json:"column"`
+	Direction *DatabaseSortDirection `json:"direction,omitempty"`
+}
+
+// DatabaseSortDirection defines model for DatabaseSort.Direction.
+type DatabaseSortDirection string
+
+// DatabaseSqlRequest defines model for DatabaseSqlRequest.
+type DatabaseSqlRequest struct {
+	Statement string `json:"statement"`
+	TimeoutMs *int   `json:"timeout_ms,omitempty"`
+
+	// Writes `none`: read-only. `rollback`: runs, then rolls back. `commit`: keeps the changes. Defaults to `none`.
+	Writes *DatabaseSqlRequestWrites `json:"writes,omitempty"`
+}
+
+// DatabaseSqlRequestWrites `none`: read-only. `rollback`: runs, then rolls back. `commit`: keeps the changes. Defaults to `none`.
+type DatabaseSqlRequestWrites string
+
+// DatabaseSqlResult defines model for DatabaseSqlResult.
+type DatabaseSqlResult struct {
+	// Columns The column names of the first row, in the order the database returned them when the runner keeps it; empty for a statement with no rows.
+	Columns      []string      `json:"columns"`
+	DurationMs   int64         `json:"duration_ms"`
+	RolledBack   bool          `json:"rolled_back"`
+	Rows         []DatabaseRow `json:"rows"`
+	RowsAffected int64         `json:"rows_affected"`
+
+	// RowsTruncated Whether the statement returned more than the 100 rows shown.
+	RowsTruncated bool `json:"rows_truncated"`
+}
+
+// DatabaseTable defines model for DatabaseTable.
+type DatabaseTable struct {
+	Columns []DatabaseColumn `json:"columns"`
+
+	// Editable Whether rows can be inserted, updated and deleted here, which needs a table with a primary key.
+	Editable bool `json:"editable"`
+
+	// EstimatedRows The planner's row estimate; -1 when the table was never analyzed. Never an exact count.
+	EstimatedRows int64 `json:"estimated_rows"`
+
+	// Extension The extension that created this table, or the schema it is in (`timescaledb` for `_timescaledb_catalog`); absent for the database's own tables.
+	Extension *string `json:"extension,omitempty"`
+
+	// ForeignKeys The table's foreign keys; empty when it has none, and for a view.
+	ForeignKeys []DatabaseForeignKey `json:"foreign_keys"`
+	Kind        DatabaseTableKind    `json:"kind"`
+	Name        string               `json:"name"`
+
+	// PrimaryKey The primary key's columns in key order; empty when the table has none.
+	PrimaryKey []string `json:"primary_key"`
+	Schema     string   `json:"schema"`
+}
+
+// DatabaseTableKind defines model for DatabaseTableKind.
+type DatabaseTableKind string
 
 // DecompileFlowSourceRequest defines model for DecompileFlowSourceRequest.
 type DecompileFlowSourceRequest struct {
@@ -4413,6 +4816,9 @@ type Flow struct {
 	// skip it when their tags match it unless the schedule sets `ignore_modules` to false.
 	Role FlowRole `json:"role"`
 
+	// RunnerLabels Labels a self-hosted runner must declare to run this flow. Empty means no requirement, so a runner that declares `default` (or nothing) runs it. A launch copies them onto its job, so a change does not move a run already queued.
+	RunnerLabels *[]RunnerLabel `json:"runner_labels,omitempty"`
+
 	// Tags Flat canonical tags associated with the flow (lowercase, normalized, deduplicated, sorted).
 	//
 	// Examples: ["production","monitoring"]
@@ -4590,6 +4996,9 @@ type FlowExecution struct {
 
 	// RunnerInputs Effective root inputs for this execution. A secret value reads as `***`.
 	RunnerInputs RunnerInputs `json:"runner_inputs"`
+
+	// RunnerLabels Labels the self-hosted runner that claims this run must declare, copied from the flow's `runner_labels` at launch. Present only on a self-hosted run whose flow named runner labels; absent for Cloud and ephemeral runs and for a self-hosted run any runner can claim. Set on the launch and step-run responses and on getExecution; run lists leave it out.
+	RunnerLabels *[]RunnerLabel `json:"runner_labels,omitempty"`
 
 	// RunnerType Execution backend selected for this execution.
 	RunnerType *RunnerType `json:"runner_type,omitempty"`
@@ -5375,6 +5784,9 @@ type IntegrationConnectRequest struct {
 	// Credentials The connection fields' values by name. Secret values are write-only.
 	Credentials *map[string]string `json:"credentials,omitempty"`
 
+	// RunnerLabels For a database package, the labels a self-hosted runner must declare to reach the database. The Databases section sends its reads and writes only to such a runner. Ignored for an integration with a vendor API.
+	RunnerLabels *[]RunnerLabel `json:"runner_labels,omitempty"`
+
 	// SecretKey A restricted test key, such as Stripe's `rk_test_…`. Live keys are refused. Write-only.
 	SecretKey *string `json:"secret_key,omitempty"`
 
@@ -5387,6 +5799,9 @@ type IntegrationConnection struct {
 	AccountId   *string `json:"account_id,omitempty"`
 	AccountName *string `json:"account_name,omitempty"`
 
+	// BrowserSchemas For a database package, the schemas the Databases section shows; empty shows every schema. Empty for an integration with a vendor API.
+	BrowserSchemas *[]string `json:"browser_schemas,omitempty"`
+
 	// CaptureWebhookId The webhook the vendor's events arrive at.
 	CaptureWebhookId *string            `json:"capture_webhook_id,omitempty"`
 	CheckedAt        time.Time          `json:"checked_at"`
@@ -5398,6 +5813,9 @@ type IntegrationConnection struct {
 
 	// KeyHint The key's prefix and last four characters, such as `rk_test_…a1B2`. For a database package, the URL with the password replaced by `•••`.
 	KeyHint string `json:"key_hint"`
+
+	// RunnerLabels For a database package, the labels a self-hosted runner must declare to reach the database. Empty for an integration with a vendor API.
+	RunnerLabels *[]RunnerLabel `json:"runner_labels,omitempty"`
 
 	// Settings The connection fields that are not secret, such as Twilio's account SID.
 	Settings *map[string]string `json:"settings,omitempty"`
@@ -5453,6 +5871,18 @@ type IntegrationConnectionListResponse struct {
 
 // IntegrationConnectionSearchRequest Generic search request template for a search with no text columns. The search pages and sorts, but there is nothing for a full-text term to match, so the contract offers no full_text_search. A request that still sends the field over HTTP is accepted and ignored; an MCP tool composed from this schema refuses it as an unknown argument.
 type IntegrationConnectionSearchRequest = SearchPageRequest
+
+// IntegrationConnectionUpdate The settings of a database package's connection to change. A field left out keeps its value.
+type IntegrationConnectionUpdate struct {
+	// BrowserSchemas The schemas the Databases section shows, and the only ones its rows, inserts, edits and deletes reach. An empty list shows every schema the database role can see. It does not limit the SQL tab or a flow's database steps, which run any statement the role allows; limit those with the role's grants.
+	BrowserSchemas *[]string `json:"browser_schemas,omitempty"`
+
+	// RunnerLabels The labels a self-hosted runner must declare to reach the database. An empty list clears them, and then any runner of the organization may take the queries.
+	RunnerLabels *[]RunnerLabel `json:"runner_labels,omitempty"`
+
+	// WritesAllowed Whether the connection's steps and the Databases section may write.
+	WritesAllowed *bool `json:"writes_allowed,omitempty"`
+}
 
 // IntegrationCuratedNode A hand-written node with defaults that work: over one operation or event of an integration
 // with a vendor API, or a preset database step (`step`) of a database package.
@@ -5821,6 +6251,9 @@ type LicenseRules struct {
 
 	// MinScheduledRunIntervalSeconds A schedule that would run more often is rejected on save.
 	MinScheduledRunIntervalSeconds int64 `json:"min_scheduled_run_interval_seconds"`
+
+	// RunHistoryRetentionDays Days the organization's run history is kept. Flow runs with their node results, monitor occurrences and OpenAPI sync runs that finished earlier are deleted. Never under 31.
+	RunHistoryRetentionDays int64 `json:"run_history_retention_days"`
 }
 
 // LicenseUsage Every license limit of the organization next to its current usage.
@@ -5892,6 +6325,9 @@ type LiveRunner struct {
 
 	// Capabilities What the runner's latest claim declared. Absent until it claims once.
 	Capabilities *[]RunnerCapability `json:"capabilities,omitempty"`
+
+	// Labels The labels the runner's latest claim declared; `[default]` for a runner that declared none. Absent until it claims once.
+	Labels *[]RunnerLabel `json:"labels,omitempty"`
 
 	// LastSeenAt Last time the control plane observed the runner.
 	LastSeenAt time.Time `json:"last_seen_at"`
@@ -8206,6 +8642,12 @@ type RunnerJobNextRequest struct {
 	// the value in clear.
 	Capabilities *[]RunnerCapability `json:"capabilities,omitempty"`
 
+	// Labels The labels this runner holds. It claims only a self-hosted job whose required labels
+	// (the flow's `runner_labels` when it launched) are all among them. Omitted or empty
+	// means `[default]`, the label of every job launched from a flow without runner labels.
+	// Ephemeral claims ignore labels.
+	Labels *[]RunnerLabel `json:"labels,omitempty"`
+
 	// MaxParallelFlows Maximum number of concurrent executions this runner can accept.
 	//
 	// Examples: 4
@@ -8278,6 +8720,13 @@ type RunnerJobProgressEventType string
 
 // RunnerJobTerminalStatus Terminal status reported by a runner for a claimed job
 type RunnerJobTerminalStatus string
+
+// RunnerLabel A name that routes self-hosted jobs (design `runner-labels`). A runner declares its labels
+// in its claim; a flow names the labels a runner must declare to run it. Lowercase letters,
+// digits and `-`, starting with a letter or digit, up to 63 characters.
+//
+// Examples: dev-network
+type RunnerLabel = string
 
 // RunnerRunCount The runs one runner type finished in the window.
 type RunnerRunCount struct {
@@ -9118,6 +9567,11 @@ type UpdateFlowRequest struct {
 	// Role How the flow may be run. Omit to preserve the current role.
 	Role *FlowRole `json:"role,omitempty"`
 
+	// RunnerLabels Labels a self-hosted runner must declare to run this flow. Omit to keep the current
+	// labels; send an empty array to clear them; send a list to replace them. Cloud and
+	// ephemeral runs ignore them.
+	RunnerLabels *[]RunnerLabel `json:"runner_labels,omitempty"`
+
 	// Source A flow file. When set, the server compiles it and stores that document. The file replaces the whole flow: name, version, flow_definition and auto_layout come from the file. For description, tags, role and metadata a value the file sets wins, a value sent beside the file applies when the file leaves it out, and with neither the stored value is kept. An empty tags list or an empty description, in the file or sent beside it, clears them. A folder in the file does not move the flow. Compile errors, including an invalid tag, more than 32 tags or a cycle, return 400 INVALID_FLOW_DEFINITION and change nothing.
 	Source *string `json:"source,omitempty"`
 
@@ -9812,6 +10266,12 @@ type ApiKeyPermissionTypeParameter = ApiKeyPermissionType
 // CurrentUserIncludeParameter defines model for CurrentUserIncludeParameter.
 type CurrentUserIncludeParameter = []CurrentUserInclude
 
+// DatabaseSchemaParameter defines model for DatabaseSchemaParameter.
+type DatabaseSchemaParameter = string
+
+// DatabaseTableParameter defines model for DatabaseTableParameter.
+type DatabaseTableParameter = string
+
 // EnvironmentPath defines model for EnvironmentPath.
 type EnvironmentPath = string
 
@@ -10277,6 +10737,72 @@ type SearchCollectionRequestsParams struct {
 	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
 }
 
+// ListDatabasesParams defines parameters for ListDatabases.
+type ListDatabasesParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// GetDatabaseCatalogParams defines parameters for GetDatabaseCatalog.
+type GetDatabaseCatalogParams struct {
+	// Refresh Read the catalog from the database again instead of the kept copy.
+	Refresh *bool `form:"refresh,omitempty" json:"refresh,omitempty"`
+
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// RunDatabaseSQLParams defines parameters for RunDatabaseSQL.
+type RunDatabaseSQLParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// UpdateDatabaseRowParams defines parameters for UpdateDatabaseRow.
+type UpdateDatabaseRowParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// InsertDatabaseRowParams defines parameters for InsertDatabaseRow.
+type InsertDatabaseRowParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// DeleteDatabaseRowsParams defines parameters for DeleteDatabaseRows.
+type DeleteDatabaseRowsParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// QueryDatabaseRowsParams defines parameters for QueryDatabaseRows.
+type QueryDatabaseRowsParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
 // ListExecutionsParams defines parameters for ListExecutions.
 type ListExecutionsParams struct {
 	// Limit Maximum number of items per page.
@@ -10715,6 +11241,15 @@ type SearchIntegrationConnectionsParams struct {
 
 // DisconnectIntegrationParams defines parameters for DisconnectIntegration.
 type DisconnectIntegrationParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// UpdateIntegrationConnectionParams defines parameters for UpdateIntegrationConnection.
+type UpdateIntegrationConnectionParams struct {
 	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
 	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
 
@@ -11680,6 +12215,21 @@ type AddRequestJSONRequestBody = CreateRequestRequest
 // SearchCollectionRequestsJSONRequestBody defines body for SearchCollectionRequests for application/json ContentType.
 type SearchCollectionRequestsJSONRequestBody = CollectionRequestSearchRequest
 
+// RunDatabaseSQLJSONRequestBody defines body for RunDatabaseSQL for application/json ContentType.
+type RunDatabaseSQLJSONRequestBody = DatabaseSqlRequest
+
+// UpdateDatabaseRowJSONRequestBody defines body for UpdateDatabaseRow for application/json ContentType.
+type UpdateDatabaseRowJSONRequestBody = DatabaseRowUpdate
+
+// InsertDatabaseRowJSONRequestBody defines body for InsertDatabaseRow for application/json ContentType.
+type InsertDatabaseRowJSONRequestBody = DatabaseRowInsert
+
+// DeleteDatabaseRowsJSONRequestBody defines body for DeleteDatabaseRows for application/json ContentType.
+type DeleteDatabaseRowsJSONRequestBody = DatabaseRowsDelete
+
+// QueryDatabaseRowsJSONRequestBody defines body for QueryDatabaseRows for application/json ContentType.
+type QueryDatabaseRowsJSONRequestBody = DatabaseRowsQuery
+
 // SearchExecutionsJSONRequestBody defines body for SearchExecutions for application/json ContentType.
 type SearchExecutionsJSONRequestBody = ExecutionSearchRequest
 
@@ -11736,6 +12286,9 @@ type SetIntegrationChoicesJSONRequestBody = IntegrationChoicesRequest
 
 // SearchIntegrationConnectionsJSONRequestBody defines body for SearchIntegrationConnections for application/json ContentType.
 type SearchIntegrationConnectionsJSONRequestBody = IntegrationConnectionSearchRequest
+
+// UpdateIntegrationConnectionJSONRequestBody defines body for UpdateIntegrationConnection for application/json ContentType.
+type UpdateIntegrationConnectionJSONRequestBody = IntegrationConnectionUpdate
 
 // ConnectIntegrationJSONRequestBody defines body for ConnectIntegration for application/json ContentType.
 type ConnectIntegrationJSONRequestBody = IntegrationConnectRequest
@@ -13784,6 +14337,132 @@ type ClientInterface interface {
 	// Corresponds with POST /collections/{id}/requests/search (the `SearchCollectionRequests` operationId).
 	SearchCollectionRequests(ctx context.Context, id openapi_types.UUID, params *SearchCollectionRequestsParams, body SearchCollectionRequestsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListDatabases List Database Connections
+	//
+	// The workspace's connections of a database package (an integration with `protocol` postgres), one per environment, that the Databases section browses. A connection is created in Integrations; this lists it without its URL.
+	//
+	// Corresponds with GET /databases (the `ListDatabases` operationId).
+	ListDatabases(ctx context.Context, params *ListDatabasesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetDatabaseCatalog Read a Database Catalog
+	//
+	// The schemas, tables, views, columns and primary keys the connection's role can read. A
+	// self-hosted runner that holds the connection's runner labels reads them from the database;
+	// Echopoint keeps the result 10 minutes, and `refresh=true` reads it again. 409
+	// `DATABASE_RUNNER_UNAVAILABLE` when no runner takes the read within 20 s, 409
+	// `DATABASE_RUNNER_LOST` when the runner that took it sent no result in time, 409
+	// `DATABASE_UNREACHABLE` when the runner that took it could not connect to the database.
+	// A refresh counts against the member's 120 queries a minute; a first read does not.
+	//
+	// Corresponds with GET /databases/{integrationId}/environments/{environmentKey}/catalog (the `GetDatabaseCatalog` operationId).
+	GetDatabaseCatalog(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *GetDatabaseCatalogParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RunDatabaseSQLWithBody Run SQL on a Database
+	//
+	// Runs one SQL statement on the database through a self-hosted runner and returns up to 100
+	// rows. `writes` as for a step run: `none` runs in a read-only transaction, `rollback` runs
+	// and rolls back, `commit` keeps the changes and needs a connection that allows writes. A
+	// statement the database refuses is 400 `DATABASE_STATEMENT_FAILED` with its message; a database
+	// the runner could not connect to is 409 `DATABASE_UNREACHABLE`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/sql (the `RunDatabaseSQL` operationId).
+	RunDatabaseSQLWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RunDatabaseSQL Run SQL on a Database
+	//
+	// Runs one SQL statement on the database through a self-hosted runner and returns up to 100
+	// rows. `writes` as for a step run: `none` runs in a read-only transaction, `rollback` runs
+	// and rolls back, `commit` keeps the changes and needs a connection that allows writes. A
+	// statement the database refuses is 400 `DATABASE_STATEMENT_FAILED` with its message; a database
+	// the runner could not connect to is 409 `DATABASE_UNREACHABLE`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/sql (the `RunDatabaseSQL` operationId).
+	RunDatabaseSQL(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, body RunDatabaseSQLJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateDatabaseRowWithBody Update a Database Row
+	//
+	// Sets columns of the one row whose whole primary key is `key`, and returns it as stored. 409 `DATABASE_ROW_NOT_FOUND` when no row has that key any more. Needs a connection that allows writes.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `UpdateDatabaseRow` operationId).
+	UpdateDatabaseRowWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateDatabaseRow Update a Database Row
+	//
+	// Sets columns of the one row whose whole primary key is `key`, and returns it as stored. 409 `DATABASE_ROW_NOT_FOUND` when no row has that key any more. Needs a connection that allows writes.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `UpdateDatabaseRow` operationId).
+	UpdateDatabaseRow(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, body UpdateDatabaseRowJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// InsertDatabaseRowWithBody Insert a Database Row
+	//
+	// Inserts one row into a table with a primary key and returns it as stored. Columns left out take their default. Needs a connection that allows writes (409 `DATABASE_WRITES_NOT_ALLOWED`).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `InsertDatabaseRow` operationId).
+	InsertDatabaseRowWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// InsertDatabaseRow Insert a Database Row
+	//
+	// Inserts one row into a table with a primary key and returns it as stored. Columns left out take their default. Needs a connection that allows writes (409 `DATABASE_WRITES_NOT_ALLOWED`).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `InsertDatabaseRow` operationId).
+	InsertDatabaseRow(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, body InsertDatabaseRowJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteDatabaseRowsWithBody Delete Database Rows
+	//
+	// Deletes the rows whose whole primary keys are listed, up to 100, in one statement. Needs a connection that allows writes.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/delete (the `DeleteDatabaseRows` operationId).
+	DeleteDatabaseRowsWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteDatabaseRows Delete Database Rows
+	//
+	// Deletes the rows whose whole primary keys are listed, up to 100, in one statement. Needs a connection that allows writes.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/delete (the `DeleteDatabaseRows` operationId).
+	DeleteDatabaseRows(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, body DeleteDatabaseRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// QueryDatabaseRowsWithBody Read Database Rows
+	//
+	// One page of a table or view, filtered and sorted, read by a self-hosted runner in a
+	// read-only transaction. Echopoint builds the statement: every name is checked against the
+	// catalog and quoted, every value is a bound parameter. Pages follow the sorts and then the
+	// primary key. 64-bit integers and numerics come back as text so no digit is lost. The rows
+	// are not kept by Echopoint.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query (the `QueryDatabaseRows` operationId).
+	QueryDatabaseRowsWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// QueryDatabaseRows Read Database Rows
+	//
+	// One page of a table or view, filtered and sorted, read by a self-hosted runner in a
+	// read-only transaction. Echopoint builds the statement: every name is checked against the
+	// catalog and quoted, every value is a bound parameter. Pages follow the sorts and then the
+	// primary key. 64-bit integers and numerics come back as text so no digit is lost. The rows
+	// are not kept by Echopoint.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query (the `QueryDatabaseRows` operationId).
+	QueryDatabaseRows(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, body QueryDatabaseRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListExecutions Deprecated: use search_executions instead, which pages with a cursor. List Organization Executions
 	//
 	// Deprecated: use `searchExecutions`, which pages with a cursor.
@@ -14475,6 +15154,32 @@ type ClientInterface interface {
 	//
 	// Corresponds with DELETE /integrations/{integrationId}/connections/{environmentKey} (the `DisconnectIntegration` operationId).
 	DisconnectIntegration(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *DisconnectIntegrationParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateIntegrationConnectionWithBody Change a Database Connection's Settings
+	//
+	// Changes the runner labels or the write setting of a database package's connection and keeps
+	// its URL, so a member does not type the password again. A field left out keeps its value; an
+	// empty `runner_labels` clears the labels. 400 `INTEGRATION_SETTINGS_NOT_EDITABLE` for an
+	// integration with a vendor API, 404 `INTEGRATION_CONNECTION_NOT_FOUND` when the environment has no
+	// connection.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /integrations/{integrationId}/connections/{environmentKey} (the `UpdateIntegrationConnection` operationId).
+	UpdateIntegrationConnectionWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateIntegrationConnection Change a Database Connection's Settings
+	//
+	// Changes the runner labels or the write setting of a database package's connection and keeps
+	// its URL, so a member does not type the password again. A field left out keeps its value; an
+	// empty `runner_labels` clears the labels. 400 `INTEGRATION_SETTINGS_NOT_EDITABLE` for an
+	// integration with a vendor API, 404 `INTEGRATION_CONNECTION_NOT_FOUND` when the environment has no
+	// connection.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /integrations/{integrationId}/connections/{environmentKey} (the `UpdateIntegrationConnection` operationId).
+	UpdateIntegrationConnection(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, body UpdateIntegrationConnectionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ConnectIntegrationWithBody Connect an Integration
 	//
@@ -15600,6 +16305,7 @@ type ClientInterface interface {
 	// based on Redis-backed presence refreshed by runner poll and heartbeat traffic.
 	// Cloud workers are never listed: a Cloud container is a transient worker of the
 	// shared pool, not a runner that the organization operates.
+	// Each runner reports its status: the labels it holds, its capabilities and the jobs it runs now.
 	// Not paginated: this is a live view over Redis presence keys, not a persisted collection, so it has no search.
 	//
 	// Corresponds with GET /runners (the `ListLiveRunners` operationId).
@@ -17613,6 +18319,252 @@ func (c *Client) SearchCollectionRequests(ctx context.Context, id openapi_types.
 	return c.Client.Do(req)
 }
 
+// ListDatabases List Database Connections
+//
+// The workspace's connections of a database package (an integration with `protocol` postgres), one per environment, that the Databases section browses. A connection is created in Integrations; this lists it without its URL.
+//
+// Corresponds with GET /databases (the `ListDatabases` operationId).
+func (c *Client) ListDatabases(ctx context.Context, params *ListDatabasesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListDatabasesRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetDatabaseCatalog Read a Database Catalog
+//
+// The schemas, tables, views, columns and primary keys the connection's role can read. A
+// self-hosted runner that holds the connection's runner labels reads them from the database;
+// Echopoint keeps the result 10 minutes, and `refresh=true` reads it again. 409
+// `DATABASE_RUNNER_UNAVAILABLE` when no runner takes the read within 20 s, 409
+// `DATABASE_RUNNER_LOST` when the runner that took it sent no result in time, 409
+// `DATABASE_UNREACHABLE` when the runner that took it could not connect to the database.
+// A refresh counts against the member's 120 queries a minute; a first read does not.
+//
+// Corresponds with GET /databases/{integrationId}/environments/{environmentKey}/catalog (the `GetDatabaseCatalog` operationId).
+func (c *Client) GetDatabaseCatalog(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *GetDatabaseCatalogParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetDatabaseCatalogRequest(c.Server, integrationId, environmentKey, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RunDatabaseSQLWithBody Run SQL on a Database
+//
+// Runs one SQL statement on the database through a self-hosted runner and returns up to 100
+// rows. `writes` as for a step run: `none` runs in a read-only transaction, `rollback` runs
+// and rolls back, `commit` keeps the changes and needs a connection that allows writes. A
+// statement the database refuses is 400 `DATABASE_STATEMENT_FAILED` with its message; a database
+// the runner could not connect to is 409 `DATABASE_UNREACHABLE`.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/sql (the `RunDatabaseSQL` operationId).
+func (c *Client) RunDatabaseSQLWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRunDatabaseSQLRequestWithBody(c.Server, integrationId, environmentKey, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RunDatabaseSQL Run SQL on a Database
+//
+// Runs one SQL statement on the database through a self-hosted runner and returns up to 100
+// rows. `writes` as for a step run: `none` runs in a read-only transaction, `rollback` runs
+// and rolls back, `commit` keeps the changes and needs a connection that allows writes. A
+// statement the database refuses is 400 `DATABASE_STATEMENT_FAILED` with its message; a database
+// the runner could not connect to is 409 `DATABASE_UNREACHABLE`.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/sql (the `RunDatabaseSQL` operationId).
+func (c *Client) RunDatabaseSQL(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, body RunDatabaseSQLJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRunDatabaseSQLRequest(c.Server, integrationId, environmentKey, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateDatabaseRowWithBody Update a Database Row
+//
+// Sets columns of the one row whose whole primary key is `key`, and returns it as stored. 409 `DATABASE_ROW_NOT_FOUND` when no row has that key any more. Needs a connection that allows writes.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `UpdateDatabaseRow` operationId).
+func (c *Client) UpdateDatabaseRowWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateDatabaseRowRequestWithBody(c.Server, integrationId, environmentKey, schema, table, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateDatabaseRow Update a Database Row
+//
+// Sets columns of the one row whose whole primary key is `key`, and returns it as stored. 409 `DATABASE_ROW_NOT_FOUND` when no row has that key any more. Needs a connection that allows writes.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `UpdateDatabaseRow` operationId).
+func (c *Client) UpdateDatabaseRow(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, body UpdateDatabaseRowJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateDatabaseRowRequest(c.Server, integrationId, environmentKey, schema, table, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// InsertDatabaseRowWithBody Insert a Database Row
+//
+// Inserts one row into a table with a primary key and returns it as stored. Columns left out take their default. Needs a connection that allows writes (409 `DATABASE_WRITES_NOT_ALLOWED`).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `InsertDatabaseRow` operationId).
+func (c *Client) InsertDatabaseRowWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewInsertDatabaseRowRequestWithBody(c.Server, integrationId, environmentKey, schema, table, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// InsertDatabaseRow Insert a Database Row
+//
+// Inserts one row into a table with a primary key and returns it as stored. Columns left out take their default. Needs a connection that allows writes (409 `DATABASE_WRITES_NOT_ALLOWED`).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `InsertDatabaseRow` operationId).
+func (c *Client) InsertDatabaseRow(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, body InsertDatabaseRowJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewInsertDatabaseRowRequest(c.Server, integrationId, environmentKey, schema, table, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteDatabaseRowsWithBody Delete Database Rows
+//
+// Deletes the rows whose whole primary keys are listed, up to 100, in one statement. Needs a connection that allows writes.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/delete (the `DeleteDatabaseRows` operationId).
+func (c *Client) DeleteDatabaseRowsWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteDatabaseRowsRequestWithBody(c.Server, integrationId, environmentKey, schema, table, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteDatabaseRows Delete Database Rows
+//
+// Deletes the rows whose whole primary keys are listed, up to 100, in one statement. Needs a connection that allows writes.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/delete (the `DeleteDatabaseRows` operationId).
+func (c *Client) DeleteDatabaseRows(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, body DeleteDatabaseRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteDatabaseRowsRequest(c.Server, integrationId, environmentKey, schema, table, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// QueryDatabaseRowsWithBody Read Database Rows
+//
+// One page of a table or view, filtered and sorted, read by a self-hosted runner in a
+// read-only transaction. Echopoint builds the statement: every name is checked against the
+// catalog and quoted, every value is a bound parameter. Pages follow the sorts and then the
+// primary key. 64-bit integers and numerics come back as text so no digit is lost. The rows
+// are not kept by Echopoint.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query (the `QueryDatabaseRows` operationId).
+func (c *Client) QueryDatabaseRowsWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewQueryDatabaseRowsRequestWithBody(c.Server, integrationId, environmentKey, schema, table, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// QueryDatabaseRows Read Database Rows
+//
+// One page of a table or view, filtered and sorted, read by a self-hosted runner in a
+// read-only transaction. Echopoint builds the statement: every name is checked against the
+// catalog and quoted, every value is a bound parameter. Pages follow the sorts and then the
+// primary key. 64-bit integers and numerics come back as text so no digit is lost. The rows
+// are not kept by Echopoint.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query (the `QueryDatabaseRows` operationId).
+func (c *Client) QueryDatabaseRows(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, body QueryDatabaseRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewQueryDatabaseRowsRequest(c.Server, integrationId, environmentKey, schema, table, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListExecutions Deprecated: use search_executions instead, which pages with a cursor. List Organization Executions
 //
 // Deprecated: use `searchExecutions`, which pages with a cursor.
@@ -18920,6 +19872,52 @@ func (c *Client) SearchIntegrationConnections(ctx context.Context, integrationId
 // Corresponds with DELETE /integrations/{integrationId}/connections/{environmentKey} (the `DisconnectIntegration` operationId).
 func (c *Client) DisconnectIntegration(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *DisconnectIntegrationParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDisconnectIntegrationRequest(c.Server, integrationId, environmentKey, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateIntegrationConnectionWithBody Change a Database Connection's Settings
+//
+// Changes the runner labels or the write setting of a database package's connection and keeps
+// its URL, so a member does not type the password again. A field left out keeps its value; an
+// empty `runner_labels` clears the labels. 400 `INTEGRATION_SETTINGS_NOT_EDITABLE` for an
+// integration with a vendor API, 404 `INTEGRATION_CONNECTION_NOT_FOUND` when the environment has no
+// connection.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /integrations/{integrationId}/connections/{environmentKey} (the `UpdateIntegrationConnection` operationId).
+func (c *Client) UpdateIntegrationConnectionWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateIntegrationConnectionRequestWithBody(c.Server, integrationId, environmentKey, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateIntegrationConnection Change a Database Connection's Settings
+//
+// Changes the runner labels or the write setting of a database package's connection and keeps
+// its URL, so a member does not type the password again. A field left out keeps its value; an
+// empty `runner_labels` clears the labels. 400 `INTEGRATION_SETTINGS_NOT_EDITABLE` for an
+// integration with a vendor API, 404 `INTEGRATION_CONNECTION_NOT_FOUND` when the environment has no
+// connection.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /integrations/{integrationId}/connections/{environmentKey} (the `UpdateIntegrationConnection` operationId).
+func (c *Client) UpdateIntegrationConnection(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, body UpdateIntegrationConnectionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateIntegrationConnectionRequest(c.Server, integrationId, environmentKey, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -21116,6 +22114,7 @@ func (c *Client) ListRunnerJobWebhookRequests(ctx context.Context, jobId RunnerJ
 // based on Redis-backed presence refreshed by runner poll and heartbeat traffic.
 // Cloud workers are never listed: a Cloud container is a transient worker of the
 // shared pool, not a runner that the organization operates.
+// Each runner reports its status: the labels it holds, its capabilities and the jobs it runs now.
 // Not paginated: this is a live view over Redis presence keys, not a persisted collection, so it has no search.
 //
 // Corresponds with GET /runners (the `ListLiveRunners` operationId).
@@ -25580,6 +26579,595 @@ func NewSearchCollectionRequestsRequestWithBody(server string, id openapi_types.
 	return req, nil
 }
 
+// NewListDatabasesRequest constructs an http.Request for the ListDatabases method
+func NewListDatabasesRequest(server string, params *ListDatabasesParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/databases")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewGetDatabaseCatalogRequest constructs an http.Request for the GetDatabaseCatalog method
+func NewGetDatabaseCatalogRequest(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *GetDatabaseCatalogParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "integrationId", integrationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "environmentKey", environmentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/databases/%s/environments/%s/catalog", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Refresh != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "refresh", *params.Refresh, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewRunDatabaseSQLRequest calls the generic RunDatabaseSQL builder with application/json body
+func NewRunDatabaseSQLRequest(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, body RunDatabaseSQLJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRunDatabaseSQLRequestWithBody(server, integrationId, environmentKey, params, "application/json", bodyReader)
+}
+
+// NewRunDatabaseSQLRequestWithBody constructs an http.Request for the RunDatabaseSQL method, with any body, and a specified content type
+func NewRunDatabaseSQLRequestWithBody(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "integrationId", integrationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "environmentKey", environmentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/databases/%s/environments/%s/sql", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewUpdateDatabaseRowRequest calls the generic UpdateDatabaseRow builder with application/json body
+func NewUpdateDatabaseRowRequest(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, body UpdateDatabaseRowJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateDatabaseRowRequestWithBody(server, integrationId, environmentKey, schema, table, params, "application/json", bodyReader)
+}
+
+// NewUpdateDatabaseRowRequestWithBody constructs an http.Request for the UpdateDatabaseRow method, with any body, and a specified content type
+func NewUpdateDatabaseRowRequestWithBody(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "integrationId", integrationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "environmentKey", environmentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "schema", schema, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam3 string
+
+	pathParam3, err = runtime.StyleParamWithOptions("simple", false, "table", table, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/databases/%s/environments/%s/tables/%s/%s/rows", pathParam0, pathParam1, pathParam2, pathParam3)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewInsertDatabaseRowRequest calls the generic InsertDatabaseRow builder with application/json body
+func NewInsertDatabaseRowRequest(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, body InsertDatabaseRowJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewInsertDatabaseRowRequestWithBody(server, integrationId, environmentKey, schema, table, params, "application/json", bodyReader)
+}
+
+// NewInsertDatabaseRowRequestWithBody constructs an http.Request for the InsertDatabaseRow method, with any body, and a specified content type
+func NewInsertDatabaseRowRequestWithBody(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "integrationId", integrationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "environmentKey", environmentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "schema", schema, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam3 string
+
+	pathParam3, err = runtime.StyleParamWithOptions("simple", false, "table", table, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/databases/%s/environments/%s/tables/%s/%s/rows", pathParam0, pathParam1, pathParam2, pathParam3)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewDeleteDatabaseRowsRequest calls the generic DeleteDatabaseRows builder with application/json body
+func NewDeleteDatabaseRowsRequest(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, body DeleteDatabaseRowsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewDeleteDatabaseRowsRequestWithBody(server, integrationId, environmentKey, schema, table, params, "application/json", bodyReader)
+}
+
+// NewDeleteDatabaseRowsRequestWithBody constructs an http.Request for the DeleteDatabaseRows method, with any body, and a specified content type
+func NewDeleteDatabaseRowsRequestWithBody(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "integrationId", integrationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "environmentKey", environmentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "schema", schema, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam3 string
+
+	pathParam3, err = runtime.StyleParamWithOptions("simple", false, "table", table, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/databases/%s/environments/%s/tables/%s/%s/rows/delete", pathParam0, pathParam1, pathParam2, pathParam3)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewQueryDatabaseRowsRequest calls the generic QueryDatabaseRows builder with application/json body
+func NewQueryDatabaseRowsRequest(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, body QueryDatabaseRowsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewQueryDatabaseRowsRequestWithBody(server, integrationId, environmentKey, schema, table, params, "application/json", bodyReader)
+}
+
+// NewQueryDatabaseRowsRequestWithBody constructs an http.Request for the QueryDatabaseRows method, with any body, and a specified content type
+func NewQueryDatabaseRowsRequestWithBody(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "integrationId", integrationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "environmentKey", environmentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "schema", schema, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam3 string
+
+	pathParam3, err = runtime.StyleParamWithOptions("simple", false, "table", table, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/databases/%s/environments/%s/tables/%s/%s/rows/query", pathParam0, pathParam1, pathParam2, pathParam3)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
 // NewListExecutionsRequest constructs an http.Request for the ListExecutions method
 func NewListExecutionsRequest(server string, params *ListExecutionsParams) (*http.Request, error) {
 	var err error
@@ -28583,6 +30171,84 @@ func NewDisconnectIntegrationRequest(server string, integrationId IntegrationIdP
 	if err != nil {
 		return nil, err
 	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewUpdateIntegrationConnectionRequest calls the generic UpdateIntegrationConnection builder with application/json body
+func NewUpdateIntegrationConnectionRequest(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, body UpdateIntegrationConnectionJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateIntegrationConnectionRequestWithBody(server, integrationId, environmentKey, params, "application/json", bodyReader)
+}
+
+// NewUpdateIntegrationConnectionRequestWithBody constructs an http.Request for the UpdateIntegrationConnection method, with any body, and a specified content type
+func NewUpdateIntegrationConnectionRequestWithBody(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "integrationId", integrationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "environmentKey", environmentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/integrations/%s/connections/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	if params != nil {
 
@@ -36496,6 +38162,136 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /collections/{id}/requests/search (the `SearchCollectionRequests` operationId).
 	SearchCollectionRequestsWithResponse(ctx context.Context, id openapi_types.UUID, params *SearchCollectionRequestsParams, body SearchCollectionRequestsJSONRequestBody, reqEditors ...RequestEditorFn) (*SearchCollectionRequestsResponse, error)
 
+	// ListDatabasesWithResponse List Database Connections
+	//
+	// The workspace's connections of a database package (an integration with `protocol` postgres), one per environment, that the Databases section browses. A connection is created in Integrations; this lists it without its URL.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /databases (the `ListDatabases` operationId).
+	ListDatabasesWithResponse(ctx context.Context, params *ListDatabasesParams, reqEditors ...RequestEditorFn) (*ListDatabasesResponse, error)
+
+	// GetDatabaseCatalogWithResponse Read a Database Catalog
+	//
+	// The schemas, tables, views, columns and primary keys the connection's role can read. A
+	// self-hosted runner that holds the connection's runner labels reads them from the database;
+	// Echopoint keeps the result 10 minutes, and `refresh=true` reads it again. 409
+	// `DATABASE_RUNNER_UNAVAILABLE` when no runner takes the read within 20 s, 409
+	// `DATABASE_RUNNER_LOST` when the runner that took it sent no result in time, 409
+	// `DATABASE_UNREACHABLE` when the runner that took it could not connect to the database.
+	// A refresh counts against the member's 120 queries a minute; a first read does not.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /databases/{integrationId}/environments/{environmentKey}/catalog (the `GetDatabaseCatalog` operationId).
+	GetDatabaseCatalogWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *GetDatabaseCatalogParams, reqEditors ...RequestEditorFn) (*GetDatabaseCatalogResponse, error)
+
+	// RunDatabaseSQLWithBodyWithResponse Run SQL on a Database
+	//
+	// Runs one SQL statement on the database through a self-hosted runner and returns up to 100
+	// rows. `writes` as for a step run: `none` runs in a read-only transaction, `rollback` runs
+	// and rolls back, `commit` keeps the changes and needs a connection that allows writes. A
+	// statement the database refuses is 400 `DATABASE_STATEMENT_FAILED` with its message; a database
+	// the runner could not connect to is 409 `DATABASE_UNREACHABLE`.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/sql (the `RunDatabaseSQL` operationId).
+	RunDatabaseSQLWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RunDatabaseSQLResponse, error)
+
+	// RunDatabaseSQLWithResponse Run SQL on a Database
+	//
+	// Runs one SQL statement on the database through a self-hosted runner and returns up to 100
+	// rows. `writes` as for a step run: `none` runs in a read-only transaction, `rollback` runs
+	// and rolls back, `commit` keeps the changes and needs a connection that allows writes. A
+	// statement the database refuses is 400 `DATABASE_STATEMENT_FAILED` with its message; a database
+	// the runner could not connect to is 409 `DATABASE_UNREACHABLE`.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/sql (the `RunDatabaseSQL` operationId).
+	RunDatabaseSQLWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, body RunDatabaseSQLJSONRequestBody, reqEditors ...RequestEditorFn) (*RunDatabaseSQLResponse, error)
+
+	// UpdateDatabaseRowWithBodyWithResponse Update a Database Row
+	//
+	// Sets columns of the one row whose whole primary key is `key`, and returns it as stored. 409 `DATABASE_ROW_NOT_FOUND` when no row has that key any more. Needs a connection that allows writes.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `UpdateDatabaseRow` operationId).
+	UpdateDatabaseRowWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateDatabaseRowResponse, error)
+
+	// UpdateDatabaseRowWithResponse Update a Database Row
+	//
+	// Sets columns of the one row whose whole primary key is `key`, and returns it as stored. 409 `DATABASE_ROW_NOT_FOUND` when no row has that key any more. Needs a connection that allows writes.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `UpdateDatabaseRow` operationId).
+	UpdateDatabaseRowWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, body UpdateDatabaseRowJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateDatabaseRowResponse, error)
+
+	// InsertDatabaseRowWithBodyWithResponse Insert a Database Row
+	//
+	// Inserts one row into a table with a primary key and returns it as stored. Columns left out take their default. Needs a connection that allows writes (409 `DATABASE_WRITES_NOT_ALLOWED`).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `InsertDatabaseRow` operationId).
+	InsertDatabaseRowWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*InsertDatabaseRowResponse, error)
+
+	// InsertDatabaseRowWithResponse Insert a Database Row
+	//
+	// Inserts one row into a table with a primary key and returns it as stored. Columns left out take their default. Needs a connection that allows writes (409 `DATABASE_WRITES_NOT_ALLOWED`).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `InsertDatabaseRow` operationId).
+	InsertDatabaseRowWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, body InsertDatabaseRowJSONRequestBody, reqEditors ...RequestEditorFn) (*InsertDatabaseRowResponse, error)
+
+	// DeleteDatabaseRowsWithBodyWithResponse Delete Database Rows
+	//
+	// Deletes the rows whose whole primary keys are listed, up to 100, in one statement. Needs a connection that allows writes.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/delete (the `DeleteDatabaseRows` operationId).
+	DeleteDatabaseRowsWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteDatabaseRowsResponse, error)
+
+	// DeleteDatabaseRowsWithResponse Delete Database Rows
+	//
+	// Deletes the rows whose whole primary keys are listed, up to 100, in one statement. Needs a connection that allows writes.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/delete (the `DeleteDatabaseRows` operationId).
+	DeleteDatabaseRowsWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, body DeleteDatabaseRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteDatabaseRowsResponse, error)
+
+	// QueryDatabaseRowsWithBodyWithResponse Read Database Rows
+	//
+	// One page of a table or view, filtered and sorted, read by a self-hosted runner in a
+	// read-only transaction. Echopoint builds the statement: every name is checked against the
+	// catalog and quoted, every value is a bound parameter. Pages follow the sorts and then the
+	// primary key. 64-bit integers and numerics come back as text so no digit is lost. The rows
+	// are not kept by Echopoint.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query (the `QueryDatabaseRows` operationId).
+	QueryDatabaseRowsWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*QueryDatabaseRowsResponse, error)
+
+	// QueryDatabaseRowsWithResponse Read Database Rows
+	//
+	// One page of a table or view, filtered and sorted, read by a self-hosted runner in a
+	// read-only transaction. Echopoint builds the statement: every name is checked against the
+	// catalog and quoted, every value is a bound parameter. Pages follow the sorts and then the
+	// primary key. 64-bit integers and numerics come back as text so no digit is lost. The rows
+	// are not kept by Echopoint.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query (the `QueryDatabaseRows` operationId).
+	QueryDatabaseRowsWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, body QueryDatabaseRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*QueryDatabaseRowsResponse, error)
+
 	// ListExecutionsWithResponse Deprecated: use search_executions instead, which pages with a cursor. List Organization Executions
 	//
 	// Deprecated: use `searchExecutions`, which pages with a cursor.
@@ -37235,6 +39031,32 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with DELETE /integrations/{integrationId}/connections/{environmentKey} (the `DisconnectIntegration` operationId).
 	DisconnectIntegrationWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *DisconnectIntegrationParams, reqEditors ...RequestEditorFn) (*DisconnectIntegrationResponse, error)
+
+	// UpdateIntegrationConnectionWithBodyWithResponse Change a Database Connection's Settings
+	//
+	// Changes the runner labels or the write setting of a database package's connection and keeps
+	// its URL, so a member does not type the password again. A field left out keeps its value; an
+	// empty `runner_labels` clears the labels. 400 `INTEGRATION_SETTINGS_NOT_EDITABLE` for an
+	// integration with a vendor API, 404 `INTEGRATION_CONNECTION_NOT_FOUND` when the environment has no
+	// connection.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /integrations/{integrationId}/connections/{environmentKey} (the `UpdateIntegrationConnection` operationId).
+	UpdateIntegrationConnectionWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateIntegrationConnectionResponse, error)
+
+	// UpdateIntegrationConnectionWithResponse Change a Database Connection's Settings
+	//
+	// Changes the runner labels or the write setting of a database package's connection and keeps
+	// its URL, so a member does not type the password again. A field left out keeps its value; an
+	// empty `runner_labels` clears the labels. 400 `INTEGRATION_SETTINGS_NOT_EDITABLE` for an
+	// integration with a vendor API, 404 `INTEGRATION_CONNECTION_NOT_FOUND` when the environment has no
+	// connection.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /integrations/{integrationId}/connections/{environmentKey} (the `UpdateIntegrationConnection` operationId).
+	UpdateIntegrationConnectionWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, body UpdateIntegrationConnectionJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateIntegrationConnectionResponse, error)
 
 	// ConnectIntegrationWithBodyWithResponse Connect an Integration
 	//
@@ -38442,6 +40264,7 @@ type ClientWithResponsesInterface interface {
 	// based on Redis-backed presence refreshed by runner poll and heartbeat traffic.
 	// Cloud workers are never listed: a Cloud container is a transient worker of the
 	// shared pool, not a runner that the organization operates.
+	// Each runner reports its status: the labels it holds, its capabilities and the jobs it runs now.
 	// Not paginated: this is a live view over Redis presence keys, not a persisted collection, so it has no search.
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -42219,6 +44042,559 @@ func (r SearchCollectionRequestsResponse) ContentType() string {
 	return ""
 }
 
+type ListDatabasesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DatabaseConnectionList
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListDatabasesResponse) GetJSON200() *DatabaseConnectionList {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListDatabasesResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListDatabasesResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r ListDatabasesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListDatabasesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListDatabasesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListDatabasesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetDatabaseCatalogResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DatabaseCatalog
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetDatabaseCatalogResponse) GetJSON200() *DatabaseCatalog {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetDatabaseCatalogResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetDatabaseCatalogResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetDatabaseCatalogResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetDatabaseCatalogResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r GetDatabaseCatalogResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetDatabaseCatalogResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r GetDatabaseCatalogResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetDatabaseCatalogResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetDatabaseCatalogResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetDatabaseCatalogResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RunDatabaseSQLResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DatabaseSqlResult
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RunDatabaseSQLResponse) GetJSON200() *DatabaseSqlResult {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RunDatabaseSQLResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RunDatabaseSQLResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RunDatabaseSQLResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RunDatabaseSQLResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r RunDatabaseSQLResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r RunDatabaseSQLResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r RunDatabaseSQLResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RunDatabaseSQLResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RunDatabaseSQLResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RunDatabaseSQLResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateDatabaseRowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DatabaseRowWritten
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateDatabaseRowResponse) GetJSON200() *DatabaseRowWritten {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateDatabaseRowResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateDatabaseRowResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateDatabaseRowResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateDatabaseRowResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r UpdateDatabaseRowResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r UpdateDatabaseRowResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateDatabaseRowResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateDatabaseRowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateDatabaseRowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateDatabaseRowResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type InsertDatabaseRowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *DatabaseRowWritten
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r InsertDatabaseRowResponse) GetJSON201() *DatabaseRowWritten {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r InsertDatabaseRowResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r InsertDatabaseRowResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r InsertDatabaseRowResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r InsertDatabaseRowResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r InsertDatabaseRowResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r InsertDatabaseRowResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r InsertDatabaseRowResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r InsertDatabaseRowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r InsertDatabaseRowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r InsertDatabaseRowResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteDatabaseRowsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DatabaseRowsDeleted
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteDatabaseRowsResponse) GetJSON200() *DatabaseRowsDeleted {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeleteDatabaseRowsResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteDatabaseRowsResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteDatabaseRowsResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteDatabaseRowsResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r DeleteDatabaseRowsResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r DeleteDatabaseRowsResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteDatabaseRowsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteDatabaseRowsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteDatabaseRowsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteDatabaseRowsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type QueryDatabaseRowsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DatabaseRowsPage
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r QueryDatabaseRowsResponse) GetJSON200() *DatabaseRowsPage {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r QueryDatabaseRowsResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r QueryDatabaseRowsResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r QueryDatabaseRowsResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r QueryDatabaseRowsResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r QueryDatabaseRowsResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r QueryDatabaseRowsResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r QueryDatabaseRowsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r QueryDatabaseRowsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r QueryDatabaseRowsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r QueryDatabaseRowsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListExecutionsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -45242,6 +47618,75 @@ func (r DisconnectIntegrationResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r DisconnectIntegrationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateIntegrationConnectionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IntegrationConnection
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateIntegrationConnectionResponse) GetJSON200() *IntegrationConnection {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateIntegrationConnectionResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateIntegrationConnectionResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateIntegrationConnectionResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateIntegrationConnectionResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateIntegrationConnectionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateIntegrationConnectionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateIntegrationConnectionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateIntegrationConnectionResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -54697,6 +57142,208 @@ func (c *ClientWithResponses) SearchCollectionRequestsWithResponse(ctx context.C
 	return ParseSearchCollectionRequestsResponse(rsp)
 }
 
+// ListDatabasesWithResponse List Database Connections
+//
+// The workspace's connections of a database package (an integration with `protocol` postgres), one per environment, that the Databases section browses. A connection is created in Integrations; this lists it without its URL.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /databases (the `ListDatabases` operationId).
+func (c *ClientWithResponses) ListDatabasesWithResponse(ctx context.Context, params *ListDatabasesParams, reqEditors ...RequestEditorFn) (*ListDatabasesResponse, error) {
+	rsp, err := c.ListDatabases(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListDatabasesResponse(rsp)
+}
+
+// GetDatabaseCatalogWithResponse Read a Database Catalog
+//
+// The schemas, tables, views, columns and primary keys the connection's role can read. A
+// self-hosted runner that holds the connection's runner labels reads them from the database;
+// Echopoint keeps the result 10 minutes, and `refresh=true` reads it again. 409
+// `DATABASE_RUNNER_UNAVAILABLE` when no runner takes the read within 20 s, 409
+// `DATABASE_RUNNER_LOST` when the runner that took it sent no result in time, 409
+// `DATABASE_UNREACHABLE` when the runner that took it could not connect to the database.
+// A refresh counts against the member's 120 queries a minute; a first read does not.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /databases/{integrationId}/environments/{environmentKey}/catalog (the `GetDatabaseCatalog` operationId).
+func (c *ClientWithResponses) GetDatabaseCatalogWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *GetDatabaseCatalogParams, reqEditors ...RequestEditorFn) (*GetDatabaseCatalogResponse, error) {
+	rsp, err := c.GetDatabaseCatalog(ctx, integrationId, environmentKey, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetDatabaseCatalogResponse(rsp)
+}
+
+// RunDatabaseSQLWithBodyWithResponse Run SQL on a Database
+//
+// Runs one SQL statement on the database through a self-hosted runner and returns up to 100
+// rows. `writes` as for a step run: `none` runs in a read-only transaction, `rollback` runs
+// and rolls back, `commit` keeps the changes and needs a connection that allows writes. A
+// statement the database refuses is 400 `DATABASE_STATEMENT_FAILED` with its message; a database
+// the runner could not connect to is 409 `DATABASE_UNREACHABLE`.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/sql (the `RunDatabaseSQL` operationId).
+func (c *ClientWithResponses) RunDatabaseSQLWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RunDatabaseSQLResponse, error) {
+	rsp, err := c.RunDatabaseSQLWithBody(ctx, integrationId, environmentKey, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRunDatabaseSQLResponse(rsp)
+}
+
+// RunDatabaseSQLWithResponse Run SQL on a Database
+//
+// Runs one SQL statement on the database through a self-hosted runner and returns up to 100
+// rows. `writes` as for a step run: `none` runs in a read-only transaction, `rollback` runs
+// and rolls back, `commit` keeps the changes and needs a connection that allows writes. A
+// statement the database refuses is 400 `DATABASE_STATEMENT_FAILED` with its message; a database
+// the runner could not connect to is 409 `DATABASE_UNREACHABLE`.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/sql (the `RunDatabaseSQL` operationId).
+func (c *ClientWithResponses) RunDatabaseSQLWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, body RunDatabaseSQLJSONRequestBody, reqEditors ...RequestEditorFn) (*RunDatabaseSQLResponse, error) {
+	rsp, err := c.RunDatabaseSQL(ctx, integrationId, environmentKey, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRunDatabaseSQLResponse(rsp)
+}
+
+// UpdateDatabaseRowWithBodyWithResponse Update a Database Row
+//
+// Sets columns of the one row whose whole primary key is `key`, and returns it as stored. 409 `DATABASE_ROW_NOT_FOUND` when no row has that key any more. Needs a connection that allows writes.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `UpdateDatabaseRow` operationId).
+func (c *ClientWithResponses) UpdateDatabaseRowWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateDatabaseRowResponse, error) {
+	rsp, err := c.UpdateDatabaseRowWithBody(ctx, integrationId, environmentKey, schema, table, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateDatabaseRowResponse(rsp)
+}
+
+// UpdateDatabaseRowWithResponse Update a Database Row
+//
+// Sets columns of the one row whose whole primary key is `key`, and returns it as stored. 409 `DATABASE_ROW_NOT_FOUND` when no row has that key any more. Needs a connection that allows writes.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `UpdateDatabaseRow` operationId).
+func (c *ClientWithResponses) UpdateDatabaseRowWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, body UpdateDatabaseRowJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateDatabaseRowResponse, error) {
+	rsp, err := c.UpdateDatabaseRow(ctx, integrationId, environmentKey, schema, table, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateDatabaseRowResponse(rsp)
+}
+
+// InsertDatabaseRowWithBodyWithResponse Insert a Database Row
+//
+// Inserts one row into a table with a primary key and returns it as stored. Columns left out take their default. Needs a connection that allows writes (409 `DATABASE_WRITES_NOT_ALLOWED`).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `InsertDatabaseRow` operationId).
+func (c *ClientWithResponses) InsertDatabaseRowWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*InsertDatabaseRowResponse, error) {
+	rsp, err := c.InsertDatabaseRowWithBody(ctx, integrationId, environmentKey, schema, table, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseInsertDatabaseRowResponse(rsp)
+}
+
+// InsertDatabaseRowWithResponse Insert a Database Row
+//
+// Inserts one row into a table with a primary key and returns it as stored. Columns left out take their default. Needs a connection that allows writes (409 `DATABASE_WRITES_NOT_ALLOWED`).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `InsertDatabaseRow` operationId).
+func (c *ClientWithResponses) InsertDatabaseRowWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, body InsertDatabaseRowJSONRequestBody, reqEditors ...RequestEditorFn) (*InsertDatabaseRowResponse, error) {
+	rsp, err := c.InsertDatabaseRow(ctx, integrationId, environmentKey, schema, table, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseInsertDatabaseRowResponse(rsp)
+}
+
+// DeleteDatabaseRowsWithBodyWithResponse Delete Database Rows
+//
+// Deletes the rows whose whole primary keys are listed, up to 100, in one statement. Needs a connection that allows writes.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/delete (the `DeleteDatabaseRows` operationId).
+func (c *ClientWithResponses) DeleteDatabaseRowsWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteDatabaseRowsResponse, error) {
+	rsp, err := c.DeleteDatabaseRowsWithBody(ctx, integrationId, environmentKey, schema, table, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteDatabaseRowsResponse(rsp)
+}
+
+// DeleteDatabaseRowsWithResponse Delete Database Rows
+//
+// Deletes the rows whose whole primary keys are listed, up to 100, in one statement. Needs a connection that allows writes.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/delete (the `DeleteDatabaseRows` operationId).
+func (c *ClientWithResponses) DeleteDatabaseRowsWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, body DeleteDatabaseRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteDatabaseRowsResponse, error) {
+	rsp, err := c.DeleteDatabaseRows(ctx, integrationId, environmentKey, schema, table, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteDatabaseRowsResponse(rsp)
+}
+
+// QueryDatabaseRowsWithBodyWithResponse Read Database Rows
+//
+// One page of a table or view, filtered and sorted, read by a self-hosted runner in a
+// read-only transaction. Echopoint builds the statement: every name is checked against the
+// catalog and quoted, every value is a bound parameter. Pages follow the sorts and then the
+// primary key. 64-bit integers and numerics come back as text so no digit is lost. The rows
+// are not kept by Echopoint.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query (the `QueryDatabaseRows` operationId).
+func (c *ClientWithResponses) QueryDatabaseRowsWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*QueryDatabaseRowsResponse, error) {
+	rsp, err := c.QueryDatabaseRowsWithBody(ctx, integrationId, environmentKey, schema, table, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseQueryDatabaseRowsResponse(rsp)
+}
+
+// QueryDatabaseRowsWithResponse Read Database Rows
+//
+// One page of a table or view, filtered and sorted, read by a self-hosted runner in a
+// read-only transaction. Echopoint builds the statement: every name is checked against the
+// catalog and quoted, every value is a bound parameter. Pages follow the sorts and then the
+// primary key. 64-bit integers and numerics come back as text so no digit is lost. The rows
+// are not kept by Echopoint.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query (the `QueryDatabaseRows` operationId).
+func (c *ClientWithResponses) QueryDatabaseRowsWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, body QueryDatabaseRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*QueryDatabaseRowsResponse, error) {
+	rsp, err := c.QueryDatabaseRows(ctx, integrationId, environmentKey, schema, table, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseQueryDatabaseRowsResponse(rsp)
+}
+
 // ListExecutionsWithResponse Deprecated: use search_executions instead, which pages with a cursor. List Organization Executions
 //
 // Deprecated: use `searchExecutions`, which pages with a cursor.
@@ -55813,6 +58460,44 @@ func (c *ClientWithResponses) DisconnectIntegrationWithResponse(ctx context.Cont
 		return nil, err
 	}
 	return ParseDisconnectIntegrationResponse(rsp)
+}
+
+// UpdateIntegrationConnectionWithBodyWithResponse Change a Database Connection's Settings
+//
+// Changes the runner labels or the write setting of a database package's connection and keeps
+// its URL, so a member does not type the password again. A field left out keeps its value; an
+// empty `runner_labels` clears the labels. 400 `INTEGRATION_SETTINGS_NOT_EDITABLE` for an
+// integration with a vendor API, 404 `INTEGRATION_CONNECTION_NOT_FOUND` when the environment has no
+// connection.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /integrations/{integrationId}/connections/{environmentKey} (the `UpdateIntegrationConnection` operationId).
+func (c *ClientWithResponses) UpdateIntegrationConnectionWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateIntegrationConnectionResponse, error) {
+	rsp, err := c.UpdateIntegrationConnectionWithBody(ctx, integrationId, environmentKey, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateIntegrationConnectionResponse(rsp)
+}
+
+// UpdateIntegrationConnectionWithResponse Change a Database Connection's Settings
+//
+// Changes the runner labels or the write setting of a database package's connection and keeps
+// its URL, so a member does not type the password again. A field left out keeps its value; an
+// empty `runner_labels` clears the labels. 400 `INTEGRATION_SETTINGS_NOT_EDITABLE` for an
+// integration with a vendor API, 404 `INTEGRATION_CONNECTION_NOT_FOUND` when the environment has no
+// connection.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /integrations/{integrationId}/connections/{environmentKey} (the `UpdateIntegrationConnection` operationId).
+func (c *ClientWithResponses) UpdateIntegrationConnectionWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, body UpdateIntegrationConnectionJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateIntegrationConnectionResponse, error) {
+	rsp, err := c.UpdateIntegrationConnection(ctx, integrationId, environmentKey, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateIntegrationConnectionResponse(rsp)
 }
 
 // ConnectIntegrationWithBodyWithResponse Connect an Integration
@@ -57662,6 +60347,7 @@ func (c *ClientWithResponses) ListRunnerJobWebhookRequestsWithResponse(ctx conte
 // based on Redis-backed presence refreshed by runner poll and heartbeat traffic.
 // Cloud workers are never listed: a Cloud container is a transient worker of the
 // shared pool, not a runner that the organization operates.
+// Each runner reports its status: the labels it holds, its capabilities and the jobs it runs now.
 // Not paginated: this is a live view over Redis presence keys, not a persisted collection, so it has no search.
 //
 // Returns a wrapper object for the known response body format(s).
@@ -61270,6 +63956,454 @@ func ParseSearchCollectionRequestsResponse(rsp *http.Response) (*SearchCollectio
 	return response, nil
 }
 
+// ParseListDatabasesResponse parses an HTTP response from a ListDatabasesWithResponse call
+func ParseListDatabasesResponse(rsp *http.Response) (*ListDatabasesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListDatabasesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DatabaseConnectionList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetDatabaseCatalogResponse parses an HTTP response from a GetDatabaseCatalogWithResponse call
+func ParseGetDatabaseCatalogResponse(rsp *http.Response) (*GetDatabaseCatalogResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetDatabaseCatalogResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DatabaseCatalog
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRunDatabaseSQLResponse parses an HTTP response from a RunDatabaseSQLWithResponse call
+func ParseRunDatabaseSQLResponse(rsp *http.Response) (*RunDatabaseSQLResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RunDatabaseSQLResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DatabaseSqlResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateDatabaseRowResponse parses an HTTP response from a UpdateDatabaseRowWithResponse call
+func ParseUpdateDatabaseRowResponse(rsp *http.Response) (*UpdateDatabaseRowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateDatabaseRowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DatabaseRowWritten
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseInsertDatabaseRowResponse parses an HTTP response from a InsertDatabaseRowWithResponse call
+func ParseInsertDatabaseRowResponse(rsp *http.Response) (*InsertDatabaseRowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &InsertDatabaseRowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest DatabaseRowWritten
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteDatabaseRowsResponse parses an HTTP response from a DeleteDatabaseRowsWithResponse call
+func ParseDeleteDatabaseRowsResponse(rsp *http.Response) (*DeleteDatabaseRowsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteDatabaseRowsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DatabaseRowsDeleted
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseQueryDatabaseRowsResponse parses an HTTP response from a QueryDatabaseRowsWithResponse call
+func ParseQueryDatabaseRowsResponse(rsp *http.Response) (*QueryDatabaseRowsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &QueryDatabaseRowsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DatabaseRowsPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListExecutionsResponse parses an HTTP response from a ListExecutionsWithResponse call
 func ParseListExecutionsResponse(rsp *http.Response) (*ListExecutionsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -63629,6 +66763,60 @@ func ParseDisconnectIntegrationResponse(rsp *http.Response) (*DisconnectIntegrat
 	switch {
 	case rsp.StatusCode == 204:
 		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateIntegrationConnectionResponse parses an HTTP response from a UpdateIntegrationConnectionWithResponse call
+func ParseUpdateIntegrationConnectionResponse(rsp *http.Response) (*UpdateIntegrationConnectionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateIntegrationConnectionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IntegrationConnection
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest BadRequest

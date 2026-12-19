@@ -618,6 +618,373 @@ paths:
       x-ai-tool: true
       x-ai-title: Disconnect integration
       x-ai-read-only: false
+    patch:
+      tags:
+        - Integration
+      summary: Change a Database Connection's Settings
+      description: |
+        Changes the runner labels or the write setting of a database package's connection and keeps
+        its URL, so a member does not type the password again. A field left out keeps its value; an
+        empty `runner_labels` clears the labels. 400 `INTEGRATION_SETTINGS_NOT_EDITABLE` for an
+        integration with a vendor API, 404 `INTEGRATION_CONNECTION_NOT_FOUND` when the environment has no
+        connection.
+      operationId: updateIntegrationConnection
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntegrationConnectionUpdate'
+        required: true
+      responses:
+        "200":
+          description: The connection with its new settings.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationConnection'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+      security:
+        - BearerAuth:
+            - workspace.settings:update
+        - ApiKeys:
+            - workspace.settings:update
+      x-ai-tool: true
+      x-ai-title: Change database connection settings
+      x-ai-read-only: false
+  /databases:
+    parameters:
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    get:
+      tags:
+        - Database
+      summary: List Database Connections
+      description: The workspace's connections of a database package (an integration with `protocol` postgres), one per environment, that the Databases section browses. A connection is created in Integrations; this lists it without its URL.
+      operationId: listDatabases
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      responses:
+        "200":
+          description: The database connections.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseConnectionList'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      security:
+        - BearerAuth:
+            - workspace.databases:read
+        - ApiKeys:
+            - databases:read
+      x-ai-tool: true
+      x-ai-title: List databases
+      x-ai-read-only: true
+  /databases/{integrationId}/environments/{environmentKey}/catalog:
+    parameters:
+      - $ref: '#/components/parameters/IntegrationIdParameter'
+      - $ref: '#/components/parameters/IntegrationEnvironmentKeyParameter'
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    get:
+      tags:
+        - Database
+      summary: Read a Database Catalog
+      description: |
+        The schemas, tables, views, columns and primary keys the connection's role can read. A
+        self-hosted runner that holds the connection's runner labels reads them from the database;
+        Echopoint keeps the result 10 minutes, and `refresh=true` reads it again. 409
+        `DATABASE_RUNNER_UNAVAILABLE` when no runner takes the read within 20 s, 409
+        `DATABASE_RUNNER_LOST` when the runner that took it sent no result in time, 409
+        `DATABASE_UNREACHABLE` when the runner that took it could not connect to the database.
+        A refresh counts against the member's 120 queries a minute; a first read does not.
+      operationId: getDatabaseCatalog
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+        - name: refresh
+          in: query
+          description: Read the catalog from the database again instead of the kept copy.
+          required: false
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: The catalog.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseCatalog'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+        - BearerAuth:
+            - workspace.databases:read
+        - ApiKeys:
+            - databases:read
+      x-ai-tool: true
+      x-ai-title: Read database catalog
+      x-ai-read-only: true
+  /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query:
+    parameters:
+      - $ref: '#/components/parameters/IntegrationIdParameter'
+      - $ref: '#/components/parameters/IntegrationEnvironmentKeyParameter'
+      - $ref: '#/components/parameters/DatabaseSchemaParameter'
+      - $ref: '#/components/parameters/DatabaseTableParameter'
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    post:
+      tags:
+        - Database
+      summary: Read Database Rows
+      description: |
+        One page of a table or view, filtered and sorted, read by a self-hosted runner in a
+        read-only transaction. Echopoint builds the statement: every name is checked against the
+        catalog and quoted, every value is a bound parameter. Pages follow the sorts and then the
+        primary key. 64-bit integers and numerics come back as text so no digit is lost. The rows
+        are not kept by Echopoint.
+      operationId: queryDatabaseRows
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatabaseRowsQuery'
+        required: true
+      responses:
+        "200":
+          description: The page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseRowsPage'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+        - BearerAuth:
+            - workspace.databases:read
+        - ApiKeys:
+            - databases:read
+      x-ai-tool: true
+      x-ai-title: Read database rows
+      x-ai-read-only: true
+  /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows:
+    parameters:
+      - $ref: '#/components/parameters/IntegrationIdParameter'
+      - $ref: '#/components/parameters/IntegrationEnvironmentKeyParameter'
+      - $ref: '#/components/parameters/DatabaseSchemaParameter'
+      - $ref: '#/components/parameters/DatabaseTableParameter'
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    post:
+      tags:
+        - Database
+      summary: Insert a Database Row
+      description: Inserts one row into a table with a primary key and returns it as stored. Columns left out take their default. Needs a connection that allows writes (409 `DATABASE_WRITES_NOT_ALLOWED`).
+      operationId: insertDatabaseRow
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatabaseRowInsert'
+        required: true
+      responses:
+        "201":
+          description: The row as stored.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseRowWritten'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+        - BearerAuth:
+            - workspace.databases:write
+        - ApiKeys:
+            - databases:write
+      x-ai-tool: true
+      x-ai-title: Insert database row
+      x-ai-read-only: false
+    patch:
+      tags:
+        - Database
+      summary: Update a Database Row
+      description: Sets columns of the one row whose whole primary key is `key`, and returns it as stored. 409 `DATABASE_ROW_NOT_FOUND` when no row has that key any more. Needs a connection that allows writes.
+      operationId: updateDatabaseRow
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatabaseRowUpdate'
+        required: true
+      responses:
+        "200":
+          description: The row as stored.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseRowWritten'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+        - BearerAuth:
+            - workspace.databases:write
+        - ApiKeys:
+            - databases:write
+      x-ai-tool: true
+      x-ai-title: Update database row
+      x-ai-read-only: false
+  /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/delete:
+    parameters:
+      - $ref: '#/components/parameters/IntegrationIdParameter'
+      - $ref: '#/components/parameters/IntegrationEnvironmentKeyParameter'
+      - $ref: '#/components/parameters/DatabaseSchemaParameter'
+      - $ref: '#/components/parameters/DatabaseTableParameter'
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    post:
+      tags:
+        - Database
+      summary: Delete Database Rows
+      description: Deletes the rows whose whole primary keys are listed, up to 100, in one statement. Needs a connection that allows writes.
+      operationId: deleteDatabaseRows
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatabaseRowsDelete'
+        required: true
+      responses:
+        "200":
+          description: How many rows were deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseRowsDeleted'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+        - BearerAuth:
+            - workspace.databases:write
+        - ApiKeys:
+            - databases:write
+      x-ai-tool: true
+      x-ai-title: Delete database rows
+      x-ai-read-only: false
+  /databases/{integrationId}/environments/{environmentKey}/sql:
+    parameters:
+      - $ref: '#/components/parameters/IntegrationIdParameter'
+      - $ref: '#/components/parameters/IntegrationEnvironmentKeyParameter'
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    post:
+      tags:
+        - Database
+      summary: Run SQL on a Database
+      description: |
+        Runs one SQL statement on the database through a self-hosted runner and returns up to 100
+        rows. `writes` as for a step run: `none` runs in a read-only transaction, `rollback` runs
+        and rolls back, `commit` keeps the changes and needs a connection that allows writes. A
+        statement the database refuses is 400 `DATABASE_STATEMENT_FAILED` with its message; a database
+        the runner could not connect to is 409 `DATABASE_UNREACHABLE`.
+      operationId: runDatabaseSQL
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatabaseSqlRequest'
+        required: true
+      responses:
+        "200":
+          description: The statement's result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseSqlResult'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+        - BearerAuth:
+            - workspace.databases:sql
+        - ApiKeys:
+            - databases:sql
+      x-ai-tool: true
+      x-ai-title: Run database SQL
+      x-ai-read-only: false
   /webhooks/{id}/signature:
     parameters:
       - $ref: '#/components/parameters/WebhookIdParameter'
@@ -1293,6 +1660,7 @@ paths:
         based on Redis-backed presence refreshed by runner poll and heartbeat traffic.
         Cloud workers are never listed: a Cloud container is a transient worker of the
         shared pool, not a runner that the organization operates.
+        Each runner reports its status: the labels it holds, its capabilities and the jobs it runs now.
         Not paginated: this is a live view over Redis presence keys, not a persisted collection, so it has no search.
       operationId: listLiveRunners
       responses:
@@ -10406,12 +10774,510 @@ components:
           description: For a database package, whether its steps may write. Off by default. Ignored for an integration with a vendor API.
           type: boolean
           default: false
+        runner_labels:
+          description: For a database package, the labels a self-hosted runner must declare to reach the database. The Databases section sends its reads and writes only to such a runner. Ignored for an integration with a vendor API.
+          type: array
+          maxItems: 8
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
         secret_key:
           description: A restricted test key, such as Stripe's `rk_test_…`. Live keys are refused. Write-only.
           type: string
           minLength: 1
           maxLength: 1024
           writeOnly: true
+    IntegrationConnectionUpdate:
+      description: The settings of a database package's connection to change. A field left out keeps its value.
+      type: object
+      properties:
+        writes_allowed:
+          description: Whether the connection's steps and the Databases section may write.
+          type: boolean
+        runner_labels:
+          description: The labels a self-hosted runner must declare to reach the database. An empty list clears them, and then any runner of the organization may take the queries.
+          type: array
+          maxItems: 8
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
+        browser_schemas:
+          description: The schemas the Databases section shows, and the only ones its rows, inserts, edits and deletes reach. An empty list shows every schema the database role can see. It does not limit the SQL tab or a flow's database steps, which run any statement the role allows; limit those with the role's grants.
+          type: array
+          maxItems: 50
+          items:
+            type: string
+            minLength: 1
+            maxLength: 63
+    DatabaseConnection:
+      description: One environment's connection of a database package, as the Databases section browses it.
+      type: object
+      required:
+        - integration
+        - name
+        - protocol
+        - environment_key
+        - key_hint
+        - writes_allowed
+        - runner_labels
+        - browser_schemas
+      properties:
+        integration:
+          description: The database package id, such as `postgres`.
+          type: string
+        name:
+          description: The package's display name.
+          type: string
+        protocol:
+          type: string
+          enum:
+            - postgres
+          x-enum-varnames:
+            - DatabaseConnectionProtocolPostgres
+        environment_key:
+          type: string
+        key_hint:
+          description: The URL with the password replaced by `•••`.
+          type: string
+        writes_allowed:
+          type: boolean
+        runner_labels:
+          description: Labels a self-hosted runner must declare to reach this database.
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
+        browser_schemas:
+          description: The schemas the section shows; empty shows every schema the role can see.
+          type: array
+          items:
+            type: string
+    DatabaseConnectionList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseConnection'
+    DatabaseTableKind:
+      type: string
+      enum:
+        - table
+        - view
+        - materialized_view
+        - foreign_table
+      x-enum-varnames:
+        - DatabaseTableKindTable
+        - DatabaseTableKindView
+        - DatabaseTableKindMaterializedView
+        - DatabaseTableKindForeignTable
+    DatabaseColumn:
+      type: object
+      required:
+        - name
+        - type
+        - category
+        - nullable
+        - has_default
+        - generated
+      properties:
+        name:
+          type: string
+        type:
+          description: The database's own type name, such as `timestamp with time zone`.
+          type: string
+        category:
+          description: The PostgreSQL type category letter (`N` numeric, `S` text, `B` boolean, `D` date and time, `E` enum, `A` array, `U` user-defined).
+          type: string
+        nullable:
+          type: boolean
+        has_default:
+          description: Whether an insert that leaves the column out gets a value from the database.
+          type: boolean
+        generated:
+          description: Whether the database computes the column; it cannot be written.
+          type: boolean
+        enum_values:
+          type: array
+          items:
+            type: string
+    DatabaseTable:
+      type: object
+      required:
+        - schema
+        - name
+        - kind
+        - estimated_rows
+        - columns
+        - primary_key
+        - foreign_keys
+        - editable
+      properties:
+        schema:
+          type: string
+        name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/DatabaseTableKind'
+        estimated_rows:
+          description: The planner's row estimate; -1 when the table was never analyzed. Never an exact count.
+          type: integer
+          format: int64
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseColumn'
+        primary_key:
+          description: The primary key's columns in key order; empty when the table has none.
+          type: array
+          items:
+            type: string
+        extension:
+          description: The extension that created this table, or the schema it is in (`timescaledb` for `_timescaledb_catalog`); absent for the database's own tables.
+          type: string
+        foreign_keys:
+          description: The table's foreign keys; empty when it has none, and for a view.
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseForeignKey'
+        editable:
+          description: Whether rows can be inserted, updated and deleted here, which needs a table with a primary key.
+          type: boolean
+    DatabaseForeignKey:
+      description: Columns of this table whose values name a row of another table (or of this one).
+      type: object
+      required:
+        - columns
+        - references
+      properties:
+        columns:
+          description: This table's columns, in key order.
+          type: array
+          items:
+            type: string
+        references:
+          $ref: '#/components/schemas/DatabaseForeignKeyTarget'
+    DatabaseForeignKeyTarget:
+      type: object
+      required:
+        - schema
+        - table
+        - columns
+      properties:
+        schema:
+          type: string
+        table:
+          type: string
+        columns:
+          description: The referenced columns, matching `columns` one for one.
+          type: array
+          items:
+            type: string
+    DatabaseCatalog:
+      type: object
+      required:
+        - tables
+        - schemas
+        - role
+        - read_at
+      properties:
+        tables:
+          description: The tables of the schemas the connection shows (`browser_schemas`), or of every schema when it names none.
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseTable'
+        schemas:
+          description: Every schema holding a table the role can read, sorted, shown or not, so a member can choose which to show.
+          type: array
+          items:
+            type: string
+        role:
+          $ref: '#/components/schemas/DatabaseRole'
+        read_at:
+          description: When the runner read the catalog.
+          type: string
+          format: date-time
+    DatabaseRole:
+      description: >-
+        The database role the connection signs in as. Every request of the
+        Databases section answers 409 `DATABASE_ROLE_TOO_POWERFUL` when the role
+        can run programs or read or write files on the database host (a
+        superuser, or a member of pg_execute_server_program,
+        pg_read_server_files or pg_write_server_files): a read-only transaction
+        does not stop those powers. Warnings name powers the section allows but
+        shows.
+      type: object
+      required:
+        - name
+        - warnings
+      properties:
+        name:
+          type: string
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseRoleWarning'
+    DatabaseRoleWarning:
+      description: >-
+        bypass_rls reads past row-level security; create_role creates and
+        grants roles; signal_backend ends other sessions even in a read-only
+        transaction; dblink writes through another connection past the
+        read-only transaction; postgres_fdw reaches other databases.
+      type: string
+      enum:
+        - bypass_rls
+        - create_role
+        - signal_backend
+        - dblink
+        - postgres_fdw
+      x-enum-varnames:
+        - DatabaseRoleWarningBypassRls
+        - DatabaseRoleWarningCreateRole
+        - DatabaseRoleWarningSignalBackend
+        - DatabaseRoleWarningDblink
+        - DatabaseRoleWarningPostgresFdw
+    DatabaseFilterOperator:
+      type: string
+      enum:
+        - eq
+        - neq
+        - lt
+        - lte
+        - gt
+        - gte
+        - contains
+        - not_contains
+        - starts_with
+        - is_null
+        - is_not_null
+      x-enum-varnames:
+        - DatabaseFilterOperatorEq
+        - DatabaseFilterOperatorNeq
+        - DatabaseFilterOperatorLt
+        - DatabaseFilterOperatorLte
+        - DatabaseFilterOperatorGt
+        - DatabaseFilterOperatorGte
+        - DatabaseFilterOperatorContains
+        - DatabaseFilterOperatorNotContains
+        - DatabaseFilterOperatorStartsWith
+        - DatabaseFilterOperatorIsNull
+        - DatabaseFilterOperatorIsNotNull
+    DatabaseFilter:
+      type: object
+      required:
+        - column
+        - operator
+      properties:
+        column:
+          type: string
+          minLength: 1
+          maxLength: 128
+        operator:
+          $ref: '#/components/schemas/DatabaseFilterOperator'
+        value:
+          description: The value to compare with; the database reads it as the column's type. `contains`, `not_contains` and `starts_with` match the column's text without case. `is_null` and `is_not_null` take none.
+    DatabaseSort:
+      type: object
+      required:
+        - column
+      properties:
+        column:
+          type: string
+          minLength: 1
+          maxLength: 128
+        direction:
+          type: string
+          enum:
+            - asc
+            - desc
+          x-enum-varnames:
+            - DatabaseSortDirectionAsc
+            - DatabaseSortDirectionDesc
+          default: asc
+    DatabaseRowsQuery:
+      type: object
+      properties:
+        filters:
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/DatabaseFilter'
+        match:
+          description: '`all`: a row passes every filter. `any`: it passes one.'
+          type: string
+          enum:
+            - all
+            - any
+          x-enum-varnames:
+            - DatabaseRowsQueryMatchAll
+            - DatabaseRowsQueryMatchAny
+          default: all
+        sorts:
+          type: array
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/DatabaseSort'
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+        offset:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+          default: 0
+        count:
+          description: Also count every row that passes the filters, in the same statement. It reads every such row, so ask only when the count is wanted.
+          type: boolean
+          default: false
+    DatabaseRow:
+      description: A row as column name to value. A string, boolean, 2- or 4-byte integer or jsonb value keeps its JSON form; any other value is the database's own text for its type (a bigint, a date, a bytea as hex, an array literal), which it parses back unchanged.
+      type: object
+      additionalProperties: true
+    DatabaseRowsPage:
+      type: object
+      required:
+        - columns
+        - rows
+        - has_more
+        - limit
+        - offset
+        - duration_ms
+      properties:
+        columns:
+          description: The column names in table order.
+          type: array
+          items:
+            type: string
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseRow'
+        has_more:
+          description: Whether another page follows.
+          type: boolean
+        limit:
+          type: integer
+        offset:
+          type: integer
+        duration_ms:
+          description: How long the runner took, from claim to result.
+          type: integer
+          format: int64
+        count:
+          description: Every row that passes the filters, when the query asked for it; absent past the last page.
+          type: integer
+          format: int64
+    DatabaseRowKey:
+      description: The whole primary key of one row, column name to value.
+      type: object
+      minProperties: 1
+      maxProperties: 32
+      additionalProperties: true
+    DatabaseRowValues:
+      description: Column name to new value; null clears the cell.
+      type: object
+      maxProperties: 500
+      additionalProperties: true
+    DatabaseRowInsert:
+      type: object
+      required:
+        - values
+      properties:
+        values:
+          $ref: '#/components/schemas/DatabaseRowValues'
+    DatabaseRowUpdate:
+      type: object
+      required:
+        - key
+        - values
+      properties:
+        key:
+          $ref: '#/components/schemas/DatabaseRowKey'
+        values:
+          $ref: '#/components/schemas/DatabaseRowValues'
+    DatabaseRowWritten:
+      type: object
+      required:
+        - row
+      properties:
+        row:
+          $ref: '#/components/schemas/DatabaseRow'
+    DatabaseRowsDelete:
+      type: object
+      required:
+        - keys
+      properties:
+        keys:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/DatabaseRowKey'
+    DatabaseRowsDeleted:
+      type: object
+      required:
+        - rows_affected
+      properties:
+        rows_affected:
+          type: integer
+          format: int64
+    DatabaseSqlRequest:
+      type: object
+      required:
+        - statement
+      properties:
+        statement:
+          type: string
+          minLength: 1
+          maxLength: 100000
+        writes:
+          description: '`none`: read-only. `rollback`: runs, then rolls back. `commit`: keeps the changes. Defaults to `none`.'
+          type: string
+          enum:
+            - none
+            - rollback
+            - commit
+          x-enum-varnames:
+            - DatabaseSqlRequestWritesNone
+            - DatabaseSqlRequestWritesRollback
+            - DatabaseSqlRequestWritesCommit
+          default: none
+        timeout_ms:
+          type: integer
+          minimum: 1
+          maximum: 60000
+          default: 10000
+    DatabaseSqlResult:
+      type: object
+      required:
+        - columns
+        - rows
+        - rows_affected
+        - rows_truncated
+        - rolled_back
+        - duration_ms
+      properties:
+        columns:
+          description: The column names of the first row, in the order the database returned them when the runner keeps it; empty for a statement with no rows.
+          type: array
+          items:
+            type: string
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseRow'
+        rows_affected:
+          type: integer
+          format: int64
+        rows_truncated:
+          description: Whether the statement returned more than the 100 rows shown.
+          type: boolean
+        rolled_back:
+          type: boolean
+        duration_ms:
+          type: integer
+          format: int64
     IntegrationCheckStatus:
       type: string
       enum:
@@ -10457,6 +11323,16 @@ components:
         writes_allowed:
           description: Whether the database steps that use this connection may write. Always false for an integration with a vendor API.
           type: boolean
+        runner_labels:
+          description: For a database package, the labels a self-hosted runner must declare to reach the database. Empty for an integration with a vendor API.
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
+        browser_schemas:
+          description: For a database package, the schemas the Databases section shows; empty shows every schema. Empty for an integration with a vendor API.
+          type: array
+          items:
+            type: string
         settings:
           description: The connection fields that are not secret, such as Twilio's account SID.
           type: object
@@ -12205,6 +13081,12 @@ components:
           examples:
             - - production
               - monitoring
+        runner_labels:
+          description: Labels a self-hosted runner must declare to run this flow. Empty means no requirement, so a runner that declares `default` (or nothing) runs it. A launch copies them onto its job, so a change does not move a run already queued.
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
+          maxItems: 8
         role:
           $ref: '#/components/schemas/FlowRole'
         expose_on_mcp:
@@ -12272,6 +13154,13 @@ components:
           examples:
             - - production
               - monitoring
+        runner_labels:
+          description: Labels a self-hosted runner must declare to run this flow, such as `dev-network`. Omitted or empty means no requirement. Cloud and ephemeral runs ignore them.
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
+          maxItems: 8
+          uniqueItems: true
         role:
           $ref: '#/components/schemas/FlowRole'
           description: How the flow may be run. Omitted defaults to `test`.
@@ -12328,6 +13217,16 @@ components:
             type: string
           examples:
             - - staging
+        runner_labels:
+          description: |
+            Labels a self-hosted runner must declare to run this flow. Omit to keep the current
+            labels; send an empty array to clear them; send a list to replace them. Cloud and
+            ephemeral runs ignore them.
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
+          maxItems: 8
+          uniqueItems: true
         role:
           $ref: '#/components/schemas/FlowRole'
           description: How the flow may be run. Omit to preserve the current role.
@@ -13155,6 +14054,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RunnerCapability'
+        labels:
+          description: The labels the runner's latest claim declared; `[default]` for a runner that declared none. Absent until it claims once.
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
     LiveRunnerListResponse:
       type: object
       required:
@@ -13200,6 +14104,17 @@ components:
             $ref: '#/components/schemas/RunnerCapability'
           maxItems: 16
           uniqueItems: true
+        labels:
+          description: |
+            The labels this runner holds. It claims only a self-hosted job whose required labels
+            (the flow's `runner_labels` when it launched) are all among them. Omitted or empty
+            means `[default]`, the label of every job launched from a flow without runner labels.
+            Ephemeral claims ignore labels.
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
+          maxItems: 16
+          uniqueItems: true
     EphemeralJobClaimRequest:
       type: object
       required:
@@ -13222,6 +14137,15 @@ components:
             $ref: '#/components/schemas/RunnerCapability'
           maxItems: 16
           uniqueItems: true
+    RunnerLabel:
+      description: |
+        A name that routes self-hosted jobs (design `runner-labels`). A runner declares its labels
+        in its claim; a flow names the labels a runner must declare to run it. Lowercase letters,
+        digits and `-`, starting with a letter or digit, up to 63 characters.
+      type: string
+      pattern: '^[a-z0-9][a-z0-9-]{0,62}$'
+      examples:
+        - dev-network
     RunnerCapability:
       description: |
         A feature a runner build supports. `secret_outputs`: the runner masks the values of
@@ -13562,6 +14486,11 @@ components:
           anyOf:
             - $ref: '#/components/schemas/RunnerType'
             - type: "null"
+        runner_labels:
+          description: Labels the self-hosted runner that claims this run must declare, copied from the flow's `runner_labels` at launch. Present only on a self-hosted run whose flow named runner labels; absent for Cloud and ephemeral runs and for a self-hosted run any runner can claim. Set on the launch and step-run responses and on getExecution; run lists leave it out.
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
         environment_key:
           description: Named environment overlaid when resolving this execution's inputs.
           type: string
@@ -14171,6 +15100,7 @@ components:
         - max_inbox_size_mib
         - max_mcp_servers_per_member
         - max_mcp_servers_per_workspace
+        - run_history_retention_days
       properties:
         max_http_calls_per_execution:
           description: Outbound HTTP calls one execution may send across every node, nested body, retry and followed redirect. The next call is refused and the sending node fails.
@@ -14207,6 +15137,11 @@ components:
           type: integer
           format: int64
           minimum: 1
+        run_history_retention_days:
+          description: Days the organization's run history is kept. Flow runs with their node results, monitor occurrences and OpenAPI sync runs that finished earlier are deleted. Never under 31.
+          type: integer
+          format: int64
+          minimum: 31
     ExecutionSummary:
       type: object
       required:
@@ -18929,6 +19864,24 @@ components:
         type: string
         examples:
           - echopoint-api
+    DatabaseSchemaParameter:
+      name: schema
+      in: path
+      description: The schema name, exactly as in the catalog.
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+    DatabaseTableParameter:
+      name: table
+      in: path
+      description: The table or view name, exactly as in the catalog.
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
     IntegrationIdParameter:
       name: integrationId
       in: path
@@ -19065,6 +20018,8 @@ tags:
     description: Email inboxes of flow runs.
   - name: Integration
     description: Third-party integrations, such as Stripe, their reviewed operations and events, and their connections.
+  - name: Database
+    description: The Databases section. Browse and edit the tables of a connected database through a self-hosted runner.
   - name: Analytics
     description: Webhook and execution analytics.
   - name: Flows
