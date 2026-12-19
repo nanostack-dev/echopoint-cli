@@ -730,6 +730,11 @@ echopoint flow edge add <flow-id> \
   --type failure
 ```
 
+The target must run after a failure: create it with `flow node add --run-when always`, or set
+`run_when: always` in a flow file. Otherwise the API answers 400 `FAILURE_EDGE_TARGET_NEVER_RUNS`,
+because an `on_success` step is skipped when its source fails. `flow node update` cannot change
+`run_when`: for an existing target, set it in a flow file and run `flow update -f`.
+
 **Flags:**
 - `--from` (required): Source node ID
 - `--to` (required): Target node ID

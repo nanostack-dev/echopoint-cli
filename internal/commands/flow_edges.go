@@ -35,12 +35,18 @@ func newFlowEdgeAddCmd(state *AppState) *cobra.Command {
 		Use:   "add <flow-id>",
 		Short: "Add an edge between nodes",
 		Args:  cobra.ExactArgs(1),
-		Long:  `Add a connection (edge) between two nodes.`,
+		Long: `Add a connection (edge) between two nodes.
+
+A failure edge's target must run after a failure: create it with
+'flow node add --run-when always', or set run_when: always in a flow file.
+Otherwise the API answers 400 FAILURE_EDGE_TARGET_NEVER_RUNS, because an
+on_success step is skipped when its source fails.`,
 		Example: `  # Add a success edge
   echopoint flow edge add <flow-id> --from <node1-id> --to <node2-id> --type success
 
-  # Add a failure edge
-  echopoint flow edge add <flow-id> --from <node1-id> --to <node2-id> --type failure`,
+  # Add a failure edge to a cleanup step that runs after a failure
+  echopoint flow node add <flow-id> --id cleanup --run-when always ...
+  echopoint flow edge add <flow-id> --from <node1-id> --to cleanup --type failure`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireToken(state); err != nil {
 				return err
