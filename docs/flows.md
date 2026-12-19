@@ -264,7 +264,7 @@ The same output name on two nodes is normal: each one is `{{that-node.id}}`. A m
 
 A JSONPath that contains a space is quoted, so a filter survives: `"$.items[?(@.name == 'a b')].id" equals 1`. A poll or loop body has `nodes` only. Compile rebuilds its edges. A name or version stored on that body is not part of the file.
 
-A poll or loop body does not see the parent flow's node outputs: it sees its own nodes, the flow's initial inputs, and, for a loop, the current item and index (`item` and `index` unless `item_var` / `index_var` set others). The poll's own check reads the body outputs, for example `$["probe.state"] equals ready`. An `on_failure` target needs `run_when: always`, or it does not run after the failure; compile warns.
+A poll or loop body does not see the parent flow's node outputs: it sees its own nodes, the flow's initial inputs, and, for a loop, the current item and index (`item` and `index` unless `item_var` / `index_var` set others). The poll's own check reads the body outputs, for example `$["probe.state"] equals ready`. An `on_failure` target needs `run_when: always`, or it does not run after the failure. `flow compile` and `compile --check` only warn, because they compile on your machine, but the API refuses to save it: `flow create -f` and `flow update -f` answer 400 `FAILURE_EDGE_TARGET_NEVER_RUNS`, at the top level or in a loop or poll body. Add `run_when: always` to the target, or replace `on_failure` with `next`.
 
 ### Update a Flow
 Pass a file, or flags; exactly one of the two.
