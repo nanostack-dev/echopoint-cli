@@ -157,6 +157,90 @@ func (e BranchFlowNodeType) Valid() bool {
 	}
 }
 
+// Defines values for ChaosFinding.
+const (
+	ChaosFindingAcceptsStaleSignature ChaosFinding = "accepts_stale_signature"
+	ChaosFindingCheckFailed           ChaosFinding = "check_failed"
+	ChaosFindingNone                  ChaosFinding = "none"
+	ChaosFindingStatusFailed          ChaosFinding = "status_failed"
+)
+
+// Valid indicates whether the value is a known member of the ChaosFinding enum.
+func (e ChaosFinding) Valid() bool {
+	switch e {
+	case ChaosFindingAcceptsStaleSignature:
+		return true
+	case ChaosFindingCheckFailed:
+		return true
+	case ChaosFindingNone:
+		return true
+	case ChaosFindingStatusFailed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ChaosProvider.
+const (
+	ChaosProviderStripe ChaosProvider = "stripe"
+)
+
+// Valid indicates whether the value is a known member of the ChaosProvider enum.
+func (e ChaosProvider) Valid() bool {
+	switch e {
+	case ChaosProviderStripe:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ChaosRunStatus.
+const (
+	ChaosRunStatusFailed ChaosRunStatus = "failed"
+	ChaosRunStatusPassed ChaosRunStatus = "passed"
+)
+
+// Valid indicates whether the value is a known member of the ChaosRunStatus enum.
+func (e ChaosRunStatus) Valid() bool {
+	switch e {
+	case ChaosRunStatusFailed:
+		return true
+	case ChaosRunStatusPassed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ChaosScheduleName.
+const (
+	Baseline       ChaosScheduleName = "baseline"
+	Burst          ChaosScheduleName = "burst"
+	Duplicate      ChaosScheduleName = "duplicate"
+	Reorder        ChaosScheduleName = "reorder"
+	StaleSignature ChaosScheduleName = "stale_signature"
+)
+
+// Valid indicates whether the value is a known member of the ChaosScheduleName enum.
+func (e ChaosScheduleName) Valid() bool {
+	switch e {
+	case Baseline:
+		return true
+	case Burst:
+		return true
+	case Duplicate:
+		return true
+	case Reorder:
+		return true
+	case StaleSignature:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CloudFleetSettingsSource.
 const (
 	AdminOverride      CloudFleetSettingsSource = "admin_override"
@@ -2532,22 +2616,22 @@ func (e WebhookRequestSearchRequestSortBy) Valid() bool {
 
 // Defines values for WebhookSignatureScheme.
 const (
-	HmacSha256       WebhookSignatureScheme = "hmac_sha256"
-	StandardWebhooks WebhookSignatureScheme = "standard_webhooks"
-	Stripe           WebhookSignatureScheme = "stripe"
-	Twilio           WebhookSignatureScheme = "twilio"
+	WebhookSignatureSchemeHmacSha256       WebhookSignatureScheme = "hmac_sha256"
+	WebhookSignatureSchemeStandardWebhooks WebhookSignatureScheme = "standard_webhooks"
+	WebhookSignatureSchemeStripe           WebhookSignatureScheme = "stripe"
+	WebhookSignatureSchemeTwilio           WebhookSignatureScheme = "twilio"
 )
 
 // Valid indicates whether the value is a known member of the WebhookSignatureScheme enum.
 func (e WebhookSignatureScheme) Valid() bool {
 	switch e {
-	case HmacSha256:
+	case WebhookSignatureSchemeHmacSha256:
 		return true
-	case StandardWebhooks:
+	case WebhookSignatureSchemeStandardWebhooks:
 		return true
-	case Stripe:
+	case WebhookSignatureSchemeStripe:
 		return true
-	case Twilio:
+	case WebhookSignatureSchemeTwilio:
 		return true
 	default:
 		return false
@@ -3085,6 +3169,64 @@ type BulkMoveFlowsResult struct {
 	MovedFlows int `json:"moved_flows"`
 }
 
+// ChaosFinding What a schedule found. `status_failed` is a delivery the app answered with a failing status; `accepts_stale_signature` is a stale signature the app accepted; `check_failed` is a failed check flow.
+type ChaosFinding string
+
+// ChaosProvider The service whose events a chaos run redelivered.
+type ChaosProvider string
+
+// ChaosRun A stored chaos run summary.
+type ChaosRun struct {
+	CliVersion string    `json:"cli_version"`
+	CreatedAt  time.Time `json:"created_at"`
+
+	// CreatedBy The member who uploaded the run.
+	CreatedBy  string             `json:"created_by"`
+	DurationMs int64              `json:"duration_ms"`
+	EventCount int32              `json:"event_count"`
+	EventTypes []string           `json:"event_types"`
+	Id         openapi_types.UUID `json:"id"`
+
+	// Provider The service whose events a chaos run redelivered.
+	Provider  ChaosProvider   `json:"provider"`
+	Schedules []ChaosSchedule `json:"schedules"`
+	Seed      int64           `json:"seed"`
+
+	// Status `failed` when any schedule has a finding.
+	Status ChaosRunStatus `json:"status"`
+}
+
+// ChaosRunListResponse defines model for ChaosRunListResponse.
+type ChaosRunListResponse struct {
+	// Count The number of items returned in this response.
+	Count int        `json:"count"`
+	Items []ChaosRun `json:"items"`
+
+	// NextCursor Cursor for the next page. Absent on the last page: iterate until it is absent. Never infer the end from count or total.
+	NextCursor *string `json:"next_cursor,omitempty"`
+
+	// Total Number of items matching the filter, independent of the cursor.
+	Total int64 `json:"total"`
+}
+
+// ChaosRunStatus `failed` when any schedule has a finding.
+type ChaosRunStatus string
+
+// ChaosSchedule The result of one schedule of a chaos run.
+type ChaosSchedule struct {
+	FailedSteps int32 `json:"failed_steps"`
+
+	// Finding What a schedule found. `status_failed` is a delivery the app answered with a failing status; `accepts_stale_signature` is a stale signature the app accepted; `check_failed` is a failed check flow.
+	Finding ChaosFinding `json:"finding"`
+
+	// Name The fault one schedule applied.
+	Name  ChaosScheduleName `json:"name"`
+	Steps int32             `json:"steps"`
+}
+
+// ChaosScheduleName The fault one schedule applied.
+type ChaosScheduleName string
+
 // CloudFleetSettingsSource Whether the effective settings come from deployment configuration or a saved Echopoint staff override.
 type CloudFleetSettingsSource string
 
@@ -3542,6 +3684,26 @@ type CompositeAssertion struct {
 
 	// OperatorType Operator to apply in assertions
 	OperatorType OperatorType `json:"operator_type"`
+}
+
+// CreateChaosRunRequest The summary of one chaos run.
+type CreateChaosRunRequest struct {
+	CliVersion string `json:"cli_version"`
+	DurationMs int64  `json:"duration_ms"`
+	EventCount int32  `json:"event_count"`
+
+	// EventTypes The Stripe event types the run redelivered.
+	EventTypes []string `json:"event_types"`
+
+	// Provider The service whose events a chaos run redelivered.
+	Provider  ChaosProvider   `json:"provider"`
+	Schedules []ChaosSchedule `json:"schedules"`
+
+	// Seed Seeds the shuffle of the reorder schedule. It reproduces a reorder run only on the same set of event types; it does not rerun the other schedules.
+	Seed int64 `json:"seed"`
+
+	// Status `failed` when any schedule has a finding.
+	Status ChaosRunStatus `json:"status"`
 }
 
 // CreateCollectionRequest defines model for CreateCollectionRequest.
@@ -9992,6 +10154,30 @@ type UpdateAPIKeyParams struct {
 	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
 }
 
+// ListChaosRunsParams defines parameters for ListChaosRuns.
+type ListChaosRunsParams struct {
+	// Limit Maximum number of runs per page. Absent means 20.
+	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Opaque cursor from the previous page's `next_cursor`. Omit to start at the newest run.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// CreateChaosRunParams defines parameters for CreateChaosRun.
+type CreateChaosRunParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
 // ListCollectionsParams defines parameters for ListCollections.
 type ListCollectionsParams struct {
 	// Limit Maximum number of items per page.
@@ -11631,6 +11817,9 @@ type SearchAPIKeysJSONRequestBody = ApiKeySearchRequest
 
 // UpdateAPIKeyJSONRequestBody defines body for UpdateAPIKey for application/json ContentType.
 type UpdateAPIKeyJSONRequestBody = ApiKeyUpdateRequest
+
+// CreateChaosRunJSONRequestBody defines body for CreateChaosRun for application/json ContentType.
+type CreateChaosRunJSONRequestBody = CreateChaosRunRequest
 
 // CreateCollectionJSONRequestBody defines body for CreateCollection for application/json ContentType.
 type CreateCollectionJSONRequestBody = CreateCollectionRequest
@@ -13401,6 +13590,31 @@ type ClientInterface interface {
 	//
 	// Corresponds with PATCH /api-keys/{id} (the `UpdateAPIKey` operationId).
 	UpdateAPIKey(ctx context.Context, id ApiKeyIdParameter, params *UpdateAPIKeyParams, body UpdateAPIKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListChaosRuns List Chaos Runs
+	//
+	// Lists the workspace's chaos runs, newest first (`created_at` DESC, then `id`). A workspace keeps runs for 90 days; the list hides older ones at once, and the workspace's next upload deletes them. Page with `cursor`, from the `next_cursor` of the previous page, until it is absent. A malformed cursor answers 400 INVALID_CURSOR.
+	//
+	// Corresponds with GET /chaos-runs (the `ListChaosRuns` operationId).
+	ListChaosRuns(ctx context.Context, params *ListChaosRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateChaosRunWithBody Store a Chaos Run
+	//
+	// Stores the summary of one `echopoint chaos stripe --upload` run in the workspace: counts, Stripe event types, the seed, schedule names and enum findings. It never holds a body, event id, target URL, app response or secret. The body is at most 16 KB (413 over it) and takes no field beyond the schema (400). Storing a run deletes the workspace's runs older than 90 days.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /chaos-runs (the `CreateChaosRun` operationId).
+	CreateChaosRunWithBody(ctx context.Context, params *CreateChaosRunParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateChaosRun Store a Chaos Run
+	//
+	// Stores the summary of one `echopoint chaos stripe --upload` run in the workspace: counts, Stripe event types, the seed, schedule names and enum findings. It never holds a body, event id, target URL, app response or secret. The body is at most 16 KB (413 over it) and takes no field beyond the schema (400). Storing a run deletes the workspace's runs older than 90 days.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /chaos-runs (the `CreateChaosRun` operationId).
+	CreateChaosRun(ctx context.Context, params *CreateChaosRunParams, body CreateChaosRunJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListCollections List Collections
 	//
@@ -16786,6 +17000,61 @@ func (c *Client) UpdateAPIKeyWithBody(ctx context.Context, id ApiKeyIdParameter,
 // Corresponds with PATCH /api-keys/{id} (the `UpdateAPIKey` operationId).
 func (c *Client) UpdateAPIKey(ctx context.Context, id ApiKeyIdParameter, params *UpdateAPIKeyParams, body UpdateAPIKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateAPIKeyRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListChaosRuns List Chaos Runs
+//
+// Lists the workspace's chaos runs, newest first (`created_at` DESC, then `id`). A workspace keeps runs for 90 days; the list hides older ones at once, and the workspace's next upload deletes them. Page with `cursor`, from the `next_cursor` of the previous page, until it is absent. A malformed cursor answers 400 INVALID_CURSOR.
+//
+// Corresponds with GET /chaos-runs (the `ListChaosRuns` operationId).
+func (c *Client) ListChaosRuns(ctx context.Context, params *ListChaosRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListChaosRunsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateChaosRunWithBody Store a Chaos Run
+//
+// Stores the summary of one `echopoint chaos stripe --upload` run in the workspace: counts, Stripe event types, the seed, schedule names and enum findings. It never holds a body, event id, target URL, app response or secret. The body is at most 16 KB (413 over it) and takes no field beyond the schema (400). Storing a run deletes the workspace's runs older than 90 days.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /chaos-runs (the `CreateChaosRun` operationId).
+func (c *Client) CreateChaosRunWithBody(ctx context.Context, params *CreateChaosRunParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateChaosRunRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateChaosRun Store a Chaos Run
+//
+// Stores the summary of one `echopoint chaos stripe --upload` run in the workspace: counts, Stripe event types, the seed, schedule names and enum findings. It never holds a body, event id, target URL, app response or secret. The body is at most 16 KB (413 over it) and takes no field beyond the schema (400). Storing a run deletes the workspace's runs older than 90 days.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /chaos-runs (the `CreateChaosRun` operationId).
+func (c *Client) CreateChaosRun(ctx context.Context, params *CreateChaosRunParams, body CreateChaosRunJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateChaosRunRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -23554,6 +23823,160 @@ func NewUpdateAPIKeyRequestWithBody(server string, id ApiKeyIdParameter, params 
 		}
 
 		req.Header.Set("X-Organization-ID", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewListChaosRunsRequest constructs an http.Request for the ListChaosRuns method
+func NewListChaosRunsRequest(server string, params *ListChaosRunsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/chaos-runs")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewCreateChaosRunRequest calls the generic CreateChaosRun builder with application/json body
+func NewCreateChaosRunRequest(server string, params *CreateChaosRunParams, body CreateChaosRunJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateChaosRunRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewCreateChaosRunRequestWithBody constructs an http.Request for the CreateChaosRun method, with any body, and a specified content type
+func NewCreateChaosRunRequestWithBody(server string, params *CreateChaosRunParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/chaos-runs")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
 
 	}
 
@@ -36090,6 +36513,33 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /api-keys/{id} (the `UpdateAPIKey` operationId).
 	UpdateAPIKeyWithResponse(ctx context.Context, id ApiKeyIdParameter, params *UpdateAPIKeyParams, body UpdateAPIKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAPIKeyResponse, error)
 
+	// ListChaosRunsWithResponse List Chaos Runs
+	//
+	// Lists the workspace's chaos runs, newest first (`created_at` DESC, then `id`). A workspace keeps runs for 90 days; the list hides older ones at once, and the workspace's next upload deletes them. Page with `cursor`, from the `next_cursor` of the previous page, until it is absent. A malformed cursor answers 400 INVALID_CURSOR.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /chaos-runs (the `ListChaosRuns` operationId).
+	ListChaosRunsWithResponse(ctx context.Context, params *ListChaosRunsParams, reqEditors ...RequestEditorFn) (*ListChaosRunsResponse, error)
+
+	// CreateChaosRunWithBodyWithResponse Store a Chaos Run
+	//
+	// Stores the summary of one `echopoint chaos stripe --upload` run in the workspace: counts, Stripe event types, the seed, schedule names and enum findings. It never holds a body, event id, target URL, app response or secret. The body is at most 16 KB (413 over it) and takes no field beyond the schema (400). Storing a run deletes the workspace's runs older than 90 days.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /chaos-runs (the `CreateChaosRun` operationId).
+	CreateChaosRunWithBodyWithResponse(ctx context.Context, params *CreateChaosRunParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateChaosRunResponse, error)
+
+	// CreateChaosRunWithResponse Store a Chaos Run
+	//
+	// Stores the summary of one `echopoint chaos stripe --upload` run in the workspace: counts, Stripe event types, the seed, schedule names and enum findings. It never holds a body, event id, target URL, app response or secret. The body is at most 16 KB (413 over it) and takes no field beyond the schema (400). Storing a run deletes the workspace's runs older than 90 days.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /chaos-runs (the `CreateChaosRun` operationId).
+	CreateChaosRunWithResponse(ctx context.Context, params *CreateChaosRunParams, body CreateChaosRunJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateChaosRunResponse, error)
+
 	// ListCollectionsWithResponse List Collections
 	//
 	// Deprecated: use `searchCollections`, which pages with a cursor. Retrieves a paginated list of collections for the authenticated user.
@@ -40316,6 +40766,130 @@ func (r UpdateAPIKeyResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateAPIKeyResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListChaosRunsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ChaosRunListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListChaosRunsResponse) GetJSON200() *ChaosRunListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListChaosRunsResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListChaosRunsResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListChaosRunsResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r ListChaosRunsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListChaosRunsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListChaosRunsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListChaosRunsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateChaosRunResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *ChaosRun
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateChaosRunResponse) GetJSON201() *ChaosRun {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateChaosRunResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateChaosRunResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateChaosRunResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateChaosRunResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateChaosRunResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateChaosRunResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateChaosRunResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -54027,6 +54601,51 @@ func (c *ClientWithResponses) UpdateAPIKeyWithResponse(ctx context.Context, id A
 	return ParseUpdateAPIKeyResponse(rsp)
 }
 
+// ListChaosRunsWithResponse List Chaos Runs
+//
+// Lists the workspace's chaos runs, newest first (`created_at` DESC, then `id`). A workspace keeps runs for 90 days; the list hides older ones at once, and the workspace's next upload deletes them. Page with `cursor`, from the `next_cursor` of the previous page, until it is absent. A malformed cursor answers 400 INVALID_CURSOR.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /chaos-runs (the `ListChaosRuns` operationId).
+func (c *ClientWithResponses) ListChaosRunsWithResponse(ctx context.Context, params *ListChaosRunsParams, reqEditors ...RequestEditorFn) (*ListChaosRunsResponse, error) {
+	rsp, err := c.ListChaosRuns(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListChaosRunsResponse(rsp)
+}
+
+// CreateChaosRunWithBodyWithResponse Store a Chaos Run
+//
+// Stores the summary of one `echopoint chaos stripe --upload` run in the workspace: counts, Stripe event types, the seed, schedule names and enum findings. It never holds a body, event id, target URL, app response or secret. The body is at most 16 KB (413 over it) and takes no field beyond the schema (400). Storing a run deletes the workspace's runs older than 90 days.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /chaos-runs (the `CreateChaosRun` operationId).
+func (c *ClientWithResponses) CreateChaosRunWithBodyWithResponse(ctx context.Context, params *CreateChaosRunParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateChaosRunResponse, error) {
+	rsp, err := c.CreateChaosRunWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateChaosRunResponse(rsp)
+}
+
+// CreateChaosRunWithResponse Store a Chaos Run
+//
+// Stores the summary of one `echopoint chaos stripe --upload` run in the workspace: counts, Stripe event types, the seed, schedule names and enum findings. It never holds a body, event id, target URL, app response or secret. The body is at most 16 KB (413 over it) and takes no field beyond the schema (400). Storing a run deletes the workspace's runs older than 90 days.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /chaos-runs (the `CreateChaosRun` operationId).
+func (c *ClientWithResponses) CreateChaosRunWithResponse(ctx context.Context, params *CreateChaosRunParams, body CreateChaosRunJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateChaosRunResponse, error) {
+	rsp, err := c.CreateChaosRun(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateChaosRunResponse(rsp)
+}
+
 // ListCollectionsWithResponse List Collections
 //
 // Deprecated: use `searchCollections`, which pages with a cursor. Retrieves a paginated list of collections for the authenticated user.
@@ -59775,6 +60394,100 @@ func ParseUpdateAPIKeyResponse(rsp *http.Response) (*UpdateAPIKeyResponse, error
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListChaosRunsResponse parses an HTTP response from a ListChaosRunsWithResponse call
+func ParseListChaosRunsResponse(rsp *http.Response) (*ListChaosRunsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListChaosRunsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ChaosRunListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateChaosRunResponse parses an HTTP response from a CreateChaosRunWithResponse call
+func ParseCreateChaosRunResponse(rsp *http.Response) (*CreateChaosRunResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateChaosRunResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ChaosRun
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	}
 

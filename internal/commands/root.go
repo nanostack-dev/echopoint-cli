@@ -89,7 +89,7 @@ func NewRootCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-		} else if apiKey == "" && cmd.Annotations[storedCredentialsAnnotation] == annotationEnabled {
+		} else if apiKey == "" && usesStoredCredentials(cmd) {
 			// Such a command works without credentials; it uses them when stored.
 			token, apiKey, _ = resolveStoredCredentials(flagToken, cfg.Profile)
 		}
@@ -196,6 +196,7 @@ claude mcp add --transport http echopoint https://apidev.echopoint.dev/mcp`,
 		newProfileCmd(state),
 		newConfigCmd(state),
 		newAPICmd(state),
+		newChaosCmd(state),
 		newVersionCmd(),
 		newUpdateCmd(),
 	)
