@@ -118,6 +118,21 @@ func (e AssertFlowNodeType) Valid() bool {
 	}
 }
 
+// Defines values for BashFlowNodeType.
+const (
+	BashFlowNodeTypeBash BashFlowNodeType = "bash"
+)
+
+// Valid indicates whether the value is a known member of the BashFlowNodeType enum.
+func (e BashFlowNodeType) Valid() bool {
+	switch e {
+	case BashFlowNodeTypeBash:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BodyExtractorConfigFormat.
 const (
 	BodyExtractorConfigFormatJson BodyExtractorConfigFormat = "json"
@@ -364,6 +379,267 @@ func (e CurrentUserInclude) Valid() bool {
 	}
 }
 
+// Defines values for DatabaseColumnKind.
+const (
+	DatabaseColumnKindArray     DatabaseColumnKind = "array"
+	DatabaseColumnKindBinary    DatabaseColumnKind = "binary"
+	DatabaseColumnKindBoolean   DatabaseColumnKind = "boolean"
+	DatabaseColumnKindDate      DatabaseColumnKind = "date"
+	DatabaseColumnKindEnum      DatabaseColumnKind = "enum"
+	DatabaseColumnKindInterval  DatabaseColumnKind = "interval"
+	DatabaseColumnKindJson      DatabaseColumnKind = "json"
+	DatabaseColumnKindNumber    DatabaseColumnKind = "number"
+	DatabaseColumnKindOther     DatabaseColumnKind = "other"
+	DatabaseColumnKindText      DatabaseColumnKind = "text"
+	DatabaseColumnKindTime      DatabaseColumnKind = "time"
+	DatabaseColumnKindTimestamp DatabaseColumnKind = "timestamp"
+	DatabaseColumnKindUuid      DatabaseColumnKind = "uuid"
+)
+
+// Valid indicates whether the value is a known member of the DatabaseColumnKind enum.
+func (e DatabaseColumnKind) Valid() bool {
+	switch e {
+	case DatabaseColumnKindArray:
+		return true
+	case DatabaseColumnKindBinary:
+		return true
+	case DatabaseColumnKindBoolean:
+		return true
+	case DatabaseColumnKindDate:
+		return true
+	case DatabaseColumnKindEnum:
+		return true
+	case DatabaseColumnKindInterval:
+		return true
+	case DatabaseColumnKindJson:
+		return true
+	case DatabaseColumnKindNumber:
+		return true
+	case DatabaseColumnKindOther:
+		return true
+	case DatabaseColumnKindText:
+		return true
+	case DatabaseColumnKindTime:
+		return true
+	case DatabaseColumnKindTimestamp:
+		return true
+	case DatabaseColumnKindUuid:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DatabaseColumnValueForm.
+const (
+	DatabaseColumnValueFormJson DatabaseColumnValueForm = "json"
+	DatabaseColumnValueFormText DatabaseColumnValueForm = "text"
+)
+
+// Valid indicates whether the value is a known member of the DatabaseColumnValueForm enum.
+func (e DatabaseColumnValueForm) Valid() bool {
+	switch e {
+	case DatabaseColumnValueFormJson:
+		return true
+	case DatabaseColumnValueFormText:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DatabaseConnectionProtocol.
+const (
+	DatabaseConnectionProtocolPostgres DatabaseConnectionProtocol = "postgres"
+)
+
+// Valid indicates whether the value is a known member of the DatabaseConnectionProtocol enum.
+func (e DatabaseConnectionProtocol) Valid() bool {
+	switch e {
+	case DatabaseConnectionProtocolPostgres:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DatabaseFilterOperator.
+const (
+	DatabaseFilterOperatorContains    DatabaseFilterOperator = "contains"
+	DatabaseFilterOperatorEq          DatabaseFilterOperator = "eq"
+	DatabaseFilterOperatorGt          DatabaseFilterOperator = "gt"
+	DatabaseFilterOperatorGte         DatabaseFilterOperator = "gte"
+	DatabaseFilterOperatorIn          DatabaseFilterOperator = "in"
+	DatabaseFilterOperatorIsNotNull   DatabaseFilterOperator = "is_not_null"
+	DatabaseFilterOperatorIsNull      DatabaseFilterOperator = "is_null"
+	DatabaseFilterOperatorLt          DatabaseFilterOperator = "lt"
+	DatabaseFilterOperatorLte         DatabaseFilterOperator = "lte"
+	DatabaseFilterOperatorNeq         DatabaseFilterOperator = "neq"
+	DatabaseFilterOperatorNotContains DatabaseFilterOperator = "not_contains"
+	DatabaseFilterOperatorNotIn       DatabaseFilterOperator = "not_in"
+	DatabaseFilterOperatorStartsWith  DatabaseFilterOperator = "starts_with"
+)
+
+// Valid indicates whether the value is a known member of the DatabaseFilterOperator enum.
+func (e DatabaseFilterOperator) Valid() bool {
+	switch e {
+	case DatabaseFilterOperatorContains:
+		return true
+	case DatabaseFilterOperatorEq:
+		return true
+	case DatabaseFilterOperatorGt:
+		return true
+	case DatabaseFilterOperatorGte:
+		return true
+	case DatabaseFilterOperatorIn:
+		return true
+	case DatabaseFilterOperatorIsNotNull:
+		return true
+	case DatabaseFilterOperatorIsNull:
+		return true
+	case DatabaseFilterOperatorLt:
+		return true
+	case DatabaseFilterOperatorLte:
+		return true
+	case DatabaseFilterOperatorNeq:
+		return true
+	case DatabaseFilterOperatorNotContains:
+		return true
+	case DatabaseFilterOperatorNotIn:
+		return true
+	case DatabaseFilterOperatorStartsWith:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DatabaseRoleWarning.
+const (
+	DatabaseRoleWarningBypassRls     DatabaseRoleWarning = "bypass_rls"
+	DatabaseRoleWarningCreateRole    DatabaseRoleWarning = "create_role"
+	DatabaseRoleWarningDblink        DatabaseRoleWarning = "dblink"
+	DatabaseRoleWarningPostgresFdw   DatabaseRoleWarning = "postgres_fdw"
+	DatabaseRoleWarningSignalBackend DatabaseRoleWarning = "signal_backend"
+)
+
+// Valid indicates whether the value is a known member of the DatabaseRoleWarning enum.
+func (e DatabaseRoleWarning) Valid() bool {
+	switch e {
+	case DatabaseRoleWarningBypassRls:
+		return true
+	case DatabaseRoleWarningCreateRole:
+		return true
+	case DatabaseRoleWarningDblink:
+		return true
+	case DatabaseRoleWarningPostgresFdw:
+		return true
+	case DatabaseRoleWarningSignalBackend:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DatabaseRowsQueryMatch.
+const (
+	DatabaseRowsQueryMatchAll DatabaseRowsQueryMatch = "all"
+	DatabaseRowsQueryMatchAny DatabaseRowsQueryMatch = "any"
+)
+
+// Valid indicates whether the value is a known member of the DatabaseRowsQueryMatch enum.
+func (e DatabaseRowsQueryMatch) Valid() bool {
+	switch e {
+	case DatabaseRowsQueryMatchAll:
+		return true
+	case DatabaseRowsQueryMatchAny:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DatabaseSortDirection.
+const (
+	DatabaseSortDirectionAsc  DatabaseSortDirection = "asc"
+	DatabaseSortDirectionDesc DatabaseSortDirection = "desc"
+)
+
+// Valid indicates whether the value is a known member of the DatabaseSortDirection enum.
+func (e DatabaseSortDirection) Valid() bool {
+	switch e {
+	case DatabaseSortDirectionAsc:
+		return true
+	case DatabaseSortDirectionDesc:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DatabaseSqlRequestWrites.
+const (
+	DatabaseSqlRequestWritesCommit   DatabaseSqlRequestWrites = "commit"
+	DatabaseSqlRequestWritesNone     DatabaseSqlRequestWrites = "none"
+	DatabaseSqlRequestWritesRollback DatabaseSqlRequestWrites = "rollback"
+)
+
+// Valid indicates whether the value is a known member of the DatabaseSqlRequestWrites enum.
+func (e DatabaseSqlRequestWrites) Valid() bool {
+	switch e {
+	case DatabaseSqlRequestWritesCommit:
+		return true
+	case DatabaseSqlRequestWritesNone:
+		return true
+	case DatabaseSqlRequestWritesRollback:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DatabaseTableKind.
+const (
+	DatabaseTableKindForeignTable     DatabaseTableKind = "foreign_table"
+	DatabaseTableKindMaterializedView DatabaseTableKind = "materialized_view"
+	DatabaseTableKindTable            DatabaseTableKind = "table"
+	DatabaseTableKindView             DatabaseTableKind = "view"
+)
+
+// Valid indicates whether the value is a known member of the DatabaseTableKind enum.
+func (e DatabaseTableKind) Valid() bool {
+	switch e {
+	case DatabaseTableKindForeignTable:
+		return true
+	case DatabaseTableKindMaterializedView:
+		return true
+	case DatabaseTableKindTable:
+		return true
+	case DatabaseTableKindView:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DatabaseWhereOp.
+const (
+	DatabaseWhereOpAnd DatabaseWhereOp = "and"
+	DatabaseWhereOpOr  DatabaseWhereOp = "or"
+)
+
+// Valid indicates whether the value is a known member of the DatabaseWhereOp enum.
+func (e DatabaseWhereOp) Valid() bool {
+	switch e {
+	case DatabaseWhereOpAnd:
+		return true
+	case DatabaseWhereOpOr:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DelayFlowNodeType.
 const (
 	DelayFlowNodeTypeDelay DelayFlowNodeType = "delay"
@@ -430,6 +706,36 @@ func (e EnvironmentSortField) Valid() bool {
 	}
 }
 
+// Defines values for EventFlowNodeType.
+const (
+	EventFlowNodeTypeEvent EventFlowNodeType = "event"
+)
+
+// Valid indicates whether the value is a known member of the EventFlowNodeType enum.
+func (e EventFlowNodeType) Valid() bool {
+	switch e {
+	case EventFlowNodeTypeEvent:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EventSource.
+const (
+	EventSourceGithub EventSource = "github"
+)
+
+// Valid indicates whether the value is a known member of the EventSource enum.
+func (e EventSource) Valid() bool {
+	switch e {
+	case EventSourceGithub:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ExecutionSortField.
 const (
 	StartedAt ExecutionSortField = "started_at"
@@ -487,6 +793,21 @@ func (e ExecutionSummaryWindow) Valid() bool {
 	case ExecutionSummaryWindowN24h:
 		return true
 	case ExecutionSummaryWindowN7d:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExecutionWaitingReasonCode.
+const (
+	ExecutionWaitingReasonCodeNoRunnerOnline ExecutionWaitingReasonCode = "NO_RUNNER_ONLINE"
+)
+
+// Valid indicates whether the value is a known member of the ExecutionWaitingReasonCode enum.
+func (e ExecutionWaitingReasonCode) Valid() bool {
+	switch e {
+	case ExecutionWaitingReasonCodeNoRunnerOnline:
 		return true
 	default:
 		return false
@@ -649,6 +970,57 @@ const (
 func (e FlowVersionSortField) Valid() bool {
 	switch e {
 	case FlowVersionSortFieldCreatedAt:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GithubAppOwnerType.
+const (
+	GithubAppOwnerTypeOrganization GithubAppOwnerType = "organization"
+	GithubAppOwnerTypeUser         GithubAppOwnerType = "user"
+)
+
+// Valid indicates whether the value is a known member of the GithubAppOwnerType enum.
+func (e GithubAppOwnerType) Valid() bool {
+	switch e {
+	case GithubAppOwnerTypeOrganization:
+		return true
+	case GithubAppOwnerTypeUser:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GithubEventNodeDataSource.
+const (
+	GithubEventNodeDataSourceGithub GithubEventNodeDataSource = "github"
+)
+
+// Valid indicates whether the value is a known member of the GithubEventNodeDataSource enum.
+func (e GithubEventNodeDataSource) Valid() bool {
+	switch e {
+	case GithubEventNodeDataSourceGithub:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GithubInstallationRepositorySelection.
+const (
+	GithubInstallationRepositorySelectionAll      GithubInstallationRepositorySelection = "all"
+	GithubInstallationRepositorySelectionSelected GithubInstallationRepositorySelection = "selected"
+)
+
+// Valid indicates whether the value is a known member of the GithubInstallationRepositorySelection enum.
+func (e GithubInstallationRepositorySelection) Valid() bool {
+	switch e {
+	case GithubInstallationRepositorySelectionAll:
+		return true
+	case GithubInstallationRepositorySelectionSelected:
 		return true
 	default:
 		return false
@@ -822,16 +1194,16 @@ func (e IntegrationEventFormat) Valid() bool {
 
 // Defines values for IntegrationItemKind.
 const (
-	Event     IntegrationItemKind = "event"
-	Operation IntegrationItemKind = "operation"
+	IntegrationItemKindEvent     IntegrationItemKind = "event"
+	IntegrationItemKindOperation IntegrationItemKind = "operation"
 )
 
 // Valid indicates whether the value is a known member of the IntegrationItemKind enum.
 func (e IntegrationItemKind) Valid() bool {
 	switch e {
-	case Event:
+	case IntegrationItemKindEvent:
 		return true
-	case Operation:
+	case IntegrationItemKindOperation:
 		return true
 	default:
 		return false
@@ -1216,6 +1588,7 @@ func (e NodeExecutionHistorySortField) Valid() bool {
 // Defines values for NodeExecutionResultNodeType.
 const (
 	NodeExecutionResultNodeTypeAssert      NodeExecutionResultNodeType = "assert"
+	NodeExecutionResultNodeTypeBash        NodeExecutionResultNodeType = "bash"
 	NodeExecutionResultNodeTypeBranch      NodeExecutionResultNodeType = "branch"
 	NodeExecutionResultNodeTypeDelay       NodeExecutionResultNodeType = "delay"
 	NodeExecutionResultNodeTypeEmailWait   NodeExecutionResultNodeType = "email_wait"
@@ -1236,6 +1609,8 @@ const (
 func (e NodeExecutionResultNodeType) Valid() bool {
 	switch e {
 	case NodeExecutionResultNodeTypeAssert:
+		return true
+	case NodeExecutionResultNodeTypeBash:
 		return true
 	case NodeExecutionResultNodeTypeBranch:
 		return true
@@ -1299,6 +1674,7 @@ func (e NodeExecutionStatus) Valid() bool {
 
 // Defines values for NodeType.
 const (
+	NodeTypeBash     NodeType = "bash"
 	NodeTypeDelay    NodeType = "delay"
 	NodeTypeModule   NodeType = "module"
 	NodeTypePostgres NodeType = "postgres"
@@ -1308,6 +1684,8 @@ const (
 // Valid indicates whether the value is a known member of the NodeType enum.
 func (e NodeType) Valid() bool {
 	switch e {
+	case NodeTypeBash:
+		return true
 	case NodeTypeDelay:
 		return true
 	case NodeTypeModule:
@@ -1809,6 +2187,7 @@ func (e ResourceSearchType) Valid() bool {
 
 // Defines values for RunnerCapability.
 const (
+	RunnerCapabilityBashNode         RunnerCapability = "bash_node"
 	RunnerCapabilityContractNodes    RunnerCapability = "contract_nodes"
 	RunnerCapabilityEmailWait        RunnerCapability = "email_wait"
 	RunnerCapabilityFormBody         RunnerCapability = "form_body"
@@ -1821,6 +2200,8 @@ const (
 // Valid indicates whether the value is a known member of the RunnerCapability enum.
 func (e RunnerCapability) Valid() bool {
 	switch e {
+	case RunnerCapabilityBashNode:
+		return true
 	case RunnerCapabilityContractNodes:
 		return true
 	case RunnerCapabilityEmailWait:
@@ -2451,16 +2832,16 @@ func (e StepRunRequestWrites) Valid() bool {
 
 // Defines values for TagMatchMode.
 const (
-	All TagMatchMode = "all"
-	Any TagMatchMode = "any"
+	TagMatchModeAll TagMatchMode = "all"
+	TagMatchModeAny TagMatchMode = "any"
 )
 
 // Valid indicates whether the value is a known member of the TagMatchMode enum.
 func (e TagMatchMode) Valid() bool {
 	switch e {
-	case All:
+	case TagMatchModeAll:
 		return true
-	case Any:
+	case TagMatchModeAny:
 		return true
 	default:
 		return false
@@ -2469,6 +2850,7 @@ func (e TagMatchMode) Valid() bool {
 
 // Defines values for TriggerType.
 const (
+	TriggerTypeEvent     TriggerType = "event"
 	TriggerTypeGit       TriggerType = "git"
 	TriggerTypeManual    TriggerType = "manual"
 	TriggerTypeScheduled TriggerType = "scheduled"
@@ -2477,6 +2859,8 @@ const (
 // Valid indicates whether the value is a known member of the TriggerType enum.
 func (e TriggerType) Valid() bool {
 	switch e {
+	case TriggerTypeEvent:
+		return true
 	case TriggerTypeGit:
 		return true
 	case TriggerTypeManual:
@@ -2998,6 +3382,74 @@ type BaseFlowNode struct {
 	Type string `json:"type"`
 }
 
+// BashFlowNode defines model for BashFlowNode.
+type BashFlowNode struct {
+	// Assertions Validation assertions for the node
+	Assertions *[]CompositeAssertion `json:"assertions,omitempty"`
+
+	// Data Runs one shell command, as `bash -c <command>`, on the host of a self-hosted runner and
+	// reports `exit_code`, `stdout`, `stderr`, `stdout_truncated`, `stderr_truncated` and
+	// `duration_ms`. It runs only on a self-hosted runner whose operator enabled bash (the
+	// runner declares the capability `bash_node`), never on Echopoint Cloud and never in the
+	// CLI. A launch with no runner type goes to a self-hosted runner, and a launch on a Cloud
+	// runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. The command runs in a fresh
+	// temporary directory with only `PATH`, `HOME`, `LANG` and `env` in its environment; the
+	// runner's own environment is never inherited. A nonzero exit fails the step with
+	// `BASH_EXIT_NONZERO` and keeps its outputs.
+	Data BashNodeData `json:"data"`
+
+	// DisplayName Human-readable name for the node
+	//
+	// Examples: My Node
+	DisplayName string `json:"display_name"`
+
+	// Id Unique identifier for the node
+	//
+	// Examples: node-1
+	Id string `json:"id"`
+
+	// Outputs Named outputs extracted from the response/data
+	Outputs *[]Output `json:"outputs,omitempty"`
+
+	// RunWhen Controls whether a node runs only in the normal success path or also after the main flow has already failed.
+	RunWhen *FlowNodeRunWhen `json:"run_when,omitempty"`
+	Type    BashFlowNodeType `json:"type"`
+}
+
+// BashFlowNodeType defines model for BashFlowNode.Type.
+type BashFlowNodeType string
+
+// BashNodeData Runs one shell command, as `bash -c <command>`, on the host of a self-hosted runner and
+// reports `exit_code`, `stdout`, `stderr`, `stdout_truncated`, `stderr_truncated` and
+// `duration_ms`. It runs only on a self-hosted runner whose operator enabled bash (the
+// runner declares the capability `bash_node`), never on Echopoint Cloud and never in the
+// CLI. A launch with no runner type goes to a self-hosted runner, and a launch on a Cloud
+// runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. The command runs in a fresh
+// temporary directory with only `PATH`, `HOME`, `LANG` and `env` in its environment; the
+// runner's own environment is never inherited. A nonzero exit fails the step with
+// `BASH_EXIT_NONZERO` and keeps its outputs.
+type BashNodeData struct {
+	// Command The command, at most 64 KiB. Not a template: a command containing `{{` is refused
+	// when the flow is saved, so a step output never becomes shell syntax. Pass values in
+	// `env` and read them as `"$NAME"`.
+	//
+	//
+	// Examples: echo hello && ls -la
+	Command string `json:"command"`
+
+	// Env Environment variables for the command. Keys match `^[A-Z_][A-Z0-9_]*$`. The keys
+	// `PATH`, `HOME`, `LANG`, `BASH_ENV`, `ENV`, `SHELLOPTS`, `BASHOPTS`, `IFS` and `PS4`,
+	// and keys starting with `LD_` or `DYLD_`, are refused. Values support template
+	// variables; a value that resolves to a non-string is passed as its JSON text.
+	//
+	//
+	// Examples: {"USER_ID":"{{signup.id}}"}
+	Env *map[string]string `json:"env,omitempty"`
+
+	// TimeoutMs Bounds the command in milliseconds. When it elapses the step fails with `BASH_TIMEOUT`.
+	TimeoutMs *int `json:"timeout_ms,omitempty"`
+}
+
 // BodyExtractorConfig defines model for BodyExtractorConfig.
 type BodyExtractorConfig struct {
 	// Format How to format the extracted body
@@ -3144,6 +3596,9 @@ type CloudJobPayload struct {
 	// MaxHttpCallsPerExecution Organization license cap for outbound HTTP calls across the whole execution, including nested bodies, retries and followed redirects. The next call is refused with HTTP_CALL_LIMIT_EXCEEDED.
 	MaxHttpCallsPerExecution int32 `json:"max_http_calls_per_execution"`
 
+	// OrganizationId Organization that owns the run. The worker logs it on each outbound call.
+	OrganizationId *string `json:"organization_id,omitempty"`
+
 	// ReferencedFlows Additional flow snapshots available to module nodes during execution.
 	ReferencedFlows *ReferencedFlows `json:"referenced_flows,omitempty"`
 
@@ -3154,6 +3609,9 @@ type CloudJobPayload struct {
 	//
 	// Examples: ["API_KEY","DB_PASSWORD"]
 	SecretInputKeys *SecretInputKeys `json:"secret_input_keys,omitempty"`
+
+	// WorkspaceId Workspace of the run, when it has one. The worker logs it on each outbound call.
+	WorkspaceId *string `json:"workspace_id,omitempty"`
 }
 
 // Collection defines model for Collection.
@@ -3619,6 +4077,9 @@ type CreateFlowRequest struct {
 	// Role How the flow may be run. Omitted defaults to `test`.
 	Role *FlowRole `json:"role,omitempty"`
 
+	// RunnerLabels Labels a self-hosted runner must declare to run this flow, such as `dev-network`. Omitted or empty means no requirement. Cloud and ephemeral runs ignore them.
+	RunnerLabels *[]RunnerLabel `json:"runner_labels,omitempty"`
+
 	// Source A flow file. When set, the server compiles it and stores that document. The file replaces name, version, flow_definition and auto_layout. For folder_id, tags, description, role and metadata a value the file sets wins, and a value sent beside the file applies when the file leaves it out. name and flow_definition stay required so a JSON client is unchanged; the file replaces both. Compile errors, including an invalid tag, more than 32 tags or a cycle, return 400 INVALID_FLOW_DEFINITION and create nothing.
 	Source *string `json:"source,omitempty"`
 
@@ -3835,6 +4296,384 @@ type CurrentUserWorkspace struct {
 	// Role The role the user holds on this workspace, or null when only their organization role reaches it.
 	Role *WorkspaceRoleRef `json:"role"`
 }
+
+// DatabaseBoundStatement defines model for DatabaseBoundStatement.
+type DatabaseBoundStatement struct {
+	// Params The values of $1, $2 and on, each sent as text (null for NULL); the database parses it as its column's type.
+	Params    DatabaseStatementParams `json:"params"`
+	Statement string                  `json:"statement"`
+}
+
+// DatabaseCatalog defines model for DatabaseCatalog.
+type DatabaseCatalog struct {
+	// ReadAt When the runner read the catalog.
+	ReadAt time.Time `json:"read_at"`
+
+	// Role The database role the connection signs in as. Every request of the Databases section answers 409 `DATABASE_ROLE_TOO_POWERFUL` when the role can run programs or read or write files on the database host (a superuser, or a member of pg_execute_server_program, pg_read_server_files or pg_write_server_files): a read-only transaction does not stop those powers. Warnings name powers the section allows but shows.
+	Role DatabaseRole `json:"role"`
+
+	// Schemas Every schema holding a table the role can read, sorted, shown or not, so a member can choose which to show.
+	Schemas []string `json:"schemas"`
+
+	// Tables The tables of the schemas the connection shows (`browser_schemas`), or of every schema when it names none.
+	Tables []DatabaseTable `json:"tables"`
+}
+
+// DatabaseChangeStatement defines model for DatabaseChangeStatement.
+type DatabaseChangeStatement struct {
+	// Change The change, as `deletes[0]`, `updates[1]` or `inserts[2]`.
+	Change string `json:"change"`
+
+	// Params The values of $1, $2 and on, each sent as text (null for NULL); the database parses it as its column's type.
+	Params    DatabaseStatementParams `json:"params"`
+	Statement string                  `json:"statement"`
+}
+
+// DatabaseColumn defines model for DatabaseColumn.
+type DatabaseColumn struct {
+	// Category The PostgreSQL type category letter (`N` numeric, `S` text, `B` boolean, `D` date and time, `E` enum, `A` array, `U` user-defined).
+	Category   string    `json:"category"`
+	EnumValues *[]string `json:"enum_values,omitempty"`
+
+	// Generated Whether the database computes the column; it cannot be written.
+	Generated bool `json:"generated"`
+
+	// HasDefault Whether an insert that leaves the column out gets a value from the database.
+	HasDefault bool `json:"has_default"`
+
+	// Kind How a page treats the column's values, from its type and category. `other` is every type no other kind names (inet, point, xml, ranges, composites, domains over a date or time).
+	Kind     *DatabaseColumnKind `json:"kind,omitempty"`
+	Name     string              `json:"name"`
+	Nullable bool                `json:"nullable"`
+
+	// Operators The filter operators a page offers for the column; `is_null` and `is_not_null` only for a nullable column. The rows query accepts every other operator too, except a comparison the database has no operator for (any on `json`, `xml` or `polygon`, all but `neq` on `point`).
+	Operators *[]DatabaseFilterOperator `json:"operators,omitempty"`
+
+	// Type The database's own type name, such as `timestamp with time zone`.
+	Type string `json:"type"`
+
+	// ValueForm How rows carry the column's values: `json` as the JSON value (strings, booleans, 2- and 4-byte integers, jsonb), `text` as the database's own text for the type (a bigint, a date, a json document), which it parses back on a write.
+	ValueForm *DatabaseColumnValueForm `json:"value_form,omitempty"`
+}
+
+// DatabaseColumnKind How a page treats the column's values, from its type and category. `other` is every type no other kind names (inet, point, xml, ranges, composites, domains over a date or time).
+type DatabaseColumnKind string
+
+// DatabaseColumnValueForm How rows carry the column's values: `json` as the JSON value (strings, booleans, 2- and 4-byte integers, jsonb), `text` as the database's own text for the type (a bigint, a date, a json document), which it parses back on a write.
+type DatabaseColumnValueForm string
+
+// DatabaseConnection One environment's connection of a database package, as the Databases section browses it.
+type DatabaseConnection struct {
+	// BrowserSchemas The schemas the section shows; empty shows every schema the role can see.
+	BrowserSchemas []string `json:"browser_schemas"`
+	EnvironmentKey string   `json:"environment_key"`
+
+	// Integration The database package id, such as `postgres`.
+	Integration string `json:"integration"`
+
+	// KeyHint The URL with the password replaced by `•••`.
+	KeyHint string `json:"key_hint"`
+
+	// Name The package's display name.
+	Name     string                     `json:"name"`
+	Protocol DatabaseConnectionProtocol `json:"protocol"`
+
+	// RunnerLabels Labels a self-hosted runner must declare to reach this database.
+	RunnerLabels  []RunnerLabel `json:"runner_labels"`
+	WritesAllowed bool          `json:"writes_allowed"`
+}
+
+// DatabaseConnectionProtocol defines model for DatabaseConnection.Protocol.
+type DatabaseConnectionProtocol string
+
+// DatabaseConnectionList defines model for DatabaseConnectionList.
+type DatabaseConnectionList struct {
+	Items []DatabaseConnection `json:"items"`
+}
+
+// DatabaseFilter defines model for DatabaseFilter.
+type DatabaseFilter struct {
+	Column   string                 `json:"column"`
+	Operator DatabaseFilterOperator `json:"operator"`
+
+	// Value The value to compare with; the database reads it as the column's type. `contains`, `not_contains` and `starts_with` match the column's text without case. `is_null` and `is_not_null` take none. `in` and `not_in` take a list of 1 to 100 values, none null; like `neq`, `not_in` keeps no row whose cell is NULL. An integer keeps every digit, even past 2^53.
+	Value interface{} `json:"value,omitempty"`
+}
+
+// DatabaseFilterOperator defines model for DatabaseFilterOperator.
+type DatabaseFilterOperator string
+
+// DatabaseForeignKey Columns of this table whose values name a row of another table (or of this one).
+type DatabaseForeignKey struct {
+	// Columns This table's columns, in key order.
+	Columns    []string                 `json:"columns"`
+	References DatabaseForeignKeyTarget `json:"references"`
+}
+
+// DatabaseForeignKeyTarget defines model for DatabaseForeignKeyTarget.
+type DatabaseForeignKeyTarget struct {
+	// Columns The referenced columns, matching `columns` one for one.
+	Columns []string `json:"columns"`
+	Schema  string   `json:"schema"`
+	Table   string   `json:"table"`
+}
+
+// DatabaseRole The database role the connection signs in as. Every request of the Databases section answers 409 `DATABASE_ROLE_TOO_POWERFUL` when the role can run programs or read or write files on the database host (a superuser, or a member of pg_execute_server_program, pg_read_server_files or pg_write_server_files): a read-only transaction does not stop those powers. Warnings name powers the section allows but shows.
+type DatabaseRole struct {
+	Name     string                `json:"name"`
+	Warnings []DatabaseRoleWarning `json:"warnings"`
+}
+
+// DatabaseRoleWarning bypass_rls reads past row-level security; create_role creates and grants roles; signal_backend ends other sessions even in a read-only transaction; dblink writes through another connection past the read-only transaction; postgres_fdw reaches other databases.
+type DatabaseRoleWarning string
+
+// DatabaseRow A row as column name to value. A string, boolean, 2- or 4-byte integer or jsonb value keeps its JSON form; any other value is the database's own text for its type (a bigint, a date, a bytea as hex, an array literal), which it parses back unchanged.
+type DatabaseRow map[string]interface{}
+
+// DatabaseRowChanged A row a batch inserted or updated, as stored, with its primary key.
+type DatabaseRowChanged struct {
+	// Index The change's place in its list of the request.
+	Index int `json:"index"`
+
+	// Key The whole primary key of one row, column name to value.
+	Key DatabaseRowKey `json:"key"`
+
+	// Row A row as column name to value. A string, boolean, 2- or 4-byte integer or jsonb value keeps its JSON form; any other value is the database's own text for its type (a bigint, a date, a bytea as hex, an array literal), which it parses back unchanged.
+	Row DatabaseRow `json:"row"`
+}
+
+// DatabaseRowChanges One save; 1 to 100 changes in all.
+type DatabaseRowChanges struct {
+	Deletes *[]DatabaseRowDelete `json:"deletes,omitempty"`
+	Inserts *[]DatabaseRowInsert `json:"inserts,omitempty"`
+
+	// Preview Return the statements and run nothing.
+	Preview *bool                `json:"preview,omitempty"`
+	Updates *[]DatabaseRowUpdate `json:"updates,omitempty"`
+}
+
+// DatabaseRowChangesPreview What a commit of the batch would run. `changes` writes each change as its own plain statement,
+// equivalent to its part of the batch; `statement` is the one statement a commit runs.
+type DatabaseRowChangesPreview struct {
+	Changes   []DatabaseChangeStatement `json:"changes"`
+	Statement DatabaseBoundStatement    `json:"statement"`
+}
+
+// DatabaseRowChangesResult defines model for DatabaseRowChangesResult.
+type DatabaseRowChangesResult struct {
+	// Deleted The keys of the rows the deletes removed; a row that was already gone is not listed.
+	Deleted  []DatabaseRowKey     `json:"deleted"`
+	Inserted []DatabaseRowChanged `json:"inserted"`
+
+	// Preview What a commit of the batch would run. `changes` writes each change as its own plain statement,
+	// equivalent to its part of the batch; `statement` is the one statement a commit runs.
+	Preview *DatabaseRowChangesPreview `json:"preview,omitempty"`
+	Updated []DatabaseRowChanged       `json:"updated"`
+}
+
+// DatabaseRowDelete defines model for DatabaseRowDelete.
+type DatabaseRowDelete struct {
+	// Key The whole primary key of one row, column name to value.
+	Key DatabaseRowKey `json:"key"`
+}
+
+// DatabaseRowInsert defines model for DatabaseRowInsert.
+type DatabaseRowInsert struct {
+	// Values Column name to new value; null clears the cell.
+	Values DatabaseRowValues `json:"values"`
+}
+
+// DatabaseRowKey The whole primary key of one row, column name to value.
+type DatabaseRowKey map[string]interface{}
+
+// DatabaseRowOriginal The edited cells as read, each also in `values`; the update applies only while they hold these values. Text-form columns compare as text, so send the string the rows query returned; jsonb compares as JSON (null matches SQL NULL or JSON null).
+type DatabaseRowOriginal map[string]interface{}
+
+// DatabaseRowUpdate defines model for DatabaseRowUpdate.
+type DatabaseRowUpdate struct {
+	// Key The whole primary key of one row, column name to value.
+	Key DatabaseRowKey `json:"key"`
+
+	// Original The edited cells as read, each also in `values`; the update applies only while they hold these values. Text-form columns compare as text, so send the string the rows query returned; jsonb compares as JSON (null matches SQL NULL or JSON null).
+	Original *DatabaseRowOriginal `json:"original,omitempty"`
+
+	// Values Column name to new value; null clears the cell.
+	Values DatabaseRowValues `json:"values"`
+}
+
+// DatabaseRowValues Column name to new value; null clears the cell.
+type DatabaseRowValues map[string]interface{}
+
+// DatabaseRowWritten defines model for DatabaseRowWritten.
+type DatabaseRowWritten struct {
+	// Row A row as column name to value. A string, boolean, 2- or 4-byte integer or jsonb value keeps its JSON form; any other value is the database's own text for its type (a bigint, a date, a bytea as hex, an array literal), which it parses back unchanged.
+	Row DatabaseRow `json:"row"`
+}
+
+// DatabaseRowsDelete defines model for DatabaseRowsDelete.
+type DatabaseRowsDelete struct {
+	Keys []DatabaseRowKey `json:"keys"`
+}
+
+// DatabaseRowsDeleted defines model for DatabaseRowsDeleted.
+type DatabaseRowsDeleted struct {
+	RowsAffected int64 `json:"rows_affected"`
+}
+
+// DatabaseRowsPage defines model for DatabaseRowsPage.
+type DatabaseRowsPage struct {
+	// Columns The columns read, in table order; with `columns` in the query, those and the primary key.
+	Columns []string `json:"columns"`
+
+	// Count Every row that passes the filters, when the query asked for it; absent past the last page.
+	Count *int64 `json:"count,omitempty"`
+
+	// DurationMs How long the runner took, from claim to result.
+	DurationMs int64 `json:"duration_ms"`
+
+	// HasMore Whether another page follows.
+	HasMore bool          `json:"has_more"`
+	Limit   int           `json:"limit"`
+	Offset  int           `json:"offset"`
+	Rows    []DatabaseRow `json:"rows"`
+}
+
+// DatabaseRowsQuery defines model for DatabaseRowsQuery.
+type DatabaseRowsQuery struct {
+	// Columns The columns to read; absent reads every column. The primary key is always read, so a row can be edited. An unknown column is 400 `DATABASE_REQUEST_INVALID`; a name given twice is read once.
+	Columns *[]string `json:"columns,omitempty"`
+
+	// Count Also count every row that passes the filters, in the same statement. It reads every such row, so ask only when the count is wanted.
+	Count *bool `json:"count,omitempty"`
+
+	// Filters The flat form of `where`, one group of `match`. Send `where` or `filters`, not both (400 `DATABASE_REQUEST_INVALID`).
+	Filters *[]DatabaseFilter `json:"filters,omitempty"`
+	Limit   *int              `json:"limit,omitempty"`
+
+	// Match How `filters` combine. `all`: a row passes every filter. `any`: it passes one.
+	Match  *DatabaseRowsQueryMatch `json:"match,omitempty"`
+	Offset *int                    `json:"offset,omitempty"`
+	Sorts  *[]DatabaseSort         `json:"sorts,omitempty"`
+
+	// Where A group of conditions, each a filter or a nested group. Groups nest at most 4 levels counting this one (DatabaseWhereGroupLevel2 to Level4, whose conditions are filters only), so this schema refuses a fifth level, an empty group or an op other than and or or with 400 `BAD_REQUEST`. A tree holds at most 128 filters, at most 100 values in one in or not_in list, and binds at most 1,000 values; past one of these caps the answer is 400 `DATABASE_REQUEST_INVALID` naming it.
+	Where *DatabaseWhereGroup `json:"where,omitempty"`
+}
+
+// DatabaseRowsQueryMatch How `filters` combine. `all`: a row passes every filter. `any`: it passes one.
+type DatabaseRowsQueryMatch string
+
+// DatabaseSort defines model for DatabaseSort.
+type DatabaseSort struct {
+	Column    string                 `json:"column"`
+	Direction *DatabaseSortDirection `json:"direction,omitempty"`
+}
+
+// DatabaseSortDirection defines model for DatabaseSort.Direction.
+type DatabaseSortDirection string
+
+// DatabaseSqlRequest defines model for DatabaseSqlRequest.
+type DatabaseSqlRequest struct {
+	Statement string `json:"statement"`
+	TimeoutMs *int   `json:"timeout_ms,omitempty"`
+
+	// Writes `none`: read-only. `rollback`: runs, then rolls back. `commit`: keeps the changes. Defaults to `none`.
+	Writes *DatabaseSqlRequestWrites `json:"writes,omitempty"`
+}
+
+// DatabaseSqlRequestWrites `none`: read-only. `rollback`: runs, then rolls back. `commit`: keeps the changes. Defaults to `none`.
+type DatabaseSqlRequestWrites string
+
+// DatabaseSqlResult defines model for DatabaseSqlResult.
+type DatabaseSqlResult struct {
+	// Columns The column names of the first row, in the order the database returned them when the runner keeps it; empty for a statement with no rows.
+	Columns      []string      `json:"columns"`
+	DurationMs   int64         `json:"duration_ms"`
+	RolledBack   bool          `json:"rolled_back"`
+	Rows         []DatabaseRow `json:"rows"`
+	RowsAffected int64         `json:"rows_affected"`
+
+	// RowsTruncated Whether the statement returned more than the 100 rows shown.
+	RowsTruncated bool `json:"rows_truncated"`
+}
+
+// DatabaseStatementParams The values of $1, $2 and on, each sent as text (null for NULL); the database parses it as its column's type.
+type DatabaseStatementParams = []*string
+
+// DatabaseTable defines model for DatabaseTable.
+type DatabaseTable struct {
+	Columns []DatabaseColumn `json:"columns"`
+
+	// Editable Whether rows can be inserted, updated and deleted here, which needs a table with a primary key.
+	Editable bool `json:"editable"`
+
+	// EstimatedRows The planner's row estimate; -1 when the table was never analyzed. Never an exact count.
+	EstimatedRows int64 `json:"estimated_rows"`
+
+	// Extension The extension that created this table, or the schema it is in (`timescaledb` for `_timescaledb_catalog`); absent for the database's own tables.
+	Extension *string `json:"extension,omitempty"`
+
+	// ForeignKeys The table's foreign keys; empty when it has none, and for a view.
+	ForeignKeys []DatabaseForeignKey `json:"foreign_keys"`
+	Kind        DatabaseTableKind    `json:"kind"`
+	Name        string               `json:"name"`
+
+	// PrimaryKey The primary key's columns in key order; empty when the table has none.
+	PrimaryKey []string `json:"primary_key"`
+	Schema     string   `json:"schema"`
+}
+
+// DatabaseTableKind defines model for DatabaseTableKind.
+type DatabaseTableKind string
+
+// DatabaseWhereGroup A group of conditions, each a filter or a nested group. Groups nest at most 4 levels counting this one (DatabaseWhereGroupLevel2 to Level4, whose conditions are filters only), so this schema refuses a fifth level, an empty group or an op other than and or or with 400 `BAD_REQUEST`. A tree holds at most 128 filters, at most 100 values in one in or not_in list, and binds at most 1,000 values; past one of these caps the answer is 400 `DATABASE_REQUEST_INVALID` naming it.
+type DatabaseWhereGroup struct {
+	Children []DatabaseWhereGroup_Children_Item `json:"children"`
+
+	// Op `and`: a row passes every condition of the group. `or`: it passes one.
+	Op DatabaseWhereOp `json:"op"`
+}
+
+// DatabaseWhereGroup_Children_Item defines model for DatabaseWhereGroup.children.Item.
+type DatabaseWhereGroup_Children_Item struct {
+	union json.RawMessage
+}
+
+// DatabaseWhereGroupLevel2 A group inside the root group.
+type DatabaseWhereGroupLevel2 struct {
+	Children []DatabaseWhereGroupLevel2_Children_Item `json:"children"`
+
+	// Op `and`: a row passes every condition of the group. `or`: it passes one.
+	Op DatabaseWhereOp `json:"op"`
+}
+
+// DatabaseWhereGroupLevel2_Children_Item defines model for DatabaseWhereGroupLevel2.children.Item.
+type DatabaseWhereGroupLevel2_Children_Item struct {
+	union json.RawMessage
+}
+
+// DatabaseWhereGroupLevel3 A group at the third level.
+type DatabaseWhereGroupLevel3 struct {
+	Children []DatabaseWhereGroupLevel3_Children_Item `json:"children"`
+
+	// Op `and`: a row passes every condition of the group. `or`: it passes one.
+	Op DatabaseWhereOp `json:"op"`
+}
+
+// DatabaseWhereGroupLevel3_Children_Item defines model for DatabaseWhereGroupLevel3.children.Item.
+type DatabaseWhereGroupLevel3_Children_Item struct {
+	union json.RawMessage
+}
+
+// DatabaseWhereGroupLevel4 A group at the fourth and last level; its conditions are filters.
+type DatabaseWhereGroupLevel4 struct {
+	Children []DatabaseFilter `json:"children"`
+
+	// Op `and`: a row passes every condition of the group. `or`: it passes one.
+	Op DatabaseWhereOp `json:"op"`
+}
+
+// DatabaseWhereOp `and`: a row passes every condition of the group. `or`: it passes one.
+type DatabaseWhereOp string
 
 // DecompileFlowSourceRequest defines model for DecompileFlowSourceRequest.
 type DecompileFlowSourceRequest struct {
@@ -4127,6 +4966,98 @@ type EphemeralJobClaimResponse struct {
 	JobToken string `json:"job_token"`
 }
 
+// EventFlowNode A control-plane node that starts a run when an outside event arrives (ADR-0059). A flow
+// with at least one event node is an automation (`Flow.is_automation`); when several event
+// nodes exist, whichever fires starts the run. An event node has no incoming edges, its
+// outgoing edges are `success`, and it carries no `assertions`, `outputs` or `run_when`;
+// a definition that breaks one of these rules is refused with 400 `INVALID_FLOW_DEFINITION`.
+// A function flow (`role: function`) with an event node is refused with 400
+// `EVENT_NODE_IN_FUNCTION_FLOW`. An event node id that equals a flow variable key is
+// refused with 400 `EVENT_NODE_ID_CONFLICT`. Launch removes event nodes and their edges
+// before it parses the flow or builds the runner payload, and passes the event as one
+// object input named after the node id, so a later node reads `{{<event node id>.ref}}`.
+type EventFlowNode struct {
+	// Assertions Validation assertions for the node
+	Assertions *[]CompositeAssertion `json:"assertions,omitempty"`
+
+	// Data The event an `event` node waits for, discriminated by `source`.
+	Data EventNodeData `json:"data"`
+
+	// DisplayName Human-readable name for the node
+	//
+	// Examples: My Node
+	DisplayName string `json:"display_name"`
+
+	// Id Unique identifier for the node
+	//
+	// Examples: node-1
+	Id string `json:"id"`
+
+	// Outputs Named outputs extracted from the response/data
+	Outputs *[]Output `json:"outputs,omitempty"`
+
+	// RunWhen Controls whether a node runs only in the normal success path or also after the main flow has already failed.
+	RunWhen *FlowNodeRunWhen  `json:"run_when,omitempty"`
+	Type    EventFlowNodeType `json:"type"`
+}
+
+// EventFlowNodeType defines model for EventFlowNode.Type.
+type EventFlowNodeType string
+
+// EventNodeData The event an `event` node waits for, discriminated by `source`.
+type EventNodeData struct {
+	union json.RawMessage
+}
+
+// EventNodeFailure The last launch an event node's delivery could not start.
+type EventNodeFailure struct {
+	// Code The refusal's error code, such as `ENVIRONMENT_KEY_NOT_FOUND` or `AUTOMATION_TRIGGER_RATE_LIMITED`.
+	Code     string    `json:"code"`
+	FailedAt time.Time `json:"failed_at"`
+	Message  string    `json:"message"`
+	NodeId   string    `json:"node_id"`
+}
+
+// EventSource Where an event comes from. `github` reads deliveries of a workspace GitHub App. The
+// list grows (`gitlab`, `http`, `echopoint_webhook` are planned, ADR-0059), so clients
+// must accept a value they do not know.
+type EventSource string
+
+// EventTriggerMetadata Provenance for an `event` launch (ADR-0059): the event node that matched and the
+// delivery that fired it. Values other than `source`, `node_id` and `delivery_id` come
+// from the sender and are untrusted.
+type EventTriggerMetadata struct {
+	// Actor Login of the sender.
+	Actor *string `json:"actor,omitempty"`
+
+	// DeliveryId The sender's delivery id (`X-GitHub-Delivery` for GitHub).
+	DeliveryId string `json:"delivery_id"`
+
+	// Event The event, with its action when it has one.
+	//
+	// Examples: pull_request.opened
+	Event string `json:"event"`
+
+	// NodeId The `event` node that matched.
+	//
+	// Examples: github_push
+	NodeId string `json:"node_id"`
+
+	// Ref Git ref, e.g. refs/heads/main.
+	Ref *string `json:"ref,omitempty"`
+
+	// Repository Owner/repo slug.
+	Repository *string `json:"repository,omitempty"`
+
+	// Sha Commit SHA of the event.
+	Sha *string `json:"sha,omitempty"`
+
+	// Source Where an event comes from. `github` reads deliveries of a workspace GitHub App. The
+	// list grows (`gitlab`, `http`, `echopoint_webhook` are planned, ADR-0059), so clients
+	// must accept a value they do not know.
+	Source EventSource `json:"source"`
+}
+
 // ExecuteRequestRequest defines model for ExecuteRequestRequest.
 type ExecuteRequestRequest struct {
 	Auth *CollectionRequestAuth `json:"auth,omitempty"`
@@ -4332,6 +5263,24 @@ type ExecutionSummary struct {
 // ExecutionSummaryWindow Lookback window for runs and failed counts. Running and pending are current.
 type ExecutionSummaryWindow string
 
+// ExecutionWaitingReason Why a pending self-hosted run waits, and the runner labels it waits for.
+type ExecutionWaitingReason struct {
+	// Code Why a run waits. `NO_RUNNER_ONLINE`: no live self-hosted runner of the organization holds
+	// every label the run needs. A run that no live runner ever covered fails about 15 minutes
+	// after its launch, with this value as its `error_code`.
+	Code ExecutionWaitingReasonCode `json:"code"`
+
+	// RunnerLabels Every label a runner must hold to claim the run, sorted. Never empty; a run whose flow names no labels needs `default`, the label of a runner that declares none.
+	//
+	// Examples: ["dev-network"]
+	RunnerLabels []RunnerLabel `json:"runner_labels"`
+}
+
+// ExecutionWaitingReasonCode Why a run waits. `NO_RUNNER_ONLINE`: no live self-hosted runner of the organization holds
+// every label the run needs. A run that no live runner ever covered fails about 15 minutes
+// after its launch, with this value as its `error_code`.
+type ExecutionWaitingReasonCode string
+
 // ExportedFlow defines model for ExportedFlow.
 type ExportedFlow struct {
 	// Description Description of what the flow does
@@ -4381,6 +5330,12 @@ type Flow struct {
 	// Examples: Test user endpoints with branching logic
 	Description *string `json:"description,omitempty"`
 
+	// EventNodeFailures The last launch each event node's delivery could not start, present on `getFlow`,
+	// `updateFlow` and `restoreFlowVersion` for an automation whose node has one (ADR-0059): a refusal such as an unknown environment or a spent
+	// budget, or `AUTOMATION_TRIGGER_RATE_LIMITED` when the node started its 60 runs of the hour. A
+	// launch clears it, and so does a save that changes the node's trigger. Never sent.
+	EventNodeFailures *[]EventNodeFailure `json:"event_node_failures,omitempty"`
+
 	// ExposeOnMcp Whether this Function flow is registered as a callable tool on the remote /mcp endpoint. Always false for `test` flows.
 	ExposeOnMcp    bool           `json:"expose_on_mcp"`
 	FlowDefinition FlowDefinition `json:"flow_definition"`
@@ -4392,6 +5347,9 @@ type Flow struct {
 	//
 	// Examples: 550e8400-e29b-41d4-a716-446655440000
 	Id openapi_types.UUID `json:"id"`
+
+	// IsAutomation Whether the flow has at least one `event` node, so an outside event starts its runs (ADR-0059). Derived from the definition; never sent.
+	IsAutomation *bool `json:"is_automation,omitempty"`
 
 	// Metadata Frontend-specific metadata including UI layout information and execution defaults.
 	Metadata FlowMetadata `json:"metadata"`
@@ -4412,6 +5370,9 @@ type Flow struct {
 	// (`Function call`) step: you can still launch it directly to test it, but schedules
 	// skip it when their tags match it unless the schedule sets `ignore_modules` to false.
 	Role FlowRole `json:"role"`
+
+	// RunnerLabels Labels a self-hosted runner must declare to run this flow. Empty means no requirement, so a runner that declares `default` (or nothing) runs it. A launch copies them onto its job, so a change does not move a run already queued.
+	RunnerLabels *[]RunnerLabel `json:"runner_labels,omitempty"`
 
 	// Tags Flat canonical tags associated with the flow (lowercase, normalized, deduplicated, sorted).
 	//
@@ -4525,13 +5486,13 @@ type FlowEdge struct {
 	// Examples: left
 	TargetHandle *string `json:"target_handle,omitempty"`
 
-	// Type Condition for following this edge
+	// Type Condition for following this edge. A failure edge starts its target only when its source fails, and the runner skips an on_success step after any upstream failure, so the target of a failure edge must have run_when always (inside loop and poll bodies too). A create, update or restore whose failure edge goes to a step that runs only on success returns 400 FAILURE_EDGE_TARGET_NEVER_RUNS with edge_id, node_id (the target), source_node_id and field_path run_when. Launch does not check it: a flow saved before the rule still runs, and its failure edge stays unused.
 	//
 	// Examples: success
 	Type FlowEdgeType `json:"type"`
 }
 
-// FlowEdgeType Condition for following this edge
+// FlowEdgeType Condition for following this edge. A failure edge starts its target only when its source fails, and the runner skips an on_success step after any upstream failure, so the target of a failure edge must have run_when always (inside loop and poll bodies too). A create, update or restore whose failure edge goes to a step that runs only on success returns 400 FAILURE_EDGE_TARGET_NEVER_RUNS with edge_id, node_id (the target), source_node_id and field_path run_when. Launch does not check it: a flow saved before the rule still runs, and its failure edge stays unused.
 //
 // Examples: success
 type FlowEdgeType string
@@ -4591,6 +5552,9 @@ type FlowExecution struct {
 	// RunnerInputs Effective root inputs for this execution. A secret value reads as `***`.
 	RunnerInputs RunnerInputs `json:"runner_inputs"`
 
+	// RunnerLabels Labels the self-hosted runner that claims this run must declare, copied from the flow's `runner_labels` at launch. Present only on a self-hosted run whose flow named runner labels; absent for Cloud and ephemeral runs and for a self-hosted run any runner can claim. Set on the launch and step-run responses and on getExecution; run lists leave it out.
+	RunnerLabels *[]RunnerLabel `json:"runner_labels,omitempty"`
+
 	// RunnerType Execution backend selected for this execution.
 	RunnerType *RunnerType `json:"runner_type,omitempty"`
 
@@ -4614,10 +5578,16 @@ type FlowExecution struct {
 
 	// TriggerType How a flow execution was triggered. `manual` is a UI/API launch; `git` is a CI/CD launch
 	// (e.g. GitHub Actions) carrying source-control provenance; `scheduled` is an app-owned flow
-	// schedule launching the flow on its cadence. The shape of `trigger_metadata` is determined
-	// by this value.
+	// schedule launching the flow on its cadence; `event` is an automation started by an outside
+	// event that matched one of its `event` nodes (ADR-0059). The shape of `trigger_metadata` is
+	// determined by this value. Only Echopoint sets `scheduled` and `event`: a launch request
+	// that sends any value other than `git` is recorded as `manual`. The list can grow, so
+	// clients must accept a value they do not know.
 	TriggerType *TriggerType `json:"trigger_type,omitempty"`
 	UpdatedAt   time.Time    `json:"updated_at"`
+
+	// WaitingReason Why this pending self-hosted run waits. Present only while the run waits and no live runner of the organization holds all its labels; absent again as soon as such a runner is live or claims the run, and once the run ends. Also absent when Echopoint could not read the live runners. Computed when the response is written. Set on the launch responses and on getExecution; run lists leave it out.
+	WaitingReason *ExecutionWaitingReason `json:"waiting_reason,omitempty"`
 
 	// WorkspaceId Reserved workspace ownership. Absent or null in this stage; resources remain organization-scoped.
 	WorkspaceId *string `json:"workspace_id,omitempty"`
@@ -4652,8 +5622,11 @@ type FlowExecutionActivity struct {
 
 	// TriggerType How a flow execution was triggered. `manual` is a UI/API launch; `git` is a CI/CD launch
 	// (e.g. GitHub Actions) carrying source-control provenance; `scheduled` is an app-owned flow
-	// schedule launching the flow on its cadence. The shape of `trigger_metadata` is determined
-	// by this value.
+	// schedule launching the flow on its cadence; `event` is an automation started by an outside
+	// event that matched one of its `event` nodes (ADR-0059). The shape of `trigger_metadata` is
+	// determined by this value. Only Echopoint sets `scheduled` and `event`: a launch request
+	// that sends any value other than `git` is recorded as `manual`. The list can grow, so
+	// clients must accept a value they do not know.
 	TriggerType *TriggerType `json:"trigger_type,omitempty"`
 }
 
@@ -4805,10 +5778,12 @@ type FlowMetadata struct {
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
-// FlowNode A node in a flow definition, discriminated by `type`. Every variant here is a
-// kind the runner registers and can execute; the contract and
+// FlowNode A node in a flow definition, discriminated by `type`. Every variant here except
+// `event` is a kind the runner registers and can execute; the contract and
 // `../echopoint-runner/pkg/spi.Kind` must stay in step, because an unlisted
-// type fails discriminator binding and the flow is rejected with 400.
+// type fails discriminator binding and the flow is rejected with 400. `event` is a
+// control-plane node (ADR-0059): launch removes it and its edges before the runner
+// sees the flow.
 type FlowNode struct {
 	union json.RawMessage
 }
@@ -4839,6 +5814,9 @@ type FlowSearchItem struct {
 	FolderId *openapi_types.UUID `json:"folder_id,omitempty"`
 	Id       openapi_types.UUID  `json:"id"`
 
+	// IsAutomation Whether the flow has at least one `event` node, so an outside event starts its runs (ADR-0059). Derived from the definition; never sent.
+	IsAutomation *bool `json:"is_automation,omitempty"`
+
 	// LastRunStatus Outcome of a flow's most recent terminal execution, folded to the states the Flow Library list renders: passed (completed), failed (failed), or none (no terminal run yet). In-flight and cancelled runs are ignored: they never erase the last real pass/fail badge.
 	LastRunStatus FlowRunStatus `json:"last_run_status"`
 	Name          string        `json:"name"`
@@ -4860,6 +5838,9 @@ type FlowSearchItem struct {
 
 // FlowSearchRequest defines model for FlowSearchRequest.
 type FlowSearchRequest struct {
+	// Automation `true` returns only automations (flows with an `event` node, ADR-0059); `false` leaves them out. Omit to include both.
+	Automation *bool `json:"automation,omitempty"`
+
 	// ExposeOnMcp Filter results by whether the flow is exposed as a callable tool on `/mcp`. Omit to include both.
 	ExposeOnMcp *bool `json:"expose_on_mcp,omitempty"`
 
@@ -5005,6 +5986,308 @@ type GitTriggerMetadata struct {
 	// Source CI system that produced the launch, e.g. "github_actions".
 	Source   *string `json:"source,omitempty"`
 	Workflow *string `json:"workflow,omitempty"`
+}
+
+// GithubApp A GitHub App registered for the workspace. Its client secret, private key and webhook secret are stored encrypted and never returned.
+type GithubApp struct {
+	// AppId GitHub's numeric app id.
+	AppId     int64     `json:"app_id"`
+	CreatedAt time.Time `json:"created_at"`
+
+	// HtmlUrl The app's page on GitHub. Install it on repositories from `{html_url}/installations/new`.
+	HtmlUrl string `json:"html_url"`
+
+	// Id Echopoint's id for the app, which `GithubEventNodeData.github_app_id` names.
+	Id         openapi_types.UUID `json:"id"`
+	Name       string             `json:"name"`
+	OwnerLogin string             `json:"owner_login"`
+
+	// OwnerType Who owns the GitHub App, or the account an installation is on, on GitHub.
+	OwnerType GithubAppOwnerType `json:"owner_type"`
+
+	// Slug Examples: echopoint-automations
+	Slug string `json:"slug"`
+
+	// WebhookUrl The trigger webhook GitHub delivers the app's events to.
+	WebhookUrl string `json:"webhook_url"`
+}
+
+// GithubAppConversionRequest defines model for GithubAppConversionRequest.
+type GithubAppConversionRequest struct {
+	// Code The `code` query parameter GitHub redirected with.
+	Code string `json:"code"`
+
+	// State The `state` query parameter GitHub redirected with.
+	State string `json:"state"`
+}
+
+// GithubAppDeliveryReceipt defines model for GithubAppDeliveryReceipt.
+type GithubAppDeliveryReceipt struct {
+	// DeliveryId The `X-GitHub-Delivery` header.
+	DeliveryId string `json:"delivery_id"`
+
+	// Duplicate True for a redelivery (this delivery id was already stored; its jobs were queued again) and for a replay (this `push`, `pull_request`, `release` or `workflow_run` body was received under another delivery id; nothing was stored or queued).
+	Duplicate bool `json:"duplicate"`
+}
+
+// GithubAppList defines model for GithubAppList.
+type GithubAppList struct {
+	Items []GithubApp `json:"items"`
+}
+
+// GithubAppManifest The GitHub App manifest (GitHub's "Registering a GitHub App from a manifest"). The web app posts it unchanged.
+type GithubAppManifest struct {
+	// DefaultEvents Always `push`, `pull_request`, `release` and `workflow_run`.
+	//
+	// Examples: ["push","pull_request","release","workflow_run"]
+	DefaultEvents []string `json:"default_events"`
+
+	// DefaultPermissions Always `contents: read`, `metadata: read`, `pull_requests: read` and `actions: read` (GitHub requires `actions` for the `workflow_run` event).
+	//
+	// Examples: {"actions":"read","contents":"read","metadata":"read","pull_requests":"read"}
+	DefaultPermissions map[string]string     `json:"default_permissions"`
+	HookAttributes     GithubAppManifestHook `json:"hook_attributes"`
+	Name               string                `json:"name"`
+
+	// Public Always false, so only the owner can install the app.
+	Public bool `json:"public"`
+
+	// RedirectUrl The web app route `/integrations/github/app/callback`.
+	RedirectUrl string `json:"redirect_url"`
+
+	// Url The app's homepage, Echopoint's web app.
+	Url string `json:"url"`
+}
+
+// GithubAppManifestHook defines model for GithubAppManifestHook.
+type GithubAppManifestHook struct {
+	Active bool `json:"active"`
+
+	// Url The trigger webhook's ingest URL, `/webhook/{id}`.
+	Url string `json:"url"`
+}
+
+// GithubAppManifestRequest defines model for GithubAppManifestRequest.
+type GithubAppManifestRequest struct {
+	// Name The app's name on GitHub, unique across GitHub. Absent means `Echopoint` and a random suffix.
+	//
+	// Examples: Echopoint automations
+	Name *string `json:"name,omitempty"`
+
+	// Organization The GitHub organization login. Required when `owner_type` is `organization`.
+	//
+	// Examples: nanostack-dev
+	Organization *string `json:"organization,omitempty"`
+
+	// OwnerType Who owns the GitHub App, or the account an installation is on, on GitHub.
+	OwnerType GithubAppOwnerType `json:"owner_type"`
+}
+
+// GithubAppManifestResponse defines model for GithubAppManifestResponse.
+type GithubAppManifestResponse struct {
+	// ActionUrl Where the web app posts the manifest: `https://github.com/settings/apps/new?state=…` or `https://github.com/organizations/{org}/settings/apps/new?state=…`.
+	ActionUrl string `json:"action_url"`
+
+	// Manifest The GitHub App manifest (GitHub's "Registering a GitHub App from a manifest"). The web app posts it unchanged.
+	Manifest GithubAppManifest `json:"manifest"`
+
+	// State The one-time state, also in `action_url`. Valid for 10 minutes and for one conversion.
+	State string `json:"state"`
+}
+
+// GithubAppOwnerType Who owns the GitHub App, or the account an installation is on, on GitHub.
+type GithubAppOwnerType string
+
+// GithubEventNodeData Starts a run for each matching, validly signed GitHub delivery (ADR-0059). Without
+// `github_app_id` the deliveries come from the official Echopoint GitHub App, through the
+// installations linked to the workspace, and only for a repository the linking member could
+// read; with it, from that workspace GitHub App's trigger webhook. A push that deletes its
+// branch or tag starts nothing. The run receives the event as the object input
+// `{{<node id>}}`, with the fields of `GithubEventInput`; that input wins over a workspace or
+// flow variable of the same name. A module step cannot call a flow that holds an event node
+// (400 `MODULE_TARGET_IS_AUTOMATION`).
+type GithubEventNodeData struct {
+	// Branches Glob patterns (`*` matches within a path segment, `**` across segments) for the
+	// branch: the branch of `$.ref` for `push`, the base branch for `pull_request`. Absent
+	// means every branch. A tag push and an event that names no branch (for example
+	// `release`) match only when `branches` is absent: a pattern, even `**`, never matches a
+	// tag.
+	//
+	//
+	// Examples: ["main","release/*"]
+	Branches *[]string `json:"branches,omitempty"`
+
+	// EnvironmentKey Named environment the run overlays, as for a launch. Absent means the flow's target environment. One the workspace does not have is refused on save with 400 `INVALID_FLOW_DEFINITION`, reason `event_node_environment_key`.
+	//
+	// Examples: dev
+	EnvironmentKey *string `json:"environment_key,omitempty"`
+
+	// Events Events that start a run. `push` matches the `X-GitHub-Event` header alone;
+	// `pull_request.opened` also needs `$.action` to equal `opened`. `pull_request`
+	// matches every action.
+	//
+	//
+	// Examples: ["push","pull_request.opened"]
+	Events []string `json:"events"`
+
+	// GithubAppId The workspace's own GitHub App (`GithubApp.id`) whose deliveries count; an app of another workspace is refused on save with 400 `INVALID_FLOW_DEFINITION`, reason `event_node_github_app_id`. Absent means the official Echopoint GitHub App, through the installations linked to the workspace (`listGithubInstallations`); an own app's deliveries then never count.
+	GithubAppId *openapi_types.UUID `json:"github_app_id,omitempty"`
+
+	// Repository The repository, as `owner/repo`. Absent means every repository the app delivers for (for the official app, every repository the link holds).
+	//
+	// Examples: nanostack-dev/echopoint
+	Repository *string `json:"repository,omitempty"`
+
+	// RunnerType Runner for the run, as for a launch. `ephemeral` is refused on save with 400 `INVALID_FLOW_DEFINITION`, because no caller claims the job.
+	RunnerType *RunnerType               `json:"runner_type,omitempty"`
+	Source     GithubEventNodeDataSource `json:"source"`
+}
+
+// GithubEventNodeDataSource defines model for GithubEventNodeData.Source.
+type GithubEventNodeDataSource string
+
+// GithubInstallation An installation of the official Echopoint GitHub App linked to the workspace.
+type GithubInstallation struct {
+	// AccessCheckedAt When the member's access was last read from GitHub, at link or refresh. Absent for a link made before the check existed.
+	AccessCheckedAt *time.Time `json:"access_checked_at,omitempty"`
+
+	// AccessRefreshNeeded True when the link starts no run until a member refreshes it (`refreshGithubInstallation`): it
+	// holds no repository, or its access was checked more than 30 days ago. A link receives a
+	// delivery only while its member's access was read from GitHub within the last 30 days, so access
+	// the member lost on GitHub cannot keep starting runs.
+	AccessRefreshNeeded bool `json:"access_refresh_needed"`
+
+	// AccountLogin The GitHub user or organization the app is installed on.
+	//
+	// Examples: acme
+	AccountLogin string `json:"account_login"`
+
+	// AccountType Who owns the GitHub App, or the account an installation is on, on GitHub.
+	AccountType GithubAppOwnerType `json:"account_type"`
+	CreatedAt   time.Time          `json:"created_at"`
+
+	// HtmlUrl Where the account manages the installation on github.com.
+	HtmlUrl string `json:"html_url"`
+
+	// Id Echopoint's id for the link.
+	Id openapi_types.UUID `json:"id"`
+
+	// InstallationId GitHub's installation id.
+	InstallationId int64 `json:"installation_id"`
+
+	// LinkedBy The member who linked it.
+	LinkedBy string `json:"linked_by"`
+
+	// ReadableRepositoryCount How many repositories the link holds: those its member could read in the installation at
+	// `access_checked_at`. A delivery reaches the link only for one of them. A repository added
+	// later starts no run until a refresh (`refreshGithubInstallation`); one removed from the
+	// installation leaves the set. 0 for a link made before the set existed: refresh it.
+	ReadableRepositoryCount int `json:"readable_repository_count"`
+
+	// RepositorySelection `all` repositories of the account, or the `selected` ones.
+	RepositorySelection GithubInstallationRepositorySelection `json:"repository_selection"`
+
+	// SuspendedAt When the installation was suspended on GitHub. A suspended installation starts no run.
+	SuspendedAt *time.Time `json:"suspended_at,omitempty"`
+	UpdatedAt   time.Time  `json:"updated_at"`
+}
+
+// GithubInstallationChoice defines model for GithubInstallationChoice.
+type GithubInstallationChoice struct {
+	// AccountLogin The GitHub user or organization the app is installed on.
+	//
+	// Examples: acme
+	AccountLogin string `json:"account_login"`
+
+	// AccountType Who owns the GitHub App, or the account an installation is on, on GitHub.
+	AccountType GithubAppOwnerType `json:"account_type"`
+
+	// InstallationId GitHub's id of the installation.
+	InstallationId int64 `json:"installation_id"`
+
+	// ReadableRepositoryCount How many repositories of the installation the member can read; the link would hold these.
+	ReadableRepositoryCount int `json:"readable_repository_count"`
+
+	// ReadableRepositoryNames The full names of the first 10 of those repositories.
+	ReadableRepositoryNames []string `json:"readable_repository_names"`
+
+	// RepositorySelection `all` repositories of the account, or the `selected` ones.
+	RepositorySelection GithubInstallationRepositorySelection `json:"repository_selection"`
+
+	// SuspendedAt When the installation was suspended on GitHub. A suspended installation starts no run.
+	SuspendedAt *time.Time `json:"suspended_at,omitempty"`
+}
+
+// GithubInstallationLinkChoices defines model for GithubInstallationLinkChoices.
+type GithubInstallationLinkChoices struct {
+	// Choices The installations of the app the member can access and that are not linked to this workspace, at most 20.
+	Choices []GithubInstallationChoice `json:"choices"`
+
+	// ExpiresAt When the token expires, 10 minutes after the choices were made.
+	ExpiresAt time.Time `json:"expires_at"`
+
+	// Token One-time token for `completeGithubInstallationLink`, bound to this workspace and member.
+	Token string `json:"token"`
+}
+
+// GithubInstallationLinkCompleteRequest defines model for GithubInstallationLinkCompleteRequest.
+type GithubInstallationLinkCompleteRequest struct {
+	// InstallationId The chosen installation, one of the choices.
+	InstallationId int64 `json:"installation_id"`
+
+	// Token The `token` of the choices `linkGithubInstallation` answered.
+	Token string `json:"token"`
+}
+
+// GithubInstallationLinkRequest defines model for GithubInstallationLinkRequest.
+type GithubInstallationLinkRequest struct {
+	// Code The `code` query parameter GitHub redirected with. The app must request user authorization (OAuth) during installation.
+	Code *string `json:"code,omitempty"`
+
+	// InstallationId The `installation_id` query parameter GitHub redirected with. Absent after a refresh, whose state names the installation, and after a link of an existing installation.
+	InstallationId *int64 `json:"installation_id,omitempty"`
+
+	// SetupAction The `setup_action` query parameter GitHub redirected with, such as `install` or `update`. Informational.
+	SetupAction *string `json:"setup_action,omitempty"`
+
+	// State The `state` of `startGithubInstallation`, `refreshGithubInstallation` or `startGithubInstallationLink`.
+	State string `json:"state"`
+}
+
+// GithubInstallationLinkStart defines model for GithubInstallationLinkStart.
+type GithubInstallationLinkStart struct {
+	// AuthorizeUrl GitHub's OAuth authorize page for the official app, `https://github.com/login/oauth/authorize?client_id=…&state=…`.
+	AuthorizeUrl string `json:"authorize_url"`
+
+	// State The one-time state, also in `authorize_url`. Valid for 10 minutes and for one link.
+	State string `json:"state"`
+}
+
+// GithubInstallationList defines model for GithubInstallationList.
+type GithubInstallationList struct {
+	// AppHtmlUrl The official app's public page, `https://github.com/apps/{slug}`, present when `configured`.
+	AppHtmlUrl *string `json:"app_html_url,omitempty"`
+
+	// AppSlug The official app's slug, present when `configured`.
+	//
+	// Examples: echopoint-app
+	AppSlug *string `json:"app_slug,omitempty"`
+
+	// Configured Whether this deployment runs the official Echopoint GitHub App. False hides the install flow.
+	Configured bool                 `json:"configured"`
+	Items      []GithubInstallation `json:"items"`
+}
+
+// GithubInstallationRepositorySelection `all` repositories of the account, or the `selected` ones.
+type GithubInstallationRepositorySelection string
+
+// GithubInstallationStart defines model for GithubInstallationStart.
+type GithubInstallationStart struct {
+	// InstallUrl `https://github.com/apps/{slug}/installations/new?state=…` to install, or GitHub's OAuth authorize page to refresh a link.
+	InstallUrl string `json:"install_url"`
+
+	// State The one-time state, also in `install_url`. Valid for 10 minutes and for one link.
+	State string `json:"state"`
 }
 
 // HTTPCallFailureCounts Failed HTTP calls by class. A call with a response fails on a status of
@@ -5178,6 +6461,14 @@ type InboxMessageListResponse struct {
 
 	// Total Number of items matching the filter, independent of the cursor.
 	Total int64 `json:"total"`
+}
+
+// InitRequest Where the sign-up came from, as the web app saw it. Every field is optional and only logged.
+type InitRequest struct {
+	// Attribution First-touch source of a sign-up. The web app records the referrer and UTM parameters
+	// of the first page it loads, before sign-in, and the Clerk method the account was
+	// created with. Client-reported: use it for attribution, never for authorization.
+	Attribution *SignupAttribution `json:"attribution,omitempty"`
 }
 
 // InitResponse Response for provisioning initialization.
@@ -5375,6 +6666,9 @@ type IntegrationConnectRequest struct {
 	// Credentials The connection fields' values by name. Secret values are write-only.
 	Credentials *map[string]string `json:"credentials,omitempty"`
 
+	// RunnerLabels For a database package, the labels a self-hosted runner must declare to reach the database. The Databases section sends its reads and writes only to such a runner. Ignored for an integration with a vendor API.
+	RunnerLabels *[]RunnerLabel `json:"runner_labels,omitempty"`
+
 	// SecretKey A restricted test key, such as Stripe's `rk_test_…`. Live keys are refused. Write-only.
 	SecretKey *string `json:"secret_key,omitempty"`
 
@@ -5387,6 +6681,9 @@ type IntegrationConnection struct {
 	AccountId   *string `json:"account_id,omitempty"`
 	AccountName *string `json:"account_name,omitempty"`
 
+	// BrowserSchemas For a database package, the schemas the Databases section shows; empty shows every schema. Empty for an integration with a vendor API.
+	BrowserSchemas *[]string `json:"browser_schemas,omitempty"`
+
 	// CaptureWebhookId The webhook the vendor's events arrive at.
 	CaptureWebhookId *string            `json:"capture_webhook_id,omitempty"`
 	CheckedAt        time.Time          `json:"checked_at"`
@@ -5398,6 +6695,9 @@ type IntegrationConnection struct {
 
 	// KeyHint The key's prefix and last four characters, such as `rk_test_…a1B2`. For a database package, the URL with the password replaced by `•••`.
 	KeyHint string `json:"key_hint"`
+
+	// RunnerLabels For a database package, the labels a self-hosted runner must declare to reach the database. Empty for an integration with a vendor API.
+	RunnerLabels *[]RunnerLabel `json:"runner_labels,omitempty"`
 
 	// Settings The connection fields that are not secret, such as Twilio's account SID.
 	Settings *map[string]string `json:"settings,omitempty"`
@@ -5453,6 +6753,18 @@ type IntegrationConnectionListResponse struct {
 
 // IntegrationConnectionSearchRequest Generic search request template for a search with no text columns. The search pages and sorts, but there is nothing for a full-text term to match, so the contract offers no full_text_search. A request that still sends the field over HTTP is accepted and ignored; an MCP tool composed from this schema refuses it as an unknown argument.
 type IntegrationConnectionSearchRequest = SearchPageRequest
+
+// IntegrationConnectionUpdate The settings of a database package's connection to change. A field left out keeps its value.
+type IntegrationConnectionUpdate struct {
+	// BrowserSchemas The schemas the Databases section shows, and the only ones its rows, inserts, edits and deletes reach. An empty list shows every schema the database role can see. It does not limit the SQL tab or a flow's database steps, which run any statement the role allows; limit those with the role's grants.
+	BrowserSchemas *[]string `json:"browser_schemas,omitempty"`
+
+	// RunnerLabels The labels a self-hosted runner must declare to reach the database. An empty list clears them, and then any runner of the organization may take the queries.
+	RunnerLabels *[]RunnerLabel `json:"runner_labels,omitempty"`
+
+	// WritesAllowed Whether the connection's steps and the Databases section may write.
+	WritesAllowed *bool `json:"writes_allowed,omitempty"`
+}
 
 // IntegrationCuratedNode A hand-written node with defaults that work: over one operation or event of an integration
 // with a vendor API, or a preset database step (`step`) of a database package.
@@ -5776,8 +7088,11 @@ type LaunchFlowRequest struct {
 
 	// TriggerType How a flow execution was triggered. `manual` is a UI/API launch; `git` is a CI/CD launch
 	// (e.g. GitHub Actions) carrying source-control provenance; `scheduled` is an app-owned flow
-	// schedule launching the flow on its cadence. The shape of `trigger_metadata` is determined
-	// by this value.
+	// schedule launching the flow on its cadence; `event` is an automation started by an outside
+	// event that matched one of its `event` nodes (ADR-0059). The shape of `trigger_metadata` is
+	// determined by this value. Only Echopoint sets `scheduled` and `event`: a launch request
+	// that sends any value other than `git` is recorded as `manual`. The list can grow, so
+	// clients must accept a value they do not know.
 	TriggerType *TriggerType `json:"trigger_type,omitempty"`
 }
 
@@ -5821,6 +7136,9 @@ type LicenseRules struct {
 
 	// MinScheduledRunIntervalSeconds A schedule that would run more often is rejected on save.
 	MinScheduledRunIntervalSeconds int64 `json:"min_scheduled_run_interval_seconds"`
+
+	// RunHistoryRetentionDays Days the organization's run history is kept. Flow runs with their node results, monitor occurrences and OpenAPI sync runs that finished earlier are deleted. Never under 31.
+	RunHistoryRetentionDays int64 `json:"run_history_retention_days"`
 }
 
 // LicenseUsage Every license limit of the organization next to its current usage.
@@ -5892,6 +7210,9 @@ type LiveRunner struct {
 
 	// Capabilities What the runner's latest claim declared. Absent until it claims once.
 	Capabilities *[]RunnerCapability `json:"capabilities,omitempty"`
+
+	// Labels The labels the runner's latest claim declared; `[default]` for a runner that declared none. Absent until it claims once.
+	Labels *[]RunnerLabel `json:"labels,omitempty"`
 
 	// LastSeenAt Last time the control plane observed the runner.
 	LastSeenAt time.Time `json:"last_seen_at"`
@@ -6781,7 +8102,7 @@ type NodeExecutionResult struct {
 	// FlowId ID of the flow
 	FlowId openapi_types.UUID `json:"flow_id"`
 
-	// HasErrors Fast flag for filtering failures (promoted from result)
+	// HasErrors Fast flag for filtering failures (promoted from result). False for a skipped step, whose result carries its skip reason as an error.
 	HasErrors *bool `json:"has_errors,omitempty"`
 
 	// Id Unique identifier for the node result
@@ -8104,6 +9425,9 @@ type RunOpenAPISyncNowRequest struct {
 // step until the contract has those node kinds. `postgres_rollback`: the runner runs a
 // `postgres` node whose `transaction` is `rollback` inside a transaction it always rolls
 // back, and reports `rolled_back` in the result (design `database-step-editor-and-step-runs`).
+// `bash_node`: the runner's operator enabled the `bash` node (`ECHOPOINT_BASH_ENABLED`),
+// which runs a shell command on the runner host. Only a claim that declares it is handed a
+// job with a `bash` step.
 type RunnerCapability string
 
 // RunnerInputs Effective root inputs snapshot resolved for a runner execution.
@@ -8206,6 +9530,12 @@ type RunnerJobNextRequest struct {
 	// the value in clear.
 	Capabilities *[]RunnerCapability `json:"capabilities,omitempty"`
 
+	// Labels The labels this runner holds. It claims only a self-hosted job whose required labels
+	// (the flow's `runner_labels` when it launched) are all among them. Omitted or empty
+	// means `[default]`, the label of every job launched from a flow without runner labels.
+	// Ephemeral claims ignore labels.
+	Labels *[]RunnerLabel `json:"labels,omitempty"`
+
 	// MaxParallelFlows Maximum number of concurrent executions this runner can accept.
 	//
 	// Examples: 4
@@ -8278,6 +9608,13 @@ type RunnerJobProgressEventType string
 
 // RunnerJobTerminalStatus Terminal status reported by a runner for a claimed job
 type RunnerJobTerminalStatus string
+
+// RunnerLabel A name that routes self-hosted jobs (design `runner-labels`). A runner declares its labels
+// in its claim; a flow names the labels a runner must declare to run it. Lowercase letters,
+// digits and `-`, starting with a letter or digit, up to 63 characters.
+//
+// Examples: dev-network
+type RunnerLabel = string
 
 // RunnerRunCount The runs one runner type finished in the window.
 type RunnerRunCount struct {
@@ -8446,6 +9783,25 @@ type SetVariableRequest struct {
 	//
 	// Examples: https://api.example.com
 	Value string `json:"value"`
+}
+
+// SignupAttribution First-touch source of a sign-up. The web app records the referrer and UTM parameters
+// of the first page it loads, before sign-in, and the Clerk method the account was
+// created with. Client-reported: use it for attribution, never for authorization.
+type SignupAttribution struct {
+	// LandingPath Path of the first web-app page loaded, without its query string.
+	LandingPath *string `json:"landing_path,omitempty"`
+
+	// Referrer Origin of the page that linked to the web app, when it is another site.
+	Referrer *string `json:"referrer,omitempty"`
+
+	// SignUpMethod How the Clerk account verified its email, e.g. `from_oauth_google`, `email_code`.
+	SignUpMethod *string `json:"sign_up_method,omitempty"`
+	UtmCampaign  *string `json:"utm_campaign,omitempty"`
+	UtmContent   *string `json:"utm_content,omitempty"`
+	UtmMedium    *string `json:"utm_medium,omitempty"`
+	UtmSource    *string `json:"utm_source,omitempty"`
+	UtmTerm      *string `json:"utm_term,omitempty"`
 }
 
 // SortDirection Sort direction. When omitted, a search keeps the direction of its documented default order, and sorts DESC when only sort_by is sent. The default is deliberately not declared in the schema: a schema default is filled in before the server reads the request, which would make an omitted direction look like DESC.
@@ -9036,7 +10392,8 @@ type StepRunRequestWrites string
 type TagMatchMode string
 
 // TriggerMetadata Trigger provenance, discriminated by the sibling `trigger_type`: `manual` →
-// ManualTriggerMetadata, `git` → GitTriggerMetadata, `scheduled` → ScheduledTriggerMetadata.
+// ManualTriggerMetadata, `git` → GitTriggerMetadata, `scheduled` → ScheduledTriggerMetadata,
+// `event` → EventTriggerMetadata.
 type TriggerMetadata struct {
 	union json.RawMessage
 }
@@ -9052,8 +10409,11 @@ type TriggerRunCount struct {
 
 // TriggerType How a flow execution was triggered. `manual` is a UI/API launch; `git` is a CI/CD launch
 // (e.g. GitHub Actions) carrying source-control provenance; `scheduled` is an app-owned flow
-// schedule launching the flow on its cadence. The shape of `trigger_metadata` is determined
-// by this value.
+// schedule launching the flow on its cadence; `event` is an automation started by an outside
+// event that matched one of its `event` nodes (ADR-0059). The shape of `trigger_metadata` is
+// determined by this value. Only Echopoint sets `scheduled` and `event`: a launch request
+// that sends any value other than `git` is recorded as `manual`. The list can grow, so
+// clients must accept a value they do not know.
 type TriggerType string
 
 // UnpublishStatusPageRequest defines model for UnpublishStatusPageRequest.
@@ -9117,6 +10477,11 @@ type UpdateFlowRequest struct {
 
 	// Role How the flow may be run. Omit to preserve the current role.
 	Role *FlowRole `json:"role,omitempty"`
+
+	// RunnerLabels Labels a self-hosted runner must declare to run this flow. Omit to keep the current
+	// labels; send an empty array to clear them; send a list to replace them. Cloud and
+	// ephemeral runs ignore them.
+	RunnerLabels *[]RunnerLabel `json:"runner_labels,omitempty"`
 
 	// Source A flow file. When set, the server compiles it and stores that document. The file replaces the whole flow: name, version, flow_definition and auto_layout come from the file. For description, tags, role and metadata a value the file sets wins, a value sent beside the file applies when the file leaves it out, and with neither the stored value is kept. An empty tags list or an empty description, in the file or sent beside it, clears them. A folder in the file does not move the flow. Compile errors, including an invalid tag, more than 32 tags or a cycle, return 400 INVALID_FLOW_DEFINITION and change nothing.
 	Source *string `json:"source,omitempty"`
@@ -9812,8 +11177,20 @@ type ApiKeyPermissionTypeParameter = ApiKeyPermissionType
 // CurrentUserIncludeParameter defines model for CurrentUserIncludeParameter.
 type CurrentUserIncludeParameter = []CurrentUserInclude
 
+// DatabaseSchemaParameter defines model for DatabaseSchemaParameter.
+type DatabaseSchemaParameter = string
+
+// DatabaseTableParameter defines model for DatabaseTableParameter.
+type DatabaseTableParameter = string
+
 // EnvironmentPath defines model for EnvironmentPath.
 type EnvironmentPath = string
+
+// GithubAppIdParameter defines model for GithubAppIdParameter.
+type GithubAppIdParameter = openapi_types.UUID
+
+// GithubInstallationIdParameter defines model for GithubInstallationIdParameter.
+type GithubInstallationIdParameter = openapi_types.UUID
 
 // IntegrationEnvironmentKeyParameter defines model for IntegrationEnvironmentKeyParameter.
 type IntegrationEnvironmentKeyParameter = string
@@ -10277,6 +11654,81 @@ type SearchCollectionRequestsParams struct {
 	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
 }
 
+// ListDatabasesParams defines parameters for ListDatabases.
+type ListDatabasesParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// GetDatabaseCatalogParams defines parameters for GetDatabaseCatalog.
+type GetDatabaseCatalogParams struct {
+	// Refresh Read the catalog from the database again instead of the kept copy.
+	Refresh *bool `form:"refresh,omitempty" json:"refresh,omitempty"`
+
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// RunDatabaseSQLParams defines parameters for RunDatabaseSQL.
+type RunDatabaseSQLParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// UpdateDatabaseRowParams defines parameters for UpdateDatabaseRow.
+type UpdateDatabaseRowParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// InsertDatabaseRowParams defines parameters for InsertDatabaseRow.
+type InsertDatabaseRowParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// ApplyDatabaseRowChangesParams defines parameters for ApplyDatabaseRowChanges.
+type ApplyDatabaseRowChangesParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// DeleteDatabaseRowsParams defines parameters for DeleteDatabaseRows.
+type DeleteDatabaseRowsParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// QueryDatabaseRowsParams defines parameters for QueryDatabaseRows.
+type QueryDatabaseRowsParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
 // ListExecutionsParams defines parameters for ListExecutions.
 type ListExecutionsParams struct {
 	// Limit Maximum number of items per page.
@@ -10677,6 +12129,105 @@ type ReceiveInboundEmailParams struct {
 	WebhookSignature *string `json:"webhook-signature,omitempty"`
 }
 
+// ListGithubAppsParams defines parameters for ListGithubApps.
+type ListGithubAppsParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// ConvertGithubAppManifestParams defines parameters for ConvertGithubAppManifest.
+type ConvertGithubAppManifestParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// CreateGithubAppManifestParams defines parameters for CreateGithubAppManifest.
+type CreateGithubAppManifestParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// DeleteGithubAppParams defines parameters for DeleteGithubApp.
+type DeleteGithubAppParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// ListGithubInstallationsParams defines parameters for ListGithubInstallations.
+type ListGithubInstallationsParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// LinkGithubInstallationParams defines parameters for LinkGithubInstallation.
+type LinkGithubInstallationParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// CompleteGithubInstallationLinkParams defines parameters for CompleteGithubInstallationLink.
+type CompleteGithubInstallationLinkParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// StartGithubInstallationLinkParams defines parameters for StartGithubInstallationLink.
+type StartGithubInstallationLinkParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// StartGithubInstallationParams defines parameters for StartGithubInstallation.
+type StartGithubInstallationParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// UnlinkGithubInstallationParams defines parameters for UnlinkGithubInstallation.
+type UnlinkGithubInstallationParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// RefreshGithubInstallationParams defines parameters for RefreshGithubInstallation.
+type RefreshGithubInstallationParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
 // SearchIntegrationsParams defines parameters for SearchIntegrations.
 type SearchIntegrationsParams struct {
 	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
@@ -10715,6 +12266,15 @@ type SearchIntegrationConnectionsParams struct {
 
 // DisconnectIntegrationParams defines parameters for DisconnectIntegration.
 type DisconnectIntegrationParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// UpdateIntegrationConnectionParams defines parameters for UpdateIntegrationConnection.
+type UpdateIntegrationConnectionParams struct {
 	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
 	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
 
@@ -11680,6 +13240,24 @@ type AddRequestJSONRequestBody = CreateRequestRequest
 // SearchCollectionRequestsJSONRequestBody defines body for SearchCollectionRequests for application/json ContentType.
 type SearchCollectionRequestsJSONRequestBody = CollectionRequestSearchRequest
 
+// RunDatabaseSQLJSONRequestBody defines body for RunDatabaseSQL for application/json ContentType.
+type RunDatabaseSQLJSONRequestBody = DatabaseSqlRequest
+
+// UpdateDatabaseRowJSONRequestBody defines body for UpdateDatabaseRow for application/json ContentType.
+type UpdateDatabaseRowJSONRequestBody = DatabaseRowUpdate
+
+// InsertDatabaseRowJSONRequestBody defines body for InsertDatabaseRow for application/json ContentType.
+type InsertDatabaseRowJSONRequestBody = DatabaseRowInsert
+
+// ApplyDatabaseRowChangesJSONRequestBody defines body for ApplyDatabaseRowChanges for application/json ContentType.
+type ApplyDatabaseRowChangesJSONRequestBody = DatabaseRowChanges
+
+// DeleteDatabaseRowsJSONRequestBody defines body for DeleteDatabaseRows for application/json ContentType.
+type DeleteDatabaseRowsJSONRequestBody = DatabaseRowsDelete
+
+// QueryDatabaseRowsJSONRequestBody defines body for QueryDatabaseRows for application/json ContentType.
+type QueryDatabaseRowsJSONRequestBody = DatabaseRowsQuery
+
 // SearchExecutionsJSONRequestBody defines body for SearchExecutions for application/json ContentType.
 type SearchExecutionsJSONRequestBody = ExecutionSearchRequest
 
@@ -11728,6 +13306,21 @@ type SetFlowVariableJSONRequestBody = SetVariableRequest
 // SearchFlowVersionsJSONRequestBody defines body for SearchFlowVersions for application/json ContentType.
 type SearchFlowVersionsJSONRequestBody = FlowVersionSearchRequest
 
+// InitUserJSONRequestBody defines body for InitUser for application/json ContentType.
+type InitUserJSONRequestBody = InitRequest
+
+// ConvertGithubAppManifestJSONRequestBody defines body for ConvertGithubAppManifest for application/json ContentType.
+type ConvertGithubAppManifestJSONRequestBody = GithubAppConversionRequest
+
+// CreateGithubAppManifestJSONRequestBody defines body for CreateGithubAppManifest for application/json ContentType.
+type CreateGithubAppManifestJSONRequestBody = GithubAppManifestRequest
+
+// LinkGithubInstallationJSONRequestBody defines body for LinkGithubInstallation for application/json ContentType.
+type LinkGithubInstallationJSONRequestBody = GithubInstallationLinkRequest
+
+// CompleteGithubInstallationLinkJSONRequestBody defines body for CompleteGithubInstallationLink for application/json ContentType.
+type CompleteGithubInstallationLinkJSONRequestBody = GithubInstallationLinkCompleteRequest
+
 // SearchIntegrationsJSONRequestBody defines body for SearchIntegrations for application/json ContentType.
 type SearchIntegrationsJSONRequestBody = IntegrationSearchRequest
 
@@ -11736,6 +13329,9 @@ type SetIntegrationChoicesJSONRequestBody = IntegrationChoicesRequest
 
 // SearchIntegrationConnectionsJSONRequestBody defines body for SearchIntegrationConnections for application/json ContentType.
 type SearchIntegrationConnectionsJSONRequestBody = IntegrationConnectionSearchRequest
+
+// UpdateIntegrationConnectionJSONRequestBody defines body for UpdateIntegrationConnection for application/json ContentType.
+type UpdateIntegrationConnectionJSONRequestBody = IntegrationConnectionUpdate
 
 // ConnectIntegrationJSONRequestBody defines body for ConnectIntegration for application/json ContentType.
 type ConnectIntegrationJSONRequestBody = IntegrationConnectRequest
@@ -12262,6 +13858,257 @@ func (a OperationDefinition_Metadata) MarshalJSON() ([]byte, error) {
 	return json.Marshal(object)
 }
 
+// AsDatabaseWhereGroupLevel2 returns the union data inside the DatabaseWhereGroup_Children_Item as a DatabaseWhereGroupLevel2
+func (t DatabaseWhereGroup_Children_Item) AsDatabaseWhereGroupLevel2() (DatabaseWhereGroupLevel2, error) {
+	var body DatabaseWhereGroupLevel2
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDatabaseWhereGroupLevel2 overwrites any union data inside the DatabaseWhereGroup_Children_Item as the provided DatabaseWhereGroupLevel2
+func (t *DatabaseWhereGroup_Children_Item) FromDatabaseWhereGroupLevel2(v DatabaseWhereGroupLevel2) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDatabaseWhereGroupLevel2 performs a merge with any union data inside the DatabaseWhereGroup_Children_Item, using the provided DatabaseWhereGroupLevel2
+func (t *DatabaseWhereGroup_Children_Item) MergeDatabaseWhereGroupLevel2(v DatabaseWhereGroupLevel2) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDatabaseFilter returns the union data inside the DatabaseWhereGroup_Children_Item as a DatabaseFilter
+func (t DatabaseWhereGroup_Children_Item) AsDatabaseFilter() (DatabaseFilter, error) {
+	var body DatabaseFilter
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDatabaseFilter overwrites any union data inside the DatabaseWhereGroup_Children_Item as the provided DatabaseFilter
+func (t *DatabaseWhereGroup_Children_Item) FromDatabaseFilter(v DatabaseFilter) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDatabaseFilter performs a merge with any union data inside the DatabaseWhereGroup_Children_Item, using the provided DatabaseFilter
+func (t *DatabaseWhereGroup_Children_Item) MergeDatabaseFilter(v DatabaseFilter) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t DatabaseWhereGroup_Children_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *DatabaseWhereGroup_Children_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsDatabaseWhereGroupLevel3 returns the union data inside the DatabaseWhereGroupLevel2_Children_Item as a DatabaseWhereGroupLevel3
+func (t DatabaseWhereGroupLevel2_Children_Item) AsDatabaseWhereGroupLevel3() (DatabaseWhereGroupLevel3, error) {
+	var body DatabaseWhereGroupLevel3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDatabaseWhereGroupLevel3 overwrites any union data inside the DatabaseWhereGroupLevel2_Children_Item as the provided DatabaseWhereGroupLevel3
+func (t *DatabaseWhereGroupLevel2_Children_Item) FromDatabaseWhereGroupLevel3(v DatabaseWhereGroupLevel3) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDatabaseWhereGroupLevel3 performs a merge with any union data inside the DatabaseWhereGroupLevel2_Children_Item, using the provided DatabaseWhereGroupLevel3
+func (t *DatabaseWhereGroupLevel2_Children_Item) MergeDatabaseWhereGroupLevel3(v DatabaseWhereGroupLevel3) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDatabaseFilter returns the union data inside the DatabaseWhereGroupLevel2_Children_Item as a DatabaseFilter
+func (t DatabaseWhereGroupLevel2_Children_Item) AsDatabaseFilter() (DatabaseFilter, error) {
+	var body DatabaseFilter
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDatabaseFilter overwrites any union data inside the DatabaseWhereGroupLevel2_Children_Item as the provided DatabaseFilter
+func (t *DatabaseWhereGroupLevel2_Children_Item) FromDatabaseFilter(v DatabaseFilter) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDatabaseFilter performs a merge with any union data inside the DatabaseWhereGroupLevel2_Children_Item, using the provided DatabaseFilter
+func (t *DatabaseWhereGroupLevel2_Children_Item) MergeDatabaseFilter(v DatabaseFilter) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t DatabaseWhereGroupLevel2_Children_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *DatabaseWhereGroupLevel2_Children_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsDatabaseWhereGroupLevel4 returns the union data inside the DatabaseWhereGroupLevel3_Children_Item as a DatabaseWhereGroupLevel4
+func (t DatabaseWhereGroupLevel3_Children_Item) AsDatabaseWhereGroupLevel4() (DatabaseWhereGroupLevel4, error) {
+	var body DatabaseWhereGroupLevel4
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDatabaseWhereGroupLevel4 overwrites any union data inside the DatabaseWhereGroupLevel3_Children_Item as the provided DatabaseWhereGroupLevel4
+func (t *DatabaseWhereGroupLevel3_Children_Item) FromDatabaseWhereGroupLevel4(v DatabaseWhereGroupLevel4) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDatabaseWhereGroupLevel4 performs a merge with any union data inside the DatabaseWhereGroupLevel3_Children_Item, using the provided DatabaseWhereGroupLevel4
+func (t *DatabaseWhereGroupLevel3_Children_Item) MergeDatabaseWhereGroupLevel4(v DatabaseWhereGroupLevel4) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDatabaseFilter returns the union data inside the DatabaseWhereGroupLevel3_Children_Item as a DatabaseFilter
+func (t DatabaseWhereGroupLevel3_Children_Item) AsDatabaseFilter() (DatabaseFilter, error) {
+	var body DatabaseFilter
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDatabaseFilter overwrites any union data inside the DatabaseWhereGroupLevel3_Children_Item as the provided DatabaseFilter
+func (t *DatabaseWhereGroupLevel3_Children_Item) FromDatabaseFilter(v DatabaseFilter) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDatabaseFilter performs a merge with any union data inside the DatabaseWhereGroupLevel3_Children_Item, using the provided DatabaseFilter
+func (t *DatabaseWhereGroupLevel3_Children_Item) MergeDatabaseFilter(v DatabaseFilter) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t DatabaseWhereGroupLevel3_Children_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *DatabaseWhereGroupLevel3_Children_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGithubEventNodeData returns the union data inside the EventNodeData as a GithubEventNodeData
+func (t EventNodeData) AsGithubEventNodeData() (GithubEventNodeData, error) {
+	var body GithubEventNodeData
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGithubEventNodeData overwrites any union data inside the EventNodeData as the provided GithubEventNodeData
+func (t *EventNodeData) FromGithubEventNodeData(v GithubEventNodeData) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"source":"github"}`))
+	t.union = b
+	return err
+}
+
+// MergeGithubEventNodeData performs a merge with any union data inside the EventNodeData, using the provided GithubEventNodeData
+func (t *EventNodeData) MergeGithubEventNodeData(v GithubEventNodeData) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"source":"github"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t EventNodeData) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"source"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t EventNodeData) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "github":
+		return t.AsGithubEventNodeData()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t EventNodeData) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *EventNodeData) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsRequestFlowNode returns the union data inside the FlowNode as a RequestFlowNode
 func (t FlowNode) AsRequestFlowNode() (RequestFlowNode, error) {
 	var body RequestFlowNode
@@ -12704,6 +14551,40 @@ func (t *FlowNode) MergeRedisFlowNode(v RedisFlowNode) error {
 	return err
 }
 
+// AsBashFlowNode returns the union data inside the FlowNode as a BashFlowNode
+func (t FlowNode) AsBashFlowNode() (BashFlowNode, error) {
+	var body BashFlowNode
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBashFlowNode overwrites any union data inside the FlowNode as the provided BashFlowNode
+func (t *FlowNode) FromBashFlowNode(v BashFlowNode) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"bash"}`))
+	t.union = b
+	return err
+}
+
+// MergeBashFlowNode performs a merge with any union data inside the FlowNode, using the provided BashFlowNode
+func (t *FlowNode) MergeBashFlowNode(v BashFlowNode) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"bash"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsInputFlowNode returns the union data inside the FlowNode as a InputFlowNode
 func (t FlowNode) AsInputFlowNode() (InputFlowNode, error) {
 	var body InputFlowNode
@@ -12772,6 +14653,40 @@ func (t *FlowNode) MergeOutputFlowNode(v OutputFlowNode) error {
 	return err
 }
 
+// AsEventFlowNode returns the union data inside the FlowNode as a EventFlowNode
+func (t FlowNode) AsEventFlowNode() (EventFlowNode, error) {
+	var body EventFlowNode
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEventFlowNode overwrites any union data inside the FlowNode as the provided EventFlowNode
+func (t *FlowNode) FromEventFlowNode(v EventFlowNode) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"event"}`))
+	t.union = b
+	return err
+}
+
+// MergeEventFlowNode performs a merge with any union data inside the FlowNode, using the provided EventFlowNode
+func (t *FlowNode) MergeEventFlowNode(v EventFlowNode) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"event"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t FlowNode) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"type"`
@@ -12788,12 +14703,16 @@ func (t FlowNode) ValueByDiscriminator() (interface{}, error) {
 	switch discriminator {
 	case "assert":
 		return t.AsAssertFlowNode()
+	case "bash":
+		return t.AsBashFlowNode()
 	case "branch":
 		return t.AsBranchFlowNode()
 	case "delay":
 		return t.AsDelayFlowNode()
 	case "email_wait":
 		return t.AsEmailWaitFlowNode()
+	case "event":
+		return t.AsEventFlowNode()
 	case "input":
 		return t.AsInputFlowNode()
 	case "loop":
@@ -13055,6 +14974,32 @@ func (t *TriggerMetadata) FromScheduledTriggerMetadata(v ScheduledTriggerMetadat
 
 // MergeScheduledTriggerMetadata performs a merge with any union data inside the TriggerMetadata, using the provided ScheduledTriggerMetadata
 func (t *TriggerMetadata) MergeScheduledTriggerMetadata(v ScheduledTriggerMetadata) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEventTriggerMetadata returns the union data inside the TriggerMetadata as a EventTriggerMetadata
+func (t TriggerMetadata) AsEventTriggerMetadata() (EventTriggerMetadata, error) {
+	var body EventTriggerMetadata
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEventTriggerMetadata overwrites any union data inside the TriggerMetadata as the provided EventTriggerMetadata
+func (t *TriggerMetadata) FromEventTriggerMetadata(v EventTriggerMetadata) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEventTriggerMetadata performs a merge with any union data inside the TriggerMetadata, using the provided EventTriggerMetadata
+func (t *TriggerMetadata) MergeEventTriggerMetadata(v EventTriggerMetadata) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -13784,6 +15729,167 @@ type ClientInterface interface {
 	// Corresponds with POST /collections/{id}/requests/search (the `SearchCollectionRequests` operationId).
 	SearchCollectionRequests(ctx context.Context, id openapi_types.UUID, params *SearchCollectionRequestsParams, body SearchCollectionRequestsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListDatabases List Database Connections
+	//
+	// The workspace's connections of a database package (an integration with `protocol` postgres), one per environment, that the Databases section browses. A connection is created in Integrations; this lists it without its URL.
+	//
+	// Corresponds with GET /databases (the `ListDatabases` operationId).
+	ListDatabases(ctx context.Context, params *ListDatabasesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetDatabaseCatalog Read a Database Catalog
+	//
+	// The schemas, tables, views, columns and primary keys the connection's role can read. A
+	// self-hosted runner that holds the connection's runner labels reads them from the database;
+	// Echopoint keeps the result 10 minutes, and `refresh=true` reads it again. Each column
+	// carries its `kind`, the filter `operators` it offers and its `value_form`. 409
+	// `DATABASE_RUNNER_UNAVAILABLE` when no runner takes the read within 20 s, 409
+	// `DATABASE_RUNNER_LOST` when the runner that took it sent no result in time, 409
+	// `DATABASE_UNREACHABLE` when the runner that took it could not connect to the database.
+	// A refresh counts against the member's 120 queries a minute; a first read does not.
+	//
+	// Corresponds with GET /databases/{integrationId}/environments/{environmentKey}/catalog (the `GetDatabaseCatalog` operationId).
+	GetDatabaseCatalog(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *GetDatabaseCatalogParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RunDatabaseSQLWithBody Run SQL on a Database
+	//
+	// Runs one SQL statement on the database through a self-hosted runner and returns up to 100
+	// rows. `writes` as for a step run: `none` runs in a read-only transaction, `rollback` runs
+	// and rolls back, `commit` keeps the changes and needs a connection that allows writes. A
+	// statement the database refuses is 400 `DATABASE_STATEMENT_FAILED` with its message; a database
+	// the runner could not connect to is 409 `DATABASE_UNREACHABLE`. A `commit` the runner lost
+	// after sending it is 409 `DATABASE_OUTCOME_UNKNOWN`: it may have run; the same loss on `none`
+	// or `rollback` kept nothing and stays 400 `DATABASE_STATEMENT_FAILED`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/sql (the `RunDatabaseSQL` operationId).
+	RunDatabaseSQLWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RunDatabaseSQL Run SQL on a Database
+	//
+	// Runs one SQL statement on the database through a self-hosted runner and returns up to 100
+	// rows. `writes` as for a step run: `none` runs in a read-only transaction, `rollback` runs
+	// and rolls back, `commit` keeps the changes and needs a connection that allows writes. A
+	// statement the database refuses is 400 `DATABASE_STATEMENT_FAILED` with its message; a database
+	// the runner could not connect to is 409 `DATABASE_UNREACHABLE`. A `commit` the runner lost
+	// after sending it is 409 `DATABASE_OUTCOME_UNKNOWN`: it may have run; the same loss on `none`
+	// or `rollback` kept nothing and stays 400 `DATABASE_STATEMENT_FAILED`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/sql (the `RunDatabaseSQL` operationId).
+	RunDatabaseSQL(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, body RunDatabaseSQLJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateDatabaseRowWithBody Update a Database Row
+	//
+	// Sets columns of the one row whose whole primary key is `key`, and returns it as stored. With `original`, only while the edited cells hold those values (409 `DATABASE_ROW_NOT_UPDATED`). 409 `DATABASE_ROW_NOT_FOUND` when no row has that key any more, 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run. Needs a connection that allows writes.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `UpdateDatabaseRow` operationId).
+	UpdateDatabaseRowWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateDatabaseRow Update a Database Row
+	//
+	// Sets columns of the one row whose whole primary key is `key`, and returns it as stored. With `original`, only while the edited cells hold those values (409 `DATABASE_ROW_NOT_UPDATED`). 409 `DATABASE_ROW_NOT_FOUND` when no row has that key any more, 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run. Needs a connection that allows writes.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `UpdateDatabaseRow` operationId).
+	UpdateDatabaseRow(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, body UpdateDatabaseRowJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// InsertDatabaseRowWithBody Insert a Database Row
+	//
+	// Inserts one row into a table with a primary key and returns it as stored. Columns left out take their default. Needs a connection that allows writes (409 `DATABASE_WRITES_NOT_ALLOWED`). 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `InsertDatabaseRow` operationId).
+	InsertDatabaseRowWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// InsertDatabaseRow Insert a Database Row
+	//
+	// Inserts one row into a table with a primary key and returns it as stored. Columns left out take their default. Needs a connection that allows writes (409 `DATABASE_WRITES_NOT_ALLOWED`). 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `InsertDatabaseRow` operationId).
+	InsertDatabaseRow(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, body InsertDatabaseRowJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ApplyDatabaseRowChangesWithBody Apply Database Row Changes
+	//
+	// Deletes, updates and inserts rows in one statement: all are kept or none. Up to 100 changes;
+	// `original` holds the cells an update read. 409 `DATABASE_ROW_NOT_FOUND` or
+	// `DATABASE_ROW_NOT_UPDATED` names the change. `preview: true` returns the statements and runs
+	// nothing.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/batch (the `ApplyDatabaseRowChanges` operationId).
+	ApplyDatabaseRowChangesWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *ApplyDatabaseRowChangesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ApplyDatabaseRowChanges Apply Database Row Changes
+	//
+	// Deletes, updates and inserts rows in one statement: all are kept or none. Up to 100 changes;
+	// `original` holds the cells an update read. 409 `DATABASE_ROW_NOT_FOUND` or
+	// `DATABASE_ROW_NOT_UPDATED` names the change. `preview: true` returns the statements and runs
+	// nothing.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/batch (the `ApplyDatabaseRowChanges` operationId).
+	ApplyDatabaseRowChanges(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *ApplyDatabaseRowChangesParams, body ApplyDatabaseRowChangesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteDatabaseRowsWithBody Delete Database Rows
+	//
+	// Deletes the rows whose whole primary keys are listed, up to 100, in one statement. 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run. Needs a connection that allows writes.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/delete (the `DeleteDatabaseRows` operationId).
+	DeleteDatabaseRowsWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteDatabaseRows Delete Database Rows
+	//
+	// Deletes the rows whose whole primary keys are listed, up to 100, in one statement. 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run. Needs a connection that allows writes.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/delete (the `DeleteDatabaseRows` operationId).
+	DeleteDatabaseRows(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, body DeleteDatabaseRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// QueryDatabaseRowsWithBody Read Database Rows
+	//
+	// One page of a table or view, filtered by a `where` tree of and/or groups (or the flat
+	// `filters`), sorted, read by a self-hosted runner in a read-only transaction. Echopoint builds
+	// the statement: every name is checked against the catalog and quoted, every value is a bound
+	// parameter. Pages follow the sorts and then the primary key. 64-bit integers and numerics come back as text so no digit is lost. The rows
+	// are not kept by Echopoint. A filter whose operator the column's type has no operator for
+	// (any comparison, `in` or `not_in` on `json` or `xml`, `eq` or `in` on `point`) is 400 `DATABASE_REQUEST_INVALID`
+	// before any query; each
+	// catalog column lists the `operators` it offers.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query (the `QueryDatabaseRows` operationId).
+	QueryDatabaseRowsWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// QueryDatabaseRows Read Database Rows
+	//
+	// One page of a table or view, filtered by a `where` tree of and/or groups (or the flat
+	// `filters`), sorted, read by a self-hosted runner in a read-only transaction. Echopoint builds
+	// the statement: every name is checked against the catalog and quoted, every value is a bound
+	// parameter. Pages follow the sorts and then the primary key. 64-bit integers and numerics come back as text so no digit is lost. The rows
+	// are not kept by Echopoint. A filter whose operator the column's type has no operator for
+	// (any comparison, `in` or `not_in` on `json` or `xml`, `eq` or `in` on `point`) is 400 `DATABASE_REQUEST_INVALID`
+	// before any query; each
+	// catalog column lists the `operators` it offers.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query (the `QueryDatabaseRows` operationId).
+	QueryDatabaseRows(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, body QueryDatabaseRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListExecutions Deprecated: use search_executions instead, which pages with a cursor. List Organization Executions
 	//
 	// Deprecated: use `searchExecutions`, which pages with a cursor.
@@ -14103,9 +16209,9 @@ type ClientInterface interface {
 	// `STEP_RUN_INVALID`. `rollback` or `commit` on a connection whose writes are off answers
 	// 409 `DATABASE_WRITES_NOT_ALLOWED`.
 	//
-	// The whole flow decides the runner, as for a launch: a flow with a database step or an
-	// internal request runs on a self-hosted runner without a `runner_type`, and `cloud`
-	// answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
+	// The whole flow decides the runner, as for a launch: a flow with a database step, a `bash`
+	// step or an internal request runs on a self-hosted runner without a `runner_type`, and
+	// `cloud` answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
 	// live runner of the organization declares the capabilities it needs: with none it answers
 	// 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
 	// lack `postgres_rollback` it answers 409 `RUNNER_UPGRADE_REQUIRED`; both create nothing.
@@ -14147,9 +16253,9 @@ type ClientInterface interface {
 	// `STEP_RUN_INVALID`. `rollback` or `commit` on a connection whose writes are off answers
 	// 409 `DATABASE_WRITES_NOT_ALLOWED`.
 	//
-	// The whole flow decides the runner, as for a launch: a flow with a database step or an
-	// internal request runs on a self-hosted runner without a `runner_type`, and `cloud`
-	// answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
+	// The whole flow decides the runner, as for a launch: a flow with a database step, a `bash`
+	// step or an internal request runs on a self-hosted runner without a `runner_type`, and
+	// `cloud` answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
 	// live runner of the organization declares the capabilities it needs: with none it answers
 	// 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
 	// lack `postgres_rollback` it answers 409 `RUNNER_UPGRADE_REQUIRED`; both create nothing.
@@ -14254,11 +16360,14 @@ type ClientInterface interface {
 	// survives deletion of flows and executions, excludes self-hosted and
 	// ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 	//
-	// A flow whose definition, a referenced flow or a loop or poll body has a `postgres` or
-	// `redis` step, or a request with `internal_network` true, reaches a private network and
-	// cannot run on Cloud. Without a `runner_type` it runs on a self-hosted runner (any other
-	// flow runs on Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
-	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `postgres` or `redis` step that
+	// A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
+	// `redis` or `bash` step, or a request with `internal_network` true, cannot run on Cloud:
+	// a database step or an internal request reaches a private network, and a `bash` step runs
+	// a command on the runner host. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
+	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
+	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
+	// self-hosted runner that declares `bash_node`: a runner or CLI without it that claims the
+	// job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes any type of body and a specified content type.
@@ -14295,11 +16404,14 @@ type ClientInterface interface {
 	// survives deletion of flows and executions, excludes self-hosted and
 	// ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 	//
-	// A flow whose definition, a referenced flow or a loop or poll body has a `postgres` or
-	// `redis` step, or a request with `internal_network` true, reaches a private network and
-	// cannot run on Cloud. Without a `runner_type` it runs on a self-hosted runner (any other
-	// flow runs on Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
-	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `postgres` or `redis` step that
+	// A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
+	// `redis` or `bash` step, or a request with `internal_network` true, cannot run on Cloud:
+	// a database step or an internal request reaches a private network, and a `bash` step runs
+	// a command on the runner host. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
+	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
+	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
+	// self-hosted runner that declares `bash_node`: a runner or CLI without it that claims the
+	// job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes a body of the `application/json` content type.
@@ -14380,6 +16492,31 @@ type ClientInterface interface {
 	// Corresponds with POST /flows/{id}/versions/{versionId}/restore (the `RestoreFlowVersion` operationId).
 	RestoreFlowVersion(ctx context.Context, id openapi_types.UUID, versionId openapi_types.UUID, params *RestoreFlowVersionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ReceiveGithubAppDeliveryWithBody Receive a GitHub App Delivery
+	//
+	// The webhook of the official Echopoint GitHub App (ADR-0059). GitHub signs each delivery with
+	// the app's webhook secret: a missing or wrong `X-Hub-Signature-256` answers 401
+	// `GITHUB_WEBHOOK_SIGNATURE_INVALID` and stores nothing. A delivery without `X-GitHub-Event` or
+	// `X-GitHub-Delivery` answers 400 `GITHUB_WEBHOOK_HEADERS_REQUIRED`. The body is capped at 1 MiB
+	// (413) and the ingest rate limit counts per installation in both of its scopes, so a delivery
+	// spends no organization's budget (429). A valid delivery is stored once per
+	// `X-GitHub-Delivery` and queued with one job per unsuspended link whose member could read its
+	// repository when the link's access was last checked, within the last 30 days, in one
+	// transaction. An installation event is stored and queued only when some workspace linked the
+	// installation. Any other delivery that no link can receive (no installation, an installation
+	// nobody linked, a repository no linking member reads, an access check over 30 days old) is
+	// acknowledged and dropped without its body being stored. A `push`, `pull_request`, `release`
+	// or `workflow_run` body already received under another `X-GitHub-Delivery` within 30 days is
+	// a replay: acknowledged as `duplicate`, neither stored nor queued. Other events are not
+	// checked for replays: two identical `repository_dispatch` deliveries both launch. GitHub's redelivery keeps the delivery
+	// id, so it is queued again; the launch idempotency key keeps it from running twice. No
+	// official app on this deployment: 404 `GITHUB_APP_NOT_CONFIGURED`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /github/webhook (the `ReceiveGithubAppDelivery` operationId).
+	ReceiveGithubAppDeliveryWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ReceiveInboundEmailWithBody Receive an email for a run inbox
 	//
 	// Stores one email received on Echopoint's mail domain in the run inbox its envelope recipient names
@@ -14401,12 +16538,282 @@ type ClientInterface interface {
 	// Corresponds with POST /inbound/email (the `ReceiveInboundEmail` operationId).
 	ReceiveInboundEmailWithBody(ctx context.Context, params *ReceiveInboundEmailParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// InitUserWithBody Initialize current user organization
+	//
+	// Creates initial organization and membership when a synced user has no organizations.
+	// The optional body says where the sign-up came from; it is only logged, with the
+	// organization it creates.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /init (the `InitUser` operationId).
+	InitUserWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// InitUser Initialize current user organization
 	//
 	// Creates initial organization and membership when a synced user has no organizations.
+	// The optional body says where the sign-up came from; it is only logged, with the
+	// organization it creates.
+	//
+	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /init (the `InitUser` operationId).
-	InitUser(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	InitUser(ctx context.Context, body InitUserJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListGithubApps List GitHub Apps
+	//
+	// Lists the workspace's GitHub Apps, newest first. An app's events start automations (ADR-0059). Never returns a secret.
+	//
+	// Corresponds with GET /integrations/github/apps (the `ListGithubApps` operationId).
+	ListGithubApps(ctx context.Context, params *ListGithubAppsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConvertGithubAppManifestWithBody Finish a GitHub App Registration
+	//
+	// Finishes GitHub's app manifest flow (ADR-0059). Echopoint consumes the state, which
+	// must be unused, unexpired and bound to this workspace and member (400
+	// `GITHUB_APP_STATE_INVALID`), exchanges the code at GitHub
+	// (`POST /app-manifests/{code}/conversions`; a code GitHub refuses answers 400
+	// `GITHUB_APP_CODE_REJECTED`, GitHub unreachable or failing answers 502
+	// `GITHUB_APP_CONVERSION_FAILED`), stores the app with its credentials encrypted, and
+	// sets the trigger webhook's `hmac_sha256` signing secret to the app's webhook secret.
+	// The state is spent even when the exchange fails.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /integrations/github/apps/conversions (the `ConvertGithubAppManifest` operationId).
+	ConvertGithubAppManifestWithBody(ctx context.Context, params *ConvertGithubAppManifestParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConvertGithubAppManifest Finish a GitHub App Registration
+	//
+	// Finishes GitHub's app manifest flow (ADR-0059). Echopoint consumes the state, which
+	// must be unused, unexpired and bound to this workspace and member (400
+	// `GITHUB_APP_STATE_INVALID`), exchanges the code at GitHub
+	// (`POST /app-manifests/{code}/conversions`; a code GitHub refuses answers 400
+	// `GITHUB_APP_CODE_REJECTED`, GitHub unreachable or failing answers 502
+	// `GITHUB_APP_CONVERSION_FAILED`), stores the app with its credentials encrypted, and
+	// sets the trigger webhook's `hmac_sha256` signing secret to the app's webhook secret.
+	// The state is spent even when the exchange fails.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /integrations/github/apps/conversions (the `ConvertGithubAppManifest` operationId).
+	ConvertGithubAppManifest(ctx context.Context, params *ConvertGithubAppManifestParams, body ConvertGithubAppManifestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateGithubAppManifestWithBody Start a GitHub App Registration
+	//
+	// Starts GitHub's app manifest flow for the workspace (ADR-0059). Echopoint creates a
+	// trigger webhook and a one-time state bound to the workspace and the member, valid for
+	// 10 minutes, and answers the manifest and the GitHub URL. The web app posts `manifest`
+	// as the form field `manifest` to `action_url`; GitHub creates the app and redirects to
+	// `manifest.redirect_url` with `code` and `state`, which the web app sends to
+	// `convertGithubAppManifest`. `owner_type: organization` needs `organization` (400
+	// `GITHUB_APP_ORGANIZATION_REQUIRED`). A workspace holds at most 10 GitHub Apps (409
+	// `GITHUB_APP_LIMIT_REACHED`).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /integrations/github/apps/manifest (the `CreateGithubAppManifest` operationId).
+	CreateGithubAppManifestWithBody(ctx context.Context, params *CreateGithubAppManifestParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateGithubAppManifest Start a GitHub App Registration
+	//
+	// Starts GitHub's app manifest flow for the workspace (ADR-0059). Echopoint creates a
+	// trigger webhook and a one-time state bound to the workspace and the member, valid for
+	// 10 minutes, and answers the manifest and the GitHub URL. The web app posts `manifest`
+	// as the form field `manifest` to `action_url`; GitHub creates the app and redirects to
+	// `manifest.redirect_url` with `code` and `state`, which the web app sends to
+	// `convertGithubAppManifest`. `owner_type: organization` needs `organization` (400
+	// `GITHUB_APP_ORGANIZATION_REQUIRED`). A workspace holds at most 10 GitHub Apps (409
+	// `GITHUB_APP_LIMIT_REACHED`).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /integrations/github/apps/manifest (the `CreateGithubAppManifest` operationId).
+	CreateGithubAppManifest(ctx context.Context, params *CreateGithubAppManifestParams, body CreateGithubAppManifestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteGithubApp Delete a GitHub App
+	//
+	// Deletes the GitHub App from the workspace with its credentials, its trigger webhook and
+	// the trigger rows that name it, so its events start no more runs. Event nodes that name
+	// it stay in their flows. The app stays registered on GitHub: delete it at `html_url`.
+	// An unknown id answers 404 `GITHUB_APP_NOT_FOUND`.
+	//
+	// Corresponds with DELETE /integrations/github/apps/{githubAppId} (the `DeleteGithubApp` operationId).
+	DeleteGithubApp(ctx context.Context, githubAppId GithubAppIdParameter, params *DeleteGithubAppParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListGithubInstallations List GitHub Installations
+	//
+	// Lists the installations of the official Echopoint GitHub App linked to the workspace, newest
+	// first (ADR-0059). `configured` says whether this deployment runs the official app; when it
+	// is false the list is empty and the install routes answer 404 `GITHUB_APP_NOT_CONFIGURED`.
+	// An event node without `github_app_id` counts the deliveries of these installations.
+	//
+	// Corresponds with GET /integrations/github/installations (the `ListGithubInstallations` operationId).
+	ListGithubInstallations(ctx context.Context, params *ListGithubInstallationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LinkGithubInstallationWithBody Link a GitHub Installation
+	//
+	// Finishes the install of the official Echopoint GitHub App, a refresh of a link's access, or a
+	// link of an installation the member installed earlier (ADR-0059). The web app sends what GitHub
+	// redirected with. Echopoint spends the state, which must be unused, unexpired and bound to this
+	// workspace and member (400 `GITHUB_INSTALLATION_STATE_INVALID`), exchanges `code` for a
+	// user-to-server token (no `code`: 400 `GITHUB_INSTALLATION_CODE_REQUIRED`; a code GitHub
+	// refuses: 400 `GITHUB_INSTALLATION_CODE_REJECTED`), and branches on the state's kind.
+	//
+	// An install or a refresh reads `GET /user/installations/{id}/repositories` with the token: the
+	// repositories this member can read in the installation. GitHub refusing the member, or listing
+	// none, answers 400 `GITHUB_INSTALLATION_NOT_ACCESSIBLE`. A refresh state names its
+	// installation, so `installation_id` may be left out; an install state without one answers 400
+	// `GITHUB_INSTALLATION_ID_REQUIRED`. It reads the installation's account and repository
+	// selection with an app JWT and answers 201 with the link.
+	//
+	// A state of `startGithubInstallationLink` lists the member's installations of the app
+	// (`GET /user/installations`), keeps those not linked to this workspace in which the member
+	// reads a repository, and reads those repositories. With one left it links it and answers 201;
+	// with several it answers 200 with the choices and a one-time token for
+	// `completeGithubInstallationLink`. None left answers 400
+	// `GITHUB_INSTALLATION_NONE_ACCESSIBLE`, or 409 `GITHUB_INSTALLATION_ALREADY_LINKED` when every
+	// installation the member can access is linked here already. An `installation_id` with such a
+	// state answers 400 `GITHUB_INSTALLATION_STATE_INVALID`.
+	//
+	// A link holds only the repositories the member can read, and a delivery reaches it only for
+	// one of them; the token is never stored or returned. GitHub unreachable or failing answers 502
+	// `GITHUB_INSTALLATION_FAILED`. The state is spent even when a later step fails. Linking an
+	// installation already linked to the workspace replaces its set. An installation is linked to
+	// at most 10 workspaces of one organization (409 `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`);
+	// links of other organizations do not count. No official app on this deployment: 404
+	// `GITHUB_APP_NOT_CONFIGURED`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /integrations/github/installations (the `LinkGithubInstallation` operationId).
+	LinkGithubInstallationWithBody(ctx context.Context, params *LinkGithubInstallationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LinkGithubInstallation Link a GitHub Installation
+	//
+	// Finishes the install of the official Echopoint GitHub App, a refresh of a link's access, or a
+	// link of an installation the member installed earlier (ADR-0059). The web app sends what GitHub
+	// redirected with. Echopoint spends the state, which must be unused, unexpired and bound to this
+	// workspace and member (400 `GITHUB_INSTALLATION_STATE_INVALID`), exchanges `code` for a
+	// user-to-server token (no `code`: 400 `GITHUB_INSTALLATION_CODE_REQUIRED`; a code GitHub
+	// refuses: 400 `GITHUB_INSTALLATION_CODE_REJECTED`), and branches on the state's kind.
+	//
+	// An install or a refresh reads `GET /user/installations/{id}/repositories` with the token: the
+	// repositories this member can read in the installation. GitHub refusing the member, or listing
+	// none, answers 400 `GITHUB_INSTALLATION_NOT_ACCESSIBLE`. A refresh state names its
+	// installation, so `installation_id` may be left out; an install state without one answers 400
+	// `GITHUB_INSTALLATION_ID_REQUIRED`. It reads the installation's account and repository
+	// selection with an app JWT and answers 201 with the link.
+	//
+	// A state of `startGithubInstallationLink` lists the member's installations of the app
+	// (`GET /user/installations`), keeps those not linked to this workspace in which the member
+	// reads a repository, and reads those repositories. With one left it links it and answers 201;
+	// with several it answers 200 with the choices and a one-time token for
+	// `completeGithubInstallationLink`. None left answers 400
+	// `GITHUB_INSTALLATION_NONE_ACCESSIBLE`, or 409 `GITHUB_INSTALLATION_ALREADY_LINKED` when every
+	// installation the member can access is linked here already. An `installation_id` with such a
+	// state answers 400 `GITHUB_INSTALLATION_STATE_INVALID`.
+	//
+	// A link holds only the repositories the member can read, and a delivery reaches it only for
+	// one of them; the token is never stored or returned. GitHub unreachable or failing answers 502
+	// `GITHUB_INSTALLATION_FAILED`. The state is spent even when a later step fails. Linking an
+	// installation already linked to the workspace replaces its set. An installation is linked to
+	// at most 10 workspaces of one organization (409 `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`);
+	// links of other organizations do not count. No official app on this deployment: 404
+	// `GITHUB_APP_NOT_CONFIGURED`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /integrations/github/installations (the `LinkGithubInstallation` operationId).
+	LinkGithubInstallation(ctx context.Context, params *LinkGithubInstallationParams, body LinkGithubInstallationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CompleteGithubInstallationLinkWithBody Complete a Link of an Existing GitHub Installation
+	//
+	// Links the installation the member picked from the choices `linkGithubInstallation` answered
+	// (ADR-0059). Echopoint spends the token, which must be unused, unexpired (10 minutes) and bound
+	// to this workspace and member (400 `GITHUB_INSTALLATION_SELECTION_INVALID`); it is spent even
+	// when a later step fails. `installation_id` must be one of the choices (400
+	// `GITHUB_INSTALLATION_NOT_ACCESSIBLE`). The link holds the repositories GitHub listed for the
+	// member in that installation when the choices were made. Echopoint reads the installation with
+	// an app JWT; GitHub unreachable or failing answers 502 `GITHUB_INSTALLATION_FAILED`. An
+	// installation is linked to at most 10 workspaces of one organization (409
+	// `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`). No official app on this deployment: 404
+	// `GITHUB_APP_NOT_CONFIGURED`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /integrations/github/installations/link/complete (the `CompleteGithubInstallationLink` operationId).
+	CompleteGithubInstallationLinkWithBody(ctx context.Context, params *CompleteGithubInstallationLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CompleteGithubInstallationLink Complete a Link of an Existing GitHub Installation
+	//
+	// Links the installation the member picked from the choices `linkGithubInstallation` answered
+	// (ADR-0059). Echopoint spends the token, which must be unused, unexpired (10 minutes) and bound
+	// to this workspace and member (400 `GITHUB_INSTALLATION_SELECTION_INVALID`); it is spent even
+	// when a later step fails. `installation_id` must be one of the choices (400
+	// `GITHUB_INSTALLATION_NOT_ACCESSIBLE`). The link holds the repositories GitHub listed for the
+	// member in that installation when the choices were made. Echopoint reads the installation with
+	// an app JWT; GitHub unreachable or failing answers 502 `GITHUB_INSTALLATION_FAILED`. An
+	// installation is linked to at most 10 workspaces of one organization (409
+	// `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`). No official app on this deployment: 404
+	// `GITHUB_APP_NOT_CONFIGURED`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /integrations/github/installations/link/complete (the `CompleteGithubInstallationLink` operationId).
+	CompleteGithubInstallationLink(ctx context.Context, params *CompleteGithubInstallationLinkParams, body CompleteGithubInstallationLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// StartGithubInstallationLink Start a Link of an Existing GitHub Installation
+	//
+	// Starts a link of an installation of the official Echopoint GitHub App that the member's GitHub
+	// account installed earlier (ADR-0059). GitHub's install page shows such an installation's
+	// settings and does not redirect back, so the member authorizes the app instead. Echopoint
+	// stores a one-time state bound to the workspace and the member, valid for 10 minutes, and
+	// answers `authorize_url`, GitHub's OAuth authorize page
+	// (`https://github.com/login/oauth/authorize?client_id=…&state=…`). GitHub sends the browser back
+	// to `/integrations/github/install/callback` with a code and no installation id, and
+	// `linkGithubInstallation` lists the member's installations of the app. No official app on this
+	// deployment: 404 `GITHUB_APP_NOT_CONFIGURED`.
+	//
+	// Corresponds with POST /integrations/github/installations/link/start (the `StartGithubInstallationLink` operationId).
+	StartGithubInstallationLink(ctx context.Context, params *StartGithubInstallationLinkParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// StartGithubInstallation Start a GitHub Install
+	//
+	// Starts the install of the official Echopoint GitHub App for the workspace (ADR-0059).
+	// Echopoint stores a one-time state bound to the workspace and the member, valid for 10
+	// minutes, and answers `install_url`, `https://github.com/apps/{slug}/installations/new?state=…`.
+	// The web app sends the member's browser there; GitHub redirects back to
+	// `/integrations/github/install/callback`, which calls `linkGithubInstallation`. No official
+	// app on this deployment: 404 `GITHUB_APP_NOT_CONFIGURED`.
+	//
+	// Corresponds with POST /integrations/github/installations/start (the `StartGithubInstallation` operationId).
+	StartGithubInstallation(ctx context.Context, params *StartGithubInstallationParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UnlinkGithubInstallation Unlink a GitHub Installation
+	//
+	// Unlinks the installation from the workspace, so its deliveries start no more runs here. The
+	// app stays installed on GitHub, and other workspaces that linked it keep it: uninstall it on
+	// github.com to stop every delivery. An unknown id answers 404 `GITHUB_INSTALLATION_NOT_FOUND`.
+	//
+	// Corresponds with DELETE /integrations/github/installations/{githubInstallationId} (the `UnlinkGithubInstallation` operationId).
+	UnlinkGithubInstallation(ctx context.Context, githubInstallationId GithubInstallationIdParameter, params *UnlinkGithubInstallationParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RefreshGithubInstallation Refresh a GitHub Installation's Access
+	//
+	// Starts a refresh of the repositories a link holds (ADR-0059). A link holds the repositories
+	// its member could read when they linked it: a repository added to the installation later, or
+	// one the member gained access to, starts no run until a refresh. Echopoint stores a one-time
+	// state bound to the workspace, the member and the link's installation, valid for 10 minutes,
+	// and answers `install_url`, GitHub's OAuth authorize page
+	// (`https://github.com/login/oauth/authorize?client_id=…&state=…`). GitHub sends the browser back
+	// to `/integrations/github/install/callback` with a code and no installation id, and
+	// `linkGithubInstallation` replaces the set with what this member reads now. An unknown link
+	// answers 404 `GITHUB_INSTALLATION_NOT_FOUND`; no official app on this deployment, 404
+	// `GITHUB_APP_NOT_CONFIGURED`.
+	//
+	// Corresponds with POST /integrations/github/installations/{githubInstallationId}/refresh (the `RefreshGithubInstallation` operationId).
+	RefreshGithubInstallation(ctx context.Context, githubInstallationId GithubInstallationIdParameter, params *RefreshGithubInstallationParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SearchIntegrationsWithBody Search Integrations
 	//
@@ -14475,6 +16882,32 @@ type ClientInterface interface {
 	//
 	// Corresponds with DELETE /integrations/{integrationId}/connections/{environmentKey} (the `DisconnectIntegration` operationId).
 	DisconnectIntegration(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *DisconnectIntegrationParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateIntegrationConnectionWithBody Change a Database Connection's Settings
+	//
+	// Changes the runner labels or the write setting of a database package's connection and keeps
+	// its URL, so a member does not type the password again. A field left out keeps its value; an
+	// empty `runner_labels` clears the labels. 400 `INTEGRATION_SETTINGS_NOT_EDITABLE` for an
+	// integration with a vendor API, 404 `INTEGRATION_CONNECTION_NOT_FOUND` when the environment has no
+	// connection.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /integrations/{integrationId}/connections/{environmentKey} (the `UpdateIntegrationConnection` operationId).
+	UpdateIntegrationConnectionWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateIntegrationConnection Change a Database Connection's Settings
+	//
+	// Changes the runner labels or the write setting of a database package's connection and keeps
+	// its URL, so a member does not type the password again. A field left out keeps its value; an
+	// empty `runner_labels` clears the labels. 400 `INTEGRATION_SETTINGS_NOT_EDITABLE` for an
+	// integration with a vendor API, 404 `INTEGRATION_CONNECTION_NOT_FOUND` when the environment has no
+	// connection.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /integrations/{integrationId}/connections/{environmentKey} (the `UpdateIntegrationConnection` operationId).
+	UpdateIntegrationConnection(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, body UpdateIntegrationConnectionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ConnectIntegrationWithBody Connect an Integration
 	//
@@ -15600,6 +18033,7 @@ type ClientInterface interface {
 	// based on Redis-backed presence refreshed by runner poll and heartbeat traffic.
 	// Cloud workers are never listed: a Cloud container is a transient worker of the
 	// shared pool, not a runner that the organization operates.
+	// Each runner reports its status: the labels it holds, its capabilities and the jobs it runs now.
 	// Not paginated: this is a live view over Redis presence keys, not a persisted collection, so it has no search.
 	//
 	// Corresponds with GET /runners (the `ListLiveRunners` operationId).
@@ -17613,6 +20047,307 @@ func (c *Client) SearchCollectionRequests(ctx context.Context, id openapi_types.
 	return c.Client.Do(req)
 }
 
+// ListDatabases List Database Connections
+//
+// The workspace's connections of a database package (an integration with `protocol` postgres), one per environment, that the Databases section browses. A connection is created in Integrations; this lists it without its URL.
+//
+// Corresponds with GET /databases (the `ListDatabases` operationId).
+func (c *Client) ListDatabases(ctx context.Context, params *ListDatabasesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListDatabasesRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetDatabaseCatalog Read a Database Catalog
+//
+// The schemas, tables, views, columns and primary keys the connection's role can read. A
+// self-hosted runner that holds the connection's runner labels reads them from the database;
+// Echopoint keeps the result 10 minutes, and `refresh=true` reads it again. Each column
+// carries its `kind`, the filter `operators` it offers and its `value_form`. 409
+// `DATABASE_RUNNER_UNAVAILABLE` when no runner takes the read within 20 s, 409
+// `DATABASE_RUNNER_LOST` when the runner that took it sent no result in time, 409
+// `DATABASE_UNREACHABLE` when the runner that took it could not connect to the database.
+// A refresh counts against the member's 120 queries a minute; a first read does not.
+//
+// Corresponds with GET /databases/{integrationId}/environments/{environmentKey}/catalog (the `GetDatabaseCatalog` operationId).
+func (c *Client) GetDatabaseCatalog(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *GetDatabaseCatalogParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetDatabaseCatalogRequest(c.Server, integrationId, environmentKey, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RunDatabaseSQLWithBody Run SQL on a Database
+//
+// Runs one SQL statement on the database through a self-hosted runner and returns up to 100
+// rows. `writes` as for a step run: `none` runs in a read-only transaction, `rollback` runs
+// and rolls back, `commit` keeps the changes and needs a connection that allows writes. A
+// statement the database refuses is 400 `DATABASE_STATEMENT_FAILED` with its message; a database
+// the runner could not connect to is 409 `DATABASE_UNREACHABLE`. A `commit` the runner lost
+// after sending it is 409 `DATABASE_OUTCOME_UNKNOWN`: it may have run; the same loss on `none`
+// or `rollback` kept nothing and stays 400 `DATABASE_STATEMENT_FAILED`.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/sql (the `RunDatabaseSQL` operationId).
+func (c *Client) RunDatabaseSQLWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRunDatabaseSQLRequestWithBody(c.Server, integrationId, environmentKey, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RunDatabaseSQL Run SQL on a Database
+//
+// Runs one SQL statement on the database through a self-hosted runner and returns up to 100
+// rows. `writes` as for a step run: `none` runs in a read-only transaction, `rollback` runs
+// and rolls back, `commit` keeps the changes and needs a connection that allows writes. A
+// statement the database refuses is 400 `DATABASE_STATEMENT_FAILED` with its message; a database
+// the runner could not connect to is 409 `DATABASE_UNREACHABLE`. A `commit` the runner lost
+// after sending it is 409 `DATABASE_OUTCOME_UNKNOWN`: it may have run; the same loss on `none`
+// or `rollback` kept nothing and stays 400 `DATABASE_STATEMENT_FAILED`.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/sql (the `RunDatabaseSQL` operationId).
+func (c *Client) RunDatabaseSQL(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, body RunDatabaseSQLJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRunDatabaseSQLRequest(c.Server, integrationId, environmentKey, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateDatabaseRowWithBody Update a Database Row
+//
+// Sets columns of the one row whose whole primary key is `key`, and returns it as stored. With `original`, only while the edited cells hold those values (409 `DATABASE_ROW_NOT_UPDATED`). 409 `DATABASE_ROW_NOT_FOUND` when no row has that key any more, 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run. Needs a connection that allows writes.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `UpdateDatabaseRow` operationId).
+func (c *Client) UpdateDatabaseRowWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateDatabaseRowRequestWithBody(c.Server, integrationId, environmentKey, schema, table, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateDatabaseRow Update a Database Row
+//
+// Sets columns of the one row whose whole primary key is `key`, and returns it as stored. With `original`, only while the edited cells hold those values (409 `DATABASE_ROW_NOT_UPDATED`). 409 `DATABASE_ROW_NOT_FOUND` when no row has that key any more, 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run. Needs a connection that allows writes.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `UpdateDatabaseRow` operationId).
+func (c *Client) UpdateDatabaseRow(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, body UpdateDatabaseRowJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateDatabaseRowRequest(c.Server, integrationId, environmentKey, schema, table, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// InsertDatabaseRowWithBody Insert a Database Row
+//
+// Inserts one row into a table with a primary key and returns it as stored. Columns left out take their default. Needs a connection that allows writes (409 `DATABASE_WRITES_NOT_ALLOWED`). 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `InsertDatabaseRow` operationId).
+func (c *Client) InsertDatabaseRowWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewInsertDatabaseRowRequestWithBody(c.Server, integrationId, environmentKey, schema, table, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// InsertDatabaseRow Insert a Database Row
+//
+// Inserts one row into a table with a primary key and returns it as stored. Columns left out take their default. Needs a connection that allows writes (409 `DATABASE_WRITES_NOT_ALLOWED`). 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `InsertDatabaseRow` operationId).
+func (c *Client) InsertDatabaseRow(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, body InsertDatabaseRowJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewInsertDatabaseRowRequest(c.Server, integrationId, environmentKey, schema, table, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ApplyDatabaseRowChangesWithBody Apply Database Row Changes
+//
+// Deletes, updates and inserts rows in one statement: all are kept or none. Up to 100 changes;
+// `original` holds the cells an update read. 409 `DATABASE_ROW_NOT_FOUND` or
+// `DATABASE_ROW_NOT_UPDATED` names the change. `preview: true` returns the statements and runs
+// nothing.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/batch (the `ApplyDatabaseRowChanges` operationId).
+func (c *Client) ApplyDatabaseRowChangesWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *ApplyDatabaseRowChangesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewApplyDatabaseRowChangesRequestWithBody(c.Server, integrationId, environmentKey, schema, table, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ApplyDatabaseRowChanges Apply Database Row Changes
+//
+// Deletes, updates and inserts rows in one statement: all are kept or none. Up to 100 changes;
+// `original` holds the cells an update read. 409 `DATABASE_ROW_NOT_FOUND` or
+// `DATABASE_ROW_NOT_UPDATED` names the change. `preview: true` returns the statements and runs
+// nothing.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/batch (the `ApplyDatabaseRowChanges` operationId).
+func (c *Client) ApplyDatabaseRowChanges(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *ApplyDatabaseRowChangesParams, body ApplyDatabaseRowChangesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewApplyDatabaseRowChangesRequest(c.Server, integrationId, environmentKey, schema, table, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteDatabaseRowsWithBody Delete Database Rows
+//
+// Deletes the rows whose whole primary keys are listed, up to 100, in one statement. 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run. Needs a connection that allows writes.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/delete (the `DeleteDatabaseRows` operationId).
+func (c *Client) DeleteDatabaseRowsWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteDatabaseRowsRequestWithBody(c.Server, integrationId, environmentKey, schema, table, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteDatabaseRows Delete Database Rows
+//
+// Deletes the rows whose whole primary keys are listed, up to 100, in one statement. 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run. Needs a connection that allows writes.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/delete (the `DeleteDatabaseRows` operationId).
+func (c *Client) DeleteDatabaseRows(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, body DeleteDatabaseRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteDatabaseRowsRequest(c.Server, integrationId, environmentKey, schema, table, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// QueryDatabaseRowsWithBody Read Database Rows
+//
+// One page of a table or view, filtered by a `where` tree of and/or groups (or the flat
+// `filters`), sorted, read by a self-hosted runner in a read-only transaction. Echopoint builds
+// the statement: every name is checked against the catalog and quoted, every value is a bound
+// parameter. Pages follow the sorts and then the primary key. 64-bit integers and numerics come back as text so no digit is lost. The rows
+// are not kept by Echopoint. A filter whose operator the column's type has no operator for
+// (any comparison, `in` or `not_in` on `json` or `xml`, `eq` or `in` on `point`) is 400 `DATABASE_REQUEST_INVALID`
+// before any query; each
+// catalog column lists the `operators` it offers.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query (the `QueryDatabaseRows` operationId).
+func (c *Client) QueryDatabaseRowsWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewQueryDatabaseRowsRequestWithBody(c.Server, integrationId, environmentKey, schema, table, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// QueryDatabaseRows Read Database Rows
+//
+// One page of a table or view, filtered by a `where` tree of and/or groups (or the flat
+// `filters`), sorted, read by a self-hosted runner in a read-only transaction. Echopoint builds
+// the statement: every name is checked against the catalog and quoted, every value is a bound
+// parameter. Pages follow the sorts and then the primary key. 64-bit integers and numerics come back as text so no digit is lost. The rows
+// are not kept by Echopoint. A filter whose operator the column's type has no operator for
+// (any comparison, `in` or `not_in` on `json` or `xml`, `eq` or `in` on `point`) is 400 `DATABASE_REQUEST_INVALID`
+// before any query; each
+// catalog column lists the `operators` it offers.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query (the `QueryDatabaseRows` operationId).
+func (c *Client) QueryDatabaseRows(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, body QueryDatabaseRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewQueryDatabaseRowsRequest(c.Server, integrationId, environmentKey, schema, table, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListExecutions Deprecated: use search_executions instead, which pages with a cursor. List Organization Executions
 //
 // Deprecated: use `searchExecutions`, which pages with a cursor.
@@ -18258,9 +20993,9 @@ func (c *Client) SearchNodeExecutionHistory(ctx context.Context, flowId openapi_
 // `STEP_RUN_INVALID`. `rollback` or `commit` on a connection whose writes are off answers
 // 409 `DATABASE_WRITES_NOT_ALLOWED`.
 //
-// The whole flow decides the runner, as for a launch: a flow with a database step or an
-// internal request runs on a self-hosted runner without a `runner_type`, and `cloud`
-// answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
+// The whole flow decides the runner, as for a launch: a flow with a database step, a `bash`
+// step or an internal request runs on a self-hosted runner without a `runner_type`, and
+// `cloud` answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
 // live runner of the organization declares the capabilities it needs: with none it answers
 // 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
 // lack `postgres_rollback` it answers 409 `RUNNER_UPGRADE_REQUIRED`; both create nothing.
@@ -18312,9 +21047,9 @@ func (c *Client) RunFlowStepWithBody(ctx context.Context, flowId openapi_types.U
 // `STEP_RUN_INVALID`. `rollback` or `commit` on a connection whose writes are off answers
 // 409 `DATABASE_WRITES_NOT_ALLOWED`.
 //
-// The whole flow decides the runner, as for a launch: a flow with a database step or an
-// internal request runs on a self-hosted runner without a `runner_type`, and `cloud`
-// answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
+// The whole flow decides the runner, as for a launch: a flow with a database step, a `bash`
+// step or an internal request runs on a self-hosted runner without a `runner_type`, and
+// `cloud` answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
 // live runner of the organization declares the capabilities it needs: with none it answers
 // 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
 // lack `postgres_rollback` it answers 409 `RUNNER_UPGRADE_REQUIRED`; both create nothing.
@@ -18498,11 +21233,14 @@ func (c *Client) ExportFlow(ctx context.Context, id openapi_types.UUID, params *
 // survives deletion of flows and executions, excludes self-hosted and
 // ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 //
-// A flow whose definition, a referenced flow or a loop or poll body has a `postgres` or
-// `redis` step, or a request with `internal_network` true, reaches a private network and
-// cannot run on Cloud. Without a `runner_type` it runs on a self-hosted runner (any other
-// flow runs on Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
-// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `postgres` or `redis` step that
+// A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
+// `redis` or `bash` step, or a request with `internal_network` true, cannot run on Cloud:
+// a database step or an internal request reaches a private network, and a `bash` step runs
+// a command on the runner host. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
+// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
+// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
+// self-hosted runner that declares `bash_node`: a runner or CLI without it that claims the
+// job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes any type of body and a specified content type.
@@ -18549,11 +21287,14 @@ func (c *Client) LaunchFlowWithBody(ctx context.Context, id openapi_types.UUID, 
 // survives deletion of flows and executions, excludes self-hosted and
 // ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 //
-// A flow whose definition, a referenced flow or a loop or poll body has a `postgres` or
-// `redis` step, or a request with `internal_network` true, reaches a private network and
-// cannot run on Cloud. Without a `runner_type` it runs on a self-hosted runner (any other
-// flow runs on Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
-// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `postgres` or `redis` step that
+// A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
+// `redis` or `bash` step, or a request with `internal_network` true, cannot run on Cloud:
+// a database step or an internal request reaches a private network, and a `bash` step runs
+// a command on the runner host. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
+// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
+// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
+// self-hosted runner that declares `bash_node`: a runner or CLI without it that claims the
+// job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes a body of the `application/json` content type.
@@ -18734,6 +21475,41 @@ func (c *Client) RestoreFlowVersion(ctx context.Context, id openapi_types.UUID, 
 	return c.Client.Do(req)
 }
 
+// ReceiveGithubAppDeliveryWithBody Receive a GitHub App Delivery
+//
+// The webhook of the official Echopoint GitHub App (ADR-0059). GitHub signs each delivery with
+// the app's webhook secret: a missing or wrong `X-Hub-Signature-256` answers 401
+// `GITHUB_WEBHOOK_SIGNATURE_INVALID` and stores nothing. A delivery without `X-GitHub-Event` or
+// `X-GitHub-Delivery` answers 400 `GITHUB_WEBHOOK_HEADERS_REQUIRED`. The body is capped at 1 MiB
+// (413) and the ingest rate limit counts per installation in both of its scopes, so a delivery
+// spends no organization's budget (429). A valid delivery is stored once per
+// `X-GitHub-Delivery` and queued with one job per unsuspended link whose member could read its
+// repository when the link's access was last checked, within the last 30 days, in one
+// transaction. An installation event is stored and queued only when some workspace linked the
+// installation. Any other delivery that no link can receive (no installation, an installation
+// nobody linked, a repository no linking member reads, an access check over 30 days old) is
+// acknowledged and dropped without its body being stored. A `push`, `pull_request`, `release`
+// or `workflow_run` body already received under another `X-GitHub-Delivery` within 30 days is
+// a replay: acknowledged as `duplicate`, neither stored nor queued. Other events are not
+// checked for replays: two identical `repository_dispatch` deliveries both launch. GitHub's redelivery keeps the delivery
+// id, so it is queued again; the launch idempotency key keeps it from running twice. No
+// official app on this deployment: 404 `GITHUB_APP_NOT_CONFIGURED`.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /github/webhook (the `ReceiveGithubAppDelivery` operationId).
+func (c *Client) ReceiveGithubAppDeliveryWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReceiveGithubAppDeliveryRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ReceiveInboundEmailWithBody Receive an email for a run inbox
 //
 // Stores one email received on Echopoint's mail domain in the run inbox its envelope recipient names
@@ -18765,13 +21541,443 @@ func (c *Client) ReceiveInboundEmailWithBody(ctx context.Context, params *Receiv
 	return c.Client.Do(req)
 }
 
+// InitUserWithBody Initialize current user organization
+//
+// Creates initial organization and membership when a synced user has no organizations.
+// The optional body says where the sign-up came from; it is only logged, with the
+// organization it creates.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /init (the `InitUser` operationId).
+func (c *Client) InitUserWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewInitUserRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // InitUser Initialize current user organization
 //
 // Creates initial organization and membership when a synced user has no organizations.
+// The optional body says where the sign-up came from; it is only logged, with the
+// organization it creates.
+//
+// Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /init (the `InitUser` operationId).
-func (c *Client) InitUser(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewInitUserRequest(c.Server)
+func (c *Client) InitUser(ctx context.Context, body InitUserJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewInitUserRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListGithubApps List GitHub Apps
+//
+// Lists the workspace's GitHub Apps, newest first. An app's events start automations (ADR-0059). Never returns a secret.
+//
+// Corresponds with GET /integrations/github/apps (the `ListGithubApps` operationId).
+func (c *Client) ListGithubApps(ctx context.Context, params *ListGithubAppsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListGithubAppsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConvertGithubAppManifestWithBody Finish a GitHub App Registration
+//
+// Finishes GitHub's app manifest flow (ADR-0059). Echopoint consumes the state, which
+// must be unused, unexpired and bound to this workspace and member (400
+// `GITHUB_APP_STATE_INVALID`), exchanges the code at GitHub
+// (`POST /app-manifests/{code}/conversions`; a code GitHub refuses answers 400
+// `GITHUB_APP_CODE_REJECTED`, GitHub unreachable or failing answers 502
+// `GITHUB_APP_CONVERSION_FAILED`), stores the app with its credentials encrypted, and
+// sets the trigger webhook's `hmac_sha256` signing secret to the app's webhook secret.
+// The state is spent even when the exchange fails.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /integrations/github/apps/conversions (the `ConvertGithubAppManifest` operationId).
+func (c *Client) ConvertGithubAppManifestWithBody(ctx context.Context, params *ConvertGithubAppManifestParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConvertGithubAppManifestRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConvertGithubAppManifest Finish a GitHub App Registration
+//
+// Finishes GitHub's app manifest flow (ADR-0059). Echopoint consumes the state, which
+// must be unused, unexpired and bound to this workspace and member (400
+// `GITHUB_APP_STATE_INVALID`), exchanges the code at GitHub
+// (`POST /app-manifests/{code}/conversions`; a code GitHub refuses answers 400
+// `GITHUB_APP_CODE_REJECTED`, GitHub unreachable or failing answers 502
+// `GITHUB_APP_CONVERSION_FAILED`), stores the app with its credentials encrypted, and
+// sets the trigger webhook's `hmac_sha256` signing secret to the app's webhook secret.
+// The state is spent even when the exchange fails.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /integrations/github/apps/conversions (the `ConvertGithubAppManifest` operationId).
+func (c *Client) ConvertGithubAppManifest(ctx context.Context, params *ConvertGithubAppManifestParams, body ConvertGithubAppManifestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConvertGithubAppManifestRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateGithubAppManifestWithBody Start a GitHub App Registration
+//
+// Starts GitHub's app manifest flow for the workspace (ADR-0059). Echopoint creates a
+// trigger webhook and a one-time state bound to the workspace and the member, valid for
+// 10 minutes, and answers the manifest and the GitHub URL. The web app posts `manifest`
+// as the form field `manifest` to `action_url`; GitHub creates the app and redirects to
+// `manifest.redirect_url` with `code` and `state`, which the web app sends to
+// `convertGithubAppManifest`. `owner_type: organization` needs `organization` (400
+// `GITHUB_APP_ORGANIZATION_REQUIRED`). A workspace holds at most 10 GitHub Apps (409
+// `GITHUB_APP_LIMIT_REACHED`).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /integrations/github/apps/manifest (the `CreateGithubAppManifest` operationId).
+func (c *Client) CreateGithubAppManifestWithBody(ctx context.Context, params *CreateGithubAppManifestParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateGithubAppManifestRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateGithubAppManifest Start a GitHub App Registration
+//
+// Starts GitHub's app manifest flow for the workspace (ADR-0059). Echopoint creates a
+// trigger webhook and a one-time state bound to the workspace and the member, valid for
+// 10 minutes, and answers the manifest and the GitHub URL. The web app posts `manifest`
+// as the form field `manifest` to `action_url`; GitHub creates the app and redirects to
+// `manifest.redirect_url` with `code` and `state`, which the web app sends to
+// `convertGithubAppManifest`. `owner_type: organization` needs `organization` (400
+// `GITHUB_APP_ORGANIZATION_REQUIRED`). A workspace holds at most 10 GitHub Apps (409
+// `GITHUB_APP_LIMIT_REACHED`).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /integrations/github/apps/manifest (the `CreateGithubAppManifest` operationId).
+func (c *Client) CreateGithubAppManifest(ctx context.Context, params *CreateGithubAppManifestParams, body CreateGithubAppManifestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateGithubAppManifestRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteGithubApp Delete a GitHub App
+//
+// Deletes the GitHub App from the workspace with its credentials, its trigger webhook and
+// the trigger rows that name it, so its events start no more runs. Event nodes that name
+// it stay in their flows. The app stays registered on GitHub: delete it at `html_url`.
+// An unknown id answers 404 `GITHUB_APP_NOT_FOUND`.
+//
+// Corresponds with DELETE /integrations/github/apps/{githubAppId} (the `DeleteGithubApp` operationId).
+func (c *Client) DeleteGithubApp(ctx context.Context, githubAppId GithubAppIdParameter, params *DeleteGithubAppParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteGithubAppRequest(c.Server, githubAppId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListGithubInstallations List GitHub Installations
+//
+// Lists the installations of the official Echopoint GitHub App linked to the workspace, newest
+// first (ADR-0059). `configured` says whether this deployment runs the official app; when it
+// is false the list is empty and the install routes answer 404 `GITHUB_APP_NOT_CONFIGURED`.
+// An event node without `github_app_id` counts the deliveries of these installations.
+//
+// Corresponds with GET /integrations/github/installations (the `ListGithubInstallations` operationId).
+func (c *Client) ListGithubInstallations(ctx context.Context, params *ListGithubInstallationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListGithubInstallationsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// LinkGithubInstallationWithBody Link a GitHub Installation
+//
+// Finishes the install of the official Echopoint GitHub App, a refresh of a link's access, or a
+// link of an installation the member installed earlier (ADR-0059). The web app sends what GitHub
+// redirected with. Echopoint spends the state, which must be unused, unexpired and bound to this
+// workspace and member (400 `GITHUB_INSTALLATION_STATE_INVALID`), exchanges `code` for a
+// user-to-server token (no `code`: 400 `GITHUB_INSTALLATION_CODE_REQUIRED`; a code GitHub
+// refuses: 400 `GITHUB_INSTALLATION_CODE_REJECTED`), and branches on the state's kind.
+//
+// An install or a refresh reads `GET /user/installations/{id}/repositories` with the token: the
+// repositories this member can read in the installation. GitHub refusing the member, or listing
+// none, answers 400 `GITHUB_INSTALLATION_NOT_ACCESSIBLE`. A refresh state names its
+// installation, so `installation_id` may be left out; an install state without one answers 400
+// `GITHUB_INSTALLATION_ID_REQUIRED`. It reads the installation's account and repository
+// selection with an app JWT and answers 201 with the link.
+//
+// A state of `startGithubInstallationLink` lists the member's installations of the app
+// (`GET /user/installations`), keeps those not linked to this workspace in which the member
+// reads a repository, and reads those repositories. With one left it links it and answers 201;
+// with several it answers 200 with the choices and a one-time token for
+// `completeGithubInstallationLink`. None left answers 400
+// `GITHUB_INSTALLATION_NONE_ACCESSIBLE`, or 409 `GITHUB_INSTALLATION_ALREADY_LINKED` when every
+// installation the member can access is linked here already. An `installation_id` with such a
+// state answers 400 `GITHUB_INSTALLATION_STATE_INVALID`.
+//
+// A link holds only the repositories the member can read, and a delivery reaches it only for
+// one of them; the token is never stored or returned. GitHub unreachable or failing answers 502
+// `GITHUB_INSTALLATION_FAILED`. The state is spent even when a later step fails. Linking an
+// installation already linked to the workspace replaces its set. An installation is linked to
+// at most 10 workspaces of one organization (409 `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`);
+// links of other organizations do not count. No official app on this deployment: 404
+// `GITHUB_APP_NOT_CONFIGURED`.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /integrations/github/installations (the `LinkGithubInstallation` operationId).
+func (c *Client) LinkGithubInstallationWithBody(ctx context.Context, params *LinkGithubInstallationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLinkGithubInstallationRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// LinkGithubInstallation Link a GitHub Installation
+//
+// Finishes the install of the official Echopoint GitHub App, a refresh of a link's access, or a
+// link of an installation the member installed earlier (ADR-0059). The web app sends what GitHub
+// redirected with. Echopoint spends the state, which must be unused, unexpired and bound to this
+// workspace and member (400 `GITHUB_INSTALLATION_STATE_INVALID`), exchanges `code` for a
+// user-to-server token (no `code`: 400 `GITHUB_INSTALLATION_CODE_REQUIRED`; a code GitHub
+// refuses: 400 `GITHUB_INSTALLATION_CODE_REJECTED`), and branches on the state's kind.
+//
+// An install or a refresh reads `GET /user/installations/{id}/repositories` with the token: the
+// repositories this member can read in the installation. GitHub refusing the member, or listing
+// none, answers 400 `GITHUB_INSTALLATION_NOT_ACCESSIBLE`. A refresh state names its
+// installation, so `installation_id` may be left out; an install state without one answers 400
+// `GITHUB_INSTALLATION_ID_REQUIRED`. It reads the installation's account and repository
+// selection with an app JWT and answers 201 with the link.
+//
+// A state of `startGithubInstallationLink` lists the member's installations of the app
+// (`GET /user/installations`), keeps those not linked to this workspace in which the member
+// reads a repository, and reads those repositories. With one left it links it and answers 201;
+// with several it answers 200 with the choices and a one-time token for
+// `completeGithubInstallationLink`. None left answers 400
+// `GITHUB_INSTALLATION_NONE_ACCESSIBLE`, or 409 `GITHUB_INSTALLATION_ALREADY_LINKED` when every
+// installation the member can access is linked here already. An `installation_id` with such a
+// state answers 400 `GITHUB_INSTALLATION_STATE_INVALID`.
+//
+// A link holds only the repositories the member can read, and a delivery reaches it only for
+// one of them; the token is never stored or returned. GitHub unreachable or failing answers 502
+// `GITHUB_INSTALLATION_FAILED`. The state is spent even when a later step fails. Linking an
+// installation already linked to the workspace replaces its set. An installation is linked to
+// at most 10 workspaces of one organization (409 `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`);
+// links of other organizations do not count. No official app on this deployment: 404
+// `GITHUB_APP_NOT_CONFIGURED`.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /integrations/github/installations (the `LinkGithubInstallation` operationId).
+func (c *Client) LinkGithubInstallation(ctx context.Context, params *LinkGithubInstallationParams, body LinkGithubInstallationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLinkGithubInstallationRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CompleteGithubInstallationLinkWithBody Complete a Link of an Existing GitHub Installation
+//
+// Links the installation the member picked from the choices `linkGithubInstallation` answered
+// (ADR-0059). Echopoint spends the token, which must be unused, unexpired (10 minutes) and bound
+// to this workspace and member (400 `GITHUB_INSTALLATION_SELECTION_INVALID`); it is spent even
+// when a later step fails. `installation_id` must be one of the choices (400
+// `GITHUB_INSTALLATION_NOT_ACCESSIBLE`). The link holds the repositories GitHub listed for the
+// member in that installation when the choices were made. Echopoint reads the installation with
+// an app JWT; GitHub unreachable or failing answers 502 `GITHUB_INSTALLATION_FAILED`. An
+// installation is linked to at most 10 workspaces of one organization (409
+// `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`). No official app on this deployment: 404
+// `GITHUB_APP_NOT_CONFIGURED`.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /integrations/github/installations/link/complete (the `CompleteGithubInstallationLink` operationId).
+func (c *Client) CompleteGithubInstallationLinkWithBody(ctx context.Context, params *CompleteGithubInstallationLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCompleteGithubInstallationLinkRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CompleteGithubInstallationLink Complete a Link of an Existing GitHub Installation
+//
+// Links the installation the member picked from the choices `linkGithubInstallation` answered
+// (ADR-0059). Echopoint spends the token, which must be unused, unexpired (10 minutes) and bound
+// to this workspace and member (400 `GITHUB_INSTALLATION_SELECTION_INVALID`); it is spent even
+// when a later step fails. `installation_id` must be one of the choices (400
+// `GITHUB_INSTALLATION_NOT_ACCESSIBLE`). The link holds the repositories GitHub listed for the
+// member in that installation when the choices were made. Echopoint reads the installation with
+// an app JWT; GitHub unreachable or failing answers 502 `GITHUB_INSTALLATION_FAILED`. An
+// installation is linked to at most 10 workspaces of one organization (409
+// `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`). No official app on this deployment: 404
+// `GITHUB_APP_NOT_CONFIGURED`.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /integrations/github/installations/link/complete (the `CompleteGithubInstallationLink` operationId).
+func (c *Client) CompleteGithubInstallationLink(ctx context.Context, params *CompleteGithubInstallationLinkParams, body CompleteGithubInstallationLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCompleteGithubInstallationLinkRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// StartGithubInstallationLink Start a Link of an Existing GitHub Installation
+//
+// Starts a link of an installation of the official Echopoint GitHub App that the member's GitHub
+// account installed earlier (ADR-0059). GitHub's install page shows such an installation's
+// settings and does not redirect back, so the member authorizes the app instead. Echopoint
+// stores a one-time state bound to the workspace and the member, valid for 10 minutes, and
+// answers `authorize_url`, GitHub's OAuth authorize page
+// (`https://github.com/login/oauth/authorize?client_id=…&state=…`). GitHub sends the browser back
+// to `/integrations/github/install/callback` with a code and no installation id, and
+// `linkGithubInstallation` lists the member's installations of the app. No official app on this
+// deployment: 404 `GITHUB_APP_NOT_CONFIGURED`.
+//
+// Corresponds with POST /integrations/github/installations/link/start (the `StartGithubInstallationLink` operationId).
+func (c *Client) StartGithubInstallationLink(ctx context.Context, params *StartGithubInstallationLinkParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStartGithubInstallationLinkRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// StartGithubInstallation Start a GitHub Install
+//
+// Starts the install of the official Echopoint GitHub App for the workspace (ADR-0059).
+// Echopoint stores a one-time state bound to the workspace and the member, valid for 10
+// minutes, and answers `install_url`, `https://github.com/apps/{slug}/installations/new?state=…`.
+// The web app sends the member's browser there; GitHub redirects back to
+// `/integrations/github/install/callback`, which calls `linkGithubInstallation`. No official
+// app on this deployment: 404 `GITHUB_APP_NOT_CONFIGURED`.
+//
+// Corresponds with POST /integrations/github/installations/start (the `StartGithubInstallation` operationId).
+func (c *Client) StartGithubInstallation(ctx context.Context, params *StartGithubInstallationParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStartGithubInstallationRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UnlinkGithubInstallation Unlink a GitHub Installation
+//
+// Unlinks the installation from the workspace, so its deliveries start no more runs here. The
+// app stays installed on GitHub, and other workspaces that linked it keep it: uninstall it on
+// github.com to stop every delivery. An unknown id answers 404 `GITHUB_INSTALLATION_NOT_FOUND`.
+//
+// Corresponds with DELETE /integrations/github/installations/{githubInstallationId} (the `UnlinkGithubInstallation` operationId).
+func (c *Client) UnlinkGithubInstallation(ctx context.Context, githubInstallationId GithubInstallationIdParameter, params *UnlinkGithubInstallationParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUnlinkGithubInstallationRequest(c.Server, githubInstallationId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RefreshGithubInstallation Refresh a GitHub Installation's Access
+//
+// Starts a refresh of the repositories a link holds (ADR-0059). A link holds the repositories
+// its member could read when they linked it: a repository added to the installation later, or
+// one the member gained access to, starts no run until a refresh. Echopoint stores a one-time
+// state bound to the workspace, the member and the link's installation, valid for 10 minutes,
+// and answers `install_url`, GitHub's OAuth authorize page
+// (`https://github.com/login/oauth/authorize?client_id=…&state=…`). GitHub sends the browser back
+// to `/integrations/github/install/callback` with a code and no installation id, and
+// `linkGithubInstallation` replaces the set with what this member reads now. An unknown link
+// answers 404 `GITHUB_INSTALLATION_NOT_FOUND`; no official app on this deployment, 404
+// `GITHUB_APP_NOT_CONFIGURED`.
+//
+// Corresponds with POST /integrations/github/installations/{githubInstallationId}/refresh (the `RefreshGithubInstallation` operationId).
+func (c *Client) RefreshGithubInstallation(ctx context.Context, githubInstallationId GithubInstallationIdParameter, params *RefreshGithubInstallationParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRefreshGithubInstallationRequest(c.Server, githubInstallationId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -18920,6 +22126,52 @@ func (c *Client) SearchIntegrationConnections(ctx context.Context, integrationId
 // Corresponds with DELETE /integrations/{integrationId}/connections/{environmentKey} (the `DisconnectIntegration` operationId).
 func (c *Client) DisconnectIntegration(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *DisconnectIntegrationParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDisconnectIntegrationRequest(c.Server, integrationId, environmentKey, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateIntegrationConnectionWithBody Change a Database Connection's Settings
+//
+// Changes the runner labels or the write setting of a database package's connection and keeps
+// its URL, so a member does not type the password again. A field left out keeps its value; an
+// empty `runner_labels` clears the labels. 400 `INTEGRATION_SETTINGS_NOT_EDITABLE` for an
+// integration with a vendor API, 404 `INTEGRATION_CONNECTION_NOT_FOUND` when the environment has no
+// connection.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /integrations/{integrationId}/connections/{environmentKey} (the `UpdateIntegrationConnection` operationId).
+func (c *Client) UpdateIntegrationConnectionWithBody(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateIntegrationConnectionRequestWithBody(c.Server, integrationId, environmentKey, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateIntegrationConnection Change a Database Connection's Settings
+//
+// Changes the runner labels or the write setting of a database package's connection and keeps
+// its URL, so a member does not type the password again. A field left out keeps its value; an
+// empty `runner_labels` clears the labels. 400 `INTEGRATION_SETTINGS_NOT_EDITABLE` for an
+// integration with a vendor API, 404 `INTEGRATION_CONNECTION_NOT_FOUND` when the environment has no
+// connection.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /integrations/{integrationId}/connections/{environmentKey} (the `UpdateIntegrationConnection` operationId).
+func (c *Client) UpdateIntegrationConnection(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, body UpdateIntegrationConnectionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateIntegrationConnectionRequest(c.Server, integrationId, environmentKey, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -21116,6 +24368,7 @@ func (c *Client) ListRunnerJobWebhookRequests(ctx context.Context, jobId RunnerJ
 // based on Redis-backed presence refreshed by runner poll and heartbeat traffic.
 // Cloud workers are never listed: a Cloud container is a transient worker of the
 // shared pool, not a runner that the organization operates.
+// Each runner reports its status: the labels it holds, its capabilities and the jobs it runs now.
 // Not paginated: this is a live view over Redis presence keys, not a persisted collection, so it has no search.
 //
 // Corresponds with GET /runners (the `ListLiveRunners` operationId).
@@ -25580,6 +28833,687 @@ func NewSearchCollectionRequestsRequestWithBody(server string, id openapi_types.
 	return req, nil
 }
 
+// NewListDatabasesRequest constructs an http.Request for the ListDatabases method
+func NewListDatabasesRequest(server string, params *ListDatabasesParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/databases")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewGetDatabaseCatalogRequest constructs an http.Request for the GetDatabaseCatalog method
+func NewGetDatabaseCatalogRequest(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *GetDatabaseCatalogParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "integrationId", integrationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "environmentKey", environmentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/databases/%s/environments/%s/catalog", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Refresh != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "refresh", *params.Refresh, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewRunDatabaseSQLRequest calls the generic RunDatabaseSQL builder with application/json body
+func NewRunDatabaseSQLRequest(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, body RunDatabaseSQLJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRunDatabaseSQLRequestWithBody(server, integrationId, environmentKey, params, "application/json", bodyReader)
+}
+
+// NewRunDatabaseSQLRequestWithBody constructs an http.Request for the RunDatabaseSQL method, with any body, and a specified content type
+func NewRunDatabaseSQLRequestWithBody(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "integrationId", integrationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "environmentKey", environmentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/databases/%s/environments/%s/sql", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewUpdateDatabaseRowRequest calls the generic UpdateDatabaseRow builder with application/json body
+func NewUpdateDatabaseRowRequest(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, body UpdateDatabaseRowJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateDatabaseRowRequestWithBody(server, integrationId, environmentKey, schema, table, params, "application/json", bodyReader)
+}
+
+// NewUpdateDatabaseRowRequestWithBody constructs an http.Request for the UpdateDatabaseRow method, with any body, and a specified content type
+func NewUpdateDatabaseRowRequestWithBody(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "integrationId", integrationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "environmentKey", environmentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "schema", schema, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam3 string
+
+	pathParam3, err = runtime.StyleParamWithOptions("simple", false, "table", table, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/databases/%s/environments/%s/tables/%s/%s/rows", pathParam0, pathParam1, pathParam2, pathParam3)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewInsertDatabaseRowRequest calls the generic InsertDatabaseRow builder with application/json body
+func NewInsertDatabaseRowRequest(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, body InsertDatabaseRowJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewInsertDatabaseRowRequestWithBody(server, integrationId, environmentKey, schema, table, params, "application/json", bodyReader)
+}
+
+// NewInsertDatabaseRowRequestWithBody constructs an http.Request for the InsertDatabaseRow method, with any body, and a specified content type
+func NewInsertDatabaseRowRequestWithBody(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "integrationId", integrationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "environmentKey", environmentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "schema", schema, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam3 string
+
+	pathParam3, err = runtime.StyleParamWithOptions("simple", false, "table", table, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/databases/%s/environments/%s/tables/%s/%s/rows", pathParam0, pathParam1, pathParam2, pathParam3)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewApplyDatabaseRowChangesRequest calls the generic ApplyDatabaseRowChanges builder with application/json body
+func NewApplyDatabaseRowChangesRequest(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *ApplyDatabaseRowChangesParams, body ApplyDatabaseRowChangesJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewApplyDatabaseRowChangesRequestWithBody(server, integrationId, environmentKey, schema, table, params, "application/json", bodyReader)
+}
+
+// NewApplyDatabaseRowChangesRequestWithBody constructs an http.Request for the ApplyDatabaseRowChanges method, with any body, and a specified content type
+func NewApplyDatabaseRowChangesRequestWithBody(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *ApplyDatabaseRowChangesParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "integrationId", integrationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "environmentKey", environmentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "schema", schema, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam3 string
+
+	pathParam3, err = runtime.StyleParamWithOptions("simple", false, "table", table, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/databases/%s/environments/%s/tables/%s/%s/rows/batch", pathParam0, pathParam1, pathParam2, pathParam3)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewDeleteDatabaseRowsRequest calls the generic DeleteDatabaseRows builder with application/json body
+func NewDeleteDatabaseRowsRequest(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, body DeleteDatabaseRowsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewDeleteDatabaseRowsRequestWithBody(server, integrationId, environmentKey, schema, table, params, "application/json", bodyReader)
+}
+
+// NewDeleteDatabaseRowsRequestWithBody constructs an http.Request for the DeleteDatabaseRows method, with any body, and a specified content type
+func NewDeleteDatabaseRowsRequestWithBody(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "integrationId", integrationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "environmentKey", environmentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "schema", schema, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam3 string
+
+	pathParam3, err = runtime.StyleParamWithOptions("simple", false, "table", table, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/databases/%s/environments/%s/tables/%s/%s/rows/delete", pathParam0, pathParam1, pathParam2, pathParam3)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewQueryDatabaseRowsRequest calls the generic QueryDatabaseRows builder with application/json body
+func NewQueryDatabaseRowsRequest(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, body QueryDatabaseRowsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewQueryDatabaseRowsRequestWithBody(server, integrationId, environmentKey, schema, table, params, "application/json", bodyReader)
+}
+
+// NewQueryDatabaseRowsRequestWithBody constructs an http.Request for the QueryDatabaseRows method, with any body, and a specified content type
+func NewQueryDatabaseRowsRequestWithBody(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "integrationId", integrationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "environmentKey", environmentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "schema", schema, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam3 string
+
+	pathParam3, err = runtime.StyleParamWithOptions("simple", false, "table", table, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/databases/%s/environments/%s/tables/%s/%s/rows/query", pathParam0, pathParam1, pathParam2, pathParam3)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
 // NewListExecutionsRequest constructs an http.Request for the ListExecutions method
 func NewListExecutionsRequest(server string, params *ListExecutionsParams) (*http.Request, error) {
 	var err error
@@ -28189,6 +32123,35 @@ func NewRestoreFlowVersionRequest(server string, id openapi_types.UUID, versionI
 	return req, nil
 }
 
+// NewReceiveGithubAppDeliveryRequestWithBody constructs an http.Request for the ReceiveGithubAppDelivery method, with any body, and a specified content type
+func NewReceiveGithubAppDeliveryRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/github/webhook")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewReceiveInboundEmailRequestWithBody constructs an http.Request for the ReceiveInboundEmail method, with any body, and a specified content type
 func NewReceiveInboundEmailRequestWithBody(server string, params *ReceiveInboundEmailParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
@@ -28255,8 +32218,19 @@ func NewReceiveInboundEmailRequestWithBody(server string, params *ReceiveInbound
 	return req, nil
 }
 
-// NewInitUserRequest constructs an http.Request for the InitUser method
-func NewInitUserRequest(server string) (*http.Request, error) {
+// NewInitUserRequest calls the generic InitUser builder with application/json body
+func NewInitUserRequest(server string, body InitUserJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewInitUserRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewInitUserRequestWithBody constructs an http.Request for the InitUser method, with any body, and a specified content type
+func NewInitUserRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -28274,9 +32248,645 @@ func NewInitUserRequest(server string) (*http.Request, error) {
 		return nil, err
 	}
 
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListGithubAppsRequest constructs an http.Request for the ListGithubApps method
+func NewListGithubAppsRequest(server string, params *ListGithubAppsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/integrations/github/apps")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewConvertGithubAppManifestRequest calls the generic ConvertGithubAppManifest builder with application/json body
+func NewConvertGithubAppManifestRequest(server string, params *ConvertGithubAppManifestParams, body ConvertGithubAppManifestJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewConvertGithubAppManifestRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewConvertGithubAppManifestRequestWithBody constructs an http.Request for the ConvertGithubAppManifest method, with any body, and a specified content type
+func NewConvertGithubAppManifestRequestWithBody(server string, params *ConvertGithubAppManifestParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/integrations/github/apps/conversions")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewCreateGithubAppManifestRequest calls the generic CreateGithubAppManifest builder with application/json body
+func NewCreateGithubAppManifestRequest(server string, params *CreateGithubAppManifestParams, body CreateGithubAppManifestJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateGithubAppManifestRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewCreateGithubAppManifestRequestWithBody constructs an http.Request for the CreateGithubAppManifest method, with any body, and a specified content type
+func NewCreateGithubAppManifestRequestWithBody(server string, params *CreateGithubAppManifestParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/integrations/github/apps/manifest")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewDeleteGithubAppRequest constructs an http.Request for the DeleteGithubApp method
+func NewDeleteGithubAppRequest(server string, githubAppId GithubAppIdParameter, params *DeleteGithubAppParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "githubAppId", githubAppId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/integrations/github/apps/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewListGithubInstallationsRequest constructs an http.Request for the ListGithubInstallations method
+func NewListGithubInstallationsRequest(server string, params *ListGithubInstallationsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/integrations/github/installations")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewLinkGithubInstallationRequest calls the generic LinkGithubInstallation builder with application/json body
+func NewLinkGithubInstallationRequest(server string, params *LinkGithubInstallationParams, body LinkGithubInstallationJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewLinkGithubInstallationRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewLinkGithubInstallationRequestWithBody constructs an http.Request for the LinkGithubInstallation method, with any body, and a specified content type
+func NewLinkGithubInstallationRequestWithBody(server string, params *LinkGithubInstallationParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/integrations/github/installations")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewCompleteGithubInstallationLinkRequest calls the generic CompleteGithubInstallationLink builder with application/json body
+func NewCompleteGithubInstallationLinkRequest(server string, params *CompleteGithubInstallationLinkParams, body CompleteGithubInstallationLinkJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCompleteGithubInstallationLinkRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewCompleteGithubInstallationLinkRequestWithBody constructs an http.Request for the CompleteGithubInstallationLink method, with any body, and a specified content type
+func NewCompleteGithubInstallationLinkRequestWithBody(server string, params *CompleteGithubInstallationLinkParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/integrations/github/installations/link/complete")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewStartGithubInstallationLinkRequest constructs an http.Request for the StartGithubInstallationLink method
+func NewStartGithubInstallationLinkRequest(server string, params *StartGithubInstallationLinkParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/integrations/github/installations/link/start")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
 	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewStartGithubInstallationRequest constructs an http.Request for the StartGithubInstallation method
+func NewStartGithubInstallationRequest(server string, params *StartGithubInstallationParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/integrations/github/installations/start")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewUnlinkGithubInstallationRequest constructs an http.Request for the UnlinkGithubInstallation method
+func NewUnlinkGithubInstallationRequest(server string, githubInstallationId GithubInstallationIdParameter, params *UnlinkGithubInstallationParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "githubInstallationId", githubInstallationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/integrations/github/installations/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewRefreshGithubInstallationRequest constructs an http.Request for the RefreshGithubInstallation method
+func NewRefreshGithubInstallationRequest(server string, githubInstallationId GithubInstallationIdParameter, params *RefreshGithubInstallationParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "githubInstallationId", githubInstallationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/integrations/github/installations/%s/refresh", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
 	}
 
 	return req, nil
@@ -28583,6 +33193,84 @@ func NewDisconnectIntegrationRequest(server string, integrationId IntegrationIdP
 	if err != nil {
 		return nil, err
 	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewUpdateIntegrationConnectionRequest calls the generic UpdateIntegrationConnection builder with application/json body
+func NewUpdateIntegrationConnectionRequest(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, body UpdateIntegrationConnectionJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateIntegrationConnectionRequestWithBody(server, integrationId, environmentKey, params, "application/json", bodyReader)
+}
+
+// NewUpdateIntegrationConnectionRequestWithBody constructs an http.Request for the UpdateIntegrationConnection method, with any body, and a specified content type
+func NewUpdateIntegrationConnectionRequestWithBody(server string, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "integrationId", integrationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "environmentKey", environmentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/integrations/%s/connections/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	if params != nil {
 
@@ -36496,6 +41184,171 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /collections/{id}/requests/search (the `SearchCollectionRequests` operationId).
 	SearchCollectionRequestsWithResponse(ctx context.Context, id openapi_types.UUID, params *SearchCollectionRequestsParams, body SearchCollectionRequestsJSONRequestBody, reqEditors ...RequestEditorFn) (*SearchCollectionRequestsResponse, error)
 
+	// ListDatabasesWithResponse List Database Connections
+	//
+	// The workspace's connections of a database package (an integration with `protocol` postgres), one per environment, that the Databases section browses. A connection is created in Integrations; this lists it without its URL.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /databases (the `ListDatabases` operationId).
+	ListDatabasesWithResponse(ctx context.Context, params *ListDatabasesParams, reqEditors ...RequestEditorFn) (*ListDatabasesResponse, error)
+
+	// GetDatabaseCatalogWithResponse Read a Database Catalog
+	//
+	// The schemas, tables, views, columns and primary keys the connection's role can read. A
+	// self-hosted runner that holds the connection's runner labels reads them from the database;
+	// Echopoint keeps the result 10 minutes, and `refresh=true` reads it again. Each column
+	// carries its `kind`, the filter `operators` it offers and its `value_form`. 409
+	// `DATABASE_RUNNER_UNAVAILABLE` when no runner takes the read within 20 s, 409
+	// `DATABASE_RUNNER_LOST` when the runner that took it sent no result in time, 409
+	// `DATABASE_UNREACHABLE` when the runner that took it could not connect to the database.
+	// A refresh counts against the member's 120 queries a minute; a first read does not.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /databases/{integrationId}/environments/{environmentKey}/catalog (the `GetDatabaseCatalog` operationId).
+	GetDatabaseCatalogWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *GetDatabaseCatalogParams, reqEditors ...RequestEditorFn) (*GetDatabaseCatalogResponse, error)
+
+	// RunDatabaseSQLWithBodyWithResponse Run SQL on a Database
+	//
+	// Runs one SQL statement on the database through a self-hosted runner and returns up to 100
+	// rows. `writes` as for a step run: `none` runs in a read-only transaction, `rollback` runs
+	// and rolls back, `commit` keeps the changes and needs a connection that allows writes. A
+	// statement the database refuses is 400 `DATABASE_STATEMENT_FAILED` with its message; a database
+	// the runner could not connect to is 409 `DATABASE_UNREACHABLE`. A `commit` the runner lost
+	// after sending it is 409 `DATABASE_OUTCOME_UNKNOWN`: it may have run; the same loss on `none`
+	// or `rollback` kept nothing and stays 400 `DATABASE_STATEMENT_FAILED`.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/sql (the `RunDatabaseSQL` operationId).
+	RunDatabaseSQLWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RunDatabaseSQLResponse, error)
+
+	// RunDatabaseSQLWithResponse Run SQL on a Database
+	//
+	// Runs one SQL statement on the database through a self-hosted runner and returns up to 100
+	// rows. `writes` as for a step run: `none` runs in a read-only transaction, `rollback` runs
+	// and rolls back, `commit` keeps the changes and needs a connection that allows writes. A
+	// statement the database refuses is 400 `DATABASE_STATEMENT_FAILED` with its message; a database
+	// the runner could not connect to is 409 `DATABASE_UNREACHABLE`. A `commit` the runner lost
+	// after sending it is 409 `DATABASE_OUTCOME_UNKNOWN`: it may have run; the same loss on `none`
+	// or `rollback` kept nothing and stays 400 `DATABASE_STATEMENT_FAILED`.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/sql (the `RunDatabaseSQL` operationId).
+	RunDatabaseSQLWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, body RunDatabaseSQLJSONRequestBody, reqEditors ...RequestEditorFn) (*RunDatabaseSQLResponse, error)
+
+	// UpdateDatabaseRowWithBodyWithResponse Update a Database Row
+	//
+	// Sets columns of the one row whose whole primary key is `key`, and returns it as stored. With `original`, only while the edited cells hold those values (409 `DATABASE_ROW_NOT_UPDATED`). 409 `DATABASE_ROW_NOT_FOUND` when no row has that key any more, 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run. Needs a connection that allows writes.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `UpdateDatabaseRow` operationId).
+	UpdateDatabaseRowWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateDatabaseRowResponse, error)
+
+	// UpdateDatabaseRowWithResponse Update a Database Row
+	//
+	// Sets columns of the one row whose whole primary key is `key`, and returns it as stored. With `original`, only while the edited cells hold those values (409 `DATABASE_ROW_NOT_UPDATED`). 409 `DATABASE_ROW_NOT_FOUND` when no row has that key any more, 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run. Needs a connection that allows writes.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `UpdateDatabaseRow` operationId).
+	UpdateDatabaseRowWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, body UpdateDatabaseRowJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateDatabaseRowResponse, error)
+
+	// InsertDatabaseRowWithBodyWithResponse Insert a Database Row
+	//
+	// Inserts one row into a table with a primary key and returns it as stored. Columns left out take their default. Needs a connection that allows writes (409 `DATABASE_WRITES_NOT_ALLOWED`). 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `InsertDatabaseRow` operationId).
+	InsertDatabaseRowWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*InsertDatabaseRowResponse, error)
+
+	// InsertDatabaseRowWithResponse Insert a Database Row
+	//
+	// Inserts one row into a table with a primary key and returns it as stored. Columns left out take their default. Needs a connection that allows writes (409 `DATABASE_WRITES_NOT_ALLOWED`). 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `InsertDatabaseRow` operationId).
+	InsertDatabaseRowWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, body InsertDatabaseRowJSONRequestBody, reqEditors ...RequestEditorFn) (*InsertDatabaseRowResponse, error)
+
+	// ApplyDatabaseRowChangesWithBodyWithResponse Apply Database Row Changes
+	//
+	// Deletes, updates and inserts rows in one statement: all are kept or none. Up to 100 changes;
+	// `original` holds the cells an update read. 409 `DATABASE_ROW_NOT_FOUND` or
+	// `DATABASE_ROW_NOT_UPDATED` names the change. `preview: true` returns the statements and runs
+	// nothing.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/batch (the `ApplyDatabaseRowChanges` operationId).
+	ApplyDatabaseRowChangesWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *ApplyDatabaseRowChangesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ApplyDatabaseRowChangesResponse, error)
+
+	// ApplyDatabaseRowChangesWithResponse Apply Database Row Changes
+	//
+	// Deletes, updates and inserts rows in one statement: all are kept or none. Up to 100 changes;
+	// `original` holds the cells an update read. 409 `DATABASE_ROW_NOT_FOUND` or
+	// `DATABASE_ROW_NOT_UPDATED` names the change. `preview: true` returns the statements and runs
+	// nothing.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/batch (the `ApplyDatabaseRowChanges` operationId).
+	ApplyDatabaseRowChangesWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *ApplyDatabaseRowChangesParams, body ApplyDatabaseRowChangesJSONRequestBody, reqEditors ...RequestEditorFn) (*ApplyDatabaseRowChangesResponse, error)
+
+	// DeleteDatabaseRowsWithBodyWithResponse Delete Database Rows
+	//
+	// Deletes the rows whose whole primary keys are listed, up to 100, in one statement. 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run. Needs a connection that allows writes.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/delete (the `DeleteDatabaseRows` operationId).
+	DeleteDatabaseRowsWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteDatabaseRowsResponse, error)
+
+	// DeleteDatabaseRowsWithResponse Delete Database Rows
+	//
+	// Deletes the rows whose whole primary keys are listed, up to 100, in one statement. 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run. Needs a connection that allows writes.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/delete (the `DeleteDatabaseRows` operationId).
+	DeleteDatabaseRowsWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, body DeleteDatabaseRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteDatabaseRowsResponse, error)
+
+	// QueryDatabaseRowsWithBodyWithResponse Read Database Rows
+	//
+	// One page of a table or view, filtered by a `where` tree of and/or groups (or the flat
+	// `filters`), sorted, read by a self-hosted runner in a read-only transaction. Echopoint builds
+	// the statement: every name is checked against the catalog and quoted, every value is a bound
+	// parameter. Pages follow the sorts and then the primary key. 64-bit integers and numerics come back as text so no digit is lost. The rows
+	// are not kept by Echopoint. A filter whose operator the column's type has no operator for
+	// (any comparison, `in` or `not_in` on `json` or `xml`, `eq` or `in` on `point`) is 400 `DATABASE_REQUEST_INVALID`
+	// before any query; each
+	// catalog column lists the `operators` it offers.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query (the `QueryDatabaseRows` operationId).
+	QueryDatabaseRowsWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*QueryDatabaseRowsResponse, error)
+
+	// QueryDatabaseRowsWithResponse Read Database Rows
+	//
+	// One page of a table or view, filtered by a `where` tree of and/or groups (or the flat
+	// `filters`), sorted, read by a self-hosted runner in a read-only transaction. Echopoint builds
+	// the statement: every name is checked against the catalog and quoted, every value is a bound
+	// parameter. Pages follow the sorts and then the primary key. 64-bit integers and numerics come back as text so no digit is lost. The rows
+	// are not kept by Echopoint. A filter whose operator the column's type has no operator for
+	// (any comparison, `in` or `not_in` on `json` or `xml`, `eq` or `in` on `point`) is 400 `DATABASE_REQUEST_INVALID`
+	// before any query; each
+	// catalog column lists the `operators` it offers.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query (the `QueryDatabaseRows` operationId).
+	QueryDatabaseRowsWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, body QueryDatabaseRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*QueryDatabaseRowsResponse, error)
+
 	// ListExecutionsWithResponse Deprecated: use search_executions instead, which pages with a cursor. List Organization Executions
 	//
 	// Deprecated: use `searchExecutions`, which pages with a cursor.
@@ -36837,9 +41690,9 @@ type ClientWithResponsesInterface interface {
 	// `STEP_RUN_INVALID`. `rollback` or `commit` on a connection whose writes are off answers
 	// 409 `DATABASE_WRITES_NOT_ALLOWED`.
 	//
-	// The whole flow decides the runner, as for a launch: a flow with a database step or an
-	// internal request runs on a self-hosted runner without a `runner_type`, and `cloud`
-	// answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
+	// The whole flow decides the runner, as for a launch: a flow with a database step, a `bash`
+	// step or an internal request runs on a self-hosted runner without a `runner_type`, and
+	// `cloud` answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
 	// live runner of the organization declares the capabilities it needs: with none it answers
 	// 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
 	// lack `postgres_rollback` it answers 409 `RUNNER_UPGRADE_REQUIRED`; both create nothing.
@@ -36881,9 +41734,9 @@ type ClientWithResponsesInterface interface {
 	// `STEP_RUN_INVALID`. `rollback` or `commit` on a connection whose writes are off answers
 	// 409 `DATABASE_WRITES_NOT_ALLOWED`.
 	//
-	// The whole flow decides the runner, as for a launch: a flow with a database step or an
-	// internal request runs on a self-hosted runner without a `runner_type`, and `cloud`
-	// answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
+	// The whole flow decides the runner, as for a launch: a flow with a database step, a `bash`
+	// step or an internal request runs on a self-hosted runner without a `runner_type`, and
+	// `cloud` answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
 	// live runner of the organization declares the capabilities it needs: with none it answers
 	// 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
 	// lack `postgres_rollback` it answers 409 `RUNNER_UPGRADE_REQUIRED`; both create nothing.
@@ -36998,11 +41851,14 @@ type ClientWithResponsesInterface interface {
 	// survives deletion of flows and executions, excludes self-hosted and
 	// ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 	//
-	// A flow whose definition, a referenced flow or a loop or poll body has a `postgres` or
-	// `redis` step, or a request with `internal_network` true, reaches a private network and
-	// cannot run on Cloud. Without a `runner_type` it runs on a self-hosted runner (any other
-	// flow runs on Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
-	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `postgres` or `redis` step that
+	// A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
+	// `redis` or `bash` step, or a request with `internal_network` true, cannot run on Cloud:
+	// a database step or an internal request reaches a private network, and a `bash` step runs
+	// a command on the runner host. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
+	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
+	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
+	// self-hosted runner that declares `bash_node`: a runner or CLI without it that claims the
+	// job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -37039,11 +41895,14 @@ type ClientWithResponsesInterface interface {
 	// survives deletion of flows and executions, excludes self-hosted and
 	// ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 	//
-	// A flow whose definition, a referenced flow or a loop or poll body has a `postgres` or
-	// `redis` step, or a request with `internal_network` true, reaches a private network and
-	// cannot run on Cloud. Without a `runner_type` it runs on a self-hosted runner (any other
-	// flow runs on Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
-	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `postgres` or `redis` step that
+	// A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
+	// `redis` or `bash` step, or a request with `internal_network` true, cannot run on Cloud:
+	// a database step or an internal request reaches a private network, and a `bash` step runs
+	// a command on the runner host. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
+	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
+	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
+	// self-hosted runner that declares `bash_node`: a runner or CLI without it that claims the
+	// job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
@@ -37134,6 +41993,31 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /flows/{id}/versions/{versionId}/restore (the `RestoreFlowVersion` operationId).
 	RestoreFlowVersionWithResponse(ctx context.Context, id openapi_types.UUID, versionId openapi_types.UUID, params *RestoreFlowVersionParams, reqEditors ...RequestEditorFn) (*RestoreFlowVersionResponse, error)
 
+	// ReceiveGithubAppDeliveryWithBodyWithResponse Receive a GitHub App Delivery
+	//
+	// The webhook of the official Echopoint GitHub App (ADR-0059). GitHub signs each delivery with
+	// the app's webhook secret: a missing or wrong `X-Hub-Signature-256` answers 401
+	// `GITHUB_WEBHOOK_SIGNATURE_INVALID` and stores nothing. A delivery without `X-GitHub-Event` or
+	// `X-GitHub-Delivery` answers 400 `GITHUB_WEBHOOK_HEADERS_REQUIRED`. The body is capped at 1 MiB
+	// (413) and the ingest rate limit counts per installation in both of its scopes, so a delivery
+	// spends no organization's budget (429). A valid delivery is stored once per
+	// `X-GitHub-Delivery` and queued with one job per unsuspended link whose member could read its
+	// repository when the link's access was last checked, within the last 30 days, in one
+	// transaction. An installation event is stored and queued only when some workspace linked the
+	// installation. Any other delivery that no link can receive (no installation, an installation
+	// nobody linked, a repository no linking member reads, an access check over 30 days old) is
+	// acknowledged and dropped without its body being stored. A `push`, `pull_request`, `release`
+	// or `workflow_run` body already received under another `X-GitHub-Delivery` within 30 days is
+	// a replay: acknowledged as `duplicate`, neither stored nor queued. Other events are not
+	// checked for replays: two identical `repository_dispatch` deliveries both launch. GitHub's redelivery keeps the delivery
+	// id, so it is queued again; the launch idempotency key keeps it from running twice. No
+	// official app on this deployment: 404 `GITHUB_APP_NOT_CONFIGURED`.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /github/webhook (the `ReceiveGithubAppDelivery` operationId).
+	ReceiveGithubAppDeliveryWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReceiveGithubAppDeliveryResponse, error)
+
 	// ReceiveInboundEmailWithBodyWithResponse Receive an email for a run inbox
 	//
 	// Stores one email received on Echopoint's mail domain in the run inbox its envelope recipient names
@@ -37155,14 +42039,296 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /inbound/email (the `ReceiveInboundEmail` operationId).
 	ReceiveInboundEmailWithBodyWithResponse(ctx context.Context, params *ReceiveInboundEmailParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReceiveInboundEmailResponse, error)
 
+	// InitUserWithBodyWithResponse Initialize current user organization
+	//
+	// Creates initial organization and membership when a synced user has no organizations.
+	// The optional body says where the sign-up came from; it is only logged, with the
+	// organization it creates.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /init (the `InitUser` operationId).
+	InitUserWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*InitUserResponse, error)
+
 	// InitUserWithResponse Initialize current user organization
 	//
 	// Creates initial organization and membership when a synced user has no organizations.
+	// The optional body says where the sign-up came from; it is only logged, with the
+	// organization it creates.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /init (the `InitUser` operationId).
+	InitUserWithResponse(ctx context.Context, body InitUserJSONRequestBody, reqEditors ...RequestEditorFn) (*InitUserResponse, error)
+
+	// ListGithubAppsWithResponse List GitHub Apps
+	//
+	// Lists the workspace's GitHub Apps, newest first. An app's events start automations (ADR-0059). Never returns a secret.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /init (the `InitUser` operationId).
-	InitUserWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*InitUserResponse, error)
+	// Corresponds with GET /integrations/github/apps (the `ListGithubApps` operationId).
+	ListGithubAppsWithResponse(ctx context.Context, params *ListGithubAppsParams, reqEditors ...RequestEditorFn) (*ListGithubAppsResponse, error)
+
+	// ConvertGithubAppManifestWithBodyWithResponse Finish a GitHub App Registration
+	//
+	// Finishes GitHub's app manifest flow (ADR-0059). Echopoint consumes the state, which
+	// must be unused, unexpired and bound to this workspace and member (400
+	// `GITHUB_APP_STATE_INVALID`), exchanges the code at GitHub
+	// (`POST /app-manifests/{code}/conversions`; a code GitHub refuses answers 400
+	// `GITHUB_APP_CODE_REJECTED`, GitHub unreachable or failing answers 502
+	// `GITHUB_APP_CONVERSION_FAILED`), stores the app with its credentials encrypted, and
+	// sets the trigger webhook's `hmac_sha256` signing secret to the app's webhook secret.
+	// The state is spent even when the exchange fails.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /integrations/github/apps/conversions (the `ConvertGithubAppManifest` operationId).
+	ConvertGithubAppManifestWithBodyWithResponse(ctx context.Context, params *ConvertGithubAppManifestParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConvertGithubAppManifestResponse, error)
+
+	// ConvertGithubAppManifestWithResponse Finish a GitHub App Registration
+	//
+	// Finishes GitHub's app manifest flow (ADR-0059). Echopoint consumes the state, which
+	// must be unused, unexpired and bound to this workspace and member (400
+	// `GITHUB_APP_STATE_INVALID`), exchanges the code at GitHub
+	// (`POST /app-manifests/{code}/conversions`; a code GitHub refuses answers 400
+	// `GITHUB_APP_CODE_REJECTED`, GitHub unreachable or failing answers 502
+	// `GITHUB_APP_CONVERSION_FAILED`), stores the app with its credentials encrypted, and
+	// sets the trigger webhook's `hmac_sha256` signing secret to the app's webhook secret.
+	// The state is spent even when the exchange fails.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /integrations/github/apps/conversions (the `ConvertGithubAppManifest` operationId).
+	ConvertGithubAppManifestWithResponse(ctx context.Context, params *ConvertGithubAppManifestParams, body ConvertGithubAppManifestJSONRequestBody, reqEditors ...RequestEditorFn) (*ConvertGithubAppManifestResponse, error)
+
+	// CreateGithubAppManifestWithBodyWithResponse Start a GitHub App Registration
+	//
+	// Starts GitHub's app manifest flow for the workspace (ADR-0059). Echopoint creates a
+	// trigger webhook and a one-time state bound to the workspace and the member, valid for
+	// 10 minutes, and answers the manifest and the GitHub URL. The web app posts `manifest`
+	// as the form field `manifest` to `action_url`; GitHub creates the app and redirects to
+	// `manifest.redirect_url` with `code` and `state`, which the web app sends to
+	// `convertGithubAppManifest`. `owner_type: organization` needs `organization` (400
+	// `GITHUB_APP_ORGANIZATION_REQUIRED`). A workspace holds at most 10 GitHub Apps (409
+	// `GITHUB_APP_LIMIT_REACHED`).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /integrations/github/apps/manifest (the `CreateGithubAppManifest` operationId).
+	CreateGithubAppManifestWithBodyWithResponse(ctx context.Context, params *CreateGithubAppManifestParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateGithubAppManifestResponse, error)
+
+	// CreateGithubAppManifestWithResponse Start a GitHub App Registration
+	//
+	// Starts GitHub's app manifest flow for the workspace (ADR-0059). Echopoint creates a
+	// trigger webhook and a one-time state bound to the workspace and the member, valid for
+	// 10 minutes, and answers the manifest and the GitHub URL. The web app posts `manifest`
+	// as the form field `manifest` to `action_url`; GitHub creates the app and redirects to
+	// `manifest.redirect_url` with `code` and `state`, which the web app sends to
+	// `convertGithubAppManifest`. `owner_type: organization` needs `organization` (400
+	// `GITHUB_APP_ORGANIZATION_REQUIRED`). A workspace holds at most 10 GitHub Apps (409
+	// `GITHUB_APP_LIMIT_REACHED`).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /integrations/github/apps/manifest (the `CreateGithubAppManifest` operationId).
+	CreateGithubAppManifestWithResponse(ctx context.Context, params *CreateGithubAppManifestParams, body CreateGithubAppManifestJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateGithubAppManifestResponse, error)
+
+	// DeleteGithubAppWithResponse Delete a GitHub App
+	//
+	// Deletes the GitHub App from the workspace with its credentials, its trigger webhook and
+	// the trigger rows that name it, so its events start no more runs. Event nodes that name
+	// it stay in their flows. The app stays registered on GitHub: delete it at `html_url`.
+	// An unknown id answers 404 `GITHUB_APP_NOT_FOUND`.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /integrations/github/apps/{githubAppId} (the `DeleteGithubApp` operationId).
+	DeleteGithubAppWithResponse(ctx context.Context, githubAppId GithubAppIdParameter, params *DeleteGithubAppParams, reqEditors ...RequestEditorFn) (*DeleteGithubAppResponse, error)
+
+	// ListGithubInstallationsWithResponse List GitHub Installations
+	//
+	// Lists the installations of the official Echopoint GitHub App linked to the workspace, newest
+	// first (ADR-0059). `configured` says whether this deployment runs the official app; when it
+	// is false the list is empty and the install routes answer 404 `GITHUB_APP_NOT_CONFIGURED`.
+	// An event node without `github_app_id` counts the deliveries of these installations.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /integrations/github/installations (the `ListGithubInstallations` operationId).
+	ListGithubInstallationsWithResponse(ctx context.Context, params *ListGithubInstallationsParams, reqEditors ...RequestEditorFn) (*ListGithubInstallationsResponse, error)
+
+	// LinkGithubInstallationWithBodyWithResponse Link a GitHub Installation
+	//
+	// Finishes the install of the official Echopoint GitHub App, a refresh of a link's access, or a
+	// link of an installation the member installed earlier (ADR-0059). The web app sends what GitHub
+	// redirected with. Echopoint spends the state, which must be unused, unexpired and bound to this
+	// workspace and member (400 `GITHUB_INSTALLATION_STATE_INVALID`), exchanges `code` for a
+	// user-to-server token (no `code`: 400 `GITHUB_INSTALLATION_CODE_REQUIRED`; a code GitHub
+	// refuses: 400 `GITHUB_INSTALLATION_CODE_REJECTED`), and branches on the state's kind.
+	//
+	// An install or a refresh reads `GET /user/installations/{id}/repositories` with the token: the
+	// repositories this member can read in the installation. GitHub refusing the member, or listing
+	// none, answers 400 `GITHUB_INSTALLATION_NOT_ACCESSIBLE`. A refresh state names its
+	// installation, so `installation_id` may be left out; an install state without one answers 400
+	// `GITHUB_INSTALLATION_ID_REQUIRED`. It reads the installation's account and repository
+	// selection with an app JWT and answers 201 with the link.
+	//
+	// A state of `startGithubInstallationLink` lists the member's installations of the app
+	// (`GET /user/installations`), keeps those not linked to this workspace in which the member
+	// reads a repository, and reads those repositories. With one left it links it and answers 201;
+	// with several it answers 200 with the choices and a one-time token for
+	// `completeGithubInstallationLink`. None left answers 400
+	// `GITHUB_INSTALLATION_NONE_ACCESSIBLE`, or 409 `GITHUB_INSTALLATION_ALREADY_LINKED` when every
+	// installation the member can access is linked here already. An `installation_id` with such a
+	// state answers 400 `GITHUB_INSTALLATION_STATE_INVALID`.
+	//
+	// A link holds only the repositories the member can read, and a delivery reaches it only for
+	// one of them; the token is never stored or returned. GitHub unreachable or failing answers 502
+	// `GITHUB_INSTALLATION_FAILED`. The state is spent even when a later step fails. Linking an
+	// installation already linked to the workspace replaces its set. An installation is linked to
+	// at most 10 workspaces of one organization (409 `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`);
+	// links of other organizations do not count. No official app on this deployment: 404
+	// `GITHUB_APP_NOT_CONFIGURED`.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /integrations/github/installations (the `LinkGithubInstallation` operationId).
+	LinkGithubInstallationWithBodyWithResponse(ctx context.Context, params *LinkGithubInstallationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LinkGithubInstallationResponse, error)
+
+	// LinkGithubInstallationWithResponse Link a GitHub Installation
+	//
+	// Finishes the install of the official Echopoint GitHub App, a refresh of a link's access, or a
+	// link of an installation the member installed earlier (ADR-0059). The web app sends what GitHub
+	// redirected with. Echopoint spends the state, which must be unused, unexpired and bound to this
+	// workspace and member (400 `GITHUB_INSTALLATION_STATE_INVALID`), exchanges `code` for a
+	// user-to-server token (no `code`: 400 `GITHUB_INSTALLATION_CODE_REQUIRED`; a code GitHub
+	// refuses: 400 `GITHUB_INSTALLATION_CODE_REJECTED`), and branches on the state's kind.
+	//
+	// An install or a refresh reads `GET /user/installations/{id}/repositories` with the token: the
+	// repositories this member can read in the installation. GitHub refusing the member, or listing
+	// none, answers 400 `GITHUB_INSTALLATION_NOT_ACCESSIBLE`. A refresh state names its
+	// installation, so `installation_id` may be left out; an install state without one answers 400
+	// `GITHUB_INSTALLATION_ID_REQUIRED`. It reads the installation's account and repository
+	// selection with an app JWT and answers 201 with the link.
+	//
+	// A state of `startGithubInstallationLink` lists the member's installations of the app
+	// (`GET /user/installations`), keeps those not linked to this workspace in which the member
+	// reads a repository, and reads those repositories. With one left it links it and answers 201;
+	// with several it answers 200 with the choices and a one-time token for
+	// `completeGithubInstallationLink`. None left answers 400
+	// `GITHUB_INSTALLATION_NONE_ACCESSIBLE`, or 409 `GITHUB_INSTALLATION_ALREADY_LINKED` when every
+	// installation the member can access is linked here already. An `installation_id` with such a
+	// state answers 400 `GITHUB_INSTALLATION_STATE_INVALID`.
+	//
+	// A link holds only the repositories the member can read, and a delivery reaches it only for
+	// one of them; the token is never stored or returned. GitHub unreachable or failing answers 502
+	// `GITHUB_INSTALLATION_FAILED`. The state is spent even when a later step fails. Linking an
+	// installation already linked to the workspace replaces its set. An installation is linked to
+	// at most 10 workspaces of one organization (409 `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`);
+	// links of other organizations do not count. No official app on this deployment: 404
+	// `GITHUB_APP_NOT_CONFIGURED`.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /integrations/github/installations (the `LinkGithubInstallation` operationId).
+	LinkGithubInstallationWithResponse(ctx context.Context, params *LinkGithubInstallationParams, body LinkGithubInstallationJSONRequestBody, reqEditors ...RequestEditorFn) (*LinkGithubInstallationResponse, error)
+
+	// CompleteGithubInstallationLinkWithBodyWithResponse Complete a Link of an Existing GitHub Installation
+	//
+	// Links the installation the member picked from the choices `linkGithubInstallation` answered
+	// (ADR-0059). Echopoint spends the token, which must be unused, unexpired (10 minutes) and bound
+	// to this workspace and member (400 `GITHUB_INSTALLATION_SELECTION_INVALID`); it is spent even
+	// when a later step fails. `installation_id` must be one of the choices (400
+	// `GITHUB_INSTALLATION_NOT_ACCESSIBLE`). The link holds the repositories GitHub listed for the
+	// member in that installation when the choices were made. Echopoint reads the installation with
+	// an app JWT; GitHub unreachable or failing answers 502 `GITHUB_INSTALLATION_FAILED`. An
+	// installation is linked to at most 10 workspaces of one organization (409
+	// `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`). No official app on this deployment: 404
+	// `GITHUB_APP_NOT_CONFIGURED`.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /integrations/github/installations/link/complete (the `CompleteGithubInstallationLink` operationId).
+	CompleteGithubInstallationLinkWithBodyWithResponse(ctx context.Context, params *CompleteGithubInstallationLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CompleteGithubInstallationLinkResponse, error)
+
+	// CompleteGithubInstallationLinkWithResponse Complete a Link of an Existing GitHub Installation
+	//
+	// Links the installation the member picked from the choices `linkGithubInstallation` answered
+	// (ADR-0059). Echopoint spends the token, which must be unused, unexpired (10 minutes) and bound
+	// to this workspace and member (400 `GITHUB_INSTALLATION_SELECTION_INVALID`); it is spent even
+	// when a later step fails. `installation_id` must be one of the choices (400
+	// `GITHUB_INSTALLATION_NOT_ACCESSIBLE`). The link holds the repositories GitHub listed for the
+	// member in that installation when the choices were made. Echopoint reads the installation with
+	// an app JWT; GitHub unreachable or failing answers 502 `GITHUB_INSTALLATION_FAILED`. An
+	// installation is linked to at most 10 workspaces of one organization (409
+	// `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`). No official app on this deployment: 404
+	// `GITHUB_APP_NOT_CONFIGURED`.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /integrations/github/installations/link/complete (the `CompleteGithubInstallationLink` operationId).
+	CompleteGithubInstallationLinkWithResponse(ctx context.Context, params *CompleteGithubInstallationLinkParams, body CompleteGithubInstallationLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*CompleteGithubInstallationLinkResponse, error)
+
+	// StartGithubInstallationLinkWithResponse Start a Link of an Existing GitHub Installation
+	//
+	// Starts a link of an installation of the official Echopoint GitHub App that the member's GitHub
+	// account installed earlier (ADR-0059). GitHub's install page shows such an installation's
+	// settings and does not redirect back, so the member authorizes the app instead. Echopoint
+	// stores a one-time state bound to the workspace and the member, valid for 10 minutes, and
+	// answers `authorize_url`, GitHub's OAuth authorize page
+	// (`https://github.com/login/oauth/authorize?client_id=…&state=…`). GitHub sends the browser back
+	// to `/integrations/github/install/callback` with a code and no installation id, and
+	// `linkGithubInstallation` lists the member's installations of the app. No official app on this
+	// deployment: 404 `GITHUB_APP_NOT_CONFIGURED`.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /integrations/github/installations/link/start (the `StartGithubInstallationLink` operationId).
+	StartGithubInstallationLinkWithResponse(ctx context.Context, params *StartGithubInstallationLinkParams, reqEditors ...RequestEditorFn) (*StartGithubInstallationLinkResponse, error)
+
+	// StartGithubInstallationWithResponse Start a GitHub Install
+	//
+	// Starts the install of the official Echopoint GitHub App for the workspace (ADR-0059).
+	// Echopoint stores a one-time state bound to the workspace and the member, valid for 10
+	// minutes, and answers `install_url`, `https://github.com/apps/{slug}/installations/new?state=…`.
+	// The web app sends the member's browser there; GitHub redirects back to
+	// `/integrations/github/install/callback`, which calls `linkGithubInstallation`. No official
+	// app on this deployment: 404 `GITHUB_APP_NOT_CONFIGURED`.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /integrations/github/installations/start (the `StartGithubInstallation` operationId).
+	StartGithubInstallationWithResponse(ctx context.Context, params *StartGithubInstallationParams, reqEditors ...RequestEditorFn) (*StartGithubInstallationResponse, error)
+
+	// UnlinkGithubInstallationWithResponse Unlink a GitHub Installation
+	//
+	// Unlinks the installation from the workspace, so its deliveries start no more runs here. The
+	// app stays installed on GitHub, and other workspaces that linked it keep it: uninstall it on
+	// github.com to stop every delivery. An unknown id answers 404 `GITHUB_INSTALLATION_NOT_FOUND`.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /integrations/github/installations/{githubInstallationId} (the `UnlinkGithubInstallation` operationId).
+	UnlinkGithubInstallationWithResponse(ctx context.Context, githubInstallationId GithubInstallationIdParameter, params *UnlinkGithubInstallationParams, reqEditors ...RequestEditorFn) (*UnlinkGithubInstallationResponse, error)
+
+	// RefreshGithubInstallationWithResponse Refresh a GitHub Installation's Access
+	//
+	// Starts a refresh of the repositories a link holds (ADR-0059). A link holds the repositories
+	// its member could read when they linked it: a repository added to the installation later, or
+	// one the member gained access to, starts no run until a refresh. Echopoint stores a one-time
+	// state bound to the workspace, the member and the link's installation, valid for 10 minutes,
+	// and answers `install_url`, GitHub's OAuth authorize page
+	// (`https://github.com/login/oauth/authorize?client_id=…&state=…`). GitHub sends the browser back
+	// to `/integrations/github/install/callback` with a code and no installation id, and
+	// `linkGithubInstallation` replaces the set with what this member reads now. An unknown link
+	// answers 404 `GITHUB_INSTALLATION_NOT_FOUND`; no official app on this deployment, 404
+	// `GITHUB_APP_NOT_CONFIGURED`.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /integrations/github/installations/{githubInstallationId}/refresh (the `RefreshGithubInstallation` operationId).
+	RefreshGithubInstallationWithResponse(ctx context.Context, githubInstallationId GithubInstallationIdParameter, params *RefreshGithubInstallationParams, reqEditors ...RequestEditorFn) (*RefreshGithubInstallationResponse, error)
 
 	// SearchIntegrationsWithBodyWithResponse Search Integrations
 	//
@@ -37235,6 +42401,32 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with DELETE /integrations/{integrationId}/connections/{environmentKey} (the `DisconnectIntegration` operationId).
 	DisconnectIntegrationWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *DisconnectIntegrationParams, reqEditors ...RequestEditorFn) (*DisconnectIntegrationResponse, error)
+
+	// UpdateIntegrationConnectionWithBodyWithResponse Change a Database Connection's Settings
+	//
+	// Changes the runner labels or the write setting of a database package's connection and keeps
+	// its URL, so a member does not type the password again. A field left out keeps its value; an
+	// empty `runner_labels` clears the labels. 400 `INTEGRATION_SETTINGS_NOT_EDITABLE` for an
+	// integration with a vendor API, 404 `INTEGRATION_CONNECTION_NOT_FOUND` when the environment has no
+	// connection.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /integrations/{integrationId}/connections/{environmentKey} (the `UpdateIntegrationConnection` operationId).
+	UpdateIntegrationConnectionWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateIntegrationConnectionResponse, error)
+
+	// UpdateIntegrationConnectionWithResponse Change a Database Connection's Settings
+	//
+	// Changes the runner labels or the write setting of a database package's connection and keeps
+	// its URL, so a member does not type the password again. A field left out keeps its value; an
+	// empty `runner_labels` clears the labels. 400 `INTEGRATION_SETTINGS_NOT_EDITABLE` for an
+	// integration with a vendor API, 404 `INTEGRATION_CONNECTION_NOT_FOUND` when the environment has no
+	// connection.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /integrations/{integrationId}/connections/{environmentKey} (the `UpdateIntegrationConnection` operationId).
+	UpdateIntegrationConnectionWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, body UpdateIntegrationConnectionJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateIntegrationConnectionResponse, error)
 
 	// ConnectIntegrationWithBodyWithResponse Connect an Integration
 	//
@@ -38442,6 +43634,7 @@ type ClientWithResponsesInterface interface {
 	// based on Redis-backed presence refreshed by runner poll and heartbeat traffic.
 	// Cloud workers are never listed: a Cloud container is a transient worker of the
 	// shared pool, not a runner that the organization operates.
+	// Each runner reports its status: the labels it holds, its capabilities and the jobs it runs now.
 	// Not paginated: this is a live view over Redis presence keys, not a persisted collection, so it has no search.
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -42219,6 +47412,642 @@ func (r SearchCollectionRequestsResponse) ContentType() string {
 	return ""
 }
 
+type ListDatabasesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DatabaseConnectionList
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListDatabasesResponse) GetJSON200() *DatabaseConnectionList {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListDatabasesResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListDatabasesResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r ListDatabasesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListDatabasesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListDatabasesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListDatabasesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetDatabaseCatalogResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DatabaseCatalog
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetDatabaseCatalogResponse) GetJSON200() *DatabaseCatalog {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetDatabaseCatalogResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetDatabaseCatalogResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetDatabaseCatalogResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetDatabaseCatalogResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r GetDatabaseCatalogResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetDatabaseCatalogResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r GetDatabaseCatalogResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetDatabaseCatalogResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetDatabaseCatalogResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetDatabaseCatalogResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RunDatabaseSQLResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DatabaseSqlResult
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RunDatabaseSQLResponse) GetJSON200() *DatabaseSqlResult {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RunDatabaseSQLResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RunDatabaseSQLResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RunDatabaseSQLResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RunDatabaseSQLResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r RunDatabaseSQLResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r RunDatabaseSQLResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r RunDatabaseSQLResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RunDatabaseSQLResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RunDatabaseSQLResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RunDatabaseSQLResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateDatabaseRowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DatabaseRowWritten
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateDatabaseRowResponse) GetJSON200() *DatabaseRowWritten {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateDatabaseRowResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateDatabaseRowResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateDatabaseRowResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateDatabaseRowResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r UpdateDatabaseRowResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r UpdateDatabaseRowResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateDatabaseRowResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateDatabaseRowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateDatabaseRowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateDatabaseRowResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type InsertDatabaseRowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *DatabaseRowWritten
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r InsertDatabaseRowResponse) GetJSON201() *DatabaseRowWritten {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r InsertDatabaseRowResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r InsertDatabaseRowResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r InsertDatabaseRowResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r InsertDatabaseRowResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r InsertDatabaseRowResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r InsertDatabaseRowResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r InsertDatabaseRowResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r InsertDatabaseRowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r InsertDatabaseRowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r InsertDatabaseRowResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ApplyDatabaseRowChangesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DatabaseRowChangesResult
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ApplyDatabaseRowChangesResponse) GetJSON200() *DatabaseRowChangesResult {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ApplyDatabaseRowChangesResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ApplyDatabaseRowChangesResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ApplyDatabaseRowChangesResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ApplyDatabaseRowChangesResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r ApplyDatabaseRowChangesResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ApplyDatabaseRowChangesResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r ApplyDatabaseRowChangesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ApplyDatabaseRowChangesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ApplyDatabaseRowChangesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ApplyDatabaseRowChangesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteDatabaseRowsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DatabaseRowsDeleted
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteDatabaseRowsResponse) GetJSON200() *DatabaseRowsDeleted {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeleteDatabaseRowsResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteDatabaseRowsResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteDatabaseRowsResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteDatabaseRowsResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r DeleteDatabaseRowsResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r DeleteDatabaseRowsResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteDatabaseRowsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteDatabaseRowsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteDatabaseRowsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteDatabaseRowsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type QueryDatabaseRowsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DatabaseRowsPage
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r QueryDatabaseRowsResponse) GetJSON200() *DatabaseRowsPage {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r QueryDatabaseRowsResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r QueryDatabaseRowsResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r QueryDatabaseRowsResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r QueryDatabaseRowsResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r QueryDatabaseRowsResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r QueryDatabaseRowsResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r QueryDatabaseRowsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r QueryDatabaseRowsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r QueryDatabaseRowsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r QueryDatabaseRowsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListExecutionsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -44793,6 +50622,89 @@ func (r RestoreFlowVersionResponse) ContentType() string {
 	return ""
 }
 
+// ReceiveGithubAppDeliveryResponse429Headers the declared response headers of an HTTP 429 response for ReceiveGithubAppDelivery
+type ReceiveGithubAppDeliveryResponse429Headers struct {
+	RetryAfter *int
+}
+
+type ReceiveGithubAppDeliveryResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *GithubAppDeliveryReceipt
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON413 the response for an HTTP 413 `application/json` response
+	JSON413 *ContentTooLarge
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *WebhookRateLimited
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *ReceiveGithubAppDeliveryResponse429Headers
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r ReceiveGithubAppDeliveryResponse) GetJSON202() *GithubAppDeliveryReceipt {
+	return r.JSON202
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ReceiveGithubAppDeliveryResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ReceiveGithubAppDeliveryResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ReceiveGithubAppDeliveryResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON413 returns the response for an HTTP 413 `application/json` response
+func (r ReceiveGithubAppDeliveryResponse) GetJSON413() *ContentTooLarge {
+	return r.JSON413
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ReceiveGithubAppDeliveryResponse) GetJSON429() *WebhookRateLimited {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r ReceiveGithubAppDeliveryResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ReceiveGithubAppDeliveryResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ReceiveGithubAppDeliveryResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ReceiveGithubAppDeliveryResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ReceiveInboundEmailResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -44918,6 +50830,723 @@ func (r InitUserResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r InitUserResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListGithubAppsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GithubAppList
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListGithubAppsResponse) GetJSON200() *GithubAppList {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListGithubAppsResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListGithubAppsResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r ListGithubAppsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListGithubAppsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListGithubAppsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListGithubAppsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ConvertGithubAppManifestResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *GithubApp
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *ApiErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r ConvertGithubAppManifestResponse) GetJSON201() *GithubApp {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ConvertGithubAppManifestResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ConvertGithubAppManifestResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ConvertGithubAppManifestResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r ConvertGithubAppManifestResponse) GetJSON502() *ApiErrorResponse {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r ConvertGithubAppManifestResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ConvertGithubAppManifestResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ConvertGithubAppManifestResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ConvertGithubAppManifestResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateGithubAppManifestResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *GithubAppManifestResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateGithubAppManifestResponse) GetJSON201() *GithubAppManifestResponse {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateGithubAppManifestResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateGithubAppManifestResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateGithubAppManifestResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CreateGithubAppManifestResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateGithubAppManifestResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateGithubAppManifestResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateGithubAppManifestResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateGithubAppManifestResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteGithubAppResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteGithubAppResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteGithubAppResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteGithubAppResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteGithubAppResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteGithubAppResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteGithubAppResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteGithubAppResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListGithubInstallationsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GithubInstallationList
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListGithubInstallationsResponse) GetJSON200() *GithubInstallationList {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListGithubInstallationsResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListGithubInstallationsResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r ListGithubInstallationsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListGithubInstallationsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListGithubInstallationsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListGithubInstallationsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type LinkGithubInstallationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GithubInstallationLinkChoices
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *GithubInstallation
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *ApiErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r LinkGithubInstallationResponse) GetJSON200() *GithubInstallationLinkChoices {
+	return r.JSON200
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r LinkGithubInstallationResponse) GetJSON201() *GithubInstallation {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r LinkGithubInstallationResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r LinkGithubInstallationResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r LinkGithubInstallationResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r LinkGithubInstallationResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r LinkGithubInstallationResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r LinkGithubInstallationResponse) GetJSON502() *ApiErrorResponse {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r LinkGithubInstallationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r LinkGithubInstallationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LinkGithubInstallationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r LinkGithubInstallationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CompleteGithubInstallationLinkResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *GithubInstallation
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *ApiErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CompleteGithubInstallationLinkResponse) GetJSON201() *GithubInstallation {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CompleteGithubInstallationLinkResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CompleteGithubInstallationLinkResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CompleteGithubInstallationLinkResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CompleteGithubInstallationLinkResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CompleteGithubInstallationLinkResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r CompleteGithubInstallationLinkResponse) GetJSON502() *ApiErrorResponse {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r CompleteGithubInstallationLinkResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CompleteGithubInstallationLinkResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CompleteGithubInstallationLinkResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CompleteGithubInstallationLinkResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type StartGithubInstallationLinkResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *GithubInstallationLinkStart
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r StartGithubInstallationLinkResponse) GetJSON201() *GithubInstallationLinkStart {
+	return r.JSON201
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r StartGithubInstallationLinkResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r StartGithubInstallationLinkResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r StartGithubInstallationLinkResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r StartGithubInstallationLinkResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r StartGithubInstallationLinkResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r StartGithubInstallationLinkResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r StartGithubInstallationLinkResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type StartGithubInstallationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *GithubInstallationStart
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r StartGithubInstallationResponse) GetJSON201() *GithubInstallationStart {
+	return r.JSON201
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r StartGithubInstallationResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r StartGithubInstallationResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r StartGithubInstallationResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r StartGithubInstallationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r StartGithubInstallationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r StartGithubInstallationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r StartGithubInstallationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UnlinkGithubInstallationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UnlinkGithubInstallationResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UnlinkGithubInstallationResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UnlinkGithubInstallationResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r UnlinkGithubInstallationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UnlinkGithubInstallationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UnlinkGithubInstallationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UnlinkGithubInstallationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RefreshGithubInstallationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *GithubInstallationStart
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r RefreshGithubInstallationResponse) GetJSON201() *GithubInstallationStart {
+	return r.JSON201
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RefreshGithubInstallationResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RefreshGithubInstallationResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RefreshGithubInstallationResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r RefreshGithubInstallationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RefreshGithubInstallationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RefreshGithubInstallationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RefreshGithubInstallationResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -45242,6 +51871,75 @@ func (r DisconnectIntegrationResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r DisconnectIntegrationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateIntegrationConnectionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IntegrationConnection
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateIntegrationConnectionResponse) GetJSON200() *IntegrationConnection {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateIntegrationConnectionResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateIntegrationConnectionResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateIntegrationConnectionResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateIntegrationConnectionResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateIntegrationConnectionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateIntegrationConnectionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateIntegrationConnectionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateIntegrationConnectionResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -51260,6 +57958,8 @@ type ReceiveWebhookDeleteResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *WebhookResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ApiErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
 	// JSON413 the response for an HTTP 413 `application/json` response
@@ -51273,6 +57973,11 @@ type ReceiveWebhookDeleteResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r ReceiveWebhookDeleteResponse) GetJSON200() *WebhookResponse {
 	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ReceiveWebhookDeleteResponse) GetJSON401() *ApiErrorResponse {
+	return r.JSON401
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -51329,6 +58034,8 @@ type ReceiveWebhookGetResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *WebhookResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ApiErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
 	// JSON413 the response for an HTTP 413 `application/json` response
@@ -51342,6 +58049,11 @@ type ReceiveWebhookGetResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r ReceiveWebhookGetResponse) GetJSON200() *WebhookResponse {
 	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ReceiveWebhookGetResponse) GetJSON401() *ApiErrorResponse {
+	return r.JSON401
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -51398,6 +58110,8 @@ type ReceiveWebhookPatchResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *WebhookResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ApiErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
 	// JSON413 the response for an HTTP 413 `application/json` response
@@ -51411,6 +58125,11 @@ type ReceiveWebhookPatchResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r ReceiveWebhookPatchResponse) GetJSON200() *WebhookResponse {
 	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ReceiveWebhookPatchResponse) GetJSON401() *ApiErrorResponse {
+	return r.JSON401
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -51467,6 +58186,8 @@ type ReceiveWebhookPostResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *WebhookResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ApiErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
 	// JSON413 the response for an HTTP 413 `application/json` response
@@ -51480,6 +58201,11 @@ type ReceiveWebhookPostResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r ReceiveWebhookPostResponse) GetJSON200() *WebhookResponse {
 	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ReceiveWebhookPostResponse) GetJSON401() *ApiErrorResponse {
+	return r.JSON401
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -51536,6 +58262,8 @@ type ReceiveWebhookPutResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *WebhookResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ApiErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
 	// JSON413 the response for an HTTP 413 `application/json` response
@@ -51549,6 +58277,11 @@ type ReceiveWebhookPutResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r ReceiveWebhookPutResponse) GetJSON200() *WebhookResponse {
 	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ReceiveWebhookPutResponse) GetJSON401() *ApiErrorResponse {
+	return r.JSON401
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -54697,6 +61430,255 @@ func (c *ClientWithResponses) SearchCollectionRequestsWithResponse(ctx context.C
 	return ParseSearchCollectionRequestsResponse(rsp)
 }
 
+// ListDatabasesWithResponse List Database Connections
+//
+// The workspace's connections of a database package (an integration with `protocol` postgres), one per environment, that the Databases section browses. A connection is created in Integrations; this lists it without its URL.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /databases (the `ListDatabases` operationId).
+func (c *ClientWithResponses) ListDatabasesWithResponse(ctx context.Context, params *ListDatabasesParams, reqEditors ...RequestEditorFn) (*ListDatabasesResponse, error) {
+	rsp, err := c.ListDatabases(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListDatabasesResponse(rsp)
+}
+
+// GetDatabaseCatalogWithResponse Read a Database Catalog
+//
+// The schemas, tables, views, columns and primary keys the connection's role can read. A
+// self-hosted runner that holds the connection's runner labels reads them from the database;
+// Echopoint keeps the result 10 minutes, and `refresh=true` reads it again. Each column
+// carries its `kind`, the filter `operators` it offers and its `value_form`. 409
+// `DATABASE_RUNNER_UNAVAILABLE` when no runner takes the read within 20 s, 409
+// `DATABASE_RUNNER_LOST` when the runner that took it sent no result in time, 409
+// `DATABASE_UNREACHABLE` when the runner that took it could not connect to the database.
+// A refresh counts against the member's 120 queries a minute; a first read does not.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /databases/{integrationId}/environments/{environmentKey}/catalog (the `GetDatabaseCatalog` operationId).
+func (c *ClientWithResponses) GetDatabaseCatalogWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *GetDatabaseCatalogParams, reqEditors ...RequestEditorFn) (*GetDatabaseCatalogResponse, error) {
+	rsp, err := c.GetDatabaseCatalog(ctx, integrationId, environmentKey, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetDatabaseCatalogResponse(rsp)
+}
+
+// RunDatabaseSQLWithBodyWithResponse Run SQL on a Database
+//
+// Runs one SQL statement on the database through a self-hosted runner and returns up to 100
+// rows. `writes` as for a step run: `none` runs in a read-only transaction, `rollback` runs
+// and rolls back, `commit` keeps the changes and needs a connection that allows writes. A
+// statement the database refuses is 400 `DATABASE_STATEMENT_FAILED` with its message; a database
+// the runner could not connect to is 409 `DATABASE_UNREACHABLE`. A `commit` the runner lost
+// after sending it is 409 `DATABASE_OUTCOME_UNKNOWN`: it may have run; the same loss on `none`
+// or `rollback` kept nothing and stays 400 `DATABASE_STATEMENT_FAILED`.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/sql (the `RunDatabaseSQL` operationId).
+func (c *ClientWithResponses) RunDatabaseSQLWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RunDatabaseSQLResponse, error) {
+	rsp, err := c.RunDatabaseSQLWithBody(ctx, integrationId, environmentKey, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRunDatabaseSQLResponse(rsp)
+}
+
+// RunDatabaseSQLWithResponse Run SQL on a Database
+//
+// Runs one SQL statement on the database through a self-hosted runner and returns up to 100
+// rows. `writes` as for a step run: `none` runs in a read-only transaction, `rollback` runs
+// and rolls back, `commit` keeps the changes and needs a connection that allows writes. A
+// statement the database refuses is 400 `DATABASE_STATEMENT_FAILED` with its message; a database
+// the runner could not connect to is 409 `DATABASE_UNREACHABLE`. A `commit` the runner lost
+// after sending it is 409 `DATABASE_OUTCOME_UNKNOWN`: it may have run; the same loss on `none`
+// or `rollback` kept nothing and stays 400 `DATABASE_STATEMENT_FAILED`.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/sql (the `RunDatabaseSQL` operationId).
+func (c *ClientWithResponses) RunDatabaseSQLWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *RunDatabaseSQLParams, body RunDatabaseSQLJSONRequestBody, reqEditors ...RequestEditorFn) (*RunDatabaseSQLResponse, error) {
+	rsp, err := c.RunDatabaseSQL(ctx, integrationId, environmentKey, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRunDatabaseSQLResponse(rsp)
+}
+
+// UpdateDatabaseRowWithBodyWithResponse Update a Database Row
+//
+// Sets columns of the one row whose whole primary key is `key`, and returns it as stored. With `original`, only while the edited cells hold those values (409 `DATABASE_ROW_NOT_UPDATED`). 409 `DATABASE_ROW_NOT_FOUND` when no row has that key any more, 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run. Needs a connection that allows writes.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `UpdateDatabaseRow` operationId).
+func (c *ClientWithResponses) UpdateDatabaseRowWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateDatabaseRowResponse, error) {
+	rsp, err := c.UpdateDatabaseRowWithBody(ctx, integrationId, environmentKey, schema, table, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateDatabaseRowResponse(rsp)
+}
+
+// UpdateDatabaseRowWithResponse Update a Database Row
+//
+// Sets columns of the one row whose whole primary key is `key`, and returns it as stored. With `original`, only while the edited cells hold those values (409 `DATABASE_ROW_NOT_UPDATED`). 409 `DATABASE_ROW_NOT_FOUND` when no row has that key any more, 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run. Needs a connection that allows writes.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `UpdateDatabaseRow` operationId).
+func (c *ClientWithResponses) UpdateDatabaseRowWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *UpdateDatabaseRowParams, body UpdateDatabaseRowJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateDatabaseRowResponse, error) {
+	rsp, err := c.UpdateDatabaseRow(ctx, integrationId, environmentKey, schema, table, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateDatabaseRowResponse(rsp)
+}
+
+// InsertDatabaseRowWithBodyWithResponse Insert a Database Row
+//
+// Inserts one row into a table with a primary key and returns it as stored. Columns left out take their default. Needs a connection that allows writes (409 `DATABASE_WRITES_NOT_ALLOWED`). 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `InsertDatabaseRow` operationId).
+func (c *ClientWithResponses) InsertDatabaseRowWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*InsertDatabaseRowResponse, error) {
+	rsp, err := c.InsertDatabaseRowWithBody(ctx, integrationId, environmentKey, schema, table, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseInsertDatabaseRowResponse(rsp)
+}
+
+// InsertDatabaseRowWithResponse Insert a Database Row
+//
+// Inserts one row into a table with a primary key and returns it as stored. Columns left out take their default. Needs a connection that allows writes (409 `DATABASE_WRITES_NOT_ALLOWED`). 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows (the `InsertDatabaseRow` operationId).
+func (c *ClientWithResponses) InsertDatabaseRowWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *InsertDatabaseRowParams, body InsertDatabaseRowJSONRequestBody, reqEditors ...RequestEditorFn) (*InsertDatabaseRowResponse, error) {
+	rsp, err := c.InsertDatabaseRow(ctx, integrationId, environmentKey, schema, table, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseInsertDatabaseRowResponse(rsp)
+}
+
+// ApplyDatabaseRowChangesWithBodyWithResponse Apply Database Row Changes
+//
+// Deletes, updates and inserts rows in one statement: all are kept or none. Up to 100 changes;
+// `original` holds the cells an update read. 409 `DATABASE_ROW_NOT_FOUND` or
+// `DATABASE_ROW_NOT_UPDATED` names the change. `preview: true` returns the statements and runs
+// nothing.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/batch (the `ApplyDatabaseRowChanges` operationId).
+func (c *ClientWithResponses) ApplyDatabaseRowChangesWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *ApplyDatabaseRowChangesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ApplyDatabaseRowChangesResponse, error) {
+	rsp, err := c.ApplyDatabaseRowChangesWithBody(ctx, integrationId, environmentKey, schema, table, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseApplyDatabaseRowChangesResponse(rsp)
+}
+
+// ApplyDatabaseRowChangesWithResponse Apply Database Row Changes
+//
+// Deletes, updates and inserts rows in one statement: all are kept or none. Up to 100 changes;
+// `original` holds the cells an update read. 409 `DATABASE_ROW_NOT_FOUND` or
+// `DATABASE_ROW_NOT_UPDATED` names the change. `preview: true` returns the statements and runs
+// nothing.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/batch (the `ApplyDatabaseRowChanges` operationId).
+func (c *ClientWithResponses) ApplyDatabaseRowChangesWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *ApplyDatabaseRowChangesParams, body ApplyDatabaseRowChangesJSONRequestBody, reqEditors ...RequestEditorFn) (*ApplyDatabaseRowChangesResponse, error) {
+	rsp, err := c.ApplyDatabaseRowChanges(ctx, integrationId, environmentKey, schema, table, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseApplyDatabaseRowChangesResponse(rsp)
+}
+
+// DeleteDatabaseRowsWithBodyWithResponse Delete Database Rows
+//
+// Deletes the rows whose whole primary keys are listed, up to 100, in one statement. 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run. Needs a connection that allows writes.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/delete (the `DeleteDatabaseRows` operationId).
+func (c *ClientWithResponses) DeleteDatabaseRowsWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteDatabaseRowsResponse, error) {
+	rsp, err := c.DeleteDatabaseRowsWithBody(ctx, integrationId, environmentKey, schema, table, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteDatabaseRowsResponse(rsp)
+}
+
+// DeleteDatabaseRowsWithResponse Delete Database Rows
+//
+// Deletes the rows whose whole primary keys are listed, up to 100, in one statement. 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run. Needs a connection that allows writes.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/delete (the `DeleteDatabaseRows` operationId).
+func (c *ClientWithResponses) DeleteDatabaseRowsWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *DeleteDatabaseRowsParams, body DeleteDatabaseRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteDatabaseRowsResponse, error) {
+	rsp, err := c.DeleteDatabaseRows(ctx, integrationId, environmentKey, schema, table, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteDatabaseRowsResponse(rsp)
+}
+
+// QueryDatabaseRowsWithBodyWithResponse Read Database Rows
+//
+// One page of a table or view, filtered by a `where` tree of and/or groups (or the flat
+// `filters`), sorted, read by a self-hosted runner in a read-only transaction. Echopoint builds
+// the statement: every name is checked against the catalog and quoted, every value is a bound
+// parameter. Pages follow the sorts and then the primary key. 64-bit integers and numerics come back as text so no digit is lost. The rows
+// are not kept by Echopoint. A filter whose operator the column's type has no operator for
+// (any comparison, `in` or `not_in` on `json` or `xml`, `eq` or `in` on `point`) is 400 `DATABASE_REQUEST_INVALID`
+// before any query; each
+// catalog column lists the `operators` it offers.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query (the `QueryDatabaseRows` operationId).
+func (c *ClientWithResponses) QueryDatabaseRowsWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*QueryDatabaseRowsResponse, error) {
+	rsp, err := c.QueryDatabaseRowsWithBody(ctx, integrationId, environmentKey, schema, table, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseQueryDatabaseRowsResponse(rsp)
+}
+
+// QueryDatabaseRowsWithResponse Read Database Rows
+//
+// One page of a table or view, filtered by a `where` tree of and/or groups (or the flat
+// `filters`), sorted, read by a self-hosted runner in a read-only transaction. Echopoint builds
+// the statement: every name is checked against the catalog and quoted, every value is a bound
+// parameter. Pages follow the sorts and then the primary key. 64-bit integers and numerics come back as text so no digit is lost. The rows
+// are not kept by Echopoint. A filter whose operator the column's type has no operator for
+// (any comparison, `in` or `not_in` on `json` or `xml`, `eq` or `in` on `point`) is 400 `DATABASE_REQUEST_INVALID`
+// before any query; each
+// catalog column lists the `operators` it offers.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query (the `QueryDatabaseRows` operationId).
+func (c *ClientWithResponses) QueryDatabaseRowsWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, body QueryDatabaseRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*QueryDatabaseRowsResponse, error) {
+	rsp, err := c.QueryDatabaseRows(ctx, integrationId, environmentKey, schema, table, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseQueryDatabaseRowsResponse(rsp)
+}
+
 // ListExecutionsWithResponse Deprecated: use search_executions instead, which pages with a cursor. List Organization Executions
 //
 // Deprecated: use `searchExecutions`, which pages with a cursor.
@@ -55236,9 +62218,9 @@ func (c *ClientWithResponses) SearchNodeExecutionHistoryWithResponse(ctx context
 // `STEP_RUN_INVALID`. `rollback` or `commit` on a connection whose writes are off answers
 // 409 `DATABASE_WRITES_NOT_ALLOWED`.
 //
-// The whole flow decides the runner, as for a launch: a flow with a database step or an
-// internal request runs on a self-hosted runner without a `runner_type`, and `cloud`
-// answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
+// The whole flow decides the runner, as for a launch: a flow with a database step, a `bash`
+// step or an internal request runs on a self-hosted runner without a `runner_type`, and
+// `cloud` answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
 // live runner of the organization declares the capabilities it needs: with none it answers
 // 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
 // lack `postgres_rollback` it answers 409 `RUNNER_UPGRADE_REQUIRED`; both create nothing.
@@ -55286,9 +62268,9 @@ func (c *ClientWithResponses) RunFlowStepWithBodyWithResponse(ctx context.Contex
 // `STEP_RUN_INVALID`. `rollback` or `commit` on a connection whose writes are off answers
 // 409 `DATABASE_WRITES_NOT_ALLOWED`.
 //
-// The whole flow decides the runner, as for a launch: a flow with a database step or an
-// internal request runs on a self-hosted runner without a `runner_type`, and `cloud`
-// answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
+// The whole flow decides the runner, as for a launch: a flow with a database step, a `bash`
+// step or an internal request runs on a self-hosted runner without a `runner_type`, and
+// `cloud` answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
 // live runner of the organization declares the capabilities it needs: with none it answers
 // 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
 // lack `postgres_rollback` it answers 409 `RUNNER_UPGRADE_REQUIRED`; both create nothing.
@@ -55451,11 +62433,14 @@ func (c *ClientWithResponses) ExportFlowWithResponse(ctx context.Context, id ope
 // survives deletion of flows and executions, excludes self-hosted and
 // ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 //
-// A flow whose definition, a referenced flow or a loop or poll body has a `postgres` or
-// `redis` step, or a request with `internal_network` true, reaches a private network and
-// cannot run on Cloud. Without a `runner_type` it runs on a self-hosted runner (any other
-// flow runs on Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
-// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `postgres` or `redis` step that
+// A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
+// `redis` or `bash` step, or a request with `internal_network` true, cannot run on Cloud:
+// a database step or an internal request reaches a private network, and a `bash` step runs
+// a command on the runner host. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
+// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
+// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
+// self-hosted runner that declares `bash_node`: a runner or CLI without it that claims the
+// job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -55498,11 +62483,14 @@ func (c *ClientWithResponses) LaunchFlowWithBodyWithResponse(ctx context.Context
 // survives deletion of flows and executions, excludes self-hosted and
 // ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 //
-// A flow whose definition, a referenced flow or a loop or poll body has a `postgres` or
-// `redis` step, or a request with `internal_network` true, reaches a private network and
-// cannot run on Cloud. Without a `runner_type` it runs on a self-hosted runner (any other
-// flow runs on Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
-// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `postgres` or `redis` step that
+// A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
+// `redis` or `bash` step, or a request with `internal_network` true, cannot run on Cloud:
+// a database step or an internal request reaches a private network, and a `bash` step runs
+// a command on the runner host. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
+// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
+// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
+// self-hosted runner that declares `bash_node`: a runner or CLI without it that claims the
+// job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
@@ -55653,6 +62641,37 @@ func (c *ClientWithResponses) RestoreFlowVersionWithResponse(ctx context.Context
 	return ParseRestoreFlowVersionResponse(rsp)
 }
 
+// ReceiveGithubAppDeliveryWithBodyWithResponse Receive a GitHub App Delivery
+//
+// The webhook of the official Echopoint GitHub App (ADR-0059). GitHub signs each delivery with
+// the app's webhook secret: a missing or wrong `X-Hub-Signature-256` answers 401
+// `GITHUB_WEBHOOK_SIGNATURE_INVALID` and stores nothing. A delivery without `X-GitHub-Event` or
+// `X-GitHub-Delivery` answers 400 `GITHUB_WEBHOOK_HEADERS_REQUIRED`. The body is capped at 1 MiB
+// (413) and the ingest rate limit counts per installation in both of its scopes, so a delivery
+// spends no organization's budget (429). A valid delivery is stored once per
+// `X-GitHub-Delivery` and queued with one job per unsuspended link whose member could read its
+// repository when the link's access was last checked, within the last 30 days, in one
+// transaction. An installation event is stored and queued only when some workspace linked the
+// installation. Any other delivery that no link can receive (no installation, an installation
+// nobody linked, a repository no linking member reads, an access check over 30 days old) is
+// acknowledged and dropped without its body being stored. A `push`, `pull_request`, `release`
+// or `workflow_run` body already received under another `X-GitHub-Delivery` within 30 days is
+// a replay: acknowledged as `duplicate`, neither stored nor queued. Other events are not
+// checked for replays: two identical `repository_dispatch` deliveries both launch. GitHub's redelivery keeps the delivery
+// id, so it is queued again; the launch idempotency key keeps it from running twice. No
+// official app on this deployment: 404 `GITHUB_APP_NOT_CONFIGURED`.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /github/webhook (the `ReceiveGithubAppDelivery` operationId).
+func (c *ClientWithResponses) ReceiveGithubAppDeliveryWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReceiveGithubAppDeliveryResponse, error) {
+	rsp, err := c.ReceiveGithubAppDeliveryWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReceiveGithubAppDeliveryResponse(rsp)
+}
+
 // ReceiveInboundEmailWithBodyWithResponse Receive an email for a run inbox
 //
 // Stores one email received on Echopoint's mail domain in the run inbox its envelope recipient names
@@ -55680,19 +62699,397 @@ func (c *ClientWithResponses) ReceiveInboundEmailWithBodyWithResponse(ctx contex
 	return ParseReceiveInboundEmailResponse(rsp)
 }
 
-// InitUserWithResponse Initialize current user organization
+// InitUserWithBodyWithResponse Initialize current user organization
 //
 // Creates initial organization and membership when a synced user has no organizations.
+// The optional body says where the sign-up came from; it is only logged, with the
+// organization it creates.
 //
-// Returns a wrapper object for the known response body format(s).
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /init (the `InitUser` operationId).
-func (c *ClientWithResponses) InitUserWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*InitUserResponse, error) {
-	rsp, err := c.InitUser(ctx, reqEditors...)
+func (c *ClientWithResponses) InitUserWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*InitUserResponse, error) {
+	rsp, err := c.InitUserWithBody(ctx, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseInitUserResponse(rsp)
+}
+
+// InitUserWithResponse Initialize current user organization
+//
+// Creates initial organization and membership when a synced user has no organizations.
+// The optional body says where the sign-up came from; it is only logged, with the
+// organization it creates.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /init (the `InitUser` operationId).
+func (c *ClientWithResponses) InitUserWithResponse(ctx context.Context, body InitUserJSONRequestBody, reqEditors ...RequestEditorFn) (*InitUserResponse, error) {
+	rsp, err := c.InitUser(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseInitUserResponse(rsp)
+}
+
+// ListGithubAppsWithResponse List GitHub Apps
+//
+// Lists the workspace's GitHub Apps, newest first. An app's events start automations (ADR-0059). Never returns a secret.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /integrations/github/apps (the `ListGithubApps` operationId).
+func (c *ClientWithResponses) ListGithubAppsWithResponse(ctx context.Context, params *ListGithubAppsParams, reqEditors ...RequestEditorFn) (*ListGithubAppsResponse, error) {
+	rsp, err := c.ListGithubApps(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListGithubAppsResponse(rsp)
+}
+
+// ConvertGithubAppManifestWithBodyWithResponse Finish a GitHub App Registration
+//
+// Finishes GitHub's app manifest flow (ADR-0059). Echopoint consumes the state, which
+// must be unused, unexpired and bound to this workspace and member (400
+// `GITHUB_APP_STATE_INVALID`), exchanges the code at GitHub
+// (`POST /app-manifests/{code}/conversions`; a code GitHub refuses answers 400
+// `GITHUB_APP_CODE_REJECTED`, GitHub unreachable or failing answers 502
+// `GITHUB_APP_CONVERSION_FAILED`), stores the app with its credentials encrypted, and
+// sets the trigger webhook's `hmac_sha256` signing secret to the app's webhook secret.
+// The state is spent even when the exchange fails.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /integrations/github/apps/conversions (the `ConvertGithubAppManifest` operationId).
+func (c *ClientWithResponses) ConvertGithubAppManifestWithBodyWithResponse(ctx context.Context, params *ConvertGithubAppManifestParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConvertGithubAppManifestResponse, error) {
+	rsp, err := c.ConvertGithubAppManifestWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConvertGithubAppManifestResponse(rsp)
+}
+
+// ConvertGithubAppManifestWithResponse Finish a GitHub App Registration
+//
+// Finishes GitHub's app manifest flow (ADR-0059). Echopoint consumes the state, which
+// must be unused, unexpired and bound to this workspace and member (400
+// `GITHUB_APP_STATE_INVALID`), exchanges the code at GitHub
+// (`POST /app-manifests/{code}/conversions`; a code GitHub refuses answers 400
+// `GITHUB_APP_CODE_REJECTED`, GitHub unreachable or failing answers 502
+// `GITHUB_APP_CONVERSION_FAILED`), stores the app with its credentials encrypted, and
+// sets the trigger webhook's `hmac_sha256` signing secret to the app's webhook secret.
+// The state is spent even when the exchange fails.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /integrations/github/apps/conversions (the `ConvertGithubAppManifest` operationId).
+func (c *ClientWithResponses) ConvertGithubAppManifestWithResponse(ctx context.Context, params *ConvertGithubAppManifestParams, body ConvertGithubAppManifestJSONRequestBody, reqEditors ...RequestEditorFn) (*ConvertGithubAppManifestResponse, error) {
+	rsp, err := c.ConvertGithubAppManifest(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConvertGithubAppManifestResponse(rsp)
+}
+
+// CreateGithubAppManifestWithBodyWithResponse Start a GitHub App Registration
+//
+// Starts GitHub's app manifest flow for the workspace (ADR-0059). Echopoint creates a
+// trigger webhook and a one-time state bound to the workspace and the member, valid for
+// 10 minutes, and answers the manifest and the GitHub URL. The web app posts `manifest`
+// as the form field `manifest` to `action_url`; GitHub creates the app and redirects to
+// `manifest.redirect_url` with `code` and `state`, which the web app sends to
+// `convertGithubAppManifest`. `owner_type: organization` needs `organization` (400
+// `GITHUB_APP_ORGANIZATION_REQUIRED`). A workspace holds at most 10 GitHub Apps (409
+// `GITHUB_APP_LIMIT_REACHED`).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /integrations/github/apps/manifest (the `CreateGithubAppManifest` operationId).
+func (c *ClientWithResponses) CreateGithubAppManifestWithBodyWithResponse(ctx context.Context, params *CreateGithubAppManifestParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateGithubAppManifestResponse, error) {
+	rsp, err := c.CreateGithubAppManifestWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateGithubAppManifestResponse(rsp)
+}
+
+// CreateGithubAppManifestWithResponse Start a GitHub App Registration
+//
+// Starts GitHub's app manifest flow for the workspace (ADR-0059). Echopoint creates a
+// trigger webhook and a one-time state bound to the workspace and the member, valid for
+// 10 minutes, and answers the manifest and the GitHub URL. The web app posts `manifest`
+// as the form field `manifest` to `action_url`; GitHub creates the app and redirects to
+// `manifest.redirect_url` with `code` and `state`, which the web app sends to
+// `convertGithubAppManifest`. `owner_type: organization` needs `organization` (400
+// `GITHUB_APP_ORGANIZATION_REQUIRED`). A workspace holds at most 10 GitHub Apps (409
+// `GITHUB_APP_LIMIT_REACHED`).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /integrations/github/apps/manifest (the `CreateGithubAppManifest` operationId).
+func (c *ClientWithResponses) CreateGithubAppManifestWithResponse(ctx context.Context, params *CreateGithubAppManifestParams, body CreateGithubAppManifestJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateGithubAppManifestResponse, error) {
+	rsp, err := c.CreateGithubAppManifest(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateGithubAppManifestResponse(rsp)
+}
+
+// DeleteGithubAppWithResponse Delete a GitHub App
+//
+// Deletes the GitHub App from the workspace with its credentials, its trigger webhook and
+// the trigger rows that name it, so its events start no more runs. Event nodes that name
+// it stay in their flows. The app stays registered on GitHub: delete it at `html_url`.
+// An unknown id answers 404 `GITHUB_APP_NOT_FOUND`.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /integrations/github/apps/{githubAppId} (the `DeleteGithubApp` operationId).
+func (c *ClientWithResponses) DeleteGithubAppWithResponse(ctx context.Context, githubAppId GithubAppIdParameter, params *DeleteGithubAppParams, reqEditors ...RequestEditorFn) (*DeleteGithubAppResponse, error) {
+	rsp, err := c.DeleteGithubApp(ctx, githubAppId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteGithubAppResponse(rsp)
+}
+
+// ListGithubInstallationsWithResponse List GitHub Installations
+//
+// Lists the installations of the official Echopoint GitHub App linked to the workspace, newest
+// first (ADR-0059). `configured` says whether this deployment runs the official app; when it
+// is false the list is empty and the install routes answer 404 `GITHUB_APP_NOT_CONFIGURED`.
+// An event node without `github_app_id` counts the deliveries of these installations.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /integrations/github/installations (the `ListGithubInstallations` operationId).
+func (c *ClientWithResponses) ListGithubInstallationsWithResponse(ctx context.Context, params *ListGithubInstallationsParams, reqEditors ...RequestEditorFn) (*ListGithubInstallationsResponse, error) {
+	rsp, err := c.ListGithubInstallations(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListGithubInstallationsResponse(rsp)
+}
+
+// LinkGithubInstallationWithBodyWithResponse Link a GitHub Installation
+//
+// Finishes the install of the official Echopoint GitHub App, a refresh of a link's access, or a
+// link of an installation the member installed earlier (ADR-0059). The web app sends what GitHub
+// redirected with. Echopoint spends the state, which must be unused, unexpired and bound to this
+// workspace and member (400 `GITHUB_INSTALLATION_STATE_INVALID`), exchanges `code` for a
+// user-to-server token (no `code`: 400 `GITHUB_INSTALLATION_CODE_REQUIRED`; a code GitHub
+// refuses: 400 `GITHUB_INSTALLATION_CODE_REJECTED`), and branches on the state's kind.
+//
+// An install or a refresh reads `GET /user/installations/{id}/repositories` with the token: the
+// repositories this member can read in the installation. GitHub refusing the member, or listing
+// none, answers 400 `GITHUB_INSTALLATION_NOT_ACCESSIBLE`. A refresh state names its
+// installation, so `installation_id` may be left out; an install state without one answers 400
+// `GITHUB_INSTALLATION_ID_REQUIRED`. It reads the installation's account and repository
+// selection with an app JWT and answers 201 with the link.
+//
+// A state of `startGithubInstallationLink` lists the member's installations of the app
+// (`GET /user/installations`), keeps those not linked to this workspace in which the member
+// reads a repository, and reads those repositories. With one left it links it and answers 201;
+// with several it answers 200 with the choices and a one-time token for
+// `completeGithubInstallationLink`. None left answers 400
+// `GITHUB_INSTALLATION_NONE_ACCESSIBLE`, or 409 `GITHUB_INSTALLATION_ALREADY_LINKED` when every
+// installation the member can access is linked here already. An `installation_id` with such a
+// state answers 400 `GITHUB_INSTALLATION_STATE_INVALID`.
+//
+// A link holds only the repositories the member can read, and a delivery reaches it only for
+// one of them; the token is never stored or returned. GitHub unreachable or failing answers 502
+// `GITHUB_INSTALLATION_FAILED`. The state is spent even when a later step fails. Linking an
+// installation already linked to the workspace replaces its set. An installation is linked to
+// at most 10 workspaces of one organization (409 `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`);
+// links of other organizations do not count. No official app on this deployment: 404
+// `GITHUB_APP_NOT_CONFIGURED`.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /integrations/github/installations (the `LinkGithubInstallation` operationId).
+func (c *ClientWithResponses) LinkGithubInstallationWithBodyWithResponse(ctx context.Context, params *LinkGithubInstallationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LinkGithubInstallationResponse, error) {
+	rsp, err := c.LinkGithubInstallationWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLinkGithubInstallationResponse(rsp)
+}
+
+// LinkGithubInstallationWithResponse Link a GitHub Installation
+//
+// Finishes the install of the official Echopoint GitHub App, a refresh of a link's access, or a
+// link of an installation the member installed earlier (ADR-0059). The web app sends what GitHub
+// redirected with. Echopoint spends the state, which must be unused, unexpired and bound to this
+// workspace and member (400 `GITHUB_INSTALLATION_STATE_INVALID`), exchanges `code` for a
+// user-to-server token (no `code`: 400 `GITHUB_INSTALLATION_CODE_REQUIRED`; a code GitHub
+// refuses: 400 `GITHUB_INSTALLATION_CODE_REJECTED`), and branches on the state's kind.
+//
+// An install or a refresh reads `GET /user/installations/{id}/repositories` with the token: the
+// repositories this member can read in the installation. GitHub refusing the member, or listing
+// none, answers 400 `GITHUB_INSTALLATION_NOT_ACCESSIBLE`. A refresh state names its
+// installation, so `installation_id` may be left out; an install state without one answers 400
+// `GITHUB_INSTALLATION_ID_REQUIRED`. It reads the installation's account and repository
+// selection with an app JWT and answers 201 with the link.
+//
+// A state of `startGithubInstallationLink` lists the member's installations of the app
+// (`GET /user/installations`), keeps those not linked to this workspace in which the member
+// reads a repository, and reads those repositories. With one left it links it and answers 201;
+// with several it answers 200 with the choices and a one-time token for
+// `completeGithubInstallationLink`. None left answers 400
+// `GITHUB_INSTALLATION_NONE_ACCESSIBLE`, or 409 `GITHUB_INSTALLATION_ALREADY_LINKED` when every
+// installation the member can access is linked here already. An `installation_id` with such a
+// state answers 400 `GITHUB_INSTALLATION_STATE_INVALID`.
+//
+// A link holds only the repositories the member can read, and a delivery reaches it only for
+// one of them; the token is never stored or returned. GitHub unreachable or failing answers 502
+// `GITHUB_INSTALLATION_FAILED`. The state is spent even when a later step fails. Linking an
+// installation already linked to the workspace replaces its set. An installation is linked to
+// at most 10 workspaces of one organization (409 `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`);
+// links of other organizations do not count. No official app on this deployment: 404
+// `GITHUB_APP_NOT_CONFIGURED`.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /integrations/github/installations (the `LinkGithubInstallation` operationId).
+func (c *ClientWithResponses) LinkGithubInstallationWithResponse(ctx context.Context, params *LinkGithubInstallationParams, body LinkGithubInstallationJSONRequestBody, reqEditors ...RequestEditorFn) (*LinkGithubInstallationResponse, error) {
+	rsp, err := c.LinkGithubInstallation(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLinkGithubInstallationResponse(rsp)
+}
+
+// CompleteGithubInstallationLinkWithBodyWithResponse Complete a Link of an Existing GitHub Installation
+//
+// Links the installation the member picked from the choices `linkGithubInstallation` answered
+// (ADR-0059). Echopoint spends the token, which must be unused, unexpired (10 minutes) and bound
+// to this workspace and member (400 `GITHUB_INSTALLATION_SELECTION_INVALID`); it is spent even
+// when a later step fails. `installation_id` must be one of the choices (400
+// `GITHUB_INSTALLATION_NOT_ACCESSIBLE`). The link holds the repositories GitHub listed for the
+// member in that installation when the choices were made. Echopoint reads the installation with
+// an app JWT; GitHub unreachable or failing answers 502 `GITHUB_INSTALLATION_FAILED`. An
+// installation is linked to at most 10 workspaces of one organization (409
+// `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`). No official app on this deployment: 404
+// `GITHUB_APP_NOT_CONFIGURED`.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /integrations/github/installations/link/complete (the `CompleteGithubInstallationLink` operationId).
+func (c *ClientWithResponses) CompleteGithubInstallationLinkWithBodyWithResponse(ctx context.Context, params *CompleteGithubInstallationLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CompleteGithubInstallationLinkResponse, error) {
+	rsp, err := c.CompleteGithubInstallationLinkWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCompleteGithubInstallationLinkResponse(rsp)
+}
+
+// CompleteGithubInstallationLinkWithResponse Complete a Link of an Existing GitHub Installation
+//
+// Links the installation the member picked from the choices `linkGithubInstallation` answered
+// (ADR-0059). Echopoint spends the token, which must be unused, unexpired (10 minutes) and bound
+// to this workspace and member (400 `GITHUB_INSTALLATION_SELECTION_INVALID`); it is spent even
+// when a later step fails. `installation_id` must be one of the choices (400
+// `GITHUB_INSTALLATION_NOT_ACCESSIBLE`). The link holds the repositories GitHub listed for the
+// member in that installation when the choices were made. Echopoint reads the installation with
+// an app JWT; GitHub unreachable or failing answers 502 `GITHUB_INSTALLATION_FAILED`. An
+// installation is linked to at most 10 workspaces of one organization (409
+// `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`). No official app on this deployment: 404
+// `GITHUB_APP_NOT_CONFIGURED`.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /integrations/github/installations/link/complete (the `CompleteGithubInstallationLink` operationId).
+func (c *ClientWithResponses) CompleteGithubInstallationLinkWithResponse(ctx context.Context, params *CompleteGithubInstallationLinkParams, body CompleteGithubInstallationLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*CompleteGithubInstallationLinkResponse, error) {
+	rsp, err := c.CompleteGithubInstallationLink(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCompleteGithubInstallationLinkResponse(rsp)
+}
+
+// StartGithubInstallationLinkWithResponse Start a Link of an Existing GitHub Installation
+//
+// Starts a link of an installation of the official Echopoint GitHub App that the member's GitHub
+// account installed earlier (ADR-0059). GitHub's install page shows such an installation's
+// settings and does not redirect back, so the member authorizes the app instead. Echopoint
+// stores a one-time state bound to the workspace and the member, valid for 10 minutes, and
+// answers `authorize_url`, GitHub's OAuth authorize page
+// (`https://github.com/login/oauth/authorize?client_id=…&state=…`). GitHub sends the browser back
+// to `/integrations/github/install/callback` with a code and no installation id, and
+// `linkGithubInstallation` lists the member's installations of the app. No official app on this
+// deployment: 404 `GITHUB_APP_NOT_CONFIGURED`.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /integrations/github/installations/link/start (the `StartGithubInstallationLink` operationId).
+func (c *ClientWithResponses) StartGithubInstallationLinkWithResponse(ctx context.Context, params *StartGithubInstallationLinkParams, reqEditors ...RequestEditorFn) (*StartGithubInstallationLinkResponse, error) {
+	rsp, err := c.StartGithubInstallationLink(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStartGithubInstallationLinkResponse(rsp)
+}
+
+// StartGithubInstallationWithResponse Start a GitHub Install
+//
+// Starts the install of the official Echopoint GitHub App for the workspace (ADR-0059).
+// Echopoint stores a one-time state bound to the workspace and the member, valid for 10
+// minutes, and answers `install_url`, `https://github.com/apps/{slug}/installations/new?state=…`.
+// The web app sends the member's browser there; GitHub redirects back to
+// `/integrations/github/install/callback`, which calls `linkGithubInstallation`. No official
+// app on this deployment: 404 `GITHUB_APP_NOT_CONFIGURED`.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /integrations/github/installations/start (the `StartGithubInstallation` operationId).
+func (c *ClientWithResponses) StartGithubInstallationWithResponse(ctx context.Context, params *StartGithubInstallationParams, reqEditors ...RequestEditorFn) (*StartGithubInstallationResponse, error) {
+	rsp, err := c.StartGithubInstallation(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStartGithubInstallationResponse(rsp)
+}
+
+// UnlinkGithubInstallationWithResponse Unlink a GitHub Installation
+//
+// Unlinks the installation from the workspace, so its deliveries start no more runs here. The
+// app stays installed on GitHub, and other workspaces that linked it keep it: uninstall it on
+// github.com to stop every delivery. An unknown id answers 404 `GITHUB_INSTALLATION_NOT_FOUND`.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /integrations/github/installations/{githubInstallationId} (the `UnlinkGithubInstallation` operationId).
+func (c *ClientWithResponses) UnlinkGithubInstallationWithResponse(ctx context.Context, githubInstallationId GithubInstallationIdParameter, params *UnlinkGithubInstallationParams, reqEditors ...RequestEditorFn) (*UnlinkGithubInstallationResponse, error) {
+	rsp, err := c.UnlinkGithubInstallation(ctx, githubInstallationId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUnlinkGithubInstallationResponse(rsp)
+}
+
+// RefreshGithubInstallationWithResponse Refresh a GitHub Installation's Access
+//
+// Starts a refresh of the repositories a link holds (ADR-0059). A link holds the repositories
+// its member could read when they linked it: a repository added to the installation later, or
+// one the member gained access to, starts no run until a refresh. Echopoint stores a one-time
+// state bound to the workspace, the member and the link's installation, valid for 10 minutes,
+// and answers `install_url`, GitHub's OAuth authorize page
+// (`https://github.com/login/oauth/authorize?client_id=…&state=…`). GitHub sends the browser back
+// to `/integrations/github/install/callback` with a code and no installation id, and
+// `linkGithubInstallation` replaces the set with what this member reads now. An unknown link
+// answers 404 `GITHUB_INSTALLATION_NOT_FOUND`; no official app on this deployment, 404
+// `GITHUB_APP_NOT_CONFIGURED`.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /integrations/github/installations/{githubInstallationId}/refresh (the `RefreshGithubInstallation` operationId).
+func (c *ClientWithResponses) RefreshGithubInstallationWithResponse(ctx context.Context, githubInstallationId GithubInstallationIdParameter, params *RefreshGithubInstallationParams, reqEditors ...RequestEditorFn) (*RefreshGithubInstallationResponse, error) {
+	rsp, err := c.RefreshGithubInstallation(ctx, githubInstallationId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRefreshGithubInstallationResponse(rsp)
 }
 
 // SearchIntegrationsWithBodyWithResponse Search Integrations
@@ -55813,6 +63210,44 @@ func (c *ClientWithResponses) DisconnectIntegrationWithResponse(ctx context.Cont
 		return nil, err
 	}
 	return ParseDisconnectIntegrationResponse(rsp)
+}
+
+// UpdateIntegrationConnectionWithBodyWithResponse Change a Database Connection's Settings
+//
+// Changes the runner labels or the write setting of a database package's connection and keeps
+// its URL, so a member does not type the password again. A field left out keeps its value; an
+// empty `runner_labels` clears the labels. 400 `INTEGRATION_SETTINGS_NOT_EDITABLE` for an
+// integration with a vendor API, 404 `INTEGRATION_CONNECTION_NOT_FOUND` when the environment has no
+// connection.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /integrations/{integrationId}/connections/{environmentKey} (the `UpdateIntegrationConnection` operationId).
+func (c *ClientWithResponses) UpdateIntegrationConnectionWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateIntegrationConnectionResponse, error) {
+	rsp, err := c.UpdateIntegrationConnectionWithBody(ctx, integrationId, environmentKey, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateIntegrationConnectionResponse(rsp)
+}
+
+// UpdateIntegrationConnectionWithResponse Change a Database Connection's Settings
+//
+// Changes the runner labels or the write setting of a database package's connection and keeps
+// its URL, so a member does not type the password again. A field left out keeps its value; an
+// empty `runner_labels` clears the labels. 400 `INTEGRATION_SETTINGS_NOT_EDITABLE` for an
+// integration with a vendor API, 404 `INTEGRATION_CONNECTION_NOT_FOUND` when the environment has no
+// connection.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /integrations/{integrationId}/connections/{environmentKey} (the `UpdateIntegrationConnection` operationId).
+func (c *ClientWithResponses) UpdateIntegrationConnectionWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, params *UpdateIntegrationConnectionParams, body UpdateIntegrationConnectionJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateIntegrationConnectionResponse, error) {
+	rsp, err := c.UpdateIntegrationConnection(ctx, integrationId, environmentKey, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateIntegrationConnectionResponse(rsp)
 }
 
 // ConnectIntegrationWithBodyWithResponse Connect an Integration
@@ -57662,6 +65097,7 @@ func (c *ClientWithResponses) ListRunnerJobWebhookRequestsWithResponse(ctx conte
 // based on Redis-backed presence refreshed by runner poll and heartbeat traffic.
 // Cloud workers are never listed: a Cloud container is a transient worker of the
 // shared pool, not a runner that the organization operates.
+// Each runner reports its status: the labels it holds, its capabilities and the jobs it runs now.
 // Not paginated: this is a live view over Redis presence keys, not a persisted collection, so it has no search.
 //
 // Returns a wrapper object for the known response body format(s).
@@ -61270,6 +68706,522 @@ func ParseSearchCollectionRequestsResponse(rsp *http.Response) (*SearchCollectio
 	return response, nil
 }
 
+// ParseListDatabasesResponse parses an HTTP response from a ListDatabasesWithResponse call
+func ParseListDatabasesResponse(rsp *http.Response) (*ListDatabasesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListDatabasesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DatabaseConnectionList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetDatabaseCatalogResponse parses an HTTP response from a GetDatabaseCatalogWithResponse call
+func ParseGetDatabaseCatalogResponse(rsp *http.Response) (*GetDatabaseCatalogResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetDatabaseCatalogResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DatabaseCatalog
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRunDatabaseSQLResponse parses an HTTP response from a RunDatabaseSQLWithResponse call
+func ParseRunDatabaseSQLResponse(rsp *http.Response) (*RunDatabaseSQLResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RunDatabaseSQLResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DatabaseSqlResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateDatabaseRowResponse parses an HTTP response from a UpdateDatabaseRowWithResponse call
+func ParseUpdateDatabaseRowResponse(rsp *http.Response) (*UpdateDatabaseRowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateDatabaseRowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DatabaseRowWritten
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseInsertDatabaseRowResponse parses an HTTP response from a InsertDatabaseRowWithResponse call
+func ParseInsertDatabaseRowResponse(rsp *http.Response) (*InsertDatabaseRowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &InsertDatabaseRowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest DatabaseRowWritten
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseApplyDatabaseRowChangesResponse parses an HTTP response from a ApplyDatabaseRowChangesWithResponse call
+func ParseApplyDatabaseRowChangesResponse(rsp *http.Response) (*ApplyDatabaseRowChangesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ApplyDatabaseRowChangesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DatabaseRowChangesResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteDatabaseRowsResponse parses an HTTP response from a DeleteDatabaseRowsWithResponse call
+func ParseDeleteDatabaseRowsResponse(rsp *http.Response) (*DeleteDatabaseRowsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteDatabaseRowsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DatabaseRowsDeleted
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseQueryDatabaseRowsResponse parses an HTTP response from a QueryDatabaseRowsWithResponse call
+func ParseQueryDatabaseRowsResponse(rsp *http.Response) (*QueryDatabaseRowsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &QueryDatabaseRowsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DatabaseRowsPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListExecutionsResponse parses an HTTP response from a ListExecutionsWithResponse call
 func ParseListExecutionsResponse(rsp *http.Response) (*ListExecutionsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -63304,6 +71256,80 @@ func ParseRestoreFlowVersionResponse(rsp *http.Response) (*RestoreFlowVersionRes
 	return response, nil
 }
 
+// ParseReceiveGithubAppDeliveryResponse parses an HTTP response from a ReceiveGithubAppDeliveryWithResponse call
+func ParseReceiveGithubAppDeliveryResponse(rsp *http.Response) (*ReceiveGithubAppDeliveryResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ReceiveGithubAppDeliveryResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest GithubAppDeliveryReceipt
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
+		var dest ContentTooLarge
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON413 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest WebhookRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers ReceiveGithubAppDeliveryResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	}
+
+	return response, nil
+}
+
 // ParseReceiveInboundEmailResponse parses an HTTP response from a ReceiveInboundEmailWithResponse call
 func ParseReceiveInboundEmailResponse(rsp *http.Response) (*ReceiveInboundEmailResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -63402,6 +71428,564 @@ func ParseInitUserResponse(rsp *http.Response) (*InitUserResponse, error) {
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListGithubAppsResponse parses an HTTP response from a ListGithubAppsWithResponse call
+func ParseListGithubAppsResponse(rsp *http.Response) (*ListGithubAppsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListGithubAppsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GithubAppList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseConvertGithubAppManifestResponse parses an HTTP response from a ConvertGithubAppManifestWithResponse call
+func ParseConvertGithubAppManifestResponse(rsp *http.Response) (*ConvertGithubAppManifestResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ConvertGithubAppManifestResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest GithubApp
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest ApiErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateGithubAppManifestResponse parses an HTTP response from a CreateGithubAppManifestWithResponse call
+func ParseCreateGithubAppManifestResponse(rsp *http.Response) (*CreateGithubAppManifestResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateGithubAppManifestResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest GithubAppManifestResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteGithubAppResponse parses an HTTP response from a DeleteGithubAppWithResponse call
+func ParseDeleteGithubAppResponse(rsp *http.Response) (*DeleteGithubAppResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteGithubAppResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListGithubInstallationsResponse parses an HTTP response from a ListGithubInstallationsWithResponse call
+func ParseListGithubInstallationsResponse(rsp *http.Response) (*ListGithubInstallationsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListGithubInstallationsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GithubInstallationList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLinkGithubInstallationResponse parses an HTTP response from a LinkGithubInstallationWithResponse call
+func ParseLinkGithubInstallationResponse(rsp *http.Response) (*LinkGithubInstallationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LinkGithubInstallationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GithubInstallationLinkChoices
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest GithubInstallation
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest ApiErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCompleteGithubInstallationLinkResponse parses an HTTP response from a CompleteGithubInstallationLinkWithResponse call
+func ParseCompleteGithubInstallationLinkResponse(rsp *http.Response) (*CompleteGithubInstallationLinkResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CompleteGithubInstallationLinkResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest GithubInstallation
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest ApiErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseStartGithubInstallationLinkResponse parses an HTTP response from a StartGithubInstallationLinkWithResponse call
+func ParseStartGithubInstallationLinkResponse(rsp *http.Response) (*StartGithubInstallationLinkResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &StartGithubInstallationLinkResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest GithubInstallationLinkStart
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseStartGithubInstallationResponse parses an HTTP response from a StartGithubInstallationWithResponse call
+func ParseStartGithubInstallationResponse(rsp *http.Response) (*StartGithubInstallationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &StartGithubInstallationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest GithubInstallationStart
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUnlinkGithubInstallationResponse parses an HTTP response from a UnlinkGithubInstallationWithResponse call
+func ParseUnlinkGithubInstallationResponse(rsp *http.Response) (*UnlinkGithubInstallationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UnlinkGithubInstallationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRefreshGithubInstallationResponse parses an HTTP response from a RefreshGithubInstallationWithResponse call
+func ParseRefreshGithubInstallationResponse(rsp *http.Response) (*RefreshGithubInstallationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RefreshGithubInstallationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest GithubInstallationStart
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	}
 
@@ -63629,6 +72213,60 @@ func ParseDisconnectIntegrationResponse(rsp *http.Response) (*DisconnectIntegrat
 	switch {
 	case rsp.StatusCode == 204:
 		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateIntegrationConnectionResponse parses an HTTP response from a UpdateIntegrationConnectionWithResponse call
+func ParseUpdateIntegrationConnectionResponse(rsp *http.Response) (*UpdateIntegrationConnectionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateIntegrationConnectionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IntegrationConnection
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest BadRequest
@@ -68411,6 +77049,13 @@ func ParseReceiveWebhookDeleteResponse(rsp *http.Response) (*ReceiveWebhookDelet
 		}
 		response.JSON200 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ApiErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -68470,6 +77115,13 @@ func ParseReceiveWebhookGetResponse(rsp *http.Response) (*ReceiveWebhookGetRespo
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ApiErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
@@ -68531,6 +77183,13 @@ func ParseReceiveWebhookPatchResponse(rsp *http.Response) (*ReceiveWebhookPatchR
 		}
 		response.JSON200 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ApiErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -68591,6 +77250,13 @@ func ParseReceiveWebhookPostResponse(rsp *http.Response) (*ReceiveWebhookPostRes
 		}
 		response.JSON200 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ApiErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -68650,6 +77316,13 @@ func ParseReceiveWebhookPutResponse(rsp *http.Response) (*ReceiveWebhookPutRespo
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ApiErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound

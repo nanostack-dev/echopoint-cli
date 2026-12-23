@@ -211,9 +211,18 @@ Exit codes:
 				return runError(format, nil, exitError,
 					"--ignore-modules only applies with --tag; flows given by ID always run")
 			}
-			if flagMatchMode != string(api.Any) && flagMatchMode != string(api.All) {
-				return runError(format, nil, exitError,
-					fmt.Sprintf("invalid --match-mode %q; must be %q or %q", flagMatchMode, api.Any, api.All))
+			if flagMatchMode != string(api.TagMatchModeAny) && flagMatchMode != string(api.TagMatchModeAll) {
+				return runError(
+					format,
+					nil,
+					exitError,
+					fmt.Sprintf(
+						"invalid --match-mode %q; must be %q or %q",
+						flagMatchMode,
+						api.TagMatchModeAny,
+						api.TagMatchModeAll,
+					),
+				)
 			}
 
 			if flagPollTimeout == 0 {
@@ -256,7 +265,7 @@ Exit codes:
 	cmd.Flags().IntVar(&flagParallel, "parallel", 1, "Maximum number of flows to run concurrently (>= 1)")
 	cmd.Flags().StringArrayVar(&flagTags, "tag", nil,
 		"Select flows by tag instead of by ID (repeatable). Mutually exclusive with positional flow IDs.")
-	cmd.Flags().StringVar(&flagMatchMode, "match-mode", string(api.Any),
+	cmd.Flags().StringVar(&flagMatchMode, "match-mode", string(api.TagMatchModeAny),
 		`Tag match mode when using --tag: "any" (default, OR) or "all" (AND)`)
 	cmd.Flags().BoolVar(&flagIgnoreModules, "ignore-modules", false,
 		"With --tag, skip function flows (reusable building blocks other flows call) among the matches. "+
@@ -266,7 +275,10 @@ Exit codes:
 			maxTagScannedFlows))
 	cmd.ValidArgsFunction = completeFlowArgs(state, -1)
 	registerEnvironmentFlagCompletion(state, cmd)
-	_ = cmd.RegisterFlagCompletionFunc("match-mode", staticCompletion(string(api.Any), string(api.All)))
+	_ = cmd.RegisterFlagCompletionFunc(
+		"match-mode",
+		staticCompletion(string(api.TagMatchModeAny), string(api.TagMatchModeAll)),
+	)
 
 	return cmd
 }

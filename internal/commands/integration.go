@@ -217,7 +217,7 @@ func itemFilter(kind string, areas []string, choice string) (*api.IntegrationIte
 	filter := &api.IntegrationItemFilter{Areas: areas}
 	switch kind {
 	case "":
-	case string(api.Operation), string(api.Event):
+	case string(api.IntegrationItemKindOperation), string(api.IntegrationItemKindEvent):
 		value := api.IntegrationItemKind(kind)
 		filter.Kind = &value
 	default:
@@ -249,7 +249,9 @@ func newIntegrationChoiceCmd(state *AppState, verb string, choice api.Integratio
 			items := make([]api.IntegrationChoiceInput, 0, len(args)-1)
 			for _, ref := range args[1:] {
 				kind, key, ok := strings.Cut(ref, ":")
-				if !ok || (kind != string(api.Operation) && kind != string(api.Event)) || key == "" {
+				if !ok ||
+					(kind != string(api.IntegrationItemKindOperation) && kind != string(api.IntegrationItemKindEvent)) ||
+					key == "" {
 					return fmt.Errorf(
 						"%q is not kind:key, such as operation:customer.create or event:invoice.paid",
 						ref,
