@@ -312,6 +312,14 @@ echopoint flow launch <flow-id> --input email=alice@example.com --input-json ret
 
 `flow launch` accepts `--input key=value` (string) and `--input-json key=<json>` (typed JSON) for a function flow's declared `input` parameters, plus `--wait <seconds>` (1–45) to send `Prefer: wait=N`. When the run finishes within the wait window, the API answers `200 OK` and the CLI prints the redacted `output` node values (or the full response with `-o json`/`-o yaml`); if it is still running, the API answers `202 Accepted` with the execution id.
 
+A self-hosted run waits while no online runner has every label it needs. `flow launch` and `flow execution view` then print one line that names the labels, and `-o json`/`-o yaml` carry the API's `waiting_reason` (`code` and `runner_labels`):
+
+```text
+Waiting: no online self-hosted runner has the label this run needs: gpu
+```
+
+A run that no runner took in time fails, and both commands print the API's message after `Error:`. A waiting or failed run does not change their exit code: it is 0 when the API answers.
+
 `--ignore-modules` (with `--tag` only; combining it with flow IDs is a usage error, exit 3) drops function flows from the tag matches before launch, as schedules do. The search endpoint does not filter by role here, so the CLI pages through all matches and filters client-side. The 50-flow safety cap counts only the flows that will be launched; at most 1000 matches are scanned. A match made only of function flows fails like "no flows matched" (exit 3), and the skipped count (`Skipped 2 function flow(s) matched by the tags.`) goes to stderr, never into the `-o json` result.
 
 `-e/--environment` overlays a named organization environment (`dev`, `prd`) on the flow's variables, on both commands.

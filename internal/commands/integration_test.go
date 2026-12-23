@@ -152,8 +152,8 @@ func TestIntegrationRefuseSendsEachKindAndKey(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []api.IntegrationChoiceInput{
-		{Kind: api.Operation, Key: "quote.list", Choice: api.Refused},
-		{Kind: api.Event, Key: "quote.created", Choice: api.Refused},
+		{Kind: api.IntegrationItemKindOperation, Key: "quote.list", Choice: api.Refused},
+		{Kind: api.IntegrationItemKindEvent, Key: "quote.created", Choice: api.Refused},
 	}
 	if len(body.Items) != 2 || body.Items[0] != want[0] || body.Items[1] != want[1] {
 		t.Errorf("items = %+v, want %+v", body.Items, want)
@@ -165,7 +165,8 @@ func TestIntegrationItemsRefusesAnUnknownKind(t *testing.T) {
 		t.Fatal("want an error for --kind webhook")
 	}
 	filter, err := itemFilter("event", []string{"billing"}, "refused")
-	if err != nil || *filter.Kind != api.Event || *filter.Choice != api.Refused || filter.Areas[0] != "billing" {
+	if err != nil || *filter.Kind != api.IntegrationItemKindEvent || *filter.Choice != api.Refused ||
+		filter.Areas[0] != "billing" {
 		t.Fatalf("filter = %+v, err = %v", filter, err)
 	}
 }

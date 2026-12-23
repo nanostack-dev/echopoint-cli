@@ -618,6 +618,893 @@ paths:
       x-ai-tool: true
       x-ai-title: Disconnect integration
       x-ai-read-only: false
+    patch:
+      tags:
+        - Integration
+      summary: Change a Database Connection's Settings
+      description: |
+        Changes the runner labels or the write setting of a database package's connection and keeps
+        its URL, so a member does not type the password again. A field left out keeps its value; an
+        empty `runner_labels` clears the labels. 400 `INTEGRATION_SETTINGS_NOT_EDITABLE` for an
+        integration with a vendor API, 404 `INTEGRATION_CONNECTION_NOT_FOUND` when the environment has no
+        connection.
+      operationId: updateIntegrationConnection
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntegrationConnectionUpdate'
+        required: true
+      responses:
+        "200":
+          description: The connection with its new settings.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationConnection'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+      security:
+        - BearerAuth:
+            - workspace.settings:update
+        - ApiKeys:
+            - workspace.settings:update
+      x-ai-tool: true
+      x-ai-title: Change database connection settings
+      x-ai-read-only: false
+  /integrations/github/apps:
+    parameters:
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    get:
+      tags:
+        - Integration
+      summary: List GitHub Apps
+      description: Lists the workspace's GitHub Apps, newest first. An app's events start automations (ADR-0059). Never returns a secret.
+      operationId: listGithubApps
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      responses:
+        "200":
+          description: The workspace's GitHub Apps.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GithubAppList'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      security:
+        - BearerAuth:
+            - workspace.flows:read
+        - ApiKeys:
+            - flows:read
+      x-ai-tool: true
+      x-ai-title: List GitHub Apps
+      x-ai-read-only: true
+  /integrations/github/apps/manifest:
+    parameters:
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    post:
+      tags:
+        - Integration
+      summary: Start a GitHub App Registration
+      description: |
+        Starts GitHub's app manifest flow for the workspace (ADR-0059). Echopoint creates a
+        trigger webhook and a one-time state bound to the workspace and the member, valid for
+        10 minutes, and answers the manifest and the GitHub URL. The web app posts `manifest`
+        as the form field `manifest` to `action_url`; GitHub creates the app and redirects to
+        `manifest.redirect_url` with `code` and `state`, which the web app sends to
+        `convertGithubAppManifest`. `owner_type: organization` needs `organization` (400
+        `GITHUB_APP_ORGANIZATION_REQUIRED`). A workspace holds at most 10 GitHub Apps (409
+        `GITHUB_APP_LIMIT_REACHED`).
+      operationId: createGithubAppManifest
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GithubAppManifestRequest'
+        required: true
+      responses:
+        "201":
+          description: The manifest to post to GitHub.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GithubAppManifestResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "409":
+          $ref: '#/components/responses/Conflict'
+      security:
+        - BearerAuth:
+            - workspace.settings:update
+      x-ai-danger: 'Web app only: the member registers the app on github.com in their own browser session, and GitHub redirects back to the web app (ADR-0059).'
+  /integrations/github/apps/conversions:
+    parameters:
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    post:
+      tags:
+        - Integration
+      summary: Finish a GitHub App Registration
+      description: |
+        Finishes GitHub's app manifest flow (ADR-0059). Echopoint consumes the state, which
+        must be unused, unexpired and bound to this workspace and member (400
+        `GITHUB_APP_STATE_INVALID`), exchanges the code at GitHub
+        (`POST /app-manifests/{code}/conversions`; a code GitHub refuses answers 400
+        `GITHUB_APP_CODE_REJECTED`, GitHub unreachable or failing answers 502
+        `GITHUB_APP_CONVERSION_FAILED`), stores the app with its credentials encrypted, and
+        sets the trigger webhook's `hmac_sha256` signing secret to the app's webhook secret.
+        The state is spent even when the exchange fails.
+      operationId: convertGithubAppManifest
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GithubAppConversionRequest'
+        required: true
+      responses:
+        "201":
+          description: The registered GitHub App.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GithubApp'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "502":
+          description: GitHub did not answer the code exchange, or answered with a server error (code `GITHUB_APP_CONVERSION_FAILED`). Start the registration again.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+      security:
+        - BearerAuth:
+            - workspace.settings:update
+      x-ai-danger: 'Web app only: GitHub redirects the member''s browser to the web app with a one-time code, which no agent holds (ADR-0059).'
+  /integrations/github/apps/{githubAppId}:
+    parameters:
+      - $ref: '#/components/parameters/GithubAppIdParameter'
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    delete:
+      tags:
+        - Integration
+      summary: Delete a GitHub App
+      description: |
+        Deletes the GitHub App from the workspace with its credentials, its trigger webhook and
+        the trigger rows that name it, so its events start no more runs. Event nodes that name
+        it stay in their flows. The app stays registered on GitHub: delete it at `html_url`.
+        An unknown id answers 404 `GITHUB_APP_NOT_FOUND`.
+      operationId: deleteGithubApp
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      responses:
+        "204":
+          description: Deleted.
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+      security:
+        - BearerAuth:
+            - workspace.settings:update
+        - ApiKeys:
+            - workspace.settings:update
+      x-ai-tool: true
+      x-ai-title: Delete GitHub App
+      x-ai-read-only: false
+  /integrations/github/installations:
+    parameters:
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    get:
+      tags:
+        - Integration
+      summary: List GitHub Installations
+      description: |
+        Lists the installations of the official Echopoint GitHub App linked to the workspace, newest
+        first (ADR-0059). `configured` says whether this deployment runs the official app; when it
+        is false the list is empty and the install routes answer 404 `GITHUB_APP_NOT_CONFIGURED`.
+        An event node without `github_app_id` counts the deliveries of these installations.
+      operationId: listGithubInstallations
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      responses:
+        "200":
+          description: The workspace's linked installations.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GithubInstallationList'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      security:
+        - BearerAuth:
+            - workspace.flows:read
+        - ApiKeys:
+            - flows:read
+      x-ai-tool: true
+      x-ai-title: List GitHub installations
+      x-ai-read-only: true
+    post:
+      tags:
+        - Integration
+      summary: Link a GitHub Installation
+      description: |
+        Finishes the install of the official Echopoint GitHub App, a refresh of a link's access, or a
+        link of an installation the member installed earlier (ADR-0059). The web app sends what GitHub
+        redirected with. Echopoint spends the state, which must be unused, unexpired and bound to this
+        workspace and member (400 `GITHUB_INSTALLATION_STATE_INVALID`), exchanges `code` for a
+        user-to-server token (no `code`: 400 `GITHUB_INSTALLATION_CODE_REQUIRED`; a code GitHub
+        refuses: 400 `GITHUB_INSTALLATION_CODE_REJECTED`), and branches on the state's kind.
+
+        An install or a refresh reads `GET /user/installations/{id}/repositories` with the token: the
+        repositories this member can read in the installation. GitHub refusing the member, or listing
+        none, answers 400 `GITHUB_INSTALLATION_NOT_ACCESSIBLE`. A refresh state names its
+        installation, so `installation_id` may be left out; an install state without one answers 400
+        `GITHUB_INSTALLATION_ID_REQUIRED`. It reads the installation's account and repository
+        selection with an app JWT and answers 201 with the link.
+
+        A state of `startGithubInstallationLink` lists the member's installations of the app
+        (`GET /user/installations`), keeps those not linked to this workspace in which the member
+        reads a repository, and reads those repositories. With one left it links it and answers 201;
+        with several it answers 200 with the choices and a one-time token for
+        `completeGithubInstallationLink`. None left answers 400
+        `GITHUB_INSTALLATION_NONE_ACCESSIBLE`, or 409 `GITHUB_INSTALLATION_ALREADY_LINKED` when every
+        installation the member can access is linked here already. An `installation_id` with such a
+        state answers 400 `GITHUB_INSTALLATION_STATE_INVALID`.
+
+        A link holds only the repositories the member can read, and a delivery reaches it only for
+        one of them; the token is never stored or returned. GitHub unreachable or failing answers 502
+        `GITHUB_INSTALLATION_FAILED`. The state is spent even when a later step fails. Linking an
+        installation already linked to the workspace replaces its set. An installation is linked to
+        at most 10 workspaces of one organization (409 `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`);
+        links of other organizations do not count. No official app on this deployment: 404
+        `GITHUB_APP_NOT_CONFIGURED`.
+      operationId: linkGithubInstallation
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GithubInstallationLinkRequest'
+        required: true
+      responses:
+        "200":
+          description: The member can access several installations of the app; link one with `completeGithubInstallationLink`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GithubInstallationLinkChoices'
+        "201":
+          description: The linked installation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GithubInstallation'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "502":
+          description: GitHub did not answer, or answered with a server error (code `GITHUB_INSTALLATION_FAILED`). Start the install again.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+      security:
+        - BearerAuth:
+            - workspace.settings:update
+      x-ai-danger: 'Web app only: GitHub redirects the member''s browser to the web app with a one-time code, which no agent holds (ADR-0059).'
+  /integrations/github/installations/start:
+    parameters:
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    post:
+      tags:
+        - Integration
+      summary: Start a GitHub Install
+      description: |
+        Starts the install of the official Echopoint GitHub App for the workspace (ADR-0059).
+        Echopoint stores a one-time state bound to the workspace and the member, valid for 10
+        minutes, and answers `install_url`, `https://github.com/apps/{slug}/installations/new?state=…`.
+        The web app sends the member's browser there; GitHub redirects back to
+        `/integrations/github/install/callback`, which calls `linkGithubInstallation`. No official
+        app on this deployment: 404 `GITHUB_APP_NOT_CONFIGURED`.
+      operationId: startGithubInstallation
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      responses:
+        "201":
+          description: Where to send the member's browser.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GithubInstallationStart'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+      security:
+        - BearerAuth:
+            - workspace.settings:update
+      x-ai-danger: 'Web app only: the member installs the app on github.com in their own browser session, and GitHub redirects back to the web app (ADR-0059).'
+  /integrations/github/installations/link/start:
+    parameters:
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    post:
+      tags:
+        - Integration
+      summary: Start a Link of an Existing GitHub Installation
+      description: |
+        Starts a link of an installation of the official Echopoint GitHub App that the member's GitHub
+        account installed earlier (ADR-0059). GitHub's install page shows such an installation's
+        settings and does not redirect back, so the member authorizes the app instead. Echopoint
+        stores a one-time state bound to the workspace and the member, valid for 10 minutes, and
+        answers `authorize_url`, GitHub's OAuth authorize page
+        (`https://github.com/login/oauth/authorize?client_id=…&state=…`). GitHub sends the browser back
+        to `/integrations/github/install/callback` with a code and no installation id, and
+        `linkGithubInstallation` lists the member's installations of the app. No official app on this
+        deployment: 404 `GITHUB_APP_NOT_CONFIGURED`.
+      operationId: startGithubInstallationLink
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      responses:
+        "201":
+          description: Where to send the member's browser.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GithubInstallationLinkStart'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+      security:
+        - BearerAuth:
+            - workspace.settings:update
+      x-ai-danger: 'Web app only: the member authorizes the app on github.com in their own browser session, and GitHub redirects back to the web app (ADR-0059).'
+  /integrations/github/installations/link/complete:
+    parameters:
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    post:
+      tags:
+        - Integration
+      summary: Complete a Link of an Existing GitHub Installation
+      description: |
+        Links the installation the member picked from the choices `linkGithubInstallation` answered
+        (ADR-0059). Echopoint spends the token, which must be unused, unexpired (10 minutes) and bound
+        to this workspace and member (400 `GITHUB_INSTALLATION_SELECTION_INVALID`); it is spent even
+        when a later step fails. `installation_id` must be one of the choices (400
+        `GITHUB_INSTALLATION_NOT_ACCESSIBLE`). The link holds the repositories GitHub listed for the
+        member in that installation when the choices were made. Echopoint reads the installation with
+        an app JWT; GitHub unreachable or failing answers 502 `GITHUB_INSTALLATION_FAILED`. An
+        installation is linked to at most 10 workspaces of one organization (409
+        `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`). No official app on this deployment: 404
+        `GITHUB_APP_NOT_CONFIGURED`.
+      operationId: completeGithubInstallationLink
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GithubInstallationLinkCompleteRequest'
+        required: true
+      responses:
+        "201":
+          description: The linked installation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GithubInstallation'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "502":
+          description: GitHub did not answer, or answered with a server error (code `GITHUB_INSTALLATION_FAILED`). Start the link again.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+      security:
+        - BearerAuth:
+            - workspace.settings:update
+      x-ai-danger: 'Web app only: the token comes from GitHub''s redirect to the web app after the member authorized the app in their own browser session (ADR-0059).'
+  /integrations/github/installations/{githubInstallationId}/refresh:
+    parameters:
+      - $ref: '#/components/parameters/GithubInstallationIdParameter'
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    post:
+      tags:
+        - Integration
+      summary: Refresh a GitHub Installation's Access
+      description: |
+        Starts a refresh of the repositories a link holds (ADR-0059). A link holds the repositories
+        its member could read when they linked it: a repository added to the installation later, or
+        one the member gained access to, starts no run until a refresh. Echopoint stores a one-time
+        state bound to the workspace, the member and the link's installation, valid for 10 minutes,
+        and answers `install_url`, GitHub's OAuth authorize page
+        (`https://github.com/login/oauth/authorize?client_id=…&state=…`). GitHub sends the browser back
+        to `/integrations/github/install/callback` with a code and no installation id, and
+        `linkGithubInstallation` replaces the set with what this member reads now. An unknown link
+        answers 404 `GITHUB_INSTALLATION_NOT_FOUND`; no official app on this deployment, 404
+        `GITHUB_APP_NOT_CONFIGURED`.
+      operationId: refreshGithubInstallation
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      responses:
+        "201":
+          description: Where to send the member's browser.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GithubInstallationStart'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+      security:
+        - BearerAuth:
+            - workspace.settings:update
+      x-ai-danger: 'Web app only: the member authorizes the app on github.com in their own browser session, and GitHub redirects back to the web app (ADR-0059).'
+  /integrations/github/installations/{githubInstallationId}:
+    parameters:
+      - $ref: '#/components/parameters/GithubInstallationIdParameter'
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    delete:
+      tags:
+        - Integration
+      summary: Unlink a GitHub Installation
+      description: |
+        Unlinks the installation from the workspace, so its deliveries start no more runs here. The
+        app stays installed on GitHub, and other workspaces that linked it keep it: uninstall it on
+        github.com to stop every delivery. An unknown id answers 404 `GITHUB_INSTALLATION_NOT_FOUND`.
+      operationId: unlinkGithubInstallation
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      responses:
+        "204":
+          description: Unlinked.
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+      security:
+        - BearerAuth:
+            - workspace.settings:update
+        - ApiKeys:
+            - workspace.settings:update
+      x-ai-tool: true
+      x-ai-title: Unlink GitHub installation
+      x-ai-read-only: false
+  /databases:
+    parameters:
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    get:
+      tags:
+        - Database
+      summary: List Database Connections
+      description: The workspace's connections of a database package (an integration with `protocol` postgres), one per environment, that the Databases section browses. A connection is created in Integrations; this lists it without its URL.
+      operationId: listDatabases
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      responses:
+        "200":
+          description: The database connections.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseConnectionList'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      security:
+        - BearerAuth:
+            - workspace.databases:read
+        - ApiKeys:
+            - databases:read
+      x-ai-tool: true
+      x-ai-title: List databases
+      x-ai-read-only: true
+  /databases/{integrationId}/environments/{environmentKey}/catalog:
+    parameters:
+      - $ref: '#/components/parameters/IntegrationIdParameter'
+      - $ref: '#/components/parameters/IntegrationEnvironmentKeyParameter'
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    get:
+      tags:
+        - Database
+      summary: Read a Database Catalog
+      description: |
+        The schemas, tables, views, columns and primary keys the connection's role can read. A
+        self-hosted runner that holds the connection's runner labels reads them from the database;
+        Echopoint keeps the result 10 minutes, and `refresh=true` reads it again. Each column
+        carries its `kind`, the filter `operators` it offers and its `value_form`. 409
+        `DATABASE_RUNNER_UNAVAILABLE` when no runner takes the read within 20 s, 409
+        `DATABASE_RUNNER_LOST` when the runner that took it sent no result in time, 409
+        `DATABASE_UNREACHABLE` when the runner that took it could not connect to the database.
+        A refresh counts against the member's 120 queries a minute; a first read does not.
+      operationId: getDatabaseCatalog
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+        - name: refresh
+          in: query
+          description: Read the catalog from the database again instead of the kept copy.
+          required: false
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: The catalog.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseCatalog'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+        - BearerAuth:
+            - workspace.databases:read
+        - ApiKeys:
+            - databases:read
+      x-ai-tool: true
+      x-ai-title: Read database catalog
+      x-ai-read-only: true
+  /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query:
+    parameters:
+      - $ref: '#/components/parameters/IntegrationIdParameter'
+      - $ref: '#/components/parameters/IntegrationEnvironmentKeyParameter'
+      - $ref: '#/components/parameters/DatabaseSchemaParameter'
+      - $ref: '#/components/parameters/DatabaseTableParameter'
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    post:
+      tags:
+        - Database
+      summary: Read Database Rows
+      description: |
+        One page of a table or view, filtered by a `where` tree of and/or groups (or the flat
+        `filters`), sorted, read by a self-hosted runner in a read-only transaction. Echopoint builds
+        the statement: every name is checked against the catalog and quoted, every value is a bound
+        parameter. Pages follow the sorts and then the primary key. 64-bit integers and numerics come back as text so no digit is lost. The rows
+        are not kept by Echopoint. A filter whose operator the column's type has no operator for
+        (any comparison, `in` or `not_in` on `json` or `xml`, `eq` or `in` on `point`) is 400 `DATABASE_REQUEST_INVALID`
+        before any query; each
+        catalog column lists the `operators` it offers.
+      operationId: queryDatabaseRows
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatabaseRowsQuery'
+        required: true
+      responses:
+        "200":
+          description: The page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseRowsPage'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+        - BearerAuth:
+            - workspace.databases:read
+        - ApiKeys:
+            - databases:read
+      x-ai-tool: true
+      x-ai-title: Read database rows
+      x-ai-read-only: true
+  /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows:
+    parameters:
+      - $ref: '#/components/parameters/IntegrationIdParameter'
+      - $ref: '#/components/parameters/IntegrationEnvironmentKeyParameter'
+      - $ref: '#/components/parameters/DatabaseSchemaParameter'
+      - $ref: '#/components/parameters/DatabaseTableParameter'
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    post:
+      tags:
+        - Database
+      summary: Insert a Database Row
+      description: Inserts one row into a table with a primary key and returns it as stored. Columns left out take their default. Needs a connection that allows writes (409 `DATABASE_WRITES_NOT_ALLOWED`). 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run.
+      operationId: insertDatabaseRow
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatabaseRowInsert'
+        required: true
+      responses:
+        "201":
+          description: The row as stored.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseRowWritten'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+        - BearerAuth:
+            - workspace.databases:write
+        - ApiKeys:
+            - databases:write
+      x-ai-tool: true
+      x-ai-title: Insert database row
+      x-ai-read-only: false
+    patch:
+      tags:
+        - Database
+      summary: Update a Database Row
+      description: Sets columns of the one row whose whole primary key is `key`, and returns it as stored. With `original`, only while the edited cells hold those values (409 `DATABASE_ROW_NOT_UPDATED`). 409 `DATABASE_ROW_NOT_FOUND` when no row has that key any more, 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run. Needs a connection that allows writes.
+      operationId: updateDatabaseRow
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatabaseRowUpdate'
+        required: true
+      responses:
+        "200":
+          description: The row as stored.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseRowWritten'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+        - BearerAuth:
+            - workspace.databases:write
+        - ApiKeys:
+            - databases:write
+      x-ai-tool: true
+      x-ai-title: Update database row
+      x-ai-read-only: false
+  /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/delete:
+    parameters:
+      - $ref: '#/components/parameters/IntegrationIdParameter'
+      - $ref: '#/components/parameters/IntegrationEnvironmentKeyParameter'
+      - $ref: '#/components/parameters/DatabaseSchemaParameter'
+      - $ref: '#/components/parameters/DatabaseTableParameter'
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    post:
+      tags:
+        - Database
+      summary: Delete Database Rows
+      description: Deletes the rows whose whole primary keys are listed, up to 100, in one statement. 409 `DATABASE_OUTCOME_UNKNOWN` when the runner lost the statement after sending it, so it may have run. Needs a connection that allows writes.
+      operationId: deleteDatabaseRows
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatabaseRowsDelete'
+        required: true
+      responses:
+        "200":
+          description: How many rows were deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseRowsDeleted'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+        - BearerAuth:
+            - workspace.databases:write
+        - ApiKeys:
+            - databases:write
+      x-ai-tool: true
+      x-ai-title: Delete database rows
+      x-ai-read-only: false
+  /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/batch:
+    parameters:
+      - $ref: '#/components/parameters/IntegrationIdParameter'
+      - $ref: '#/components/parameters/IntegrationEnvironmentKeyParameter'
+      - $ref: '#/components/parameters/DatabaseSchemaParameter'
+      - $ref: '#/components/parameters/DatabaseTableParameter'
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    post:
+      tags:
+        - Database
+      summary: Apply Database Row Changes
+      description: |
+        Deletes, updates and inserts rows in one statement: all are kept or none. Up to 100 changes;
+        `original` holds the cells an update read. 409 `DATABASE_ROW_NOT_FOUND` or
+        `DATABASE_ROW_NOT_UPDATED` names the change. `preview: true` returns the statements and runs
+        nothing.
+      operationId: applyDatabaseRowChanges
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatabaseRowChanges'
+        required: true
+      responses:
+        "200":
+          description: The rows the batch wrote, or with `preview` its statements.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseRowChangesResult'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+        - BearerAuth:
+            - workspace.databases:write
+        - ApiKeys:
+            - databases:write
+      x-ai-tool: true
+      x-ai-title: Apply database row changes
+      x-ai-read-only: false
+  /databases/{integrationId}/environments/{environmentKey}/sql:
+    parameters:
+      - $ref: '#/components/parameters/IntegrationIdParameter'
+      - $ref: '#/components/parameters/IntegrationEnvironmentKeyParameter'
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    post:
+      tags:
+        - Database
+      summary: Run SQL on a Database
+      description: |
+        Runs one SQL statement on the database through a self-hosted runner and returns up to 100
+        rows. `writes` as for a step run: `none` runs in a read-only transaction, `rollback` runs
+        and rolls back, `commit` keeps the changes and needs a connection that allows writes. A
+        statement the database refuses is 400 `DATABASE_STATEMENT_FAILED` with its message; a database
+        the runner could not connect to is 409 `DATABASE_UNREACHABLE`. A `commit` the runner lost
+        after sending it is 409 `DATABASE_OUTCOME_UNKNOWN`: it may have run; the same loss on `none`
+        or `rollback` kept nothing and stays 400 `DATABASE_STATEMENT_FAILED`.
+      operationId: runDatabaseSQL
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatabaseSqlRequest'
+        required: true
+      responses:
+        "200":
+          description: The statement's result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseSqlResult'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "429":
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+        - BearerAuth:
+            - workspace.databases:sql
+        - ApiKeys:
+            - databases:sql
+      x-ai-tool: true
+      x-ai-title: Run database SQL
+      x-ai-read-only: false
   /webhooks/{id}/signature:
     parameters:
       - $ref: '#/components/parameters/WebhookIdParameter'
@@ -920,6 +1807,50 @@ paths:
       x-ai-tool: true
       x-ai-title: Get webhook method distribution
       x-ai-read-only: true
+  /github/webhook:
+    post:
+      tags:
+        - Webhook
+      summary: Receive a GitHub App Delivery
+      description: |
+        The webhook of the official Echopoint GitHub App (ADR-0059). GitHub signs each delivery with
+        the app's webhook secret: a missing or wrong `X-Hub-Signature-256` answers 401
+        `GITHUB_WEBHOOK_SIGNATURE_INVALID` and stores nothing. A delivery without `X-GitHub-Event` or
+        `X-GitHub-Delivery` answers 400 `GITHUB_WEBHOOK_HEADERS_REQUIRED`. The body is capped at 1 MiB
+        (413) and the ingest rate limit counts per installation in both of its scopes, so a delivery
+        spends no organization's budget (429). A valid delivery is stored once per
+        `X-GitHub-Delivery` and queued with one job per unsuspended link whose member could read its
+        repository when the link's access was last checked, within the last 30 days, in one
+        transaction. An installation event is stored and queued only when some workspace linked the
+        installation. Any other delivery that no link can receive (no installation, an installation
+        nobody linked, a repository no linking member reads, an access check over 30 days old) is
+        acknowledged and dropped without its body being stored. A `push`, `pull_request`, `release`
+        or `workflow_run` body already received under another `X-GitHub-Delivery` within 30 days is
+        a replay: acknowledged as `duplicate`, neither stored nor queued. Other events are not
+        checked for replays: two identical `repository_dispatch` deliveries both launch. GitHub's redelivery keeps the delivery
+        id, so it is queued again; the launch idempotency key keeps it from running twice. No
+        official app on this deployment: 404 `GITHUB_APP_NOT_CONFIGURED`.
+      operationId: receiveGithubAppDelivery
+      requestBody:
+        $ref: '#/components/requestBodies/WebhookAnyPayload'
+      responses:
+        "202":
+          description: Stored and queued, a redelivery queued again or a replay dropped (`duplicate`), or a delivery no link can receive, dropped.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GithubAppDeliveryReceipt'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "413":
+          $ref: '#/components/responses/ContentTooLarge'
+        "429":
+          $ref: '#/components/responses/WebhookRateLimited'
+      x-ai-danger: 'Not a person action: GitHub''s signed webhook deliveries, a data-plane endpoint that is not a control action.'
   /webhook/{id}:
     parameters:
       - $ref: '#/components/parameters/WebhookIdParameter'
@@ -938,6 +1869,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WebhookResponse'
+        "401":
+          description: A GitHub App's trigger webhook refuses a delivery whose `X-Hub-Signature-256` is missing or wrong (code `GITHUB_WEBHOOK_SIGNATURE_INVALID`) and stores nothing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
         "404":
           $ref: '#/components/responses/NotFound'
         "413":
@@ -960,6 +1897,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WebhookResponse'
+        "401":
+          description: A GitHub App's trigger webhook refuses a delivery whose `X-Hub-Signature-256` is missing or wrong (code `GITHUB_WEBHOOK_SIGNATURE_INVALID`) and stores nothing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
         "404":
           $ref: '#/components/responses/NotFound'
         "413":
@@ -982,6 +1925,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WebhookResponse'
+        "401":
+          description: A GitHub App's trigger webhook refuses a delivery whose `X-Hub-Signature-256` is missing or wrong (code `GITHUB_WEBHOOK_SIGNATURE_INVALID`) and stores nothing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
         "404":
           $ref: '#/components/responses/NotFound'
         "413":
@@ -1004,6 +1953,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WebhookResponse'
+        "401":
+          description: A GitHub App's trigger webhook refuses a delivery whose `X-Hub-Signature-256` is missing or wrong (code `GITHUB_WEBHOOK_SIGNATURE_INVALID`) and stores nothing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
         "404":
           $ref: '#/components/responses/NotFound'
         "413":
@@ -1026,6 +1981,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WebhookResponse'
+        "401":
+          description: A GitHub App's trigger webhook refuses a delivery whose `X-Hub-Signature-256` is missing or wrong (code `GITHUB_WEBHOOK_SIGNATURE_INVALID`) and stores nothing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
         "404":
           $ref: '#/components/responses/NotFound'
         "413":
@@ -1075,11 +2036,14 @@ paths:
         survives deletion of flows and executions, excludes self-hosted and
         ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 
-        A flow whose definition, a referenced flow or a loop or poll body has a `postgres` or
-        `redis` step, or a request with `internal_network` true, reaches a private network and
-        cannot run on Cloud. Without a `runner_type` it runs on a self-hosted runner (any other
-        flow runs on Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
-        `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `postgres` or `redis` step that
+        A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
+        `redis` or `bash` step, or a request with `internal_network` true, cannot run on Cloud:
+        a database step or an internal request reaches a private network, and a `bash` step runs
+        a command on the runner host. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
+        Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
+        `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
+        self-hosted runner that declares `bash_node`: a runner or CLI without it that claims the
+        job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
         names no matching database package answers 400 `DATABASE_STEP_INVALID`.
       operationId: launchFlow
       parameters:
@@ -1293,6 +2257,7 @@ paths:
         based on Redis-backed presence refreshed by runner poll and heartbeat traffic.
         Cloud workers are never listed: a Cloud container is a transient worker of the
         shared pool, not a runner that the organization operates.
+        Each runner reports its status: the labels it holds, its capabilities and the jobs it runs now.
         Not paginated: this is a live view over Redis presence keys, not a persisted collection, so it has no search.
       operationId: listLiveRunners
       responses:
@@ -2986,8 +3951,17 @@ paths:
       tags:
         - Auth
       summary: Initialize current user organization
-      description: Creates initial organization and membership when a synced user has no organizations.
+      description: |
+        Creates initial organization and membership when a synced user has no organizations.
+        The optional body says where the sign-up came from; it is only logged, with the
+        organization it creates.
       operationId: initUser
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InitRequest'
       responses:
         "200":
           description: Initialization completed or already initialized.
@@ -5544,9 +6518,9 @@ paths:
         `STEP_RUN_INVALID`. `rollback` or `commit` on a connection whose writes are off answers
         409 `DATABASE_WRITES_NOT_ALLOWED`.
 
-        The whole flow decides the runner, as for a launch: a flow with a database step or an
-        internal request runs on a self-hosted runner without a `runner_type`, and `cloud`
-        answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
+        The whole flow decides the runner, as for a launch: a flow with a database step, a `bash`
+        step or an internal request runs on a self-hosted runner without a `runner_type`, and
+        `cloud` answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
         live runner of the organization declares the capabilities it needs: with none it answers
         409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
         lack `postgres_rollback` it answers 409 `RUNNER_UPGRADE_REQUIRED`; both create nothing.
@@ -9262,6 +10236,46 @@ components:
           type: array
           items:
             type: string
+    InitRequest:
+      description: Where the sign-up came from, as the web app saw it. Every field is optional and only logged.
+      type: object
+      properties:
+        attribution:
+          $ref: '#/components/schemas/SignupAttribution'
+    SignupAttribution:
+      description: |
+        First-touch source of a sign-up. The web app records the referrer and UTM parameters
+        of the first page it loads, before sign-in, and the Clerk method the account was
+        created with. Client-reported: use it for attribution, never for authorization.
+      type: object
+      properties:
+        referrer:
+          description: Origin of the page that linked to the web app, when it is another site.
+          type: string
+          maxLength: 512
+        landing_path:
+          description: Path of the first web-app page loaded, without its query string.
+          type: string
+          maxLength: 512
+        utm_source:
+          type: string
+          maxLength: 128
+        utm_medium:
+          type: string
+          maxLength: 128
+        utm_campaign:
+          type: string
+          maxLength: 128
+        utm_term:
+          type: string
+          maxLength: 128
+        utm_content:
+          type: string
+          maxLength: 128
+        sign_up_method:
+          description: How the Clerk account verified its email, e.g. `from_oauth_google`, `email_code`.
+          type: string
+          maxLength: 64
     InitResponse:
       description: Response for provisioning initialization.
       type: object
@@ -10406,12 +11420,1183 @@ components:
           description: For a database package, whether its steps may write. Off by default. Ignored for an integration with a vendor API.
           type: boolean
           default: false
+        runner_labels:
+          description: For a database package, the labels a self-hosted runner must declare to reach the database. The Databases section sends its reads and writes only to such a runner. Ignored for an integration with a vendor API.
+          type: array
+          maxItems: 8
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
         secret_key:
           description: A restricted test key, such as Stripe's `rk_test_…`. Live keys are refused. Write-only.
           type: string
           minLength: 1
           maxLength: 1024
           writeOnly: true
+    IntegrationConnectionUpdate:
+      description: The settings of a database package's connection to change. A field left out keeps its value.
+      type: object
+      properties:
+        writes_allowed:
+          description: Whether the connection's steps and the Databases section may write.
+          type: boolean
+        runner_labels:
+          description: The labels a self-hosted runner must declare to reach the database. An empty list clears them, and then any runner of the organization may take the queries.
+          type: array
+          maxItems: 8
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
+        browser_schemas:
+          description: The schemas the Databases section shows, and the only ones its rows, inserts, edits and deletes reach. An empty list shows every schema the database role can see. It does not limit the SQL tab or a flow's database steps, which run any statement the role allows; limit those with the role's grants.
+          type: array
+          maxItems: 50
+          items:
+            type: string
+            minLength: 1
+            maxLength: 63
+    DatabaseConnection:
+      description: One environment's connection of a database package, as the Databases section browses it.
+      type: object
+      required:
+        - integration
+        - name
+        - protocol
+        - environment_key
+        - key_hint
+        - writes_allowed
+        - runner_labels
+        - browser_schemas
+      properties:
+        integration:
+          description: The database package id, such as `postgres`.
+          type: string
+        name:
+          description: The package's display name.
+          type: string
+        protocol:
+          type: string
+          enum:
+            - postgres
+          x-enum-varnames:
+            - DatabaseConnectionProtocolPostgres
+        environment_key:
+          type: string
+        key_hint:
+          description: The URL with the password replaced by `•••`.
+          type: string
+        writes_allowed:
+          type: boolean
+        runner_labels:
+          description: Labels a self-hosted runner must declare to reach this database.
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
+        browser_schemas:
+          description: The schemas the section shows; empty shows every schema the role can see.
+          type: array
+          items:
+            type: string
+    GithubAppOwnerType:
+      description: Who owns the GitHub App, or the account an installation is on, on GitHub.
+      type: string
+      enum:
+        - user
+        - organization
+    GithubAppManifestRequest:
+      type: object
+      required:
+        - owner_type
+      properties:
+        owner_type:
+          $ref: '#/components/schemas/GithubAppOwnerType'
+        organization:
+          description: The GitHub organization login. Required when `owner_type` is `organization`.
+          type: string
+          pattern: ^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$
+          examples:
+            - nanostack-dev
+        name:
+          description: The app's name on GitHub, unique across GitHub. Absent means `Echopoint` and a random suffix.
+          type: string
+          minLength: 1
+          maxLength: 34
+          examples:
+            - Echopoint automations
+    GithubAppManifestResponse:
+      type: object
+      required:
+        - action_url
+        - manifest
+        - state
+      properties:
+        action_url:
+          description: 'Where the web app posts the manifest: `https://github.com/settings/apps/new?state=…` or `https://github.com/organizations/{org}/settings/apps/new?state=…`.'
+          type: string
+          format: uri
+        manifest:
+          $ref: '#/components/schemas/GithubAppManifest'
+        state:
+          description: The one-time state, also in `action_url`. Valid for 10 minutes and for one conversion.
+          type: string
+    GithubAppManifest:
+      description: The GitHub App manifest (GitHub's "Registering a GitHub App from a manifest"). The web app posts it unchanged.
+      type: object
+      required:
+        - name
+        - url
+        - hook_attributes
+        - redirect_url
+        - public
+        - default_permissions
+        - default_events
+      properties:
+        name:
+          type: string
+        url:
+          description: The app's homepage, Echopoint's web app.
+          type: string
+          format: uri
+        hook_attributes:
+          $ref: '#/components/schemas/GithubAppManifestHook'
+        redirect_url:
+          description: The web app route `/integrations/github/app/callback`.
+          type: string
+          format: uri
+        public:
+          description: Always false, so only the owner can install the app.
+          type: boolean
+        default_permissions:
+          description: 'Always `contents: read`, `metadata: read`, `pull_requests: read` and `actions: read` (GitHub requires `actions` for the `workflow_run` event).'
+          type: object
+          additionalProperties:
+            type: string
+          examples:
+            - contents: read
+              metadata: read
+              pull_requests: read
+              actions: read
+        default_events:
+          description: Always `push`, `pull_request`, `release` and `workflow_run`.
+          type: array
+          items:
+            type: string
+          examples:
+            - - push
+              - pull_request
+              - release
+              - workflow_run
+    GithubAppManifestHook:
+      type: object
+      required:
+        - url
+        - active
+      properties:
+        url:
+          description: The trigger webhook's ingest URL, `/webhook/{id}`.
+          type: string
+          format: uri
+        active:
+          type: boolean
+    GithubInstallationList:
+      type: object
+      required:
+        - configured
+        - items
+      properties:
+        configured:
+          description: Whether this deployment runs the official Echopoint GitHub App. False hides the install flow.
+          type: boolean
+        app_slug:
+          description: The official app's slug, present when `configured`.
+          type: string
+          examples:
+            - echopoint-app
+        app_html_url:
+          description: The official app's public page, `https://github.com/apps/{slug}`, present when `configured`.
+          type: string
+          format: uri
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GithubInstallation'
+    GithubInstallation:
+      description: An installation of the official Echopoint GitHub App linked to the workspace.
+      type: object
+      required:
+        - id
+        - installation_id
+        - account_login
+        - account_type
+        - repository_selection
+        - readable_repository_count
+        - access_refresh_needed
+        - html_url
+        - linked_by
+        - created_at
+        - updated_at
+      properties:
+        id:
+          description: Echopoint's id for the link.
+          type: string
+          format: uuid
+        installation_id:
+          description: GitHub's installation id.
+          type: integer
+          format: int64
+        account_login:
+          description: The GitHub user or organization the app is installed on.
+          type: string
+          examples:
+            - acme
+        account_type:
+          $ref: '#/components/schemas/GithubAppOwnerType'
+        repository_selection:
+          $ref: '#/components/schemas/GithubInstallationRepositorySelection'
+        suspended_at:
+          description: When the installation was suspended on GitHub. A suspended installation starts no run.
+          type: string
+          format: date-time
+        readable_repository_count:
+          description: |
+            How many repositories the link holds: those its member could read in the installation at
+            `access_checked_at`. A delivery reaches the link only for one of them. A repository added
+            later starts no run until a refresh (`refreshGithubInstallation`); one removed from the
+            installation leaves the set. 0 for a link made before the set existed: refresh it.
+          type: integer
+          minimum: 0
+        access_checked_at:
+          description: When the member's access was last read from GitHub, at link or refresh. Absent for a link made before the check existed.
+          type: string
+          format: date-time
+        access_refresh_needed:
+          description: |
+            True when the link starts no run until a member refreshes it (`refreshGithubInstallation`): it
+            holds no repository, or its access was checked more than 30 days ago. A link receives a
+            delivery only while its member's access was read from GitHub within the last 30 days, so access
+            the member lost on GitHub cannot keep starting runs.
+          type: boolean
+        html_url:
+          description: Where the account manages the installation on github.com.
+          type: string
+          format: uri
+        linked_by:
+          description: The member who linked it.
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    GithubInstallationStart:
+      type: object
+      required:
+        - install_url
+        - state
+      properties:
+        install_url:
+          description: '`https://github.com/apps/{slug}/installations/new?state=…` to install, or GitHub''s OAuth authorize page to refresh a link.'
+          type: string
+          format: uri
+        state:
+          description: The one-time state, also in `install_url`. Valid for 10 minutes and for one link.
+          type: string
+    GithubInstallationLinkRequest:
+      type: object
+      required:
+        - state
+      properties:
+        installation_id:
+          description: The `installation_id` query parameter GitHub redirected with. Absent after a refresh, whose state names the installation, and after a link of an existing installation.
+          type: integer
+          format: int64
+          minimum: 1
+        state:
+          description: The `state` of `startGithubInstallation`, `refreshGithubInstallation` or `startGithubInstallationLink`.
+          type: string
+          minLength: 1
+          maxLength: 256
+        code:
+          description: The `code` query parameter GitHub redirected with. The app must request user authorization (OAuth) during installation.
+          type: string
+          minLength: 1
+          maxLength: 256
+        setup_action:
+          description: The `setup_action` query parameter GitHub redirected with, such as `install` or `update`. Informational.
+          type: string
+          maxLength: 64
+    GithubInstallationRepositorySelection:
+      description: '`all` repositories of the account, or the `selected` ones.'
+      type: string
+      enum:
+        - all
+        - selected
+    GithubInstallationLinkStart:
+      type: object
+      required:
+        - authorize_url
+        - state
+      properties:
+        authorize_url:
+          description: GitHub's OAuth authorize page for the official app, `https://github.com/login/oauth/authorize?client_id=…&state=…`.
+          type: string
+          format: uri
+        state:
+          description: The one-time state, also in `authorize_url`. Valid for 10 minutes and for one link.
+          type: string
+    GithubInstallationLinkChoices:
+      type: object
+      required:
+        - token
+        - expires_at
+        - choices
+      properties:
+        token:
+          description: One-time token for `completeGithubInstallationLink`, bound to this workspace and member.
+          type: string
+        expires_at:
+          description: When the token expires, 10 minutes after the choices were made.
+          type: string
+          format: date-time
+        choices:
+          description: The installations of the app the member can access and that are not linked to this workspace, at most 20.
+          type: array
+          minItems: 2
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/GithubInstallationChoice'
+    GithubInstallationChoice:
+      type: object
+      required:
+        - installation_id
+        - account_login
+        - account_type
+        - repository_selection
+        - readable_repository_count
+        - readable_repository_names
+      properties:
+        installation_id:
+          description: GitHub's id of the installation.
+          type: integer
+          format: int64
+        account_login:
+          description: The GitHub user or organization the app is installed on.
+          type: string
+          examples:
+            - acme
+        account_type:
+          $ref: '#/components/schemas/GithubAppOwnerType'
+        repository_selection:
+          $ref: '#/components/schemas/GithubInstallationRepositorySelection'
+        suspended_at:
+          description: When the installation was suspended on GitHub. A suspended installation starts no run.
+          type: string
+          format: date-time
+        readable_repository_count:
+          description: How many repositories of the installation the member can read; the link would hold these.
+          type: integer
+        readable_repository_names:
+          description: The full names of the first 10 of those repositories.
+          type: array
+          maxItems: 10
+          items:
+            type: string
+    GithubInstallationLinkCompleteRequest:
+      type: object
+      required:
+        - token
+        - installation_id
+      properties:
+        token:
+          description: The `token` of the choices `linkGithubInstallation` answered.
+          type: string
+          minLength: 1
+          maxLength: 256
+        installation_id:
+          description: The chosen installation, one of the choices.
+          type: integer
+          format: int64
+          minimum: 1
+    GithubAppDeliveryReceipt:
+      type: object
+      required:
+        - delivery_id
+        - duplicate
+      properties:
+        delivery_id:
+          description: The `X-GitHub-Delivery` header.
+          type: string
+        duplicate:
+          description: True for a redelivery (this delivery id was already stored; its jobs were queued again) and for a replay (this `push`, `pull_request`, `release` or `workflow_run` body was received under another delivery id; nothing was stored or queued).
+          type: boolean
+    GithubAppConversionRequest:
+      type: object
+      required:
+        - code
+        - state
+      properties:
+        code:
+          description: The `code` query parameter GitHub redirected with.
+          type: string
+          minLength: 1
+          maxLength: 256
+        state:
+          description: The `state` query parameter GitHub redirected with.
+          type: string
+          minLength: 1
+          maxLength: 256
+    GithubApp:
+      description: A GitHub App registered for the workspace. Its client secret, private key and webhook secret are stored encrypted and never returned.
+      type: object
+      required:
+        - id
+        - app_id
+        - slug
+        - name
+        - html_url
+        - owner_login
+        - owner_type
+        - webhook_url
+        - created_at
+      properties:
+        id:
+          description: Echopoint's id for the app, which `GithubEventNodeData.github_app_id` names.
+          type: string
+          format: uuid
+        app_id:
+          description: GitHub's numeric app id.
+          type: integer
+          format: int64
+        slug:
+          type: string
+          examples:
+            - echopoint-automations
+        name:
+          type: string
+        html_url:
+          description: The app's page on GitHub. Install it on repositories from `{html_url}/installations/new`.
+          type: string
+          format: uri
+        owner_login:
+          type: string
+        owner_type:
+          $ref: '#/components/schemas/GithubAppOwnerType'
+        webhook_url:
+          description: The trigger webhook GitHub delivers the app's events to.
+          type: string
+          format: uri
+        created_at:
+          type: string
+          format: date-time
+    GithubAppList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GithubApp'
+    DatabaseConnectionList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseConnection'
+    DatabaseTableKind:
+      type: string
+      enum:
+        - table
+        - view
+        - materialized_view
+        - foreign_table
+      x-enum-varnames:
+        - DatabaseTableKindTable
+        - DatabaseTableKindView
+        - DatabaseTableKindMaterializedView
+        - DatabaseTableKindForeignTable
+    DatabaseColumn:
+      type: object
+      required:
+        - name
+        - type
+        - category
+        - nullable
+        - has_default
+        - generated
+      properties:
+        name:
+          type: string
+        type:
+          description: The database's own type name, such as `timestamp with time zone`.
+          type: string
+        category:
+          description: The PostgreSQL type category letter (`N` numeric, `S` text, `B` boolean, `D` date and time, `E` enum, `A` array, `U` user-defined).
+          type: string
+        nullable:
+          type: boolean
+        has_default:
+          description: Whether an insert that leaves the column out gets a value from the database.
+          type: boolean
+        generated:
+          description: Whether the database computes the column; it cannot be written.
+          type: boolean
+        enum_values:
+          type: array
+          items:
+            type: string
+        kind:
+          $ref: '#/components/schemas/DatabaseColumnKind'
+        operators:
+          description: >-
+            The filter operators a page offers for the column; `is_null` and
+            `is_not_null` only for a nullable column. The rows query accepts every other operator
+            too, except a comparison the database has no operator for (any on `json`, `xml` or
+            `polygon`, all but `neq` on `point`).
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseFilterOperator'
+        value_form:
+          $ref: '#/components/schemas/DatabaseColumnValueForm'
+    DatabaseColumnKind:
+      description: >-
+        How a page treats the column's values, from its type and category. `other` is every type
+        no other kind names (inet, point, xml, ranges, composites, domains over a date or time).
+      type: string
+      enum:
+        - text
+        - number
+        - boolean
+        - enum
+        - date
+        - timestamp
+        - time
+        - interval
+        - uuid
+        - json
+        - binary
+        - array
+        - other
+      x-enum-varnames:
+        - DatabaseColumnKindText
+        - DatabaseColumnKindNumber
+        - DatabaseColumnKindBoolean
+        - DatabaseColumnKindEnum
+        - DatabaseColumnKindDate
+        - DatabaseColumnKindTimestamp
+        - DatabaseColumnKindTime
+        - DatabaseColumnKindInterval
+        - DatabaseColumnKindUuid
+        - DatabaseColumnKindJson
+        - DatabaseColumnKindBinary
+        - DatabaseColumnKindArray
+        - DatabaseColumnKindOther
+    DatabaseColumnValueForm:
+      description: >-
+        How rows carry the column's values: `json` as the JSON value (strings, booleans, 2- and
+        4-byte integers, jsonb), `text` as the database's own text for the type (a bigint, a
+        date, a json document), which it parses back on a write.
+      type: string
+      enum:
+        - json
+        - text
+      x-enum-varnames:
+        - DatabaseColumnValueFormJson
+        - DatabaseColumnValueFormText
+    DatabaseTable:
+      type: object
+      required:
+        - schema
+        - name
+        - kind
+        - estimated_rows
+        - columns
+        - primary_key
+        - foreign_keys
+        - editable
+      properties:
+        schema:
+          type: string
+        name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/DatabaseTableKind'
+        estimated_rows:
+          description: The planner's row estimate; -1 when the table was never analyzed. Never an exact count.
+          type: integer
+          format: int64
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseColumn'
+        primary_key:
+          description: The primary key's columns in key order; empty when the table has none.
+          type: array
+          items:
+            type: string
+        extension:
+          description: The extension that created this table, or the schema it is in (`timescaledb` for `_timescaledb_catalog`); absent for the database's own tables.
+          type: string
+        foreign_keys:
+          description: The table's foreign keys; empty when it has none, and for a view.
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseForeignKey'
+        editable:
+          description: Whether rows can be inserted, updated and deleted here, which needs a table with a primary key.
+          type: boolean
+    DatabaseForeignKey:
+      description: Columns of this table whose values name a row of another table (or of this one).
+      type: object
+      required:
+        - columns
+        - references
+      properties:
+        columns:
+          description: This table's columns, in key order.
+          type: array
+          items:
+            type: string
+        references:
+          $ref: '#/components/schemas/DatabaseForeignKeyTarget'
+    DatabaseForeignKeyTarget:
+      type: object
+      required:
+        - schema
+        - table
+        - columns
+      properties:
+        schema:
+          type: string
+        table:
+          type: string
+        columns:
+          description: The referenced columns, matching `columns` one for one.
+          type: array
+          items:
+            type: string
+    DatabaseCatalog:
+      type: object
+      required:
+        - tables
+        - schemas
+        - role
+        - read_at
+      properties:
+        tables:
+          description: The tables of the schemas the connection shows (`browser_schemas`), or of every schema when it names none.
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseTable'
+        schemas:
+          description: Every schema holding a table the role can read, sorted, shown or not, so a member can choose which to show.
+          type: array
+          items:
+            type: string
+        role:
+          $ref: '#/components/schemas/DatabaseRole'
+        read_at:
+          description: When the runner read the catalog.
+          type: string
+          format: date-time
+    DatabaseRole:
+      description: >-
+        The database role the connection signs in as. Every request of the
+        Databases section answers 409 `DATABASE_ROLE_TOO_POWERFUL` when the role
+        can run programs or read or write files on the database host (a
+        superuser, or a member of pg_execute_server_program,
+        pg_read_server_files or pg_write_server_files): a read-only transaction
+        does not stop those powers. Warnings name powers the section allows but
+        shows.
+      type: object
+      required:
+        - name
+        - warnings
+      properties:
+        name:
+          type: string
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseRoleWarning'
+    DatabaseRoleWarning:
+      description: >-
+        bypass_rls reads past row-level security; create_role creates and
+        grants roles; signal_backend ends other sessions even in a read-only
+        transaction; dblink writes through another connection past the
+        read-only transaction; postgres_fdw reaches other databases.
+      type: string
+      enum:
+        - bypass_rls
+        - create_role
+        - signal_backend
+        - dblink
+        - postgres_fdw
+      x-enum-varnames:
+        - DatabaseRoleWarningBypassRls
+        - DatabaseRoleWarningCreateRole
+        - DatabaseRoleWarningSignalBackend
+        - DatabaseRoleWarningDblink
+        - DatabaseRoleWarningPostgresFdw
+    DatabaseFilterOperator:
+      type: string
+      enum:
+        - eq
+        - neq
+        - lt
+        - lte
+        - gt
+        - gte
+        - contains
+        - not_contains
+        - starts_with
+        - is_null
+        - is_not_null
+        - in
+        - not_in
+      x-enum-varnames:
+        - DatabaseFilterOperatorEq
+        - DatabaseFilterOperatorNeq
+        - DatabaseFilterOperatorLt
+        - DatabaseFilterOperatorLte
+        - DatabaseFilterOperatorGt
+        - DatabaseFilterOperatorGte
+        - DatabaseFilterOperatorContains
+        - DatabaseFilterOperatorNotContains
+        - DatabaseFilterOperatorStartsWith
+        - DatabaseFilterOperatorIsNull
+        - DatabaseFilterOperatorIsNotNull
+        - DatabaseFilterOperatorIn
+        - DatabaseFilterOperatorNotIn
+    DatabaseFilter:
+      type: object
+      required:
+        - column
+        - operator
+      properties:
+        column:
+          type: string
+          minLength: 1
+          maxLength: 128
+        operator:
+          $ref: '#/components/schemas/DatabaseFilterOperator'
+        value:
+          description: The value to compare with; the database reads it as the column's type. `contains`, `not_contains` and `starts_with` match the column's text without case. `is_null` and `is_not_null` take none. `in` and `not_in` take a list of 1 to 100 values, none null; like `neq`, `not_in` keeps no row whose cell is NULL. An integer keeps every digit, even past 2^53.
+    DatabaseWhereOp:
+      description: '`and`: a row passes every condition of the group. `or`: it passes one.'
+      type: string
+      enum:
+        - and
+        - or
+      x-enum-varnames:
+        - DatabaseWhereOpAnd
+        - DatabaseWhereOpOr
+    DatabaseWhereGroup:
+      description: >-
+        A group of conditions, each a filter or a nested group. Groups nest at
+        most 4 levels counting this one (DatabaseWhereGroupLevel2 to Level4,
+        whose conditions are filters only), so this schema refuses a fifth
+        level, an empty group or an op other than and or or with 400
+        `BAD_REQUEST`. A tree holds at most 128 filters, at most 100 values in
+        one in or not_in list, and binds at most 1,000 values; past one of
+        these caps the answer is 400 `DATABASE_REQUEST_INVALID` naming it.
+      type: object
+      required:
+        - op
+        - children
+      properties:
+        op:
+          $ref: '#/components/schemas/DatabaseWhereOp'
+        children:
+          type: array
+          minItems: 1
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/DatabaseWhereGroupLevel2'
+              - $ref: '#/components/schemas/DatabaseFilter'
+    DatabaseWhereGroupLevel2:
+      description: A group inside the root group.
+      type: object
+      required:
+        - op
+        - children
+      properties:
+        op:
+          $ref: '#/components/schemas/DatabaseWhereOp'
+        children:
+          type: array
+          minItems: 1
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/DatabaseWhereGroupLevel3'
+              - $ref: '#/components/schemas/DatabaseFilter'
+    DatabaseWhereGroupLevel3:
+      description: A group at the third level.
+      type: object
+      required:
+        - op
+        - children
+      properties:
+        op:
+          $ref: '#/components/schemas/DatabaseWhereOp'
+        children:
+          type: array
+          minItems: 1
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/DatabaseWhereGroupLevel4'
+              - $ref: '#/components/schemas/DatabaseFilter'
+    DatabaseWhereGroupLevel4:
+      description: A group at the fourth and last level; its conditions are filters.
+      type: object
+      required:
+        - op
+        - children
+      properties:
+        op:
+          $ref: '#/components/schemas/DatabaseWhereOp'
+        children:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/DatabaseFilter'
+    DatabaseSort:
+      type: object
+      required:
+        - column
+      properties:
+        column:
+          type: string
+          minLength: 1
+          maxLength: 128
+        direction:
+          type: string
+          enum:
+            - asc
+            - desc
+          x-enum-varnames:
+            - DatabaseSortDirectionAsc
+            - DatabaseSortDirectionDesc
+          default: asc
+    DatabaseRowsQuery:
+      type: object
+      properties:
+        where:
+          $ref: '#/components/schemas/DatabaseWhereGroup'
+        filters:
+          description: The flat form of `where`, one group of `match`. Send `where` or `filters`, not both (400 `DATABASE_REQUEST_INVALID`).
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/DatabaseFilter'
+        match:
+          description: 'How `filters` combine. `all`: a row passes every filter. `any`: it passes one.'
+          type: string
+          enum:
+            - all
+            - any
+          x-enum-varnames:
+            - DatabaseRowsQueryMatchAll
+            - DatabaseRowsQueryMatchAny
+          default: all
+        sorts:
+          type: array
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/DatabaseSort'
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+        offset:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+          default: 0
+        count:
+          description: Also count every row that passes the filters, in the same statement. It reads every such row, so ask only when the count is wanted.
+          type: boolean
+          default: false
+        columns:
+          description: The columns to read; absent reads every column. The primary key is always read, so a row can be edited. An unknown column is 400 `DATABASE_REQUEST_INVALID`; a name given twice is read once.
+          type: array
+          minItems: 1
+          maxItems: 1600
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
+    DatabaseRow:
+      description: A row as column name to value. A string, boolean, 2- or 4-byte integer or jsonb value keeps its JSON form; any other value is the database's own text for its type (a bigint, a date, a bytea as hex, an array literal), which it parses back unchanged.
+      type: object
+      additionalProperties: true
+    DatabaseRowsPage:
+      type: object
+      required:
+        - columns
+        - rows
+        - has_more
+        - limit
+        - offset
+        - duration_ms
+      properties:
+        columns:
+          description: The columns read, in table order; with `columns` in the query, those and the primary key.
+          type: array
+          items:
+            type: string
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseRow'
+        has_more:
+          description: Whether another page follows.
+          type: boolean
+        limit:
+          type: integer
+        offset:
+          type: integer
+        duration_ms:
+          description: How long the runner took, from claim to result.
+          type: integer
+          format: int64
+        count:
+          description: Every row that passes the filters, when the query asked for it; absent past the last page.
+          type: integer
+          format: int64
+    DatabaseRowKey:
+      description: The whole primary key of one row, column name to value.
+      type: object
+      minProperties: 1
+      maxProperties: 32
+      additionalProperties: true
+    DatabaseRowValues:
+      description: Column name to new value; null clears the cell.
+      type: object
+      maxProperties: 500
+      additionalProperties: true
+    DatabaseRowInsert:
+      type: object
+      required:
+        - values
+      properties:
+        values:
+          $ref: '#/components/schemas/DatabaseRowValues'
+    DatabaseRowUpdate:
+      type: object
+      required:
+        - key
+        - values
+      properties:
+        key:
+          $ref: '#/components/schemas/DatabaseRowKey'
+        values:
+          $ref: '#/components/schemas/DatabaseRowValues'
+        original:
+          $ref: '#/components/schemas/DatabaseRowOriginal'
+    DatabaseRowOriginal:
+      description: The edited cells as read, each also in `values`; the update applies only while they hold these values. Text-form columns compare as text, so send the string the rows query returned; jsonb compares as JSON (null matches SQL NULL or JSON null).
+      type: object
+      maxProperties: 500
+      additionalProperties: true
+    DatabaseRowChanges:
+      description: One save; 1 to 100 changes in all.
+      type: object
+      properties:
+        inserts:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/DatabaseRowInsert'
+        updates:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/DatabaseRowUpdate'
+        deletes:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/DatabaseRowDelete'
+        preview:
+          description: Return the statements and run nothing.
+          type: boolean
+          default: false
+    DatabaseRowDelete:
+      type: object
+      required:
+        - key
+      properties:
+        key:
+          $ref: '#/components/schemas/DatabaseRowKey'
+    DatabaseRowChanged:
+      description: A row a batch inserted or updated, as stored, with its primary key.
+      type: object
+      required:
+        - index
+        - key
+        - row
+      properties:
+        index:
+          description: The change's place in its list of the request.
+          type: integer
+        key:
+          $ref: '#/components/schemas/DatabaseRowKey'
+        row:
+          $ref: '#/components/schemas/DatabaseRow'
+    DatabaseRowChangesResult:
+      type: object
+      required:
+        - inserted
+        - updated
+        - deleted
+      properties:
+        inserted:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseRowChanged'
+        updated:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseRowChanged'
+        deleted:
+          description: The keys of the rows the deletes removed; a row that was already gone is not listed.
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseRowKey'
+        preview:
+          $ref: '#/components/schemas/DatabaseRowChangesPreview'
+    DatabaseRowChangesPreview:
+      description: |
+        What a commit of the batch would run. `changes` writes each change as its own plain statement,
+        equivalent to its part of the batch; `statement` is the one statement a commit runs.
+      type: object
+      required:
+        - changes
+        - statement
+      properties:
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseChangeStatement'
+        statement:
+          $ref: '#/components/schemas/DatabaseBoundStatement'
+    DatabaseChangeStatement:
+      type: object
+      required:
+        - change
+        - statement
+        - params
+      properties:
+        change:
+          description: The change, as `deletes[0]`, `updates[1]` or `inserts[2]`.
+          type: string
+        statement:
+          type: string
+        params:
+          $ref: '#/components/schemas/DatabaseStatementParams'
+    DatabaseBoundStatement:
+      type: object
+      required:
+        - statement
+        - params
+      properties:
+        statement:
+          type: string
+        params:
+          $ref: '#/components/schemas/DatabaseStatementParams'
+    DatabaseStatementParams:
+      description: The values of $1, $2 and on, each sent as text (null for NULL); the database parses it as its column's type.
+      type: array
+      items:
+        type:
+          - string
+          - "null"
+    DatabaseRowWritten:
+      type: object
+      required:
+        - row
+      properties:
+        row:
+          $ref: '#/components/schemas/DatabaseRow'
+    DatabaseRowsDelete:
+      type: object
+      required:
+        - keys
+      properties:
+        keys:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/DatabaseRowKey'
+    DatabaseRowsDeleted:
+      type: object
+      required:
+        - rows_affected
+      properties:
+        rows_affected:
+          type: integer
+          format: int64
+    DatabaseSqlRequest:
+      type: object
+      required:
+        - statement
+      properties:
+        statement:
+          type: string
+          minLength: 1
+          maxLength: 100000
+        writes:
+          description: '`none`: read-only. `rollback`: runs, then rolls back. `commit`: keeps the changes. Defaults to `none`.'
+          type: string
+          enum:
+            - none
+            - rollback
+            - commit
+          x-enum-varnames:
+            - DatabaseSqlRequestWritesNone
+            - DatabaseSqlRequestWritesRollback
+            - DatabaseSqlRequestWritesCommit
+          default: none
+        timeout_ms:
+          type: integer
+          minimum: 1
+          maximum: 60000
+          default: 10000
+    DatabaseSqlResult:
+      type: object
+      required:
+        - columns
+        - rows
+        - rows_affected
+        - rows_truncated
+        - rolled_back
+        - duration_ms
+      properties:
+        columns:
+          description: The column names of the first row, in the order the database returned them when the runner keeps it; empty for a statement with no rows.
+          type: array
+          items:
+            type: string
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatabaseRow'
+        rows_affected:
+          type: integer
+          format: int64
+        rows_truncated:
+          description: Whether the statement returned more than the 100 rows shown.
+          type: boolean
+        rolled_back:
+          type: boolean
+        duration_ms:
+          type: integer
+          format: int64
     IntegrationCheckStatus:
       type: string
       enum:
@@ -10457,6 +12642,16 @@ components:
         writes_allowed:
           description: Whether the database steps that use this connection may write. Always false for an integration with a vendor API.
           type: boolean
+        runner_labels:
+          description: For a database package, the labels a self-hosted runner must declare to reach the database. Empty for an integration with a vendor API.
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
+        browser_schemas:
+          description: For a database package, the schemas the Databases section shows; empty shows every schema. Empty for an integration with a vendor API.
+          type: array
+          items:
+            type: string
         settings:
           description: The connection fields that are not secret, such as Twilio's account SID.
           type: object
@@ -11009,10 +13204,12 @@ components:
             $ref: '#/components/schemas/CompositeAssertion'
     FlowNode:
       description: |
-        A node in a flow definition, discriminated by `type`. Every variant here is a
-        kind the runner registers and can execute; the contract and
+        A node in a flow definition, discriminated by `type`. Every variant here except
+        `event` is a kind the runner registers and can execute; the contract and
         `../echopoint-runner/pkg/spi.Kind` must stay in step, because an unlisted
-        type fails discriminator binding and the flow is rejected with 400.
+        type fails discriminator binding and the flow is rejected with 400. `event` is a
+        control-plane node (ADR-0059): launch removes it and its edges before the runner
+        sees the flow.
       discriminator:
         propertyName: type
         mapping:
@@ -11029,8 +13226,10 @@ components:
           email_wait: '#/components/schemas/EmailWaitFlowNode'
           postgres: '#/components/schemas/PostgresFlowNode'
           redis: '#/components/schemas/RedisFlowNode'
+          bash: '#/components/schemas/BashFlowNode'
           input: '#/components/schemas/InputFlowNode'
           output: '#/components/schemas/OutputFlowNode'
+          event: '#/components/schemas/EventFlowNode'
       oneOf:
         - $ref: '#/components/schemas/RequestFlowNode'
         - $ref: '#/components/schemas/DelayFlowNode'
@@ -11045,8 +13244,10 @@ components:
         - $ref: '#/components/schemas/EmailWaitFlowNode'
         - $ref: '#/components/schemas/PostgresFlowNode'
         - $ref: '#/components/schemas/RedisFlowNode'
+        - $ref: '#/components/schemas/BashFlowNode'
         - $ref: '#/components/schemas/InputFlowNode'
         - $ref: '#/components/schemas/OutputFlowNode'
+        - $ref: '#/components/schemas/EventFlowNode'
     RequestFlowNode:
       allOf:
         - $ref: '#/components/schemas/BaseFlowNode'
@@ -11353,6 +13554,60 @@ components:
           maximum: 60000
         integration:
           $ref: '#/components/schemas/IntegrationNodeRef'
+    BashFlowNode:
+      allOf:
+        - $ref: '#/components/schemas/BaseFlowNode'
+        - type: object
+          required:
+            - data
+          properties:
+            type:
+              type: string
+              const: bash
+            data:
+              $ref: '#/components/schemas/BashNodeData'
+    BashNodeData:
+      description: |
+        Runs one shell command, as `bash -c <command>`, on the host of a self-hosted runner and
+        reports `exit_code`, `stdout`, `stderr`, `stdout_truncated`, `stderr_truncated` and
+        `duration_ms`. It runs only on a self-hosted runner whose operator enabled bash (the
+        runner declares the capability `bash_node`), never on Echopoint Cloud and never in the
+        CLI. A launch with no runner type goes to a self-hosted runner, and a launch on a Cloud
+        runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. The command runs in a fresh
+        temporary directory with only `PATH`, `HOME`, `LANG` and `env` in its environment; the
+        runner's own environment is never inherited. A nonzero exit fails the step with
+        `BASH_EXIT_NONZERO` and keeps its outputs.
+      type: object
+      required:
+        - command
+      properties:
+        command:
+          description: |
+            The command, at most 64 KiB. Not a template: a command containing `{{` is refused
+            when the flow is saved, so a step output never becomes shell syntax. Pass values in
+            `env` and read them as `"$NAME"`.
+          type: string
+          minLength: 1
+          examples:
+            - echo hello && ls -la
+        env:
+          description: |
+            Environment variables for the command. Keys match `^[A-Z_][A-Z0-9_]*$`. The keys
+            `PATH`, `HOME`, `LANG`, `BASH_ENV`, `ENV`, `SHELLOPTS`, `BASHOPTS`, `IFS` and `PS4`,
+            and keys starting with `LD_` or `DYLD_`, are refused. Values support template
+            variables; a value that resolves to a non-string is passed as its JSON text.
+          type: object
+          maxProperties: 32
+          additionalProperties:
+            type: string
+          examples:
+            - USER_ID: '{{signup.id}}'
+        timeout_ms:
+          description: Bounds the command in milliseconds. When it elapses the step fails with `BASH_TIMEOUT`.
+          type: integer
+          default: 60000
+          minimum: 1
+          maximum: 600000
     InputFlowNode:
       allOf:
         - $ref: '#/components/schemas/BaseFlowNode'
@@ -11513,6 +13768,194 @@ components:
           items:
             $ref: '#/components/schemas/CompositeAssertion'
           minItems: 1
+    EventFlowNode:
+      description: |
+        A control-plane node that starts a run when an outside event arrives (ADR-0059). A flow
+        with at least one event node is an automation (`Flow.is_automation`); when several event
+        nodes exist, whichever fires starts the run. An event node has no incoming edges, its
+        outgoing edges are `success`, and it carries no `assertions`, `outputs` or `run_when`;
+        a definition that breaks one of these rules is refused with 400 `INVALID_FLOW_DEFINITION`.
+        A function flow (`role: function`) with an event node is refused with 400
+        `EVENT_NODE_IN_FUNCTION_FLOW`. An event node id that equals a flow variable key is
+        refused with 400 `EVENT_NODE_ID_CONFLICT`. Launch removes event nodes and their edges
+        before it parses the flow or builds the runner payload, and passes the event as one
+        object input named after the node id, so a later node reads `{{<event node id>.ref}}`.
+      allOf:
+        - $ref: '#/components/schemas/BaseFlowNode'
+        - type: object
+          required:
+            - data
+          properties:
+            type:
+              type: string
+              const: event
+            data:
+              $ref: '#/components/schemas/EventNodeData'
+    EventSource:
+      description: |
+        Where an event comes from. `github` reads deliveries of a workspace GitHub App. The
+        list grows (`gitlab`, `http`, `echopoint_webhook` are planned, ADR-0059), so clients
+        must accept a value they do not know.
+      type: string
+      enum:
+        - github
+    EventNodeData:
+      description: The event an `event` node waits for, discriminated by `source`.
+      type: object
+      discriminator:
+        propertyName: source
+        mapping:
+          github: '#/components/schemas/GithubEventNodeData'
+      oneOf:
+        - $ref: '#/components/schemas/GithubEventNodeData'
+    GithubEventNodeData:
+      description: |
+        Starts a run for each matching, validly signed GitHub delivery (ADR-0059). Without
+        `github_app_id` the deliveries come from the official Echopoint GitHub App, through the
+        installations linked to the workspace, and only for a repository the linking member could
+        read; with it, from that workspace GitHub App's trigger webhook. A push that deletes its
+        branch or tag starts nothing. The run receives the event as the object input
+        `{{<node id>}}`, with the fields of `GithubEventInput`; that input wins over a workspace or
+        flow variable of the same name. A module step cannot call a flow that holds an event node
+        (400 `MODULE_TARGET_IS_AUTOMATION`).
+      type: object
+      required:
+        - source
+        - events
+      properties:
+        source:
+          type: string
+          const: github
+        events:
+          description: |
+            Events that start a run. `push` matches the `X-GitHub-Event` header alone;
+            `pull_request.opened` also needs `$.action` to equal `opened`. `pull_request`
+            matches every action.
+          type: array
+          minItems: 1
+          maxItems: 32
+          items:
+            type: string
+            pattern: ^[a-z_]+(\.[a-z_]+)?$
+          examples:
+            - - push
+              - pull_request.opened
+        repository:
+          description: The repository, as `owner/repo`. Absent means every repository the app delivers for (for the official app, every repository the link holds).
+          type: string
+          pattern: ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$
+          examples:
+            - nanostack-dev/echopoint
+        branches:
+          description: |
+            Glob patterns (`*` matches within a path segment, `**` across segments) for the
+            branch: the branch of `$.ref` for `push`, the base branch for `pull_request`. Absent
+            means every branch. A tag push and an event that names no branch (for example
+            `release`) match only when `branches` is absent: a pattern, even `**`, never matches a
+            tag.
+          type: array
+          minItems: 1
+          maxItems: 32
+          items:
+            type: string
+            minLength: 1
+          examples:
+            - - main
+              - release/*
+        github_app_id:
+          description: The workspace's own GitHub App (`GithubApp.id`) whose deliveries count; an app of another workspace is refused on save with 400 `INVALID_FLOW_DEFINITION`, reason `event_node_github_app_id`. Absent means the official Echopoint GitHub App, through the installations linked to the workspace (`listGithubInstallations`); an own app's deliveries then never count.
+          type: string
+          format: uuid
+        environment_key:
+          description: Named environment the run overlays, as for a launch. Absent means the flow's target environment. One the workspace does not have is refused on save with 400 `INVALID_FLOW_DEFINITION`, reason `event_node_environment_key`.
+          type: string
+          examples:
+            - dev
+        runner_type:
+          $ref: '#/components/schemas/RunnerType'
+          description: Runner for the run, as for a launch. `ephemeral` is refused on save with 400 `INVALID_FLOW_DEFINITION`, because no caller claims the job.
+    GithubEventInput:
+      description: |
+        The object a GitHub event node passes to its run, under the node id. It is a trimmed
+        copy of the delivery, never the whole body. Every value comes from the sender and is
+        untrusted: anyone who can push to the repository chooses `ref`, `head_commit.message`
+        and `pull_request.title`. Do not put these values in a shell command or a SQL
+        statement without care (ADR-0059). A field the event does not carry is absent.
+      type: object
+      required:
+        - event
+        - delivery_id
+      properties:
+        event:
+          description: The `X-GitHub-Event` header.
+          type: string
+          examples:
+            - push
+        action:
+          description: '`$.action`, for events that have one.'
+          type: string
+          examples:
+            - opened
+        delivery_id:
+          description: The `X-GitHub-Delivery` header.
+          type: string
+        repository:
+          description: '`$.repository.full_name`.'
+          type: string
+          examples:
+            - nanostack-dev/echopoint
+        ref:
+          description: '`$.ref` for push, the head ref for pull_request.'
+          type: string
+          examples:
+            - refs/heads/main
+        sha:
+          description: '`$.after` for push, the head SHA for pull_request.'
+          type: string
+        before:
+          description: '`$.before` (push).'
+          type: string
+        after:
+          description: '`$.after` (push).'
+          type: string
+        sender:
+          description: '`$.sender.login`.'
+          type: string
+        head_commit:
+          description: '`$.head_commit` (push).'
+          type: object
+          properties:
+            id:
+              type: string
+            message:
+              type: string
+            url:
+              type: string
+        pull_request:
+          description: '`$.pull_request` (pull_request).'
+          type: object
+          properties:
+            number:
+              type: integer
+            title:
+              type: string
+            html_url:
+              type: string
+            head:
+              $ref: '#/components/schemas/GithubEventGitRef'
+            base:
+              $ref: '#/components/schemas/GithubEventGitRef'
+    GithubEventGitRef:
+      description: One side of a pull request.
+      type: object
+      properties:
+        ref:
+          description: The branch name.
+          type: string
+          examples:
+            - main
+        sha:
+          type: string
     RequestNodeData:
       type: object
       required:
@@ -11932,7 +14375,7 @@ components:
           examples:
             - left
         type:
-          description: Condition for following this edge
+          description: 'Condition for following this edge. A failure edge starts its target only when its source fails, and the runner skips an on_success step after any upstream failure, so the target of a failure edge must have run_when always (inside loop and poll bodies too). A create, update or restore whose failure edge goes to a step that runs only on success returns 400 FAILURE_EDGE_TARGET_NEVER_RUNS with edge_id, node_id (the target), source_node_id and field_path run_when. Launch does not check it: a flow saved before the rule still runs, and its failure edge stays unused.'
           type: string
           enum:
             - success
@@ -12150,6 +14593,25 @@ components:
           type: integer
           examples:
             - 42
+    EventNodeFailure:
+      description: The last launch an event node's delivery could not start.
+      type: object
+      required:
+        - node_id
+        - code
+        - message
+        - failed_at
+      properties:
+        node_id:
+          type: string
+        code:
+          description: The refusal's error code, such as `ENVIRONMENT_KEY_NOT_FOUND` or `AUTOMATION_TRIGGER_RATE_LIMITED`.
+          type: string
+        message:
+          type: string
+        failed_at:
+          type: string
+          format: date-time
     Flow:
       type: object
       required:
@@ -12162,6 +14624,7 @@ components:
         - tags
         - role
         - expose_on_mcp
+        - is_automation
         - created_at
         - updated_at
       properties:
@@ -12205,11 +14668,31 @@ components:
           examples:
             - - production
               - monitoring
+        runner_labels:
+          description: Labels a self-hosted runner must declare to run this flow. Empty means no requirement, so a runner that declares `default` (or nothing) runs it. A launch copies them onto its job, so a change does not move a run already queued.
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
+          maxItems: 8
         role:
           $ref: '#/components/schemas/FlowRole'
         expose_on_mcp:
           description: Whether this Function flow is registered as a callable tool on the remote /mcp endpoint. Always false for `test` flows.
           type: boolean
+        is_automation:
+          description: Whether the flow has at least one `event` node, so an outside event starts its runs (ADR-0059). Derived from the definition; never sent.
+          type: boolean
+          readOnly: true
+        event_node_failures:
+          description: |
+            The last launch each event node's delivery could not start, present on `getFlow`,
+            `updateFlow` and `restoreFlowVersion` for an automation whose node has one (ADR-0059): a refusal such as an unknown environment or a spent
+            budget, or `AUTOMATION_TRIGGER_RATE_LIMITED` when the node started its 60 runs of the hour. A
+            launch clears it, and so does a save that changes the node's trigger. Never sent.
+          type: array
+          readOnly: true
+          items:
+            $ref: '#/components/schemas/EventNodeFailure'
         folder_id:
           description: The flow's folder, or null when it is uncategorized.
           type:
@@ -12272,6 +14755,13 @@ components:
           examples:
             - - production
               - monitoring
+        runner_labels:
+          description: Labels a self-hosted runner must declare to run this flow, such as `dev-network`. Omitted or empty means no requirement. Cloud and ephemeral runs ignore them.
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
+          maxItems: 8
+          uniqueItems: true
         role:
           $ref: '#/components/schemas/FlowRole'
           description: How the flow may be run. Omitted defaults to `test`.
@@ -12328,6 +14818,16 @@ components:
             type: string
           examples:
             - - staging
+        runner_labels:
+          description: |
+            Labels a self-hosted runner must declare to run this flow. Omit to keep the current
+            labels; send an empty array to clear them; send a list to replace them. Cloud and
+            ephemeral runs ignore them.
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
+          maxItems: 8
+          uniqueItems: true
         role:
           $ref: '#/components/schemas/FlowRole'
           description: How the flow may be run. Omit to preserve the current role.
@@ -12644,6 +15144,9 @@ components:
             expose_on_mcp:
               description: Filter results by whether the flow is exposed as a callable tool on `/mcp`. Omit to include both.
               type: boolean
+            automation:
+              description: '`true` returns only automations (flows with an `event` node, ADR-0059); `false` leaves them out. Omit to include both.'
+              type: boolean
     FlowRunStatus:
       description: 'Outcome of a flow''s most recent terminal execution, folded to the states the Flow Library list renders: passed (completed), failed (failed), or none (no terminal run yet). In-flight and cancelled runs are ignored: they never erase the last real pass/fail badge.'
       type: string
@@ -12662,6 +15165,7 @@ components:
         - tags
         - role
         - expose_on_mcp
+        - is_automation
         - node_count
         - last_run_status
         - created_at
@@ -12689,6 +15193,10 @@ components:
         expose_on_mcp:
           description: Whether this Function flow is registered as a callable tool on the remote /mcp endpoint. Always false for `test` flows.
           type: boolean
+        is_automation:
+          description: Whether the flow has at least one `event` node, so an outside event starts its runs (ADR-0059). Derived from the definition; never sent.
+          type: boolean
+          readOnly: true
         folder_id:
           description: The flow's folder, or null when it is uncategorized.
           type:
@@ -12850,6 +15358,7 @@ components:
         - email_wait
         - postgres
         - redis
+        - bash
         - input
         - output
     FlowNodeRunWhen:
@@ -12863,13 +15372,17 @@ components:
       description: |
         How a flow execution was triggered. `manual` is a UI/API launch; `git` is a CI/CD launch
         (e.g. GitHub Actions) carrying source-control provenance; `scheduled` is an app-owned flow
-        schedule launching the flow on its cadence. The shape of `trigger_metadata` is determined
-        by this value.
+        schedule launching the flow on its cadence; `event` is an automation started by an outside
+        event that matched one of its `event` nodes (ADR-0059). The shape of `trigger_metadata` is
+        determined by this value. Only Echopoint sets `scheduled` and `event`: a launch request
+        that sends any value other than `git` is recorded as `manual`. The list can grow, so
+        clients must accept a value they do not know.
       type: string
       enum:
         - manual
         - git
         - scheduled
+        - event
     ManualTriggerMetadata:
       description: |
         Trigger metadata for a manual (UI/API) launch: the principal that triggered it.
@@ -12946,14 +15459,55 @@ components:
           description: Scheduled due time of the run in UTC.
           type: string
           format: date-time
+    EventTriggerMetadata:
+      description: |
+        Provenance for an `event` launch (ADR-0059): the event node that matched and the
+        delivery that fired it. Values other than `source`, `node_id` and `delivery_id` come
+        from the sender and are untrusted.
+      type: object
+      required:
+        - source
+        - node_id
+        - delivery_id
+        - event
+      properties:
+        source:
+          $ref: '#/components/schemas/EventSource'
+        node_id:
+          description: The `event` node that matched.
+          type: string
+          examples:
+            - github_push
+        delivery_id:
+          description: The sender's delivery id (`X-GitHub-Delivery` for GitHub).
+          type: string
+        event:
+          description: The event, with its action when it has one.
+          type: string
+          examples:
+            - pull_request.opened
+        repository:
+          description: Owner/repo slug.
+          type: string
+        ref:
+          description: Git ref, e.g. refs/heads/main.
+          type: string
+        sha:
+          description: Commit SHA of the event.
+          type: string
+        actor:
+          description: Login of the sender.
+          type: string
     TriggerMetadata:
       description: |
         Trigger provenance, discriminated by the sibling `trigger_type`: `manual` →
-        ManualTriggerMetadata, `git` → GitTriggerMetadata, `scheduled` → ScheduledTriggerMetadata.
+        ManualTriggerMetadata, `git` → GitTriggerMetadata, `scheduled` → ScheduledTriggerMetadata,
+        `event` → EventTriggerMetadata.
       oneOf:
         - $ref: '#/components/schemas/GitTriggerMetadata'
         - $ref: '#/components/schemas/ManualTriggerMetadata'
         - $ref: '#/components/schemas/ScheduledTriggerMetadata'
+        - $ref: '#/components/schemas/EventTriggerMetadata'
     RunnerType:
       description: |
         Execution backend used to run a flow.
@@ -13155,6 +15709,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RunnerCapability'
+        labels:
+          description: The labels the runner's latest claim declared; `[default]` for a runner that declared none. Absent until it claims once.
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
     LiveRunnerListResponse:
       type: object
       required:
@@ -13200,6 +15759,17 @@ components:
             $ref: '#/components/schemas/RunnerCapability'
           maxItems: 16
           uniqueItems: true
+        labels:
+          description: |
+            The labels this runner holds. It claims only a self-hosted job whose required labels
+            (the flow's `runner_labels` when it launched) are all among them. Omitted or empty
+            means `[default]`, the label of every job launched from a flow without runner labels.
+            Ephemeral claims ignore labels.
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
+          maxItems: 16
+          uniqueItems: true
     EphemeralJobClaimRequest:
       type: object
       required:
@@ -13222,6 +15792,15 @@ components:
             $ref: '#/components/schemas/RunnerCapability'
           maxItems: 16
           uniqueItems: true
+    RunnerLabel:
+      description: |
+        A name that routes self-hosted jobs (design `runner-labels`). A runner declares its labels
+        in its claim; a flow names the labels a runner must declare to run it. Lowercase letters,
+        digits and `-`, starting with a letter or digit, up to 63 characters.
+      type: string
+      pattern: '^[a-z0-9][a-z0-9-]{0,62}$'
+      examples:
+        - dev-network
     RunnerCapability:
       description: |
         A feature a runner build supports. `secret_outputs`: the runner masks the values of
@@ -13236,6 +15815,9 @@ components:
         step until the contract has those node kinds. `postgres_rollback`: the runner runs a
         `postgres` node whose `transaction` is `rollback` inside a transaction it always rolls
         back, and reports `rolled_back` in the result (design `database-step-editor-and-step-runs`).
+        `bash_node`: the runner's operator enabled the `bash` node (`ECHOPOINT_BASH_ENABLED`),
+        which runs a shell command on the runner host. Only a claim that declares it is handed a
+        job with a `bash` step.
       type: string
       enum:
         - secret_outputs
@@ -13245,6 +15827,7 @@ components:
         - postgres_node
         - redis_node
         - postgres_rollback
+        - bash_node
     EphemeralJobClaimResponse:
       description: One-time delivery of the Job credential and runnable payload.
       type: object
@@ -13308,6 +15891,12 @@ components:
           type: integer
           format: int32
           minimum: 1
+        organization_id:
+          description: Organization that owns the run. The worker logs it on each outbound call.
+          type: string
+        workspace_id:
+          description: Workspace of the run, when it has one. The worker logs it on each outbound call.
+          type: string
     RunnerJobPayload:
       type: object
       required:
@@ -13516,6 +16105,33 @@ components:
             - string
             - "null"
           format: date-time
+    ExecutionWaitingReasonCode:
+      description: |
+        Why a run waits. `NO_RUNNER_ONLINE`: no live self-hosted runner of the organization holds
+        every label the run needs. A run that no live runner ever covered fails about 15 minutes
+        after its launch, with this value as its `error_code`.
+      type: string
+      enum:
+        - NO_RUNNER_ONLINE
+      x-enum-varnames:
+        - ExecutionWaitingReasonCodeNoRunnerOnline
+    ExecutionWaitingReason:
+      description: Why a pending self-hosted run waits, and the runner labels it waits for.
+      type: object
+      required:
+        - code
+        - runner_labels
+      properties:
+        code:
+          $ref: '#/components/schemas/ExecutionWaitingReasonCode'
+        runner_labels:
+          description: Every label a runner must hold to claim the run, sorted. Never empty; a run whose flow names no labels needs `default`, the label of a runner that declares none.
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
+          examples:
+            - - dev-network
     FlowExecution:
       type: object
       required:
@@ -13562,6 +16178,14 @@ components:
           anyOf:
             - $ref: '#/components/schemas/RunnerType'
             - type: "null"
+        runner_labels:
+          description: Labels the self-hosted runner that claims this run must declare, copied from the flow's `runner_labels` at launch. Present only on a self-hosted run whose flow named runner labels; absent for Cloud and ephemeral runs and for a self-hosted run any runner can claim. Set on the launch and step-run responses and on getExecution; run lists leave it out.
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerLabel'
+        waiting_reason:
+          $ref: '#/components/schemas/ExecutionWaitingReason'
+          description: Why this pending self-hosted run waits. Present only while the run waits and no live runner of the organization holds all its labels; absent again as soon as such a runner is live or claims the run, and once the run ends. Also absent when Echopoint could not read the live runners. Computed when the response is written. Set on the launch responses and on getExecution; run lists leave it out.
         environment_key:
           description: Named environment overlaid when resolving this execution's inputs.
           type: string
@@ -13764,7 +16388,7 @@ components:
           items:
             type: string
         has_errors:
-          description: Fast flag for filtering failures (promoted from result)
+          description: Fast flag for filtering failures (promoted from result). False for a skipped step, whose result carries its skip reason as an error.
           type:
             - boolean
             - "null"
@@ -14171,6 +16795,7 @@ components:
         - max_inbox_size_mib
         - max_mcp_servers_per_member
         - max_mcp_servers_per_workspace
+        - run_history_retention_days
       properties:
         max_http_calls_per_execution:
           description: Outbound HTTP calls one execution may send across every node, nested body, retry and followed redirect. The next call is refused and the sending node fails.
@@ -14207,6 +16832,11 @@ components:
           type: integer
           format: int64
           minimum: 1
+        run_history_retention_days:
+          description: Days the organization's run history is kept. Flow runs with their node results, monitor occurrences and OpenAPI sync runs that finished earlier are deleted. Never under 31.
+          type: integer
+          format: int64
+          minimum: 31
     ExecutionSummary:
       type: object
       required:
@@ -15464,6 +18094,7 @@ components:
         - module
         - postgres
         - redis
+        - bash
     ExtractorType:
       description: |
         Type of extractor to use for data extraction.
@@ -18929,6 +21560,40 @@ components:
         type: string
         examples:
           - echopoint-api
+    DatabaseSchemaParameter:
+      name: schema
+      in: path
+      description: The schema name, exactly as in the catalog.
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+    DatabaseTableParameter:
+      name: table
+      in: path
+      description: The table or view name, exactly as in the catalog.
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+    GithubAppIdParameter:
+      name: githubAppId
+      in: path
+      description: Echopoint's id for the GitHub App (`GithubApp.id`).
+      required: true
+      schema:
+        type: string
+        format: uuid
+    GithubInstallationIdParameter:
+      name: githubInstallationId
+      in: path
+      description: Echopoint's id for the linked installation (`GithubInstallation.id`).
+      required: true
+      schema:
+        type: string
+        format: uuid
     IntegrationIdParameter:
       name: integrationId
       in: path
@@ -19065,6 +21730,8 @@ tags:
     description: Email inboxes of flow runs.
   - name: Integration
     description: Third-party integrations, such as Stripe, their reviewed operations and events, and their connections.
+  - name: Database
+    description: The Databases section. Browse and edit the tables of a connected database through a self-hosted runner.
   - name: Analytics
     description: Webhook and execution analytics.
   - name: Flows

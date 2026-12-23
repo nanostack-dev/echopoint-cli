@@ -186,6 +186,7 @@ func printAcceptedLaunch(cmd *cobra.Command, state *AppState, accepted *api.Laun
 		if accepted.Execution.RunnerType != nil {
 			fmt.Fprintf(cmd.OutOrStdout(), "Runner Type: %s\n", *accepted.Execution.RunnerType)
 		}
+		printExecutionReason(cmd.OutOrStdout(), accepted.Execution)
 		return nil
 	}
 }
@@ -202,6 +203,7 @@ func printCompletedLaunch(cmd *cobra.Command, state *AppState, completed *api.La
 		if completed.Execution.RunnerType != nil {
 			fmt.Fprintf(cmd.OutOrStdout(), "Runner Type: %s\n", *completed.Execution.RunnerType)
 		}
+		printExecutionReason(cmd.OutOrStdout(), completed.Execution)
 		if completed.Outputs != nil && len(*completed.Outputs) > 0 {
 			keys := make([]string, 0, len(*completed.Outputs))
 			for key := range *completed.Outputs {
@@ -446,10 +448,45 @@ func printExecutionSummary(execution api.FlowExecution) error {
 	if execution.CompletedAt != nil {
 		fmt.Fprintf(os.Stdout, "Completed: %s\n", execution.CompletedAt.Format(time.RFC3339))
 	}
-	if execution.ErrorMessage != nil {
-		fmt.Fprintf(os.Stdout, "Error: %s\n", *execution.ErrorMessage)
-	}
+	printExecutionReason(os.Stdout, execution)
 	return nil
+}
+
+// printExecutionReason prints why a run waits or failed, when the API says so.
+func printExecutionReason(w io.Writer, execution api.FlowExecution) {
+	if reason := waitingReasonText(execution.WaitingReason); reason != "" {
+		fmt.Fprintf(w, "Waiting: %s\n", reason)
+	}
+	if execution.ErrorMessage != nil {
+		fmt.Fprintf(w, "Error: %s\n", *execution.ErrorMessage)
+	}
+}
+
+// defaultRunnerLabel is the label of a runner that declares none, and the one a
+// flow without runner labels needs.
+const defaultRunnerLabel = "default"
+
+// waitingReasonText names no time limit: the API fails such a run after 15 minutes
+// or 12 hours, depending on whether a runner could claim it earlier. A code this CLI
+// does not know is shown as it is.
+func waitingReasonText(reason *api.ExecutionWaitingReason) string {
+	if reason == nil {
+		return ""
+	}
+	if reason.Code != api.ExecutionWaitingReasonCodeNoRunnerOnline {
+		return string(reason.Code)
+	}
+	labels := strings.Join(reason.RunnerLabels, ", ")
+	switch {
+	case labels == "":
+		return "no online self-hosted runner can take this run"
+	case labels == defaultRunnerLabel:
+		return "no online self-hosted runner has the label this run needs: default (a runner started without labels has it)"
+	case len(reason.RunnerLabels) == 1:
+		return "no online self-hosted runner has the label this run needs: " + labels
+	default:
+		return "no online self-hosted runner has all the labels this run needs: " + labels
+	}
 }
 
 // Column headers shared by more than one table renderer.

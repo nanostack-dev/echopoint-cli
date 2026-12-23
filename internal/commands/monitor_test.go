@@ -26,7 +26,7 @@ var (
 func sampleMonitor(id uuid.UUID, name string, healthy bool) api.Monitor {
 	monitor := api.Monitor{
 		Id: id, Name: name, Enabled: true, RunnerType: api.Cloud, EnvironmentKey: "production",
-		FlowIds: []uuid.UUID{}, Tags: []string{"checkout"}, TagMatchMode: api.Any,
+		FlowIds: []uuid.UUID{}, Tags: []string{"checkout"}, TagMatchMode: api.TagMatchModeAny,
 		RecipientEmails: []string{}, IgnoreModules: true, Revision: 4, TimeoutSeconds: 30,
 		StartsAt: monitorBase, CreatedAt: monitorBase, UpdatedAt: monitorBase, NextRunAt: &monitorBase,
 	}

@@ -404,8 +404,13 @@ every flow in the organization is intentionally not supported.`,
 						"moving every flow in the organization is not supported",
 				)
 			}
-			if matchMode != "" && matchMode != string(api.Any) && matchMode != string(api.All) {
-				return fmt.Errorf("invalid --match-mode %q; must be %q or %q", matchMode, api.Any, api.All)
+			if matchMode != "" && matchMode != string(api.TagMatchModeAny) && matchMode != string(api.TagMatchModeAll) {
+				return fmt.Errorf(
+					"invalid --match-mode %q; must be %q or %q",
+					matchMode,
+					api.TagMatchModeAny,
+					api.TagMatchModeAll,
+				)
 			}
 
 			ctx := context.Background()
@@ -445,7 +450,10 @@ every flow in the organization is intentionally not supported.`,
 	_ = cmd.MarkFlagRequired("to")
 	cmd.ValidArgsFunction = completeFlowArgs(state, -1)
 	registerFolderFlagCompletion(state, cmd, "to", uncategorizedRef)
-	_ = cmd.RegisterFlagCompletionFunc("match-mode", staticCompletion(string(api.Any), string(api.All)))
+	_ = cmd.RegisterFlagCompletionFunc(
+		"match-mode",
+		staticCompletion(string(api.TagMatchModeAny), string(api.TagMatchModeAll)),
+	)
 	return cmd
 }
 
