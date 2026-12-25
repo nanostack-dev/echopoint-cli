@@ -123,7 +123,7 @@ func completeExecutionArgs(state *AppState) completionFunc {
 		case 1:
 			return completeFromAPI(state, cmd, toComplete,
 				func(ctx context.Context, _ *api.ClientWithResponses) []completionCandidate {
-					flowID, err := resolveFlowID(ctx, state, args[0])
+					flowID, err := resolveFlowID(args[0])
 					if err != nil {
 						return nil
 					}

@@ -50,7 +50,7 @@ its own, and is the default.
 				role = parsed
 			}
 
-			id, err := resolveFlowID(cmd.Context(), state, args[0])
+			id, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}

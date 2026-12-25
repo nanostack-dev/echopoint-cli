@@ -339,7 +339,7 @@ func TestEnsureSessionSavesRotatedTokens(t *testing.T) {
 	f := newFakeIssuer(t)
 	storeSession(t, f, 30*time.Second, nil) // inside the 60 s window
 
-	creds, err := EnsureSession(context.Background(), "p", RefreshOptions{})
+	creds, err := EnsureSession(context.Background(), "p")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -364,7 +364,7 @@ func TestEnsureSessionSkipsFreshToken(t *testing.T) {
 	isolateHome(t)
 	f := newFakeIssuer(t)
 	storeSession(t, f, time.Hour, nil)
-	creds, err := EnsureSession(context.Background(), "p", RefreshOptions{})
+	creds, err := EnsureSession(context.Background(), "p")
 	if err != nil || creds.AccessToken != "old-access" || f.calls() != 0 {
 		t.Fatalf("unexpected refresh: %v %v calls=%d", creds, err, f.calls())
 	}
@@ -384,7 +384,7 @@ func TestEnsureSessionConcurrentRefreshMakesOneCall(t *testing.T) {
 	errs := make(chan error, 8)
 	for range 8 {
 		wg.Go(func() {
-			c, err := EnsureSession(context.Background(), "p", RefreshOptions{})
+			c, err := EnsureSession(context.Background(), "p")
 			if err == nil && c.AccessToken != testAccess {
 				err = fmt.Errorf("stale token %q", c.AccessToken)
 			}
@@ -409,7 +409,7 @@ func TestEnsureSessionInvalidGrantClearsSessionKeepsAPIKey(t *testing.T) {
 	f.respond = func(url.Values, int) (int, string) { return 400, `{"error":"invalid_grant"}` }
 	storeSession(t, f, -time.Minute, func(c *Credentials) { c.APIKey = "key-1"; c.PreferAPIKey = true })
 
-	_, err := EnsureSession(context.Background(), "p", RefreshOptions{})
+	_, err := EnsureSession(context.Background(), "p")
 	if !errors.Is(err, ErrSessionExpired) {
 		t.Fatalf("err = %v, want ErrSessionExpired", err)
 	}
@@ -428,7 +428,7 @@ func TestEnsureSessionNetworkErrorKeepsCredentials(t *testing.T) {
 	storeSession(t, f, -time.Minute, nil)
 	f.Close() // the server is gone
 
-	_, err := EnsureSession(context.Background(), "p", RefreshOptions{})
+	_, err := EnsureSession(context.Background(), "p")
 	if err == nil || errors.Is(err, ErrSessionExpired) {
 		t.Fatalf("want a network error, got %v", err)
 	}
@@ -451,7 +451,7 @@ func TestLoadOldCredentialsFile(t *testing.T) {
 		t.Fatalf("old file: %+v %v", c, err)
 	}
 	// An old session never attempts a refresh.
-	got, err := EnsureSession(context.Background(), "p", RefreshOptions{})
+	got, err := EnsureSession(context.Background(), "p")
 	if err != nil || got.AccessToken != "jwt" {
 		t.Fatalf("%v %v", got, err)
 	}
@@ -475,33 +475,6 @@ func TestRevokeRefreshToken(t *testing.T) {
 	f.revoke = 500
 	if err := RevokeRefreshToken(context.Background(), creds, nil); err == nil {
 		t.Error("want an error for HTTP 500")
-	}
-}
-
-func TestSessionSourceRefreshesOnceUnderConcurrency(t *testing.T) {
-	isolateHome(t)
-	f := newFakeIssuer(t)
-	f.respond = func(url.Values, int) (int, string) {
-		time.Sleep(50 * time.Millisecond)
-		return 200, fmt.Sprintf(`{"access_token":"%s","refresh_token":"%s","token_type":"bearer","expires_in":86400}`,
-			testAccess, testRefresh)
-	}
-	storeSession(t, f, 5*time.Second, nil)
-	initial, _, _ := LoadCredentials("p")
-	src := NewSessionSource("p", *initial, RefreshOptions{})
-
-	var wg sync.WaitGroup
-	for range 20 {
-		wg.Go(func() {
-			tok, err := src.Token(context.Background())
-			if err != nil || tok != testAccess {
-				t.Errorf("token = %q, err = %v", tok, err)
-			}
-		})
-	}
-	wg.Wait()
-	if f.calls() != 1 {
-		t.Fatalf("token calls = %d, want 1", f.calls())
 	}
 }
 

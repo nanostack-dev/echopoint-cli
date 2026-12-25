@@ -1,7 +1,6 @@
 package commands
 
 import (
-	"context"
 	"fmt"
 
 	"github.com/google/uuid"
@@ -23,7 +22,7 @@ func (err *notAFlowIDError) Unwrap() error { return err.cause }
 
 // resolveFlowID turns a <flow-id> argument into the flow's id. It is the one
 // place every flow argument goes through, and makes no request.
-func resolveFlowID(_ context.Context, _ *AppState, arg string) (uuid.UUID, error) {
+func resolveFlowID(arg string) (uuid.UUID, error) {
 	id, err := uuid.Parse(arg)
 	if err != nil {
 		return uuid.Nil, &notAFlowIDError{arg: arg, cause: err}

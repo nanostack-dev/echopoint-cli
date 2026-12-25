@@ -111,9 +111,7 @@ func (stub *apiStub) onFlows(flows ...api.Flow) *apiStub {
 	for _, flow := range flows {
 		items = append(items, searchItemOf(flow))
 	}
-	stub.onSearch(flowSearchPath, items...)
-	return stub.on(http.MethodGet, "/flows", http.StatusOK,
-		api.FlowListResponse{Count: len(flows), Total: int64(len(flows)), Items: flows})
+	return stub.onSearch(flowSearchPath, items...)
 }
 
 // onFolders answers the flow folder search with the folders.

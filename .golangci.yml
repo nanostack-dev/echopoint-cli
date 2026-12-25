@@ -146,10 +146,6 @@ linters:
           - gosec
           - govet
           - noctx
-      # Exclude generated API client
-      - path: 'internal/api/gen\.go'
-        linters:
-          - ALL
       - path: 'tools\.go$'
         linters:
           - ALL

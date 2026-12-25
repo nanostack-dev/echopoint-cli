@@ -103,16 +103,10 @@ outputs:
 runs:
   using: composite
   steps:
-    # ------------------------------------------------------------------ #
-    # 1. Mask the API key immediately so it never appears in logs          #
-    # ------------------------------------------------------------------ #
     - name: Mask API key
       shell: bash
       run: echo "::add-mask::${{ inputs.api-key }}"
 
-    # ------------------------------------------------------------------ #
-    # 2. Validate inputs before any network call                          #
-    # ------------------------------------------------------------------ #
     - name: Validate inputs
       shell: bash
       run: |
@@ -159,9 +153,6 @@ runs:
           exit 3
         fi
 
-    # ------------------------------------------------------------------ #
-    # 3. Resolve versions                                                 #
-    # ------------------------------------------------------------------ #
     - name: Resolve versions
       id: versions
       shell: bash
@@ -200,9 +191,6 @@ runs:
 
         echo "cli-version=$cli_version" >> "$GITHUB_OUTPUT"
 
-    # ------------------------------------------------------------------ #
-    # 4. Detect runner OS / arch                                          #
-    # ------------------------------------------------------------------ #
     - name: Detect platform
       id: platform
       shell: bash
@@ -252,9 +240,6 @@ runs:
         echo "archive-ext=$archive_ext" >> "$GITHUB_OUTPUT"
         echo "binary-ext=$binary_ext"   >> "$GITHUB_OUTPUT"
 
-    # ------------------------------------------------------------------ #
-    # 5. Download echopoint CLI                                           #
-    # ------------------------------------------------------------------ #
     - name: Download echopoint CLI
       id: download-cli
       shell: bash
@@ -310,7 +295,6 @@ runs:
         # Make executable
         chmod +x "${install_dir}/echopoint${bin_ext}"
 
-        echo "install-dir=$install_dir" >> "$GITHUB_OUTPUT"
         echo "binary=${install_dir}/echopoint${bin_ext}" >> "$GITHUB_OUTPUT"
 
         # TODO(post-v1): verify SHA-256 checksum against checksums.txt from the release.
@@ -318,9 +302,6 @@ runs:
         #   sha256sum -c checksums.txt
         # This is omitted in v1 as a known hardening TODO.
 
-    # ------------------------------------------------------------------ #
-    # 6. Add CLI to PATH                                                  #
-    # ------------------------------------------------------------------ #
     # The echopoint-runner is compiled into the CLI as a library
     # (echopoint-runner/pkg/ephemeral), so there is no separate runner binary
     # to download or put on PATH.
@@ -333,9 +314,6 @@ runs:
 
         echo "$cli_dir" >> "$GITHUB_PATH"
 
-    # ------------------------------------------------------------------ #
-    # 7. Build flow ID list                                               #
-    # ------------------------------------------------------------------ #
     - name: Build flow ID args
       id: flow-ids
       shell: bash
@@ -358,9 +336,6 @@ runs:
           echo "args=$normalized" >> "$GITHUB_OUTPUT"
         fi
 
-    # ------------------------------------------------------------------ #
-    # 8. Run echopoint flows run                                          #
-    # ------------------------------------------------------------------ #
     - name: Run echopoint flows run
       id: run-flows
       shell: bash
@@ -430,9 +405,6 @@ runs:
         echo "json-file=$json_file"  >> "$GITHUB_OUTPUT"
         echo "cli-exit=$cli_exit"    >> "$GITHUB_OUTPUT"
 
-    # ------------------------------------------------------------------ #
-    # 9. Parse JSON into GITHUB_OUTPUT and write step summary             #
-    # ------------------------------------------------------------------ #
     - name: Parse outputs and write summary
       id: parse-outputs
       shell: bash
@@ -591,9 +563,6 @@ runs:
         # Remove the temp result file now that outputs and summary are written.
         rm -f "$json_file"
 
-    # ------------------------------------------------------------------ #
-    # 10. Exit with original CLI exit code                                #
-    # ------------------------------------------------------------------ #
     - name: Exit with CLI exit code
       shell: bash
       run: |

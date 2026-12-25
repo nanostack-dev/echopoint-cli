@@ -12,8 +12,8 @@ import (
 
 // The builders turn the arguments and flags of one spec edit command into the
 // apispec.Command values that make the edit. They are pure: nothing here reads
-// a file, so the same commands can be applied to a local file or sent to
-// EchoPoint. A builder that must find a node by what it holds (a parameter by
+// a file, so the same commands can be applied to the pulled document (--dry-run)
+// or sent to EchoPoint. A builder that must find a node by what it holds (a parameter by
 // name and location) takes the document bytes it searches.
 
 var httpMethods = []string{

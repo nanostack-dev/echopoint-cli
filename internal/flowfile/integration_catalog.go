@@ -113,31 +113,27 @@ func fetchIntegrationItems(ctx context.Context, cli *client.Client, id string) (
 	}
 }
 
-// itemHints name the commands that fix a catalog problem.
-type itemHints struct {
-	integrations string
-	items        string
-	accept       string
-}
-
 // checkCatalogItem finds the node's item in the workspace catalog and checks
 // that the workspace offers it and that it takes the node's inputs.
-func checkCatalogItem(ref flatIntegration, catalog integrationCatalog, hints itemHints) (catalogItem, []string) {
+func checkCatalogItem(ref flatIntegration, catalog integrationCatalog) (catalogItem, []string) {
 	var problems []string
 	items, known := catalog[ref.ID]
 	if !known || items == nil {
-		return catalogItem{}, []string{fmt.Sprintf("integration %q does not exist (%s)", ref.ID, hints.integrations)}
+		return catalogItem{}, []string{
+			fmt.Sprintf("integration %q does not exist (see echopoint integration list)", ref.ID),
+		}
 	}
 	item, ok := catalog.item(ref)
 	if !ok {
 		key := ref.Operation + ref.Event
 		return catalogItem{}, []string{
-			fmt.Sprintf("integration %q has no %s %q (%s)", ref.ID, itemKind(ref), key, hints.items),
+			fmt.Sprintf("integration %q has no %s %q (see echopoint integration items)", ref.ID, itemKind(ref), key),
 		}
 	}
 	if item.Choice == choiceRefused {
 		problems = append(problems,
-			fmt.Sprintf("%s %q is refused in this workspace: %s", itemKind(ref), item.Key, hints.accept))
+			fmt.Sprintf("%s %q is refused in this workspace: accept it with echopoint integration accept",
+				itemKind(ref), item.Key))
 	}
 	if item.Operation != nil {
 		names := make([]string, 0, len(ref.Inputs))

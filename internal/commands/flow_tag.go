@@ -81,7 +81,7 @@ de-duplicated server-side.`,
 
 			var updated, unchanged, failed int
 			for _, raw := range flowIDs {
-				id, resolveErr := resolveFlowID(ctx, state, raw)
+				id, resolveErr := resolveFlowID(raw)
 				if resolveErr != nil {
 					fmt.Fprintf(os.Stderr, "skip: %v\n", resolveErr)
 					failed++

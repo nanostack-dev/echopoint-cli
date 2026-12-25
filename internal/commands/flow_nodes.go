@@ -3,7 +3,6 @@ package commands
 import (
 	"encoding/json"
 	"fmt"
-	"maps"
 	"os"
 	"regexp"
 	"slices"
@@ -13,18 +12,18 @@ import (
 	"echopoint-cli/internal/api"
 
 	"github.com/google/uuid"
-	"github.com/nanostack-dev/echopoint-runner/pkg/flowdsl/wire"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 	"github.com/spf13/cobra"
 )
 
-// nodeTypeRequest is the "request" flow node type.
-const nodeTypeRequest = "request"
+const (
+	nodeTypeRequest = "request"
+	nodeTypeDelay   = "delay"
+)
 
 // maxEmailWaitTimeoutMs is the lifetime of a run inbox address.
 const maxEmailWaitTimeoutMs = 120 * 60 * 1000
 
-// newFlowNodeCmd creates the node subcommand for flows
 func newFlowNodeCmd(state *AppState) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "node",
@@ -43,7 +42,6 @@ func newFlowNodeCmd(state *AppState) *cobra.Command {
 	return cmd
 }
 
-// newFlowNodeAddCmd adds a new node to a flow
 func newFlowNodeAddCmd(state *AppState) *cobra.Command {
 	var nodeType, name, method, url, headers, body, moduleFlowID, customID, runWhen string
 	var linkPattern, codePattern string
@@ -89,7 +87,7 @@ func newFlowNodeAddCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			flowID, err := resolveFlowID(cmd.Context(), state, args[0])
+			flowID, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}
@@ -131,7 +129,7 @@ func newFlowNodeAddCmd(state *AppState) *cobra.Command {
 			}
 
 			if moduleFlowID != "" {
-				child, resolveErr := resolveFlowID(cmd.Context(), state, moduleFlowID)
+				child, resolveErr := resolveFlowID(moduleFlowID)
 				if resolveErr != nil {
 					return fmt.Errorf("--flow-id: %w", resolveErr)
 				}
@@ -160,7 +158,6 @@ func newFlowNodeAddCmd(state *AppState) *cobra.Command {
 				return buildErr
 			}
 
-			// Add node to definition
 			definition.Nodes = append(definition.Nodes, newNode)
 
 			// --after: auto-wire a success edge from each named node to this one.
@@ -254,7 +251,6 @@ func parseKeyVals(pairs []string) (map[string]string, error) {
 	return result, nil
 }
 
-// newFlowNodeRemoveCmd removes a node from a flow
 func newFlowNodeRemoveCmd(state *AppState) *cobra.Command {
 	return &cobra.Command{
 		Use:     "remove <flow-id> <node-id>",
@@ -266,7 +262,7 @@ func newFlowNodeRemoveCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			flowID, err := resolveFlowID(cmd.Context(), state, args[0])
+			flowID, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}
@@ -278,7 +274,6 @@ func newFlowNodeRemoveCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			// Find and remove node
 			found := false
 			newNodes := make([]api.FlowNode, 0, len(definition.Nodes))
 			for _, node := range definition.Nodes {
@@ -299,7 +294,6 @@ func newFlowNodeRemoveCmd(state *AppState) *cobra.Command {
 
 			definition.Nodes = newNodes
 
-			// Also remove edges connected to this node
 			newEdges := make([]api.FlowEdge, 0, len(definition.Edges))
 			for _, edge := range definition.Edges {
 				if edge.Source != nodeID && edge.Target != nodeID {
@@ -319,7 +313,6 @@ func newFlowNodeRemoveCmd(state *AppState) *cobra.Command {
 	}
 }
 
-// newFlowNodeUpdateCmd updates a node's properties
 func newFlowNodeUpdateCmd(state *AppState) *cobra.Command {
 	var name, method, url string
 
@@ -334,7 +327,7 @@ func newFlowNodeUpdateCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			flowID, err := resolveFlowID(cmd.Context(), state, args[0])
+			flowID, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}
@@ -346,7 +339,6 @@ func newFlowNodeUpdateCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			// Find and update node
 			found := false
 			for i, node := range definition.Nodes {
 				id, readErr := flowNodeID(node)
@@ -385,7 +377,6 @@ func newFlowNodeUpdateCmd(state *AppState) *cobra.Command {
 	return cmd
 }
 
-// newFlowNodeOutputCmd creates the output subcommand for nodes
 func newFlowNodeOutputCmd(state *AppState) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "output",
@@ -400,7 +391,6 @@ func newFlowNodeOutputCmd(state *AppState) *cobra.Command {
 	return cmd
 }
 
-// newFlowNodeOutputAddCmd adds an output to a node
 func newFlowNodeOutputAddCmd(state *AppState) *cobra.Command {
 	var name, extractorType, path, headerName, selector, attribute, pattern string
 	var secret bool
@@ -433,25 +423,34 @@ func newFlowNodeOutputAddCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			flowID, err := resolveFlowID(cmd.Context(), state, args[0])
+			flowID, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}
 
 			nodeID := args[1]
 
-			// Validate extractor type
 			validExtractors := []string{
 				string(api.ExtractorTypeJsonPath), string(api.ExtractorTypeStatusCode),
 				string(api.ExtractorTypeBody), string(api.ExtractorTypeHeader),
-				string(extractorTypeHTML), string(extractorTypeRegex),
+				string(api.ExtractorTypeHtml), string(api.ExtractorTypeRegex),
 			}
 			if !slices.Contains(validExtractors, extractorType) {
 				return fmt.Errorf("invalid extractor type: %s (must be one of: %v)", extractorType, validExtractors)
 			}
-			extraData := map[string]any{}
-			if err := addHTMLRegexData(extraData, extractorType, selector, attribute, pattern); err != nil {
+			extractor := map[string]any{"type": extractorType}
+			if path != "" {
+				extractor["path"] = path
+			}
+			if headerName != "" {
+				extractor["header_name"] = headerName
+			}
+			if err := addHTMLRegexData(extractor, extractorType, selector, attribute, pattern); err != nil {
 				return err
+			}
+			newOutput := map[string]any{"name": name, "extractor": extractor}
+			if secret {
+				newOutput["secret"] = true
 			}
 
 			definition, err := fetchFlowDefinition(cmd.Context(), state, flowID)
@@ -459,42 +458,28 @@ func newFlowNodeOutputAddCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			newOutput := buildNodeOutput(name, extractorType, path, headerName, secret)
-
-			// Find node and add output
+			readsText := slices.Contains(
+				[]api.ExtractorType{api.ExtractorTypeHtml, api.ExtractorTypeRegex}, api.ExtractorType(extractorType))
 			found := false
 			for i, node := range definition.Nodes {
 				kind, _ := node.Discriminator()
-				id, _ := flowNodeID(node)
-				if id == nodeID && (kind == nodeTypeEmailWait || len(extraData) > 0) {
-					if kind != nodeTypeEmailWait && kind != nodeTypeRequest {
-						return fmt.Errorf(
-							"the %s extractor reads a request response or an email: %s",
-							extractorType,
-							nodeID,
-						)
-					}
-					if err := appendRawOutput(&definition.Nodes[i], newOutput, extraData); err != nil {
-						return err
-					}
-					found = true
+				if id, _ := flowNodeID(node); id != nodeID {
 					continue
 				}
-				nodeData, _ := node.ValueByDiscriminator()
-				switch n := nodeData.(type) {
-				case api.RequestFlowNode:
-					if n.Id == nodeID {
-						n.Outputs = appendNodeOutput(n.Outputs, newOutput)
-						definition.Nodes[i].FromRequestFlowNode(n)
-						found = true
-					}
-				case api.DelayFlowNode:
-					if n.Id == nodeID {
-						n.Outputs = appendNodeOutput(n.Outputs, newOutput)
-						definition.Nodes[i].FromDelayFlowNode(n)
-						found = true
-					}
+				if readsText && kind != nodeTypeEmailWait && kind != nodeTypeRequest {
+					return fmt.Errorf(
+						"the %s extractor reads a request response or an email: %s",
+						extractorType,
+						nodeID,
+					)
 				}
+				if kind != nodeTypeRequest && kind != nodeTypeDelay && kind != nodeTypeEmailWait {
+					continue
+				}
+				if err := appendToNode(&definition.Nodes[i], "outputs", newOutput); err != nil {
+					return err
+				}
+				found = true
 			}
 
 			if !found {
@@ -531,60 +516,6 @@ func newFlowNodeOutputAddCmd(state *AppState) *cobra.Command {
 	return cmd
 }
 
-func buildNodeOutput(name, extractorType, path, headerName string, secret bool) api.Output {
-	output := api.Output{Name: name}
-	output.Extractor.Type = api.ExtractorType(extractorType)
-	if path != "" {
-		output.Extractor.Path = &path
-	}
-	if headerName != "" {
-		output.Extractor.HeaderName = &headerName
-	}
-	if secret {
-		output.Secret = &secret
-	}
-	return output
-}
-
-// appendRawOutput appends an output through the node's JSON, with extractor
-// fields the generated client has no field for.
-func appendRawOutput(node *api.FlowNode, output api.Output, extractorData map[string]any) error {
-	encoded, err := json.Marshal(output)
-	if err != nil {
-		return err
-	}
-	var doc map[string]any
-	if err := json.Unmarshal(encoded, &doc); err != nil {
-		return err
-	}
-	if extractor, ok := doc["extractor"].(map[string]any); ok {
-		maps.Copy(extractor, extractorData)
-	}
-	if encoded, err = json.Marshal(doc); err != nil {
-		return err
-	}
-	return editNodeJSON(node, func(nodeDoc map[string]json.RawMessage) error {
-		var outputs []json.RawMessage
-		if raw, ok := nodeDoc["outputs"]; ok && !isJSONNull(raw) {
-			if err := json.Unmarshal(raw, &outputs); err != nil {
-				return fmt.Errorf("failed to read outputs: %w", err)
-			}
-		}
-		var marshalErr error
-		nodeDoc["outputs"], marshalErr = json.Marshal(append(outputs, encoded))
-		return marshalErr
-	})
-}
-
-func appendNodeOutput(outputs *[]api.Output, output api.Output) *[]api.Output {
-	if outputs == nil {
-		return &[]api.Output{output}
-	}
-	appended := append(*outputs, output)
-	return &appended
-}
-
-// newFlowNodeOutputRemoveCmd removes an output from a node
 func newFlowNodeOutputRemoveCmd(state *AppState) *cobra.Command {
 	return &cobra.Command{
 		Use:     "remove <flow-id> <node-id> <output-name>",
@@ -596,7 +527,7 @@ func newFlowNodeOutputRemoveCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			flowID, err := resolveFlowID(cmd.Context(), state, args[0])
+			flowID, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}
@@ -676,7 +607,6 @@ func newFlowNodeAssertionCmd(state *AppState) *cobra.Command {
 	return cmd
 }
 
-// newFlowNodeAssertionAddCmd adds an assertion to a node
 func newFlowNodeAssertionAddCmd(state *AppState) *cobra.Command {
 	var extractorType, path, headerName, paramName, selector, attribute, pattern, operatorType, value string
 
@@ -711,18 +641,17 @@ greater_than_or_equal, less_than_or_equal, empty, not_empty, starts_with, ends_w
 				return err
 			}
 
-			flowID, err := resolveFlowID(cmd.Context(), state, args[0])
+			flowID, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}
 
 			nodeID := args[1]
 
-			// Validate extractor type
 			validExtractors := []string{
 				string(api.ExtractorTypeStatusCode), string(api.ExtractorTypeJsonPath),
 				string(api.ExtractorTypeBody), string(api.ExtractorTypeHeader),
-				string(api.ExtractorTypeQueryParam), string(extractorTypeHTML), string(extractorTypeRegex),
+				string(api.ExtractorTypeQueryParam), string(api.ExtractorTypeHtml), string(api.ExtractorTypeRegex),
 			}
 			if !slices.Contains(validExtractors, extractorType) {
 				return fmt.Errorf("invalid extractor type: %s (must be one of: %v)", extractorType, validExtractors)
@@ -737,7 +666,6 @@ greater_than_or_equal, less_than_or_equal, empty, not_empty, starts_with, ends_w
 				return err
 			}
 
-			// Build extractor data
 			extractorData := make(map[string]any)
 			if path != "" {
 				extractorData["path"] = path
@@ -758,66 +686,31 @@ greater_than_or_equal, less_than_or_equal, empty, not_empty, starts_with, ends_w
 				return err
 			}
 
-			// Build operator data
 			operatorData := make(map[string]any)
 			if value != "" {
 				operatorData["value"] = value
 			}
 
-			// Find node and add assertion
+			newAssertion := api.CompositeAssertion{
+				ExtractorType: api.ExtractorType(extractorType),
+				ExtractorData: extractorData,
+				OperatorType:  api.OperatorType(operatorType),
+				OperatorData:  operatorData,
+			}
 			found := false
 			for i, node := range definition.Nodes {
-				if kind, _ := node.Discriminator(); kind == nodeTypeEmailWait && isWaitNode(node, nodeID) {
-					if err := appendNodeAssertion(&definition.Nodes[i], api.CompositeAssertion{
-						ExtractorType: api.ExtractorType(extractorType),
-						ExtractorData: extractorData,
-						OperatorType:  api.OperatorType(operatorType),
-						OperatorData:  operatorData,
-					}); err != nil {
-						return err
-					}
-					found = true
+				kind, _ := node.Discriminator()
+				if id, _ := flowNodeID(node); id != nodeID ||
+					(kind != nodeTypeRequest && kind != nodeTypeWebhookWait && kind != nodeTypeEmailWait) {
 					continue
 				}
-				nodeData, _ := node.ValueByDiscriminator()
-				switch n := nodeData.(type) {
-				case api.RequestFlowNode:
-					if n.Id == nodeID {
-						if extractorType == string(api.ExtractorTypeQueryParam) {
-							return fmt.Errorf("the query_param extractor applies to webhook wait nodes only")
-						}
-						newAssertion := api.CompositeAssertion{
-							ExtractorType: api.ExtractorType(extractorType),
-							ExtractorData: extractorData,
-							OperatorType:  api.OperatorType(operatorType),
-							OperatorData:  operatorData,
-						}
-
-						if n.Assertions == nil {
-							assertions := []api.CompositeAssertion{newAssertion}
-							n.Assertions = &assertions
-						} else {
-							*n.Assertions = append(*n.Assertions, newAssertion)
-						}
-
-						definition.Nodes[i].FromRequestFlowNode(n)
-						found = true
-					}
-				case api.WebhookWaitFlowNode:
-					if n.Id == nodeID {
-						assertions := append(derefAssertions(n.Assertions), api.CompositeAssertion{
-							ExtractorType: api.ExtractorType(extractorType),
-							ExtractorData: extractorData,
-							OperatorType:  api.OperatorType(operatorType),
-							OperatorData:  operatorData,
-						})
-						n.Assertions = &assertions
-						if encodeErr := definition.Nodes[i].FromWebhookWaitFlowNode(n); encodeErr != nil {
-							return fmt.Errorf("failed to encode node: %w", encodeErr)
-						}
-						found = true
-					}
+				if kind == nodeTypeRequest && extractorType == string(api.ExtractorTypeQueryParam) {
+					return fmt.Errorf("the query_param extractor applies to webhook wait nodes only")
 				}
+				if err := appendToNode(&definition.Nodes[i], "assertions", newAssertion); err != nil {
+					return err
+				}
+				found = true
 			}
 
 			if !found {
@@ -864,7 +757,6 @@ greater_than_or_equal, less_than_or_equal, empty, not_empty, starts_with, ends_w
 	return cmd
 }
 
-// newFlowNodeAssertionRemoveCmd removes an assertion from a node
 func newFlowNodeAssertionRemoveCmd(state *AppState) *cobra.Command {
 	return &cobra.Command{
 		Use:     "remove <flow-id> <node-id> <index>",
@@ -876,7 +768,7 @@ func newFlowNodeAssertionRemoveCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			flowID, err := resolveFlowID(cmd.Context(), state, args[0])
+			flowID, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}
@@ -919,7 +811,6 @@ func newFlowNodeAssertionRemoveCmd(state *AppState) *cobra.Command {
 	}
 }
 
-// parseHeaders parses a JSON string into a map
 // nodeBuildInput carries the fields needed to construct a flow node.
 type nodeBuildInput struct {
 	id, nodeType, name, method, url, headers, body, moduleFlowID string
@@ -956,13 +847,13 @@ func buildFlowNode(in nodeBuildInput) (api.FlowNode, error) {
 			reqNode.Data.Body = &in.body
 		}
 		node.FromRequestFlowNode(reqNode)
-	case "delay":
+	case nodeTypeDelay:
 		if in.duration <= 0 {
 			return node, fmt.Errorf("--duration is required for delay nodes (in milliseconds)")
 		}
 		node.FromDelayFlowNode(api.DelayFlowNode{
 			Id:          in.id,
-			Type:        "delay",
+			Type:        nodeTypeDelay,
 			DisplayName: in.name,
 			RunWhen:     in.runWhen,
 			Data:        api.DelayNodeData{Duration: in.duration},
@@ -1008,7 +899,7 @@ func buildFlowNode(in nodeBuildInput) (api.FlowNode, error) {
 // addHTMLRegexData fills the extractor data of the html and regex extractors.
 func addHTMLRegexData(data map[string]any, extractorType, selector, attribute, pattern string) error {
 	switch api.ExtractorType(extractorType) {
-	case extractorTypeHTML:
+	case api.ExtractorTypeHtml:
 		if selector == "" {
 			return fmt.Errorf("--selector is required for the html extractor")
 		}
@@ -1016,7 +907,7 @@ func addHTMLRegexData(data map[string]any, extractorType, selector, attribute, p
 		if attribute != "" {
 			data["attribute"] = attribute
 		}
-	case extractorTypeRegex:
+	case api.ExtractorTypeRegex:
 		if _, err := regexp.Compile(pattern); err != nil || pattern == "" {
 			return fmt.Errorf("--pattern must be a regex for the regex extractor")
 		}
@@ -1025,24 +916,22 @@ func addHTMLRegexData(data map[string]any, extractorType, selector, attribute, p
 	return nil
 }
 
-// appendNodeAssertion appends an assertion to a node through its JSON, so it
-// reaches a kind the generated client has no type for.
-func appendNodeAssertion(node *api.FlowNode, assertion api.CompositeAssertion) error {
+// appendToNode appends item to a list field of a node through its JSON, so every
+// kind takes the same path and its other fields stay as stored.
+func appendToNode(node *api.FlowNode, field string, item any) error {
 	return editNodeJSON(node, func(doc map[string]json.RawMessage) error {
-		var assertions []json.RawMessage
-		if raw, ok := doc["assertions"]; ok && !isJSONNull(raw) {
-			if err := json.Unmarshal(raw, &assertions); err != nil {
-				return fmt.Errorf("failed to read assertions: %w", err)
+		var items []json.RawMessage
+		if raw, ok := doc[field]; ok && !isJSONNull(raw) {
+			if err := json.Unmarshal(raw, &items); err != nil {
+				return fmt.Errorf("failed to read %s: %w", field, err)
 			}
 		}
-		encoded, err := json.Marshal(assertion)
+		encoded, err := json.Marshal(item)
 		if err != nil {
 			return err
 		}
-		if doc["assertions"], err = json.Marshal(append(assertions, encoded)); err != nil {
-			return err
-		}
-		return nil
+		doc[field], err = json.Marshal(append(items, encoded))
+		return err
 	})
 }
 
@@ -1064,8 +953,6 @@ func removeNodeAssertion(node *api.FlowNode, index int) error {
 	})
 }
 
-// buildEmailWaitNode encodes an email_wait node, a kind the generated client
-// has no type for, from the flow file compiler's wire type.
 func buildEmailWaitNode(in nodeBuildInput) (api.FlowNode, error) {
 	var node api.FlowNode
 	if in.timeoutMs > maxEmailWaitTimeoutMs {
@@ -1076,15 +963,7 @@ func buildEmailWaitNode(in nodeBuildInput) (api.FlowNode, error) {
 			return node, fmt.Errorf("%s is not a valid regex: %w", flag, err)
 		}
 	}
-	wait := wire.EmailWaitFlowNode{
-		Id:          in.id,
-		Type:        wire.EmailWaitFlowNodeTypeEmailWait,
-		DisplayName: in.name,
-	}
-	if in.runWhen != nil {
-		runWhen := wire.FlowNodeRunWhen(*in.runWhen)
-		wait.RunWhen = &runWhen
-	}
+	wait := api.EmailWaitFlowNode{Id: in.id, Type: nodeTypeEmailWait, DisplayName: in.name, RunWhen: in.runWhen}
 	if in.timeoutMs > 0 {
 		wait.Data.TimeoutMs = &in.timeoutMs
 	}
@@ -1097,11 +976,7 @@ func buildEmailWaitNode(in nodeBuildInput) (api.FlowNode, error) {
 	if in.codePattern != "" {
 		wait.Data.CodePattern = &in.codePattern
 	}
-	raw, err := json.Marshal(wait)
-	if err != nil {
-		return node, err
-	}
-	return node, node.UnmarshalJSON(raw)
+	return node, node.FromEmailWaitFlowNode(wait)
 }
 
 // buildModuleData assembles a module node's data from the child flow id and bindings.
@@ -1179,11 +1054,4 @@ func parseHeaders(headers string) (*map[string]string, error) {
 	}
 
 	return &result, nil
-}
-
-func derefAssertions(assertions *[]api.CompositeAssertion) []api.CompositeAssertion {
-	if assertions == nil {
-		return nil
-	}
-	return *assertions
 }

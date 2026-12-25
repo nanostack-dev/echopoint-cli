@@ -22,8 +22,6 @@ import (
 	"github.com/google/uuid"
 )
 
-// ── helpers ──────────────────────────────────────────────────────────────────
-
 func makeState(t *testing.T, apiKey, token, baseURL string) *AppState {
 	t.Helper()
 	store := config.DefaultStore()
@@ -100,8 +98,6 @@ func launchResponse(terminal bool) api.LaunchFlowAcceptedResponse {
 	return api.LaunchFlowAcceptedResponse{Execution: execution}
 }
 
-// ── auth resolution unit tests ────────────────────────────────────────────────
-
 func TestResolveAPIKey_Flag(t *testing.T) {
 	os.Unsetenv("ECHOPOINT_API_KEY")
 	key := resolveAPIKey("mykey123")
@@ -128,8 +124,6 @@ func TestResolveAPIKey_FlagPrecedence(t *testing.T) {
 	}
 }
 
-// ── redaction unit tests ─────────────────────────────────────────────────────
-
 func TestRedactedHeaders(t *testing.T) {
 	h := http.Header{}
 	h.Set("Authorization", "Bearer secrettoken")
@@ -151,8 +145,6 @@ func TestRedactedHeaders(t *testing.T) {
 		t.Errorf("non-sensitive header should be present: %s", result)
 	}
 }
-
-// ── GitHub metadata unit tests ───────────────────────────────────────────────
 
 func TestDeriveGitHubIdempotencyKey(t *testing.T) {
 	os.Setenv("GITHUB_REPOSITORY", "org/repo")
@@ -225,10 +217,6 @@ func TestDerivePerFlowKey(t *testing.T) {
 		t.Error("per-flow key should be stable (deterministic)")
 	}
 }
-
-// ── JSON output unit tests ────────────────────────────────────────────────────
-
-// ── integration tests with fake API + fake runner ─────────────────────────────
 
 func fakeClaimResponse() api.EphemeralJobClaimResponse {
 	return api.EphemeralJobClaimResponse{

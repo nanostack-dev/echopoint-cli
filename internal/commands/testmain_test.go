@@ -2,7 +2,6 @@ package commands
 
 import (
 	"bytes"
-	"context"
 	"errors"
 	"os"
 	"os/exec"
@@ -76,12 +75,7 @@ func runCLI(t *testing.T, args ...string) (string, string, int) {
 // runCLIWithLogs is runCLI keeping every line the binary wrote to stderr.
 func runCLIWithLogs(t *testing.T, args ...string) (string, string, int) {
 	t.Helper()
-	return runCLIWithLogsContext(t, t.Context(), args...)
-}
-
-func runCLIWithLogsContext(t *testing.T, ctx context.Context, args ...string) (string, string, int) {
-	t.Helper()
-	cmd := exec.CommandContext(ctx, echopointBinary(t), args...)
+	cmd := exec.CommandContext(t.Context(), echopointBinary(t), args...)
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	err := cmd.Run()

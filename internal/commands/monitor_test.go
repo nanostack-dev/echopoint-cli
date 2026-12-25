@@ -125,33 +125,32 @@ func TestEachMonitorCommandSendsItsRequestUnderTheSelectedOrganization(t *testin
 	for _, tc := range []struct {
 		name, method, path, stdin string
 		args                      []string
-		query                     map[string]string
 	}{
 		{
 			"list", http.MethodPost, "/monitors/search", "",
-			[]string{"list", "--limit", "7", "--offset", "2", "--enabled", "--has-health-policy=false"}, nil,
+			[]string{"list", "--limit", "7", "--offset", "2", "--enabled", "--has-health-policy=false"},
 		},
-		{"view", http.MethodGet, "/monitors/" + id, "", []string{"view", id}, nil},
-		{"get alias", http.MethodGet, "/monitors/" + id, "", []string{"get", id}, nil},
-		{"create", http.MethodPost, "/monitors", created, []string{"create", "-f", "-"}, nil},
-		{"update", http.MethodPut, "/monitors/" + id, created, []string{"update", id, "-f", "-"}, nil},
-		{"delete", http.MethodDelete, "/monitors/" + id, "", []string{"delete", id}, nil},
-		{"pause", http.MethodPost, "/monitors/" + id + "/pause", "", []string{"pause", id}, nil},
-		{"resume", http.MethodPost, "/monitors/" + id + "/resume", "", []string{"resume", id}, nil},
-		{"run", http.MethodPost, "/monitors/" + id + "/run", "", []string{"run", id}, nil},
+		{"view", http.MethodGet, "/monitors/" + id, "", []string{"view", id}},
+		{"get alias", http.MethodGet, "/monitors/" + id, "", []string{"get", id}},
+		{"create", http.MethodPost, "/monitors", created, []string{"create", "-f", "-"}},
+		{"update", http.MethodPut, "/monitors/" + id, created, []string{"update", id, "-f", "-"}},
+		{"delete", http.MethodDelete, "/monitors/" + id, "", []string{"delete", id}},
+		{"pause", http.MethodPost, "/monitors/" + id + "/pause", "", []string{"pause", id}},
+		{"resume", http.MethodPost, "/monitors/" + id + "/resume", "", []string{"resume", id}},
+		{"run", http.MethodPost, "/monitors/" + id + "/run", "", []string{"run", id}},
 		{
 			"runs", http.MethodPost, "/monitors/" + id + "/runs/search", "",
-			[]string{"runs", id, "--limit", "5", "--offset", "1"}, nil,
+			[]string{"runs", id, "--limit", "5", "--offset", "1"},
 		},
-		{"run-view", http.MethodGet, "/monitors/" + id + "/runs/" + runID, "", []string{"run-view", id, runID}, nil},
+		{"run-view", http.MethodGet, "/monitors/" + id + "/runs/" + runID, "", []string{"run-view", id, runID}},
 		{
 			"estimate", http.MethodPost, "/monitors/estimate",
 			`{"tags":["checkout"],"runner_type":"cloud","interval_seconds":300,"health_policy":true}`,
-			[]string{"estimate", "-f", "-"}, nil,
+			[]string{"estimate", "-f", "-"},
 		},
 		{
 			"preview-tags", http.MethodPost, "/monitors/preview-tags", "",
-			[]string{"preview-tags", "--tag", "checkout", "--tag", "smoke", "--match-mode", "all", "--ignore-modules=false"}, nil,
+			[]string{"preview-tags", "--tag", "checkout", "--tag", "smoke", "--match-mode", "all", "--ignore-modules=false"},
 		},
 	} {
 		for _, format := range []output.Format{output.FormatTable, output.FormatJSON, output.FormatYAML} {
@@ -174,11 +173,6 @@ func TestEachMonitorCommandSendsItsRequestUnderTheSelectedOrganization(t *testin
 				if request.header.Get("X-Organization-Id") != "org_test" ||
 					request.header.Get("X-Api-Key") != "test-key" {
 					t.Errorf("tenant headers = %v", request.header)
-				}
-				for key, want := range tc.query {
-					if !strings.Contains("&"+request.query+"&", "&"+key+"="+want+"&") {
-						t.Errorf("query %q lacks %s=%s", request.query, key, want)
-					}
 				}
 				if tc.name == "preview-tags" {
 					got := jsonBody(t, request.body)

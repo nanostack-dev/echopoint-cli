@@ -3,7 +3,6 @@ package commands
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -226,14 +225,6 @@ func runStepCommand(t *testing.T, state *AppState, args ...string) (string, erro
 	return stdout.String(), err
 }
 
-func exitOf(err error) int {
-	var coded interface{ ExitCode() int }
-	if errors.As(err, &coded) {
-		return coded.ExitCode()
-	}
-	return -1
-}
-
 func TestIntegration_StepRunPostsAnEphemeralStepRunThenClaimsAndReports(t *testing.T) {
 	fake := newFakeStepServer(t, http.StatusAccepted, launchResponse(false))
 	state := makeState(t, "test-api-key", "", fake.server.URL)
@@ -241,8 +232,8 @@ func TestIntegration_StepRunPostsAnEphemeralStepRunThenClaimsAndReports(t *testi
 
 	stdout, err := runStepCommand(t, state, flowUUID().String(), "wait",
 		"--env", "dev", "--value", "signup.email=a@b.test", "--secret-value", "login.token=t0k", "--writes", "rollback")
-	if exitOf(err) != exitSuccess {
-		t.Fatalf("exit = %d, err = %v, stdout = %s", exitOf(err), err, stdout)
+	if exitCode(err) != exitSuccess {
+		t.Fatalf("exit = %d, err = %v, stdout = %s", exitCode(err), err, stdout)
 	}
 	if want := "/flows/" + flowUUID().String() + "/nodes/wait/runs"; !strings.HasSuffix(fake.path, want) {
 		t.Errorf("posted to %s, want suffix %s", fake.path, want)
@@ -277,8 +268,8 @@ func TestIntegration_StepRunTableOutputHasTheStatus(t *testing.T) {
 	fake := newFakeStepServer(t, http.StatusAccepted, launchResponse(false))
 	state := makeState(t, "test-api-key", "", fake.server.URL)
 	stdout, err := runStepCommand(t, state, flowUUID().String(), "wait")
-	if exitOf(err) != exitSuccess || !strings.Contains(stdout, "Step wait: completed") {
-		t.Fatalf("exit = %d, stdout = %q, err = %v", exitOf(err), stdout, err)
+	if exitCode(err) != exitSuccess || !strings.Contains(stdout, "Step wait: completed") {
+		t.Fatalf("exit = %d, stdout = %q, err = %v", exitCode(err), stdout, err)
 	}
 	if _, present := fake.body["writes"]; present {
 		t.Error("without --writes the API picks the mode: none must be sent")
@@ -302,8 +293,8 @@ func TestIntegration_StepRunMapsRefusalsToErrorExitAndNeverClaims(t *testing.T) 
 		state := makeState(t, "test-api-key", "", fake.server.URL)
 		state.OutputFormat = output.FormatJSON
 		stdout, err := runStepCommand(t, state, flowUUID().String(), "wait")
-		if exitOf(err) != exitError || fake.claimed != 0 {
-			t.Errorf("%s: exit = %d, claimed = %d", tc.code, exitOf(err), fake.claimed)
+		if exitCode(err) != exitError || fake.claimed != 0 {
+			t.Errorf("%s: exit = %d, claimed = %d", tc.code, exitCode(err), fake.claimed)
 		}
 		var result StepRunResult
 		_ = json.Unmarshal([]byte(stdout), &result)
@@ -318,14 +309,14 @@ func TestIntegration_StepRunCommitAsksBeforeKeepingWrites(t *testing.T) {
 	state := makeState(t, "test-api-key", "", fake.server.URL)
 	state.IsTerminal = func() bool { return false }
 	_, err := runStepCommand(t, state, flowUUID().String(), "wait", "--writes", "commit")
-	if exitOf(err) != exitError || fake.path != "" {
+	if exitCode(err) != exitError || fake.path != "" {
 		t.Fatalf("a non-interactive commit must refuse before any request: exit = %d, path = %q",
-			exitOf(err), fake.path)
+			exitCode(err), fake.path)
 	}
 
 	state.AssumeYes = true
 	_, err = runStepCommand(t, state, flowUUID().String(), "wait", "--writes", "commit")
-	if exitOf(err) != exitSuccess {
+	if exitCode(err) != exitSuccess {
 		t.Fatalf("--yes must run it: %v", err)
 	}
 	if fake.body["writes"] != "commit" {
@@ -340,8 +331,8 @@ func TestIntegration_StepRunCommitAsksBeforeKeepingWrites(t *testing.T) {
 	cmd.SetErr(&bytes.Buffer{})
 	fake.path = ""
 	cmd.SetArgs([]string{flowUUID().String(), "wait", "--writes", "commit"})
-	if err = cmd.Execute(); exitOf(err) != exitCancelled || fake.path != "" {
-		t.Fatalf("declining must cancel before any request: exit = %d, path = %q", exitOf(err), fake.path)
+	if err = cmd.Execute(); exitCode(err) != exitCancelled || fake.path != "" {
+		t.Fatalf("declining must cancel before any request: exit = %d, path = %q", exitCode(err), fake.path)
 	}
 }
 
@@ -353,8 +344,8 @@ func TestStepRunRejectsABadArgumentBeforeAnyRequest(t *testing.T) {
 		{flowUUID().String(), "wait", "--value", "novalue"},
 		{flowUUID().String(), "wait", "--writes", "maybe"},
 	} {
-		if _, err := runStepCommand(t, state, args...); exitOf(err) != exitError {
-			t.Errorf("%v: exit = %d", args, exitOf(err))
+		if _, err := runStepCommand(t, state, args...); exitCode(err) != exitError {
+			t.Errorf("%v: exit = %d", args, exitCode(err))
 		}
 	}
 	if fake.path != "" {

@@ -67,10 +67,7 @@ func (t *specLiveTarget) Apply(ctx context.Context, commands []apispec.Command, 
 		CommandID   uuid.UUID         `json:"command_id"`
 		BaseVersion string            `json:"base_version,omitempty"`
 		Commands    []apispec.Command `json:"commands"`
-	}{CommandID: t.commandID, Commands: commands}
-	if t.pulled != nil {
-		request.BaseVersion = t.pulled.Version
-	}
+	}{CommandID: t.commandID, BaseVersion: t.pulled.Version, Commands: commands}
 	body, err := json.Marshal(request)
 	if err != nil {
 		return specEditOutcome{}, err

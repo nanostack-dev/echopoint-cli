@@ -128,12 +128,8 @@ func completeMonitorRunArgs(state *AppState) completionFunc {
 // printMonitorResult prints value as JSON or YAML, or calls table for the
 // default format.
 func printMonitorResult(cmd *cobra.Command, state *AppState, value any, table func(w io.Writer) error) error {
-	switch state.OutputFormat {
-	case output.FormatJSON:
-		return output.PrintJSON(cmd.OutOrStdout(), value)
-	case output.FormatYAML:
-		return output.PrintYAML(cmd.OutOrStdout(), value)
-	case output.FormatTable:
+	if printed, err := printStructured(cmd.OutOrStdout(), state.OutputFormat, value); printed {
+		return err
 	}
 	return table(cmd.OutOrStdout())
 }
@@ -246,9 +242,6 @@ the last monitor.`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if err := requireToken(state); err != nil {
-				return err
-			}
-			if err := pages.validate(); err != nil {
 				return err
 			}
 			var filter *api.MonitorSearchFilter

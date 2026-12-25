@@ -76,15 +76,11 @@ func TestEmailWaitNodeTakesAssertionsOutputsAndExpectedEvents(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := appendNodeAssertion(&node, check); err != nil {
+	if err := appendToNode(&node, "assertions", check); err != nil {
 		t.Fatal(err)
 	}
-	output := buildNodeOutput("code", "json_path", "$.code", "", true)
-	if err := appendRawOutput(&node, output, nil); err != nil {
-		t.Fatal(err)
-	}
-	link := buildNodeOutput("reset", string(extractorTypeHTML), "", "", false)
-	if err := appendRawOutput(&node, link, map[string]any{"selector": "a.reset", "attribute": "href"}); err != nil {
+	output := map[string]any{"name": "code", "secret": true}
+	if err := appendToNode(&node, "outputs", output); err != nil {
 		t.Fatal(err)
 	}
 	subject, err := parseMatch(`$.subject contains Verify`)
@@ -108,7 +104,6 @@ func TestEmailWaitNodeTakesAssertionsOutputsAndExpectedEvents(t *testing.T) {
 		`"type":"email_wait"`,
 		`"extractor_data":{"attribute":"href","selector":"a.verify"},"extractor_type":"html"`,
 		`"name":"code","secret":true`,
-		`"extractor":{"attribute":"href","selector":"a.reset","type":"html"}`,
 		`"expect":[{"assertions":[{"extractor_data":{"path":"$.subject"}`,
 	} {
 		if !strings.Contains(text, want) {
@@ -119,7 +114,7 @@ func TestEmailWaitNodeTakesAssertionsOutputsAndExpectedEvents(t *testing.T) {
 
 func TestParseMatchReadsHTMLAndRegexTargets(t *testing.T) {
 	text, err := parseMatch(`html:h1 contains Welcome`)
-	if err != nil || text.ExtractorType != extractorTypeHTML || text.ExtractorData["selector"] != "h1" ||
+	if err != nil || text.ExtractorType != api.ExtractorTypeHtml || text.ExtractorData["selector"] != "h1" ||
 		text.ExtractorData["attribute"] != nil {
 		t.Errorf("html text: %+v %v", text, err)
 	}
@@ -128,7 +123,7 @@ func TestParseMatchReadsHTMLAndRegexTargets(t *testing.T) {
 		t.Errorf("html attribute: %+v %v", attr, err)
 	}
 	code, err := parseMatch(`regex:(\d{6}) equals 482913`)
-	if err != nil || code.ExtractorType != extractorTypeRegex || code.ExtractorData["pattern"] != `(\d{6})` {
+	if err != nil || code.ExtractorType != api.ExtractorTypeRegex || code.ExtractorData["pattern"] != `(\d{6})` {
 		t.Errorf("regex: %+v %v", code, err)
 	}
 	if _, err := parseMatch(`regex:( equals x`); err == nil {
@@ -140,7 +135,7 @@ func TestRemoveNodeAssertionOnAnEmailWait(t *testing.T) {
 	node := emailWaitNode(t)
 	for _, match := range []string{"$.subject contains A", "$.subject contains B"} {
 		check, _ := parseMatch(match)
-		if err := appendNodeAssertion(&node, check); err != nil {
+		if err := appendToNode(&node, "assertions", check); err != nil {
 			t.Fatal(err)
 		}
 	}

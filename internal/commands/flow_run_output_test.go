@@ -95,7 +95,7 @@ func TestFlowRunWithoutAnOrganizationNamesTheOrgFlag(t *testing.T) {
 	if code != exitError || !strings.Contains(stderr, "error: "+want) {
 		t.Errorf("exit %d, stderr %q, want exit %d and %q", code, stderr, exitError, want)
 	}
-	var result FlowRunOutput
+	var result FlowRunResult
 	if err := json.Unmarshal([]byte(stdout), &result); err != nil {
 		t.Fatalf("stdout is not the result object: %v\n%s", err, stdout)
 	}

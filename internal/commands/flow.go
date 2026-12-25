@@ -116,7 +116,7 @@ use 'echopoint flow run'.`,
 				return fmt.Errorf("--wait must be between 0 and %d seconds", maxLaunchWaitSeconds)
 			}
 
-			flowID, err := resolveFlowID(context.Background(), state, args[0])
+			flowID, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}
@@ -175,59 +175,50 @@ use 'echopoint flow run'.`,
 const maxLaunchWaitSeconds = 45
 
 func printAcceptedLaunch(cmd *cobra.Command, state *AppState, accepted *api.LaunchFlowAcceptedResponse) error {
-	switch state.OutputFormat {
-	case output.FormatJSON:
-		return output.PrintJSON(cmd.OutOrStdout(), accepted)
-	case output.FormatYAML:
-		return output.PrintYAML(cmd.OutOrStdout(), accepted)
-	default:
-		fmt.Fprintf(cmd.OutOrStdout(), "Execution ID: %s\n", accepted.Execution.Id)
-		fmt.Fprintf(cmd.OutOrStdout(), "Status: %s\n", accepted.Execution.Status)
-		if accepted.Execution.RunnerType != nil {
-			fmt.Fprintf(cmd.OutOrStdout(), "Runner Type: %s\n", *accepted.Execution.RunnerType)
-		}
-		printExecutionReason(cmd.OutOrStdout(), accepted.Execution)
-		return nil
+	if printed, err := printStructured(cmd.OutOrStdout(), state.OutputFormat, accepted); printed {
+		return err
 	}
+	printLaunchedExecution(cmd.OutOrStdout(), accepted.Execution)
+	return nil
+}
+
+func printLaunchedExecution(w io.Writer, execution api.FlowExecution) {
+	fmt.Fprintf(w, "Execution ID: %s\n", execution.Id)
+	fmt.Fprintf(w, "Status: %s\n", execution.Status)
+	if execution.RunnerType != nil {
+		fmt.Fprintf(w, "Runner Type: %s\n", *execution.RunnerType)
+	}
+	printExecutionReason(w, execution)
 }
 
 func printCompletedLaunch(cmd *cobra.Command, state *AppState, completed *api.LaunchFlowCompletedResponse) error {
-	switch state.OutputFormat {
-	case output.FormatJSON:
-		return output.PrintJSON(cmd.OutOrStdout(), completed)
-	case output.FormatYAML:
-		return output.PrintYAML(cmd.OutOrStdout(), completed)
-	default:
-		fmt.Fprintf(cmd.OutOrStdout(), "Execution ID: %s\n", completed.Execution.Id)
-		fmt.Fprintf(cmd.OutOrStdout(), "Status: %s\n", completed.Execution.Status)
-		if completed.Execution.RunnerType != nil {
-			fmt.Fprintf(cmd.OutOrStdout(), "Runner Type: %s\n", *completed.Execution.RunnerType)
+	if printed, err := printStructured(cmd.OutOrStdout(), state.OutputFormat, completed); printed {
+		return err
+	}
+	printLaunchedExecution(cmd.OutOrStdout(), completed.Execution)
+	if completed.Outputs != nil && len(*completed.Outputs) > 0 {
+		keys := make([]string, 0, len(*completed.Outputs))
+		for key := range *completed.Outputs {
+			keys = append(keys, key)
 		}
-		printExecutionReason(cmd.OutOrStdout(), completed.Execution)
-		if completed.Outputs != nil && len(*completed.Outputs) > 0 {
-			keys := make([]string, 0, len(*completed.Outputs))
-			for key := range *completed.Outputs {
-				keys = append(keys, key)
-			}
-			sort.Strings(keys)
-			fmt.Fprintln(cmd.OutOrStdout(), "Outputs:")
-			for _, key := range keys {
-				val := (*completed.Outputs)[key]
-				switch typed := val.(type) {
-				case string:
-					fmt.Fprintf(cmd.OutOrStdout(), "  %s: %s\n", key, typed)
-				default:
-					encoded, err := json.Marshal(typed)
-					if err != nil {
-						fmt.Fprintf(cmd.OutOrStdout(), "  %s: %v\n", key, typed)
-					} else {
-						fmt.Fprintf(cmd.OutOrStdout(), "  %s: %s\n", key, string(encoded))
-					}
+		sort.Strings(keys)
+		fmt.Fprintln(cmd.OutOrStdout(), "Outputs:")
+		for _, key := range keys {
+			val := (*completed.Outputs)[key]
+			switch typed := val.(type) {
+			case string:
+				fmt.Fprintf(cmd.OutOrStdout(), "  %s: %s\n", key, typed)
+			default:
+				encoded, err := json.Marshal(typed)
+				if err != nil {
+					fmt.Fprintf(cmd.OutOrStdout(), "  %s: %v\n", key, typed)
+				} else {
+					fmt.Fprintf(cmd.OutOrStdout(), "  %s: %s\n", key, string(encoded))
 				}
 			}
 		}
-		return nil
 	}
+	return nil
 }
 
 func parseLaunchInputs(rawInputs, jsonInputs []string) (map[string]any, error) {
@@ -295,7 +286,7 @@ func newFlowExecutionViewCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			flowID, err := resolveFlowID(context.Background(), state, args[0])
+			flowID, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}
@@ -312,14 +303,10 @@ func newFlowExecutionViewCmd(state *AppState) *cobra.Command {
 				return formatAPIError(resp.HTTPResponse, resp.Body)
 			}
 
-			switch state.OutputFormat {
-			case output.FormatJSON:
-				return output.PrintJSON(os.Stdout, resp.JSON200)
-			case output.FormatYAML:
-				return output.PrintYAML(os.Stdout, resp.JSON200)
-			default:
-				return printExecutionSummary(*resp.JSON200)
+			if printed, err := printStructured(os.Stdout, state.OutputFormat, resp.JSON200); printed {
+				return err
 			}
+			return printExecutionSummary(*resp.JSON200)
 		},
 	}
 
@@ -351,7 +338,7 @@ the last execution.`,
 				return err
 			}
 
-			flowID, err := resolveFlowID(cmd.Context(), state, args[0])
+			flowID, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}
@@ -611,7 +598,7 @@ shows the whole flow, definition included.`,
 				return err
 			}
 
-			id, err := resolveFlowID(cmd.Context(), state, args[0])
+			id, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}
@@ -771,7 +758,7 @@ func newFlowUpdateCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			id, err := resolveFlowID(cmd.Context(), state, args[0])
+			id, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}
@@ -852,7 +839,7 @@ func newFlowDeleteCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			id, err := resolveFlowID(cmd.Context(), state, args[0])
+			id, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}

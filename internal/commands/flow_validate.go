@@ -44,7 +44,7 @@ Exits non-zero if any problem is found.`,
 			if err := requireToken(state); err != nil {
 				return err
 			}
-			flowID, err := resolveFlowID(context.Background(), state, args[0])
+			flowID, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}
