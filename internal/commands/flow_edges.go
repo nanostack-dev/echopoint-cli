@@ -2,6 +2,7 @@ package commands
 
 import (
 	"fmt"
+	"slices"
 
 	"echopoint-cli/internal/api"
 
@@ -57,9 +58,8 @@ on_success step is skipped when its source fails.`,
 				return err
 			}
 
-			// Validate edge type
 			validTypes := []string{edgeTypeSuccess, "failure"}
-			if !containsString(validTypes, edgeType) {
+			if !slices.Contains(validTypes, edgeType) {
 				return fmt.Errorf("invalid edge type: %s (must be 'success' or 'failure')", edgeType)
 			}
 
