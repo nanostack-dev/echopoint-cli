@@ -45,7 +45,7 @@ follows it to the oldest version.`,
 			if err := pages.validate(); err != nil {
 				return err
 			}
-			id, err := resolveFlowID(cmd.Context(), state, args[0])
+			id, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}
@@ -96,7 +96,7 @@ func newFlowHistoryViewCmd(state *AppState) *cobra.Command {
 			if err := requireToken(state); err != nil {
 				return err
 			}
-			id, err := resolveFlowID(cmd.Context(), state, args[0])
+			id, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}
@@ -121,7 +121,7 @@ func completeFlowVersionArgs(state *AppState) completionFunc {
 		if len(args) != 1 {
 			return noCompletion()
 		}
-		id, err := resolveFlowID(cmd.Context(), state, args[0])
+		id, err := resolveFlowID(args[0])
 		if err != nil {
 			return noCompletion()
 		}

@@ -111,11 +111,10 @@ echopoint flow run <flow-id>
 ## MCP
 
 The CLI no longer runs an MCP server. The Echopoint API serves MCP remotely
-(Streamable HTTP, OAuth sign-in). For now only the dev endpoint exists, and
-only dev Echopoint accounts can sign in to it; the production endpoint follows:
+(Streamable HTTP, OAuth sign-in):
 
 ```bash
-claude mcp add --transport http echopoint https://apidev.echopoint.dev/mcp
+claude mcp add --transport http echopoint https://mcp.echopoint.dev/mcp
 ```
 
 See [docs/mcp.md](docs/mcp.md) for the removal and its history.
@@ -703,9 +702,12 @@ echopoint config set api.base_url https://api.echopoint.dev
 Default config file: `~/.echopoint/config.yaml`
 
 ```yaml
-api:
-  base_url: "https://apidev.echopoint.dev"
-  timeout: 30s
+current_profile: staging
+
+profiles:
+  staging:
+    api_base_url: "https://staging.example.com"
+    timeout: 30s
 
 defaults:
   output_format: "table"

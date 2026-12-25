@@ -154,9 +154,8 @@ A flow runs on Cloud (EchoPoint runs it), on a Self-hosted runner (a long-lived
 runner you operate), or on an Ephemeral runner (a short-lived runner the caller
 operates: 'echopoint flow run' makes this CLI one).
 
-This CLI has no MCP server. The EchoPoint API serves one remotely (OAuth sign-in).
-Only the dev endpoint exists so far, for dev accounts; production follows:
-claude mcp add --transport http echopoint https://apidev.echopoint.dev/mcp`,
+This CLI has no MCP server. The EchoPoint API serves one remotely (OAuth sign-in):
+claude mcp add --transport http echopoint https://mcp.echopoint.dev/mcp`,
 		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
 			if skipsConfiguration(cmd) {
 				return nil
@@ -284,7 +283,7 @@ func resolveToken(flagToken, profile string) (string, error) {
 	}
 
 	// An OAuth session renews itself here when it is about to expire.
-	creds, err := auth.EnsureSession(context.Background(), profile, auth.RefreshOptions{})
+	creds, err := auth.EnsureSession(context.Background(), profile)
 	if err != nil {
 		return "", err
 	}

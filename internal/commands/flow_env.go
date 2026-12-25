@@ -87,7 +87,7 @@ reveal them. A secret has no value to reveal: a read never returns one.`,
 				return err
 			}
 
-			flowID, err := resolveFlowID(cmd.Context(), state, args[0])
+			flowID, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}
@@ -141,7 +141,7 @@ become a secret; the reverse is refused, so delete it and set it again.`,
 				return err
 			}
 
-			flowID, flowErr := resolveFlowID(cmd.Context(), state, args[0])
+			flowID, flowErr := resolveFlowID(args[0])
 			if flowErr != nil {
 				return flowErr
 			}
@@ -189,7 +189,7 @@ func newFlowEnvUnsetCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			flowID, err := resolveFlowID(cmd.Context(), state, args[0])
+			flowID, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}
@@ -225,7 +225,7 @@ func newFlowEnvDeleteCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			flowID, err := resolveFlowID(cmd.Context(), state, args[0])
+			flowID, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}

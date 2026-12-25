@@ -45,7 +45,8 @@ func writeSpec(t *testing.T, content string) string {
 }
 
 func exitCode(err error) int {
-	if coded, ok := errors.AsType[*exitCodeError](err); ok {
+	var coded interface{ ExitCode() int }
+	if errors.As(err, &coded) {
 		return coded.ExitCode()
 	}
 	if err != nil {

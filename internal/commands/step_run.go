@@ -6,9 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"os"
-	"sort"
+	"slices"
 	"strings"
 	"time"
 
@@ -120,7 +121,7 @@ Exit codes:
 			if err != nil {
 				return stepError(cmd.OutOrStdout(), format, args[1], exitError, err.Error())
 			}
-			flowID, err := resolveFlowID(cmd.Context(), state, args[0])
+			flowID, err := resolveFlowID(args[0])
 			if err != nil {
 				return stepError(cmd.OutOrStdout(), format, args[1], exitError, err.Error())
 			}
@@ -405,26 +406,12 @@ func writeStepSummary(out io.Writer, result StepRunResult) {
 		}
 		fmt.Fprintln(out)
 	}
-	keys := make([]string, 0, len(result.Output))
-	for key := range result.Output {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	for _, key := range keys {
+	for _, key := range slices.Sorted(maps.Keys(result.Output)) {
 		fmt.Fprintf(out, "%s: %s\n", key, compactJSON(result.Output[key]))
 	}
-	for _, key := range sortedAnyKeys(result.Outputs) {
+	for _, key := range slices.Sorted(maps.Keys(result.Outputs)) {
 		fmt.Fprintf(out, "output %s: %s\n", key, compactJSON(result.Outputs[key]))
 	}
-}
-
-func sortedAnyKeys(values map[string]any) []string {
-	keys := make([]string, 0, len(values))
-	for key := range values {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	return keys
 }
 
 func compactJSON(value any) string {

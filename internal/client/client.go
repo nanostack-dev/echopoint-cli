@@ -20,56 +20,11 @@ type Client struct {
 	httpClient *http.Client
 	reqEditor  api.RequestEditorFn
 	baseURL    string
-	debug      bool
 }
 
 // New creates a new API client with Bearer token auth (for interactive/UI flows).
 // organizationID may be empty; when set it is sent as the X-Organization-Id header.
 func New(
-	baseURL string,
-	token string,
-	organizationID string,
-	timeout time.Duration,
-	editors ...api.RequestEditorFn,
-) (*Client, error) {
-	return newClient(baseURL, token, organizationID, timeout, editors...)
-}
-
-// NewWithAPIKey creates a new API client that uses API key auth instead of Bearer token.
-// When apiKey is non-empty it takes precedence: X-Api-Key + X-Organization-Id headers are
-// sent and the Authorization header is omitted entirely.
-func NewWithAPIKey(
-	baseURL string,
-	apiKey string,
-	organizationID string,
-	timeout time.Duration,
-	editors ...api.RequestEditorFn,
-) (*Client, error) {
-	httpClient := &http.Client{Timeout: timeout}
-	debug := os.Getenv("ECHOPOINT_DEBUG") != ""
-
-	editor := combineRequestEditors(
-		append([]api.RequestEditorFn{apiKeyRequestEditor(apiKey, organizationID, debug)}, editors...)...)
-	options := []api.ClientOption{
-		api.WithHTTPClient(httpClient),
-		api.WithRequestEditorFn(editor),
-	}
-
-	apiClient, err := api.NewClientWithResponses(baseURL, options...)
-	if err != nil {
-		return nil, err
-	}
-
-	return &Client{
-		api:        apiClient,
-		httpClient: httpClient,
-		reqEditor:  editor,
-		baseURL:    baseURL,
-		debug:      debug,
-	}, nil
-}
-
-func newClient(
 	baseURL string,
 	token string,
 	organizationID string,
@@ -103,7 +58,39 @@ func newClient(
 		httpClient: httpClient,
 		reqEditor:  editor,
 		baseURL:    baseURL,
-		debug:      debug,
+	}, nil
+}
+
+// NewWithAPIKey creates a new API client that uses API key auth instead of Bearer token.
+// When apiKey is non-empty it takes precedence: X-Api-Key + X-Organization-Id headers are
+// sent and the Authorization header is omitted entirely.
+func NewWithAPIKey(
+	baseURL string,
+	apiKey string,
+	organizationID string,
+	timeout time.Duration,
+	editors ...api.RequestEditorFn,
+) (*Client, error) {
+	httpClient := &http.Client{Timeout: timeout}
+	debug := os.Getenv("ECHOPOINT_DEBUG") != ""
+
+	editor := combineRequestEditors(
+		append([]api.RequestEditorFn{apiKeyRequestEditor(apiKey, organizationID, debug)}, editors...)...)
+	options := []api.ClientOption{
+		api.WithHTTPClient(httpClient),
+		api.WithRequestEditorFn(editor),
+	}
+
+	apiClient, err := api.NewClientWithResponses(baseURL, options...)
+	if err != nil {
+		return nil, err
+	}
+
+	return &Client{
+		api:        apiClient,
+		httpClient: httpClient,
+		reqEditor:  editor,
+		baseURL:    baseURL,
 	}, nil
 }
 
@@ -256,22 +243,6 @@ func WithWorkspaceHeader(workspaceID string) api.RequestEditorFn {
 		} else if request.Header.Get("X-Workspace-Id") == "" {
 			request.Header.Del("X-Workspace-Id")
 		}
-		return nil
-	}
-}
-
-// WithTokenSource makes every request carry the token the source returns at
-// that moment, replacing the fixed token given to New. A long-running process
-// uses it so a session that renews itself never sends an expired token. Pass it
-// after New's token: editors run in order. The source must be safe for
-// concurrent use.
-func WithTokenSource(source func(ctx context.Context) (string, error)) api.RequestEditorFn {
-	return func(ctx context.Context, request *http.Request) error {
-		token, err := source(ctx)
-		if err != nil {
-			return err
-		}
-		request.Header.Set("Authorization", "Bearer "+token)
 		return nil
 	}
 }

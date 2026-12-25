@@ -92,19 +92,12 @@ type Defaults struct {
 }
 
 // Store is the on-disk shape of config.yaml. There are no built-in profiles;
-// Profiles is empty until the user creates one. The legacy* fields capture the
-// pre-profiles layout so old configs load without error.
+// Profiles is empty until the user creates one. Keys it does not know, such as the
+// api block of the layout before profiles, are ignored on load.
 type Store struct {
 	CurrentProfile string             `yaml:"current_profile,omitempty"`
 	Profiles       map[string]Profile `yaml:"profiles,omitempty"`
 	Defaults       Defaults           `yaml:"defaults"`
-
-	// Legacy single-environment fields (pre-profiles). Read on load so old
-	// files don't error; never written back.
-	LegacyAPI *struct {
-		BaseURL string        `yaml:"base_url"`
-		Timeout time.Duration `yaml:"timeout"`
-	} `yaml:"api,omitempty"`
 }
 
 // Config is the resolved, active-profile view consumed by commands.
@@ -165,16 +158,8 @@ func ConfigPath() (string, error) {
 	return filepath.Join(dir, "config.yaml"), nil
 }
 
-func EnsureConfigDir() error {
-	dir, err := ConfigDir()
-	if err != nil {
-		return err
-	}
-	return os.MkdirAll(dir, 0o700)
-}
-
 // LoadStore reads config.yaml. A missing file yields DefaultStore. The returned
-// store is normalized (valid CurrentProfile, no legacy fields).
+// store is normalized (valid CurrentProfile).
 func LoadStore() (Store, string, error) {
 	path, err := ConfigPath()
 	if err != nil {
@@ -201,8 +186,8 @@ func LoadStoreFrom(path string) (Store, string, error) {
 	return store, path, nil
 }
 
-// normalize ensures Profiles is non-nil, backfills the output format, drops the
-// legacy layout, and resets CurrentProfile when it points at a missing profile.
+// normalize ensures Profiles is non-nil, backfills the output format,
+// and resets CurrentProfile when it points at a missing profile.
 func (s *Store) normalize() {
 	if s.Profiles == nil {
 		s.Profiles = map[string]Profile{}
@@ -210,10 +195,6 @@ func (s *Store) normalize() {
 	if s.Defaults.OutputFormat == "" {
 		s.Defaults.OutputFormat = defaultOutputFormat
 	}
-	// Legacy single-environment configs are intentionally not migrated into a
-	// profile: the default context is enforced to production.
-	s.LegacyAPI = nil
-
 	if s.CurrentProfile == DefaultProfile {
 		s.CurrentProfile = ""
 	}
@@ -304,9 +285,6 @@ func SaveStore(store Store) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if err := EnsureConfigDir(); err != nil {
-		return "", err
-	}
 	return SaveStoreTo(path, store)
 }
 
@@ -316,7 +294,6 @@ func SaveStoreTo(path string, store Store) (string, error) {
 		return "", err
 	}
 
-	store.LegacyAPI = nil
 	data, err := yaml.Marshal(store)
 	if err != nil {
 		return "", err

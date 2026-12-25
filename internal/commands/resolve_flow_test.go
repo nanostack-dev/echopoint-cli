@@ -1,33 +1,27 @@
 package commands
 
 import (
-	"context"
 	"errors"
 	"strings"
 	"testing"
 )
 
-func TestResolveFlowIDReadsAFlowIDWithoutARequest(t *testing.T) {
-	stub := newAPIStub(t)
+func TestResolveFlowIDReadsAFlowID(t *testing.T) {
 	for _, arg := range []string{
 		"550e8400-e29b-41d4-a716-446655440001",
 		"550E8400-E29B-41D4-A716-446655440001",
 	} {
-		id, err := resolveFlowID(context.Background(), stub.state(t), arg)
+		id, err := resolveFlowID(arg)
 
 		if err != nil || id != flowUUID() {
 			t.Errorf("%q: id %v, err %v", arg, id, err)
 		}
 	}
-	if stub.requestCount() != 0 {
-		t.Errorf("an id made %d requests", stub.requestCount())
-	}
 }
 
-func TestResolveFlowIDRefusesAnythingElseWithoutARequest(t *testing.T) {
-	stub := newAPIStub(t)
+func TestResolveFlowIDRefusesAnythingElse(t *testing.T) {
 	for _, arg := range []string{"", "checkout", "Not A Flow", "550e8400", "../flows/x", "550e8400-e29b-41d4-a716-44665544000"} {
-		_, err := resolveFlowID(context.Background(), stub.state(t), arg)
+		_, err := resolveFlowID(arg)
 
 		want := `"` + arg + `" is not a flow id; list the flows with: echopoint flow list`
 		if err == nil || err.Error() != want {
@@ -37,9 +31,6 @@ func TestResolveFlowIDRefusesAnythingElseWithoutARequest(t *testing.T) {
 		if !errors.As(err, &notAnID) || errors.Unwrap(err) == nil {
 			t.Errorf("%q: the error keeps no cause: %v", arg, err)
 		}
-	}
-	if stub.requestCount() != 0 {
-		t.Errorf("invalid input made %d requests", stub.requestCount())
 	}
 }
 

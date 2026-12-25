@@ -108,12 +108,8 @@ type AssertionSummary struct {
 	Error     string `json:"error,omitempty"`
 }
 
-// FlowRunOutput is the single-flow stdout JSON shape.
-type FlowRunOutput struct {
-	FlowRunResult
-}
-
-// MultiFlowRunOutput is the multi-flow stdout JSON shape.
+// MultiFlowRunOutput is the multi-flow stdout JSON shape; a single flow prints
+// its FlowRunResult.
 type MultiFlowRunOutput struct {
 	Status     string          `json:"status"`
 	Success    bool            `json:"success"`
@@ -175,47 +171,43 @@ Exit codes:
 			if state.APIKey == "" && state.Token == "" {
 				return runError(
 					format,
-					nil,
-					exitError,
 					"ephemeral execution requires authentication: log in (echopoint auth login) or set an API key (--api-key or ECHOPOINT_API_KEY)",
 				)
 			}
 			if state.OrganizationID == "" {
-				return runError(format, nil, exitError,
+				return runError(format,
 					"ephemeral execution requires an organization ID (--org or ECHOPOINT_ORGANIZATION_ID)")
 			}
 
 			if flagParallel < 1 {
-				return runError(format, nil, exitError, "--parallel must be >= 1")
+				return runError(format, "--parallel must be >= 1")
 			}
 			if flagMaxFlows < 1 || flagMaxFlows > maxTagScannedFlows {
-				return runError(format, nil, exitError,
+				return runError(format,
 					fmt.Sprintf("--max-flows must be between 1 and %d", maxTagScannedFlows))
 			}
 			if cmd.Flags().Changed("max-flows") && len(flagTags) == 0 {
-				return runError(format, nil, exitError,
+				return runError(format,
 					"--max-flows only applies with --tag; flows given by ID always run")
 			}
 
 			// --tag selects flows by tag and is mutually exclusive with positional flow IDs.
 			// Require exactly one selection mode.
 			if len(flagTags) > 0 && len(args) > 0 {
-				return runError(format, nil, exitError,
+				return runError(format,
 					"--tag cannot be combined with positional flow IDs; use one or the other")
 			}
 			if len(flagTags) == 0 && len(args) == 0 {
-				return runError(format, nil, exitError,
+				return runError(format,
 					"provide at least one flow ID, or use --tag to select flows by tag")
 			}
 			if flagIgnoreModules && len(flagTags) == 0 {
-				return runError(format, nil, exitError,
+				return runError(format,
 					"--ignore-modules only applies with --tag; flows given by ID always run")
 			}
 			if flagMatchMode != string(api.TagMatchModeAny) && flagMatchMode != string(api.TagMatchModeAll) {
 				return runError(
 					format,
-					nil,
-					exitError,
 					fmt.Sprintf(
 						"invalid --match-mode %q; must be %q or %q",
 						flagMatchMode,
@@ -238,7 +230,7 @@ Exit codes:
 					ctx, state, cmd.ErrOrStderr(), flagTags, flagMatchMode, flagIgnoreModules, flagMaxFlows,
 				)
 				if resolveErr != nil {
-					return runError(format, nil, exitError, resolveErr.Error())
+					return runError(format, resolveErr.Error())
 				}
 				flowIDs = resolved
 			}
@@ -470,10 +462,7 @@ func derivePerFlowKey(baseKey, flowID string) string {
 	return fmt.Sprintf("%s-%x", baseKey, h[:8])
 }
 
-func buildGitHubTriggerMetadata() *api.GitTriggerMetadata {
-	if os.Getenv("GITHUB_ACTIONS") != githubActionsTrueValue {
-		return nil
-	}
+func buildGitHubTriggerMetadata() api.GitTriggerMetadata {
 	source := "github_actions"
 	meta := api.GitTriggerMetadata{Source: &source}
 	if v := os.Getenv("GITHUB_REPOSITORY"); v != "" {
@@ -500,7 +489,7 @@ func buildGitHubTriggerMetadata() *api.GitTriggerMetadata {
 	if v := os.Getenv("GITHUB_ACTOR"); v != "" {
 		meta.Actor = &v
 	}
-	return &meta
+	return meta
 }
 
 func executeFlows(
@@ -574,7 +563,7 @@ func runSingleFlow(
 	environment string,
 	outputFormat string,
 ) FlowRunResult {
-	flowUUID, err := resolveFlowID(ctx, state, flowID)
+	flowUUID, err := resolveFlowID(flowID)
 	if err != nil {
 		return errorResult(flowID, "", exitError, invalidFlowIDMessage(flowID, err))
 	}
@@ -660,13 +649,11 @@ func launchEphemeral(
 	if os.Getenv("GITHUB_ACTIONS") == githubActionsTrueValue {
 		triggerGit := api.TriggerTypeGit
 		req.TriggerType = &triggerGit
-		if git := buildGitHubTriggerMetadata(); git != nil {
-			var tm api.TriggerMetadata
-			if err := tm.FromGitTriggerMetadata(*git); err != nil {
-				return uuid.UUID{}, nil, fmt.Errorf("build trigger metadata: %w", err)
-			}
-			req.TriggerMetadata = &tm
+		var tm api.TriggerMetadata
+		if err := tm.FromGitTriggerMetadata(buildGitHubTriggerMetadata()); err != nil {
+			return uuid.UUID{}, nil, fmt.Errorf("build trigger metadata: %w", err)
 		}
+		req.TriggerMetadata = &tm
 	}
 
 	var params *api.LaunchFlowParams
@@ -906,29 +893,16 @@ func emitOutput(
 		_ = writeGitHubStepSummary(summaryPath, results)
 	}
 
-	if err := printRunResult(format, buildJSONOutput(results, exitCode, numFlows)); err != nil {
+	if _, err := printStructured(os.Stdout, format, buildJSONOutput(results, exitCode, numFlows)); err != nil {
 		return err
 	}
 
 	return &exitCodeError{code: exitCode}
 }
 
-// printRunResult writes the result object to stdout for the structured formats;
-// the table format has only the summary on stderr.
-func printRunResult(format output.Format, result any) error {
-	switch format {
-	case output.FormatJSON:
-		return output.PrintJSON(os.Stdout, result)
-	case output.FormatYAML:
-		return output.PrintYAML(os.Stdout, result)
-	case output.FormatTable:
-	}
-	return nil
-}
-
 func buildJSONOutput(results []FlowRunResult, exitCode int, numFlows int) any {
 	if numFlows == 1 {
-		return FlowRunOutput{results[0]}
+		return results[0]
 	}
 
 	var durationMs int64
@@ -948,29 +922,18 @@ func buildJSONOutput(results []FlowRunResult, exitCode int, numFlows int) any {
 	}
 }
 
-func runError(format output.Format, results []FlowRunResult, exitCode int, msg string) error {
+// runError reports a run that could not start: on stderr, and as a result object
+// for the structured formats.
+func runError(format output.Format, msg string) error {
 	fmt.Fprintf(os.Stderr, "error: %s\n", msg)
 
-	_ = printRunResult(format, buildErrorJSON(results, exitCode, msg))
-
-	return &exitCodeError{code: exitCode}
-}
-
-func buildErrorJSON(results []FlowRunResult, exitCode int, msg string) any {
-	if results != nil {
-		return MultiFlowRunOutput{
-			Status:   statusForExit(exitCode),
-			Success:  false,
-			ExitCode: exitCode,
-			Results:  results,
-		}
-	}
-	return FlowRunOutput{FlowRunResult{
-		Status:       statusForExit(exitCode),
-		Success:      false,
-		ExitCode:     exitCode,
+	_, _ = printStructured(os.Stdout, format, FlowRunResult{
+		Status:       statusForExit(exitError),
+		ExitCode:     exitError,
 		ErrorMessage: new(msg),
-	}}
+	})
+
+	return &exitCodeError{code: exitError}
 }
 
 // exitCodeError is an error that carries an exit code so main can call os.Exit.

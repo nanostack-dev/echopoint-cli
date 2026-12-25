@@ -54,18 +54,10 @@ func runnerResultWith(nodeID string, assertions []map[string]any) map[string]any
 		"execution_results": map[string]any{
 			nodeID: map[string]any{
 				"node_id":           nodeID,
-				"assertion_results": toAnySlice(assertions),
+				"assertion_results": assertions,
 			},
 		},
 	}
-}
-
-func toAnySlice(items []map[string]any) []any {
-	out := make([]any, len(items))
-	for i, it := range items {
-		out[i] = it
-	}
-	return out
 }
 
 func TestJobNodeReportIncludesAssertionOutcomes(t *testing.T) {

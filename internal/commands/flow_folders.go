@@ -472,7 +472,7 @@ func applyMoveSelector(
 	if len(flowIDs) > 0 {
 		ids := make([]uuid.UUID, 0, len(flowIDs))
 		for _, raw := range flowIDs {
-			id, err := resolveFlowID(ctx, state, raw)
+			id, err := resolveFlowID(raw)
 			if err != nil {
 				return err
 			}

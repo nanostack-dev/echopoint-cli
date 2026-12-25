@@ -119,18 +119,14 @@ func newCollectionViewCmd(state *AppState) *cobra.Command {
 				return formatAPIError(resp.HTTPResponse, resp.Body)
 			}
 
-			switch state.OutputFormat {
-			case output.FormatJSON:
-				return output.PrintJSON(os.Stdout, resp.JSON200)
-			case output.FormatYAML:
-				return output.PrintYAML(os.Stdout, resp.JSON200)
-			default:
-				fmt.Fprintf(os.Stdout, "ID: %s\n", resp.JSON200.Id)
-				fmt.Fprintf(os.Stdout, "Name: %s\n", resp.JSON200.Name)
-				fmt.Fprintf(os.Stdout, "Updated: %s\n", resp.JSON200.UpdatedAt)
-				fmt.Fprintf(os.Stdout, "Created: %s\n", resp.JSON200.CreatedAt)
-				return nil
+			if printed, err := printStructured(os.Stdout, state.OutputFormat, resp.JSON200); printed {
+				return err
 			}
+			fmt.Fprintf(os.Stdout, "ID: %s\n", resp.JSON200.Id)
+			fmt.Fprintf(os.Stdout, "Name: %s\n", resp.JSON200.Name)
+			fmt.Fprintf(os.Stdout, "Updated: %s\n", resp.JSON200.UpdatedAt)
+			fmt.Fprintf(os.Stdout, "Created: %s\n", resp.JSON200.CreatedAt)
+			return nil
 		},
 	}
 
@@ -175,16 +171,12 @@ func newCollectionCreateCmd(state *AppState) *cobra.Command {
 				return formatAPIError(resp.HTTPResponse, resp.Body)
 			}
 
-			switch state.OutputFormat {
-			case output.FormatJSON:
-				return output.PrintJSON(os.Stdout, resp.JSON201)
-			case output.FormatYAML:
-				return output.PrintYAML(os.Stdout, resp.JSON201)
-			default:
-				fmt.Fprintf(os.Stdout, "ID: %s\n", resp.JSON201.Id)
-				fmt.Fprintf(os.Stdout, "Name: %s\n", resp.JSON201.Name)
-				return nil
+			if printed, err := printStructured(os.Stdout, state.OutputFormat, resp.JSON201); printed {
+				return err
 			}
+			fmt.Fprintf(os.Stdout, "ID: %s\n", resp.JSON201.Id)
+			fmt.Fprintf(os.Stdout, "Name: %s\n", resp.JSON201.Name)
+			return nil
 		},
 	}
 
@@ -230,16 +222,12 @@ func newCollectionUpdateCmd(state *AppState) *cobra.Command {
 				return formatAPIError(resp.HTTPResponse, resp.Body)
 			}
 
-			switch state.OutputFormat {
-			case output.FormatJSON:
-				return output.PrintJSON(os.Stdout, resp.JSON200)
-			case output.FormatYAML:
-				return output.PrintYAML(os.Stdout, resp.JSON200)
-			default:
-				fmt.Fprintf(os.Stdout, "ID: %s\n", resp.JSON200.Id)
-				fmt.Fprintf(os.Stdout, "Name: %s\n", resp.JSON200.Name)
-				return nil
+			if printed, err := printStructured(os.Stdout, state.OutputFormat, resp.JSON200); printed {
+				return err
 			}
+			fmt.Fprintf(os.Stdout, "ID: %s\n", resp.JSON200.Id)
+			fmt.Fprintf(os.Stdout, "Name: %s\n", resp.JSON200.Name)
+			return nil
 		},
 	}
 
@@ -328,18 +316,14 @@ func newCollectionImportCmd(state *AppState) *cobra.Command {
 				return formatAPIError(resp.HTTPResponse, resp.Body)
 			}
 
-			switch state.OutputFormat {
-			case output.FormatJSON:
-				return output.PrintJSON(os.Stdout, resp.JSON201)
-			case output.FormatYAML:
-				return output.PrintYAML(os.Stdout, resp.JSON201)
-			default:
-				fmt.Fprintf(os.Stdout, "Collection imported: %s\n", resp.JSON201.Collection.Name)
-				fmt.Fprintf(os.Stdout, "ID: %s\n", resp.JSON201.Collection.Id)
-				fmt.Fprintf(os.Stdout, "Requests created: %d\n", resp.JSON201.RequestsCreated)
-				fmt.Fprintf(os.Stdout, "Folders created: %d\n", resp.JSON201.FoldersCreated)
-				return nil
+			if printed, err := printStructured(os.Stdout, state.OutputFormat, resp.JSON201); printed {
+				return err
 			}
+			fmt.Fprintf(os.Stdout, "Collection imported: %s\n", resp.JSON201.Collection.Name)
+			fmt.Fprintf(os.Stdout, "ID: %s\n", resp.JSON201.Collection.Id)
+			fmt.Fprintf(os.Stdout, "Requests created: %d\n", resp.JSON201.RequestsCreated)
+			fmt.Fprintf(os.Stdout, "Folders created: %d\n", resp.JSON201.FoldersCreated)
+			return nil
 		},
 	}
 

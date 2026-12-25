@@ -1,6 +1,8 @@
 package config
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -63,7 +65,7 @@ func TestResolveUnknownProfileErrors(t *testing.T) {
 	}
 }
 
-func TestNormalizeDropsLegacyAndResetsCurrent(t *testing.T) {
+func TestNormalizeResetsAMissingCurrentProfile(t *testing.T) {
 	store := Store{
 		CurrentProfile: "ghost", // references a non-existent profile
 		Profiles:       map[string]Profile{},
@@ -72,8 +74,17 @@ func TestNormalizeDropsLegacyAndResetsCurrent(t *testing.T) {
 	if store.CurrentProfile != "" {
 		t.Errorf("current profile = %q, want reset to default", store.CurrentProfile)
 	}
-	if store.LegacyAPI != nil {
-		t.Error("legacy api should be cleared")
+}
+
+func TestAConfigFileFromBeforeProfilesStillLoads(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	old := "api:\n  base_url: https://old.example.com\n  timeout: 30s\ndefaults:\n  output_format: json\n"
+	if err := os.WriteFile(path, []byte(old), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	store, _, err := LoadStoreFrom(path)
+	if err != nil || len(store.Profiles) != 0 || store.Defaults.OutputFormat != "json" {
+		t.Errorf("store %+v, err %v", store, err)
 	}
 }
 

@@ -17,12 +17,6 @@ import (
 	"github.com/nanostack-dev/echopoint-runner/pkg/operators"
 )
 
-var cliHints = itemHints{
-	integrations: "see echopoint integration list",
-	items:        "see echopoint integration items",
-	accept:       "accept it with echopoint integration accept",
-}
-
 // FlowFileIntegrations checks the integration nodes of a compiled flow file
 // against the workspace catalog, with the catalog rules, and stores each
 // operation's method and path. The flow compiler works offline and leaves
@@ -58,7 +52,7 @@ func fillFlowFile(ctx context.Context, cli *client.Client, req *wire.CreateFlowR
 			}
 			catalog[ref.ID] = items
 		}
-		item, problems := checkCatalogItem(ref, catalog, cliHints)
+		item, problems := checkCatalogItem(ref, catalog)
 		if len(problems) > 0 {
 			errs := make([]error, 0, len(problems))
 			for _, p := range problems {

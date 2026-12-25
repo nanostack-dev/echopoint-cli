@@ -73,9 +73,6 @@ the oldest run.`,
 			if err := requireToken(state); err != nil {
 				return err
 			}
-			if err := pages.validate(); err != nil {
-				return err
-			}
 			id, err := parseMonitorID(args[0])
 			if err != nil {
 				return err

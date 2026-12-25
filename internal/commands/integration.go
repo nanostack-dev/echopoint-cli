@@ -119,11 +119,8 @@ func newIntegrationViewCmd(state *AppState) *cobra.Command {
 				return formatAPIError(resp.HTTPResponse, resp.Body)
 			}
 			integration := resp.JSON200
-			switch state.OutputFormat {
-			case output.FormatJSON:
-				return output.PrintJSON(os.Stdout, integration)
-			case output.FormatYAML:
-				return output.PrintYAML(os.Stdout, integration)
+			if printed, err := printStructured(os.Stdout, state.OutputFormat, integration); printed {
+				return err
 			}
 			fmt.Fprintf(os.Stdout, "%s (%s)  API %s  %s\n", integration.Name, integration.Id,
 				integration.ApiVersion, licensedLabel(integration.Licensed))
@@ -404,11 +401,8 @@ or the CLI that runs a database step does. Steps may only read unless you pass
 				return formatAPIError(resp.HTTPResponse, resp.Body)
 			}
 			connection := resp.JSON200
-			switch state.OutputFormat {
-			case output.FormatJSON:
-				return output.PrintJSON(os.Stdout, connection)
-			case output.FormatYAML:
-				return output.PrintYAML(os.Stdout, connection)
+			if printed, err := printStructured(os.Stdout, state.OutputFormat, connection); printed {
+				return err
 			}
 			writes := ""
 			if connection.WritesAllowed {

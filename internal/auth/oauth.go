@@ -13,6 +13,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -58,7 +59,7 @@ func (o OAuthLoginOptions) withDefaults() OAuthLoginOptions {
 		o.Timeout = defaultTimeout
 	}
 	if o.Out == nil {
-		o.Out = stderrWriter()
+		o.Out = os.Stderr
 	}
 	if o.Now == nil {
 		o.Now = time.Now

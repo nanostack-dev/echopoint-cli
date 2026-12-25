@@ -12,7 +12,6 @@ import (
 // edgeTypeSuccess is the default/primary edge type (alongside "failure").
 const edgeTypeSuccess = "success"
 
-// newFlowEdgeCmd creates the edge subcommand for flows
 func newFlowEdgeCmd(state *AppState) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "edge",
@@ -27,7 +26,6 @@ func newFlowEdgeCmd(state *AppState) *cobra.Command {
 	return cmd
 }
 
-// newFlowEdgeAddCmd adds an edge between nodes
 func newFlowEdgeAddCmd(state *AppState) *cobra.Command {
 	var fromNode, toNode, edgeType string
 
@@ -52,7 +50,7 @@ on_success step is skipped when its source fails.`,
 				return err
 			}
 
-			flowID, err := resolveFlowID(cmd.Context(), state, args[0])
+			flowID, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}
@@ -84,21 +82,18 @@ on_success step is skipped when its source fails.`,
 				return fmt.Errorf("target node not found: %s", toNode)
 			}
 
-			// Check if edge already exists
 			for _, edge := range definition.Edges {
 				if edge.Source == fromNode && edge.Target == toNode {
 					return fmt.Errorf("edge already exists from %s to %s", fromNode, toNode)
 				}
 			}
 
-			// Generate edge ID (UUIDv7)
 			edgeUUID, err := uuid.NewV7()
 			if err != nil {
 				return fmt.Errorf("failed to generate edge ID: %w", err)
 			}
 			edgeID := edgeUUID.String()
 
-			// Create new edge
 			newEdge := api.FlowEdge{
 				Id:     edgeID,
 				Source: fromNode,
@@ -106,7 +101,6 @@ on_success step is skipped when its source fails.`,
 				Type:   api.FlowEdgeType(edgeType),
 			}
 
-			// Add edge to definition
 			definition.Edges = append(definition.Edges, newEdge)
 
 			if err := saveFlowDefinition(cmd.Context(), state, flowID, definition); err != nil {
@@ -135,7 +129,6 @@ on_success step is skipped when its source fails.`,
 	return cmd
 }
 
-// newFlowEdgeRemoveCmd removes an edge from a flow
 func newFlowEdgeRemoveCmd(state *AppState) *cobra.Command {
 	return &cobra.Command{
 		Use:     "remove <flow-id> <edge-id>",
@@ -147,7 +140,7 @@ func newFlowEdgeRemoveCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			flowID, err := resolveFlowID(cmd.Context(), state, args[0])
+			flowID, err := resolveFlowID(args[0])
 			if err != nil {
 				return err
 			}
@@ -159,7 +152,6 @@ func newFlowEdgeRemoveCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			// Find and remove edge
 			found := false
 			newEdges := make([]api.FlowEdge, 0, len(definition.Edges))
 			for _, edge := range definition.Edges {

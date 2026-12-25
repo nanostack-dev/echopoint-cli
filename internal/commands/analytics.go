@@ -173,7 +173,7 @@ resolution, so /users/{{userId}} stays one endpoint whatever the user id. At mos
 			}
 			params := &api.ListEndpointAnalyticsParams{Window: query, XOrganizationID: state.OrganizationID}
 			if flow != "" {
-				flowID, err := resolveFlowID(cmd.Context(), state, flow)
+				flowID, err := resolveFlowID(flow)
 				if err != nil {
 					return fmt.Errorf("--flow-id: %w", err)
 				}

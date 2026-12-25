@@ -28,12 +28,6 @@ var assertionOperators = []string{
 
 var valuelessOperators = []string{"empty", "not_empty"}
 
-// The html and regex extractors are newer than the generated client.
-const (
-	extractorTypeHTML  api.ExtractorType = "html"
-	extractorTypeRegex api.ExtractorType = "regex"
-)
-
 // splitHTMLTarget reads "selector@attribute" as the flow file does: the
 // attribute is the text after the last @ that follows every ].
 func splitHTMLTarget(text string) (string, string) {
@@ -84,7 +78,7 @@ func parseMatch(match string) (api.CompositeAssertion, error) {
 	case target == string(api.ExtractorTypeBody):
 		assertion.ExtractorType = api.ExtractorTypeBody
 	case strings.HasPrefix(target, "html:") && len(target) > len("html:"):
-		assertion.ExtractorType = extractorTypeHTML
+		assertion.ExtractorType = api.ExtractorTypeHtml
 		selector, attribute := splitHTMLTarget(strings.TrimPrefix(target, "html:"))
 		assertion.ExtractorData["selector"] = selector
 		if attribute != "" {
@@ -95,7 +89,7 @@ func parseMatch(match string) (api.CompositeAssertion, error) {
 		if _, err := regexp.Compile(pattern); err != nil {
 			return api.CompositeAssertion{}, fmt.Errorf("--match %q: %w", match, err)
 		}
-		assertion.ExtractorType = extractorTypeRegex
+		assertion.ExtractorType = api.ExtractorTypeRegex
 		assertion.ExtractorData["pattern"] = pattern
 	default:
 		return api.CompositeAssertion{}, fmt.Errorf(
@@ -149,14 +143,14 @@ func expectationCount(once, never bool, minimum, maximum int) (*int, *int, error
 
 // editWaitExpectations loads a flow, lets edit change the expected events of
 // one webhook or email wait node, and saves the flow. It edits the node's JSON,
-// so it also reaches a kind the generated client has no type for.
+// so one path serves both kinds and every other field stays as stored.
 func editWaitExpectations(
 	state *AppState, flowArg, nodeID string, edit func(expect *[]api.WebhookExpectation) error,
 ) error {
 	if err := requireToken(state); err != nil {
 		return err
 	}
-	flowID, err := resolveFlowID(context.Background(), state, flowArg)
+	flowID, err := resolveFlowID(flowArg)
 	if err != nil {
 		return err
 	}

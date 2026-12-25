@@ -203,7 +203,7 @@ func newProfileAddCmd(state *AppState) *cobra.Command {
 
 	cmd.Flags().StringVar(&apiURL, "api-url", "", "API base URL for this profile (required)")
 	cmd.Flags().StringVar(&frontendURL, "frontend-url", "",
-		"Browser-login frontend URL for this profile (defaults to the production frontend)")
+		"Web app URL that links use for this profile (default: the production web app)")
 	cmd.Flags().DurationVar(&timeout, "timeout", 0, "Request timeout for this profile (e.g. 30s)")
 	cmd.Flags().StringVar(&oauthIssuer, "oauth-issuer", "",
 		"OAuth issuer URL: sign in with OAuth 2.0 PKCE (use with --oauth-client-id)")
@@ -249,9 +249,7 @@ func newProfileDeleteCmd(state *AppState) *cobra.Command {
 			}
 
 			// Best-effort removal of the profile's stored credentials.
-			if credPath, derr := auth.DeleteCredentials(name); derr == nil {
-				_ = credPath
-			}
+			_, _ = auth.DeleteCredentials(name)
 
 			fmt.Fprintf(os.Stdout, "✓ Deleted profile %q (%s)\n", name, path)
 			return nil

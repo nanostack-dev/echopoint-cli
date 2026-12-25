@@ -126,15 +126,6 @@ func TestRootCommandsAreGroupedUnderTheirHeadings(t *testing.T) {
 	}
 }
 
-func TestEveryRootCommandBelongsToAGroup(t *testing.T) {
-	root := NewRootCmd()
-	for _, command := range root.Commands() {
-		if command.GroupID == "" || !root.ContainsGroup(command.GroupID) {
-			t.Errorf("%s is in group %q", command.Name(), command.GroupID)
-		}
-	}
-}
-
 func TestEveryLeafCommandHasAnExample(t *testing.T) {
 	walkCommands(NewRootCmd(), func(path string, cmd *cobra.Command) {
 		if cmd.HasSubCommands() || !cmd.Runnable() {

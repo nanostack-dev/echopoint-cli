@@ -9,7 +9,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"sync"
 	"time"
 )
 
@@ -35,26 +34,6 @@ var (
 	lockWait = 60 * time.Second
 )
 
-// RefreshOptions configure session renewal; the zero value is the real setup.
-type RefreshOptions struct {
-	HTTPClient *http.Client
-	Now        func() time.Time
-}
-
-func (o RefreshOptions) client() *http.Client {
-	if o.HTTPClient != nil {
-		return o.HTTPClient
-	}
-	return &http.Client{Timeout: oauthHTTPTimeout}
-}
-
-func (o RefreshOptions) now() time.Time {
-	if o.Now != nil {
-		return o.Now()
-	}
-	return time.Now()
-}
-
 func (c *Credentials) needsRefresh(now time.Time) bool {
 	return c.IsOAuth() && (c.ExpiresAt == nil || !c.ExpiresAt.After(now.Add(refreshSkew)))
 }
@@ -66,9 +45,9 @@ func (c *Credentials) needsRefresh(now time.Time) bool {
 //
 // Refresh tokens rotate: the old one stops working at once, so the new pair is
 // saved before the lock is released and a token is never sent twice.
-func EnsureSession(ctx context.Context, profile string, opts RefreshOptions) (*Credentials, error) {
+func EnsureSession(ctx context.Context, profile string) (*Credentials, error) {
 	creds, _, err := LoadCredentials(profile)
-	if err != nil || creds == nil || !creds.needsRefresh(opts.now()) {
+	if err != nil || creds == nil || !creds.needsRefresh(time.Now()) {
 		return creds, err
 	}
 
@@ -79,11 +58,12 @@ func EnsureSession(ctx context.Context, profile string, opts RefreshOptions) (*C
 	defer unlock()
 
 	creds, _, err = LoadCredentials(profile)
-	if err != nil || creds == nil || !creds.needsRefresh(opts.now()) {
+	if err != nil || creds == nil || !creds.needsRefresh(time.Now()) {
 		return creds, err
 	}
 
-	tr, err := postToken(ctx, opts.client(), strings.TrimRight(creds.OAuthIssuer, "/")+"/oauth/token", url.Values{
+	client := &http.Client{Timeout: oauthHTTPTimeout}
+	tr, err := postToken(ctx, client, strings.TrimRight(creds.OAuthIssuer, "/")+"/oauth/token", url.Values{
 		"grant_type":    {grantRefreshToken},
 		formClientID:    {creds.OAuthClientID},
 		"refresh_token": {creds.RefreshToken},
@@ -99,7 +79,7 @@ func EnsureSession(ctx context.Context, profile string, opts RefreshOptions) (*C
 		return nil, fmt.Errorf("renew session: %w", err)
 	}
 
-	fresh := credentialsFromToken(tr, opts.now(), creds.OAuthIssuer, creds.OAuthClientID)
+	fresh := credentialsFromToken(tr, time.Now(), creds.OAuthIssuer, creds.OAuthClientID)
 	if fresh.RefreshToken == "" {
 		fresh.RefreshToken = creds.RefreshToken
 	}
@@ -197,38 +177,4 @@ func lockProfile(ctx context.Context, profile string) (func(), error) {
 		case <-time.After(lockPollInterval):
 		}
 	}
-}
-
-// SessionSource hands out the access token of an OAuth session and renews it
-// before it expires. It is safe for concurrent use: callers share one renewal.
-type SessionSource struct {
-	profile string
-	opts    RefreshOptions
-
-	mu    sync.Mutex
-	token string
-	exp   *time.Time
-}
-
-// NewSessionSource starts from credentials already loaded for the profile.
-func NewSessionSource(profile string, initial Credentials, opts RefreshOptions) *SessionSource {
-	return &SessionSource{profile: profile, opts: opts, token: initial.AccessToken, exp: initial.ExpiresAt}
-}
-
-// Token returns a token that is valid for at least 60 more seconds.
-func (s *SessionSource) Token(ctx context.Context) (string, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.token != "" && s.exp != nil && s.exp.After(s.opts.now().Add(refreshSkew)) {
-		return s.token, nil
-	}
-	creds, err := EnsureSession(ctx, s.profile, s.opts)
-	if err != nil {
-		return "", err
-	}
-	if creds == nil || creds.AccessToken == "" {
-		return "", ErrSessionExpired
-	}
-	s.token, s.exp = creds.AccessToken, creds.ExpiresAt
-	return s.token, nil
 }

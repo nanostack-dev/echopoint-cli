@@ -80,11 +80,7 @@ with -o yaml. A status outside 2xx prints the body too and exits 1.
 			if err != nil {
 				return err
 			}
-			ctx := cmd.Context()
-			if ctx == nil {
-				ctx = context.Background()
-			}
-			return sendAPIRequest(ctx, state, req, opts.include, cmd.OutOrStdout())
+			return sendAPIRequest(cmd.Context(), state, req, opts.include, cmd.OutOrStdout())
 		},
 	}
 	cmd.Flags().StringVarP(&opts.method, "method", "X", "",

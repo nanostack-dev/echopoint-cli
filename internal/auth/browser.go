@@ -1,8 +1,6 @@
 package auth
 
 import (
-	"io"
-	"os"
 	"os/exec"
 	"runtime"
 	"time"
@@ -32,5 +30,3 @@ func openBrowser(url string) error {
 
 	return cmd.Start()
 }
-
-func stderrWriter() io.Writer { return os.Stderr }
