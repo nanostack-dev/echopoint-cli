@@ -1028,6 +1028,11 @@ func writeSummary(results []FlowRunResult, exitCode int, verbose bool) {
 	}
 }
 
+// markdownCell keeps text on one line and inside its table cell.
+func markdownCell(text string) string {
+	return strings.ReplaceAll(strings.Join(strings.Fields(text), " "), "|", `\|`)
+}
+
 func writeGitHubStepSummary(path string, results []FlowRunResult) error {
 	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
 	if err != nil {
@@ -1043,7 +1048,7 @@ func writeGitHubStepSummary(path string, results []FlowRunResult) error {
 	for _, r := range results {
 		errStr := ""
 		if r.ErrorMessage != nil {
-			errStr = *r.ErrorMessage
+			errStr = markdownCell(*r.ErrorMessage)
 		}
 		flowCell := fmt.Sprintf("`%s`", r.FlowID)
 		if r.FlowURL != "" {

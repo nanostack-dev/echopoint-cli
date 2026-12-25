@@ -14,6 +14,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -513,5 +514,43 @@ func TestLockWaiterTakesOverALockThatGoesStale(t *testing.T) {
 	unlock()
 	if time.Since(start) < 150*time.Millisecond {
 		t.Error("the waiter should have waited for the lock to go stale")
+	}
+}
+
+// Two waiters can both see the lock of a dead process. The second one to act
+// must leave alone the lock that the first one took meanwhile.
+func TestStaleLockRemovalKeepsALockTakenMeanwhile(t *testing.T) {
+	lock := filepath.Join(t.TempDir(), "p.lock")
+	old := time.Now().Add(-time.Hour)
+	write := func(path string, modified time.Time) {
+		t.Helper()
+		if err := os.WriteFile(path, nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(path, modified, modified); err != nil {
+			t.Fatal(err)
+		}
+	}
+	exists := func(path string) bool {
+		_, err := os.Stat(path)
+		return err == nil
+	}
+
+	write(lock, time.Now())
+	if removeStaleLock(lock); !exists(lock) {
+		t.Fatal("a fresh lock was removed")
+	}
+
+	write(lock, old)
+	write(lock+".takeover", time.Now())
+	if removeStaleLock(lock); !exists(lock) {
+		t.Fatal("two waiters removed the stale lock at once")
+	}
+
+	write(lock+".takeover", old) // the waiter that was removing it died too
+	removeStaleLock(lock)
+	removeStaleLock(lock)
+	if exists(lock) || exists(lock+".takeover") {
+		t.Error("the locks of dead processes stayed")
 	}
 }

@@ -177,10 +177,13 @@ func newProfileAddCmd(state *AppState) *cobra.Command {
 			existing := store.Profiles[name]
 			profile := config.Profile{
 				APIBaseURL:    apiURL,
-				FrontendURL:   frontendURL,
+				FrontendURL:   existing.FrontendURL,
 				Timeout:       existing.Timeout,
 				OAuthIssuer:   existing.OAuthIssuer,
 				OAuthClientID: existing.OAuthClientID,
+			}
+			if cmd.Flags().Changed("frontend-url") {
+				profile.FrontendURL = frontendURL
 			}
 			if oauthIssuer != "" {
 				profile.OAuthIssuer = strings.TrimRight(oauthIssuer, "/")

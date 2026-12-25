@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"net/url"
 	"os"
@@ -261,7 +262,7 @@ func typedFieldValue(value string) (any, error) {
 	if number, err := strconv.ParseInt(value, 10, 64); err == nil {
 		return number, nil
 	}
-	if number, err := strconv.ParseFloat(value, 64); err == nil {
+	if number, err := strconv.ParseFloat(value, 64); err == nil && !math.IsNaN(number) && !math.IsInf(number, 0) {
 		return number, nil
 	}
 	return value, nil

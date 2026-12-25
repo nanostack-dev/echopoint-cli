@@ -82,6 +82,21 @@ func TestParseVarFile(t *testing.T) {
 			want:    map[string]string{"A": "quoted", "B": "single"},
 		},
 		{
+			name:    "dotenv unpaired quotes kept",
+			content: "MSG=say \"hi\"\nMIXED=\"a'\nONE='\n",
+			want:    map[string]string{"MSG": `say "hi"`, "MIXED": `"a'`, "ONE": "'"},
+		},
+		{
+			name:    "dotenv only the outer pair of quotes stripped",
+			content: "A='\"json\"'\n",
+			want:    map[string]string{"A": `"json"`},
+		},
+		{
+			name:    "dotenv empty key",
+			content: "A=1\n=v\n",
+			wantErr: true,
+		},
+		{
 			name:    "dotenv equals in value",
 			content: "URL=https://x?a=b&c=d\n",
 			want:    map[string]string{"URL": "https://x?a=b&c=d"},

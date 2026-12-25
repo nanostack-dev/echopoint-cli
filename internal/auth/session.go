@@ -141,6 +141,31 @@ func RevokeRefreshToken(ctx context.Context, creds Credentials, hc *http.Client)
 	return nil
 }
 
+// removeStaleLock removes a lock left by a process that died. One caller at a
+// time does it, under a second lock file, and looks at the lock again first: a
+// waiter that saw the old lock must not remove the one that replaced it.
+func removeStaleLock(path string) {
+	guard := path + ".takeover"
+	f, err := os.OpenFile(guard, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if err != nil {
+		// Its holder does two file calls, so an old one belongs to a process that died.
+		if isStaleLock(guard) {
+			_ = os.Remove(guard)
+		}
+		return
+	}
+	_ = f.Close()
+	defer os.Remove(guard)
+	if isStaleLock(path) {
+		_ = os.Remove(path)
+	}
+}
+
+func isStaleLock(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && time.Since(info.ModTime()) > lockStale
+}
+
 // lockProfile takes an exclusive lock on a profile's credentials across
 // processes. It is a lock file created with O_EXCL, which behaves the same on
 // macOS, Linux and Windows; a file older than lockStale is taken over.
@@ -164,9 +189,8 @@ func lockProfile(ctx context.Context, profile string) (func(), error) {
 		if !errors.Is(err, os.ErrExist) {
 			return nil, fmt.Errorf("lock credentials: %w", err)
 		}
-		if info, statErr := os.Stat(path); statErr == nil && time.Since(info.ModTime()) > lockStale {
-			_ = os.Remove(path)
-			continue
+		if isStaleLock(path) {
+			removeStaleLock(path)
 		}
 		if time.Now().After(deadline) {
 			return nil, errors.New("timed out waiting for another echopoint process to renew the session")

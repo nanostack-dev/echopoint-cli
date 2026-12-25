@@ -34,6 +34,15 @@ func TestParseStepValues(t *testing.T) {
 	}
 }
 
+func TestParseStepValuesKeepsInvalidJSONAsTheTypedText(t *testing.T) {
+	for _, raw := range []string{`1]`, `{"x":1}}`, `true}`, `1 2`, `{"x":`} {
+		values, err := parseStepValues([]string{"a.b=" + raw}, "--value", false)
+		if err != nil || values["a"]["b"] != raw {
+			t.Errorf("--value a.b=%s gave %#v, %v", raw, values["a"]["b"], err)
+		}
+	}
+}
+
 func TestParseStepValuesKeepsASecretAString(t *testing.T) {
 	values, err := parseStepValues([]string{"login.token=12345", "login.flag=true"}, "--secret-value", true)
 	if err != nil {

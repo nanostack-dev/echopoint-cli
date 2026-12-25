@@ -131,6 +131,18 @@ func TestAPIFieldsMakeATypedJSONBodyAndAPost(t *testing.T) {
 	}
 }
 
+func TestAPIFieldsKeepNaNAndInfinityAsText(t *testing.T) {
+	fake := newAPIFakeServer(t, http.StatusOK, `{}`)
+
+	if _, stderr, code := runCLI(t, "api", "/flows/search",
+		"-F", "a=inf", "-F", "b=NaN", "-F", "c=-Infinity", "-F", "d=1.5"); code != 0 {
+		t.Fatalf("exit %d, stderr %q", code, stderr)
+	}
+	if body := fake.only(t).body; body != `{"a":"inf","b":"NaN","c":"-Infinity","d":1.5}` {
+		t.Errorf("body %s", body)
+	}
+}
+
 func TestAPISendsAFileAsTheBodyWithTheMethodAndHeaders(t *testing.T) {
 	fake := newAPIFakeServer(t, http.StatusOK, `{}`)
 	file := filepath.Join(t.TempDir(), "body.json")

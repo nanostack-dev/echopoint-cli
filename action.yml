@@ -284,7 +284,10 @@ runs:
         mkdir -p "$install_dir"
 
         if [ "$ext" = "zip" ]; then
-          unzip -q "${tmp_dir}/${archive}" -d "$install_dir"
+          # Only the Windows release is a zip. Windows' own tar reads zip files; the
+          # runner images do not all have unzip, and Git Bash's tar cannot read one.
+          "$(cygpath -u "$SYSTEMROOT")/System32/tar.exe" -xf "$(cygpath -w "${tmp_dir}/${archive}")" \
+            -C "$(cygpath -w "$install_dir")"
         else
           tar -xzf "${tmp_dir}/${archive}" -C "$install_dir"
         fi

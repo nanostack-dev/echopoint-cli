@@ -25,5 +25,4 @@ POST /flows/550e8400-e29b-41d4-a716-4466554400a3/launch idempotency-key="gh-acb1
 
 | Flow ID | Status | Duration | Error |
 |---------|--------|----------|-------|
-| [`550e8400-e29b-41d4-a716-4466554400a3`](https://app.echopoint.dev/flows/550e8400-e29b-41d4-a716-4466554400a3) | error | Nms | launch flow: unexpected status 403: {"errors":[{"code":"FORBIDDEN","message":"insufficient permissions"}]}
- |
+| [`550e8400-e29b-41d4-a716-4466554400a3`](https://app.echopoint.dev/flows/550e8400-e29b-41d4-a716-4466554400a3) | error | Nms | launch flow: unexpected status 403: {"errors":[{"code":"FORBIDDEN","message":"insufficient permissions"}]} |
