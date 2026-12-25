@@ -35,7 +35,6 @@ func TestRequiresToken(t *testing.T) {
 		want bool
 	}{
 		// Self-management commands: no token needed.
-		{"root", nil, false}, // root itself has no name match but also no token; treated as not requiring below
 		{"auth", []string{"auth"}, false},
 		{"auth login", []string{"auth", "login"}, false},
 		{"profile", []string{"profile"}, false},
@@ -88,9 +87,6 @@ func TestRequiresToken(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if tc.path == nil {
-				return // root has no RunE auth path; skip
-			}
 			cmd := find(t, root, tc.path...)
 			if got := requiresToken(cmd); got != tc.want {
 				t.Fatalf("requiresToken(%v) = %v, want %v", tc.path, got, tc.want)

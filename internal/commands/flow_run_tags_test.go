@@ -112,13 +112,8 @@ func exitCodeOf(t *testing.T, err error) int {
 }
 
 func TestFlowRun_TagAndPositionalRejected(t *testing.T) {
-	// A 404-everything server is fine: the mutual-exclusion check fires before any API call.
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusNotFound)
-	}))
-	defer srv.Close()
-
-	state := makeState(t, "test-api-key", "", srv.URL)
+	stub := newAPIStub(t)
+	state := makeState(t, "test-api-key", "", stub.server.URL)
 	cmd := newFlowRunCmd(state)
 	cmd.SetArgs([]string{flowUUID().String(), "--tag", "prod"})
 	var buf bytes.Buffer
@@ -128,15 +123,14 @@ func TestFlowRun_TagAndPositionalRejected(t *testing.T) {
 	if code := exitCodeOf(t, cmd.Execute()); code != exitError {
 		t.Errorf("expected exit code %d (rejected before any API call), got %d", exitError, code)
 	}
+	if stub.requestCount() != 0 {
+		t.Errorf("sent %d requests, want the flags refused before any API call", stub.requestCount())
+	}
 }
 
 func TestFlowRun_InvalidMatchMode(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusNotFound)
-	}))
-	defer srv.Close()
-
-	state := makeState(t, "test-api-key", "", srv.URL)
+	stub := newAPIStub(t)
+	state := makeState(t, "test-api-key", "", stub.server.URL)
 	cmd := newFlowRunCmd(state)
 	cmd.SetArgs([]string{"--tag", "prod", "--match-mode", "bogus"})
 	var buf bytes.Buffer
@@ -145,6 +139,9 @@ func TestFlowRun_InvalidMatchMode(t *testing.T) {
 
 	if code := exitCodeOf(t, cmd.Execute()); code != exitError {
 		t.Errorf("expected exit code %d for invalid --match-mode, got %d", exitError, code)
+	}
+	if stub.requestCount() != 0 {
+		t.Errorf("sent %d requests, want the flags refused before any API call", stub.requestCount())
 	}
 }
 

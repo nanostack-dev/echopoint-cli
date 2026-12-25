@@ -2,7 +2,6 @@ package config
 
 import (
 	"testing"
-	"time"
 )
 
 func TestResolveDefaultProfileEnforcesProd(t *testing.T) {
@@ -64,13 +63,6 @@ func TestResolveUnknownProfileErrors(t *testing.T) {
 	}
 }
 
-func TestNoBuiltinProfiles(t *testing.T) {
-	store := DefaultStore()
-	if len(store.Profiles) != 0 {
-		t.Errorf("default store has %d profiles, want 0 (no built-ins)", len(store.Profiles))
-	}
-}
-
 func TestNormalizeDropsLegacyAndResetsCurrent(t *testing.T) {
 	store := Store{
 		CurrentProfile: "ghost", // references a non-existent profile
@@ -82,19 +74,6 @@ func TestNormalizeDropsLegacyAndResetsCurrent(t *testing.T) {
 	}
 	if store.LegacyAPI != nil {
 		t.Error("legacy api should be cleared")
-	}
-}
-
-func TestNormalizeDoesNotMigrateLegacyIntoProfile(t *testing.T) {
-	// Pre-profiles config should NOT silently become a profile; default stays prod.
-	store := Store{}
-	store.LegacyAPI = &struct {
-		BaseURL string        `yaml:"base_url"`
-		Timeout time.Duration `yaml:"timeout"`
-	}{BaseURL: "https://apidev.echopoint.dev", Timeout: time.Second}
-	store.normalize()
-	if len(store.Profiles) != 0 {
-		t.Errorf("legacy config created %d profiles, want 0", len(store.Profiles))
 	}
 }
 

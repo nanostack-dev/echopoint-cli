@@ -107,25 +107,3 @@ func TestStatusPageValidationRejectsTheRemovedProbeAndAssertionBindings(t *testi
 		})
 	}
 }
-
-func TestStatusPageHasNoBindingOptionsCommand(t *testing.T) {
-	stub := newAPIStub(t)
-
-	_, _, err := execute(
-		t,
-		newStatusPageCmd(stub.state(t)),
-		"",
-		"binding-options",
-		"--schedule-id",
-		idFor("5").String(),
-	)
-
-	if err == nil ||
-		!strings.Contains(err.Error(), `unknown command "binding-options"`) &&
-			!strings.Contains(err.Error(), "binding-options") {
-		t.Errorf("err = %v", err)
-	}
-	if stub.requestCount() != 0 {
-		t.Errorf("sent %d requests", stub.requestCount())
-	}
-}

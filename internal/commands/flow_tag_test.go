@@ -142,12 +142,8 @@ func TestFlowTag_AddTagUpdatesFlow(t *testing.T) {
 }
 
 func TestFlowTag_RefusesTagAll(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusNotFound)
-	}))
-	defer srv.Close()
-
-	state := makeState(t, "", "test-token", srv.URL)
+	stub := newAPIStub(t)
+	state := makeState(t, "", "test-token", stub.server.URL)
 	cmd := newFlowTagCmd(state)
 	// No flow IDs and no search filter -> must refuse (never tag all flows).
 	cmd.SetArgs([]string{"--add", "anchor"})
@@ -157,6 +153,9 @@ func TestFlowTag_RefusesTagAll(t *testing.T) {
 
 	if err := cmd.Execute(); err == nil {
 		t.Fatal("expected error refusing to tag every flow with no filter")
+	}
+	if stub.requestCount() != 0 {
+		t.Errorf("sent %d requests, want a refusal before any API call", stub.requestCount())
 	}
 }
 
@@ -219,12 +218,8 @@ func TestFlowTag_SearchSelectsAndTags(t *testing.T) {
 }
 
 func TestFlowTag_RequiresAddOrRemove(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusNotFound)
-	}))
-	defer srv.Close()
-
-	state := makeState(t, "", "test-token", srv.URL)
+	stub := newAPIStub(t)
+	state := makeState(t, "", "test-token", stub.server.URL)
 	cmd := newFlowTagCmd(state)
 	cmd.SetArgs([]string{uuid.New().String()})
 	var out bytes.Buffer
@@ -233,5 +228,8 @@ func TestFlowTag_RequiresAddOrRemove(t *testing.T) {
 
 	if err := cmd.Execute(); err == nil {
 		t.Fatal("expected error when neither --add nor --remove is given")
+	}
+	if stub.requestCount() != 0 {
+		t.Errorf("sent %d requests, want a refusal before any API call", stub.requestCount())
 	}
 }

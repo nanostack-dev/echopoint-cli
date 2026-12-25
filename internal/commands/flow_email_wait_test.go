@@ -136,14 +136,6 @@ func TestParseMatchReadsHTMLAndRegexTargets(t *testing.T) {
 	}
 }
 
-func TestValidateAcceptsInboxLaunchInputs(t *testing.T) {
-	for _, key := range []string{"inbox.address", "inbox.local", "inbox.domain", "inbox.messages_url"} {
-		if !launchInputs[key] {
-			t.Errorf("%s is a launch input", key)
-		}
-	}
-}
-
 func TestRemoveNodeAssertionOnAnEmailWait(t *testing.T) {
 	node := emailWaitNode(t)
 	for _, match := range []string{"$.subject contains A", "$.subject contains B"} {

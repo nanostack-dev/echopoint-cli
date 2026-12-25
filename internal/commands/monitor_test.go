@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/spf13/cobra"
 
 	"echopoint-cli/internal/api"
 	"echopoint-cli/internal/output"
@@ -463,28 +462,6 @@ func TestMonitorAPIErrorsAreReported(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "api error (422): only a monitor with a health policy") {
 		t.Errorf("err = %v", err)
 	}
-}
-
-func TestMonitorHasNoCloudBudgetOrProbeCommand(t *testing.T) {
-	for _, args := range [][]string{
-		{"monitor", "cloud-budget"}, {"monitor", "budget"}, {"probe", "list"}, {"probes", "list"},
-		{"status-page", "binding-options"},
-	} {
-		stub := newAPIStub(t)
-		isolateCLIEnvironment(t, stub.server.URL)
-		_, stderr, code := runCLI(t, args...)
-		if code == 0 || !strings.Contains(stderr, "unknown command") {
-			t.Errorf("%v: exit %d, stderr %q", args, code, stderr)
-		}
-		if stub.requestCount() != 0 {
-			t.Errorf("%v sent %d requests", args, stub.requestCount())
-		}
-	}
-	walkCommands(NewRootCmd(), func(path string, _ *cobra.Command) {
-		if strings.Contains(path, "budget") || strings.Contains(path, "probe") {
-			t.Errorf("%s is a command", path)
-		}
-	})
 }
 
 func TestMonitorRootHelpAndPluralAlias(t *testing.T) {

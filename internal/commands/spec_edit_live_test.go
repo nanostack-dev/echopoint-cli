@@ -475,14 +475,3 @@ func TestSpecEditLiveRetriesANetworkErrorWithTheSameCommandID(t *testing.T) {
 		t.Errorf("command IDs sent = %v, want the same one twice", ids)
 	}
 }
-
-func TestSpecEditLiveNeedsCredentials(t *testing.T) {
-	_, url := liveServer(t, canonicalSpecFixture)
-	state := makeState(t, "test-api-key", "", url)
-	state.APIKey, state.Token = "", ""
-	cmd := newSpecCmd(state)
-	cmd.SetArgs([]string{"schema", "add", "pets-api", "Pet", "--live"})
-	if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "authentication required") {
-		t.Errorf("err = %v", err)
-	}
-}

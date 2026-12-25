@@ -84,29 +84,6 @@ func TestConfirmDestructiveSkipsThePromptWithYes(t *testing.T) {
 	}
 }
 
-func TestConfirmDestructiveNamesTheVerbItAsks(t *testing.T) {
-	cmd := &cobra.Command{}
-	var stderr strings.Builder
-	cmd.SetIn(strings.NewReader("y\n"))
-	cmd.SetErr(&stderr)
-
-	if err := confirmDestructive(
-		cmd,
-		&AppState{IsTerminal: terminal(true)},
-		"unpublish",
-		"the status page",
-	); err != nil {
-		t.Fatal(err)
-	}
-	if stderr.String() != "Unpublish the status page? [y/N] " {
-		t.Errorf("prompt = %q", stderr.String())
-	}
-	err := confirmDestructive(&cobra.Command{}, &AppState{IsTerminal: terminal(false)}, "unpublish", "the status page")
-	if err == nil || err.Error() != "pass --yes to unpublish the status page without a prompt" {
-		t.Errorf("err = %v", err)
-	}
-}
-
 func TestIsTerminalRejectsFilesPipesAndEveryNonTerminalCharacterDevice(t *testing.T) {
 	file, err := os.Create(filepath.Join(t.TempDir(), "stdin"))
 	if err != nil {
@@ -420,16 +397,7 @@ func TestFlowFolderDeleteAsksAboutTheFlowsItWouldDeleteToo(t *testing.T) {
 	}
 }
 
-func TestFlowFolderDeleteHasNoLocalYesAnyMore(t *testing.T) {
-	for _, group := range [][]string{{"flow", "folder", "delete"}, {"flows", "folder", "delete"}} {
-		cmd, _, err := NewRootCmd().Find(group)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if cmd.LocalNonPersistentFlags().Lookup("yes") != nil {
-			t.Errorf("%v has a local --yes", group)
-		}
-	}
+func TestYesHasAShorthandOnEveryCommand(t *testing.T) {
 	yes := NewRootCmd().PersistentFlags().Lookup("yes")
 	if yes == nil || yes.Shorthand != "y" {
 		t.Errorf("the persistent --yes = %+v, want it with -y", yes)

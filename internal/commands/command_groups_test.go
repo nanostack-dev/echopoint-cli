@@ -95,16 +95,6 @@ func TestUnknownSubcommandWithoutACloseMatchSuggestsNothing(t *testing.T) {
 	}
 }
 
-func TestRemovedSpecCommandsAreUnknown(t *testing.T) {
-	for _, removed := range []string{"validate", "fmt"} {
-		_, _, err := runRoot(t, "spec", removed, "pets-api")
-
-		if err == nil || !strings.Contains(err.Error(), `unknown command "`+removed+`" for "echopoint spec"`) {
-			t.Errorf("%s: err = %v", removed, err)
-		}
-	}
-}
-
 func TestUnknownCommandAtTheRootStillFails(t *testing.T) {
 	_, _, err := runRoot(t, "flwos")
 

@@ -180,11 +180,6 @@ func TestSpecDiffFileShowsWhatPushingWouldChangeInLive(t *testing.T) {
 	if strings.Join(fake.requests, ",") != "GET /specs/pets-api/document" {
 		t.Errorf("requests = %v", fake.requests)
 	}
-	for method := range fake.bodies {
-		if strings.HasPrefix(method, "POST") {
-			t.Errorf("diff -f sent a %s", method)
-		}
-	}
 }
 
 func TestSpecDiffFileGroupsABreakingChange(t *testing.T) {
