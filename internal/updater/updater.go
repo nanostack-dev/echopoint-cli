@@ -233,19 +233,22 @@ func Apply(ctx context.Context, release *Release) error {
 		return err
 	}
 
+	cs := release.checksumsAsset()
+	if cs == nil {
+		return fmt.Errorf("release %s has no checksums.txt, so its download cannot be verified", release.TagName)
+	}
+
 	archive, err := download(ctx, asset.BrowserDownloadURL)
 	if err != nil {
 		return fmt.Errorf("download %s: %w", asset.Name, err)
 	}
 
-	if cs := release.checksumsAsset(); cs != nil {
-		checksums, derr := download(ctx, cs.BrowserDownloadURL)
-		if derr != nil {
-			return fmt.Errorf("download checksums: %w", derr)
-		}
-		if verr := verifyChecksum(checksums, asset.Name, archive); verr != nil {
-			return verr
-		}
+	checksums, err := download(ctx, cs.BrowserDownloadURL)
+	if err != nil {
+		return fmt.Errorf("download checksums: %w", err)
+	}
+	if err = verifyChecksum(checksums, asset.Name, archive); err != nil {
+		return err
 	}
 
 	binary, err := extractBinary(asset.Name, archive)

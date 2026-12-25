@@ -66,7 +66,9 @@ echopoint flow env set <flow-id> -f <env.json|.env> [--var K=V] [--secret]
 environment as `shared`. `org env environments list -o json` stays a list of names.
 
 A file is always given with `-f/--file`; a file typed as an argument fails with
-`pass the file with -f`.
+`pass the file with -f`. A `.env` file holds `KEY=value` lines; one pair of matching
+quotes around a value is removed, any other quote is kept, and a line without a key
+is refused.
 
 Deleting a whole resource asks; editing part of one does not. `flow env delete`,
 `org env delete`, `org env environments delete` and `workspace env environments

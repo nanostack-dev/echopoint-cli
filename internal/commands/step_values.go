@@ -44,10 +44,13 @@ func redactPair(pair string, secret bool) string {
 }
 
 func parseStepValue(raw string) any {
+	if !json.Valid([]byte(raw)) {
+		return raw
+	}
 	decoder := json.NewDecoder(bytes.NewReader([]byte(raw)))
 	decoder.UseNumber()
 	var value any
-	if err := decoder.Decode(&value); err != nil || decoder.More() {
+	if err := decoder.Decode(&value); err != nil {
 		return raw
 	}
 	return value

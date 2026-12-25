@@ -301,11 +301,21 @@ func parseVarFile(path string) (map[string]string, error) {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
-		parts := strings.SplitN(line, "=", 2)
-		if len(parts) != 2 {
+		key, value, ok := strings.Cut(line, "=")
+		key = strings.TrimSpace(key)
+		if !ok || key == "" {
 			return nil, fmt.Errorf("invalid line in %s: %q (expected KEY=value)", path, line)
 		}
-		out[strings.TrimSpace(parts[0])] = strings.Trim(strings.TrimSpace(parts[1]), `"'`)
+		out[key] = unquote(strings.TrimSpace(value))
 	}
 	return out, nil
+}
+
+// unquote strips one pair of matching quotes around value.
+func unquote(value string) string {
+	last := len(value) - 1
+	if last > 0 && value[0] == value[last] && (value[0] == '"' || value[0] == '\'') {
+		return value[1:last]
+	}
+	return value
 }

@@ -6,6 +6,8 @@ import (
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
+	"net/http"
+	"net/http/httptest"
 	"runtime"
 	"strings"
 	"testing"
@@ -92,5 +94,22 @@ func TestExtractBinaryTarGz(t *testing.T) {
 	}
 	if !bytes.Equal(got, want) {
 		t.Errorf("extracted binary mismatch")
+	}
+}
+
+func TestApplyRefusesAReleaseWithoutChecksums(t *testing.T) {
+	downloads := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		downloads++
+		_, _ = w.Write([]byte("not an archive"))
+	}))
+	defer server.Close()
+	name := "echopoint_0.3.0_" + runtime.GOOS + "_" + runtime.GOARCH + archiveExt()
+	release := &Release{TagName: "v0.3.0", Assets: []Asset{{Name: name, BrowserDownloadURL: server.URL}}}
+
+	err := Apply(t.Context(), release)
+
+	if err == nil || !strings.Contains(err.Error(), "checksums.txt") || downloads != 0 {
+		t.Errorf("err = %v after %d downloads", err, downloads)
 	}
 }

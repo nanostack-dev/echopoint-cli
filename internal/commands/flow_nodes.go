@@ -446,7 +446,7 @@ func newFlowNodeOutputAddCmd(state *AppState) *cobra.Command {
 				string(api.ExtractorTypeBody), string(api.ExtractorTypeHeader),
 				string(extractorTypeHTML), string(extractorTypeRegex),
 			}
-			if !containsString(validExtractors, extractorType) {
+			if !slices.Contains(validExtractors, extractorType) {
 				return fmt.Errorf("invalid extractor type: %s (must be one of: %v)", extractorType, validExtractors)
 			}
 			extraData := map[string]any{}
@@ -609,41 +609,13 @@ func newFlowNodeOutputRemoveCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			// Find node and remove output
 			found := false
 			for i, node := range definition.Nodes {
-				nodeData, _ := node.ValueByDiscriminator()
-				switch n := nodeData.(type) {
-				case api.RequestFlowNode:
-					if n.Id == nodeID && n.Outputs != nil {
-						newOutputs := make([]api.Output, 0)
-						for _, output := range *n.Outputs {
-							if output.Name != outputName {
-								newOutputs = append(newOutputs, output)
-							} else {
-								found = true
-							}
-						}
-						if found {
-							n.Outputs = &newOutputs
-							definition.Nodes[i].FromRequestFlowNode(n)
-						}
-					}
-				case api.DelayFlowNode:
-					if n.Id == nodeID && n.Outputs != nil {
-						newOutputs := make([]api.Output, 0)
-						for _, output := range *n.Outputs {
-							if output.Name != outputName {
-								newOutputs = append(newOutputs, output)
-							} else {
-								found = true
-							}
-						}
-						if found {
-							n.Outputs = &newOutputs
-							definition.Nodes[i].FromDelayFlowNode(n)
-						}
-					}
+				if id, _ := flowNodeID(node); id != nodeID {
+					continue
+				}
+				if found, err = removeNodeOutput(&definition.Nodes[i], outputName); err != nil {
+					return err
 				}
 			}
 
@@ -660,6 +632,33 @@ func newFlowNodeOutputRemoveCmd(state *AppState) *cobra.Command {
 			return nil
 		},
 	}
+}
+
+// removeNodeOutput removes every output called name through the node's JSON, and
+// reports whether there was one.
+func removeNodeOutput(node *api.FlowNode, name string) (bool, error) {
+	found := false
+	err := editNodeJSON(node, func(doc map[string]json.RawMessage) error {
+		var outputs []json.RawMessage
+		if raw, ok := doc["outputs"]; ok && !isJSONNull(raw) {
+			if err := json.Unmarshal(raw, &outputs); err != nil {
+				return fmt.Errorf("failed to read outputs: %w", err)
+			}
+		}
+		kept := slices.DeleteFunc(slices.Clone(outputs), func(raw json.RawMessage) bool {
+			var output struct {
+				Name string `json:"name"`
+			}
+			return json.Unmarshal(raw, &output) == nil && output.Name == name
+		})
+		if found = len(kept) < len(outputs); !found {
+			return nil
+		}
+		var err error
+		doc["outputs"], err = json.Marshal(kept)
+		return err
+	})
+	return found, err
 }
 
 // newFlowNodeAssertionCmd creates the assertion subcommand for nodes
@@ -725,12 +724,11 @@ greater_than_or_equal, less_than_or_equal, empty, not_empty, starts_with, ends_w
 				string(api.ExtractorTypeBody), string(api.ExtractorTypeHeader),
 				string(api.ExtractorTypeQueryParam), string(extractorTypeHTML), string(extractorTypeRegex),
 			}
-			if !containsString(validExtractors, extractorType) {
+			if !slices.Contains(validExtractors, extractorType) {
 				return fmt.Errorf("invalid extractor type: %s (must be one of: %v)", extractorType, validExtractors)
 			}
 
-			// Validate operator type
-			if !containsString(assertionOperators, operatorType) {
+			if !slices.Contains(assertionOperators, operatorType) {
 				return fmt.Errorf("invalid operator type: %s (must be one of: %v)", operatorType, assertionOperators)
 			}
 
@@ -895,39 +893,19 @@ func newFlowNodeAssertionRemoveCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
-			// Find node and remove assertion
 			found := false
 			for i, node := range definition.Nodes {
-				if kind, _ := node.Discriminator(); kind == nodeTypeEmailWait && isWaitNode(node, nodeID) {
-					if err := removeNodeAssertion(&definition.Nodes[i], index); err != nil {
-						return err
-					}
-					found = true
+				if id, _ := flowNodeID(node); id != nodeID {
 					continue
 				}
-				nodeData, _ := node.ValueByDiscriminator()
-				switch n := nodeData.(type) {
-				case api.RequestFlowNode:
-					if n.Id == nodeID && n.Assertions != nil {
-						assertions := *n.Assertions
-						if index >= len(assertions) {
-							return fmt.Errorf(
-								"assertion index out of range: %d (node has %d assertions)",
-								index,
-								len(assertions),
-							)
-						}
-
-						newAssertions := append(assertions[:index], assertions[index+1:]...)
-						n.Assertions = &newAssertions
-						definition.Nodes[i].FromRequestFlowNode(n)
-						found = true
-					}
+				if err := removeNodeAssertion(&definition.Nodes[i], index); err != nil {
+					return err
 				}
+				found = true
 			}
 
 			if !found {
-				return fmt.Errorf("node not found or has no assertions: %s", nodeID)
+				return fmt.Errorf("node not found: %s", nodeID)
 			}
 
 			if err := saveFlowDefinition(cmd.Context(), state, flowID, definition); err != nil {
@@ -959,6 +937,10 @@ func buildFlowNode(in nodeBuildInput) (api.FlowNode, error) {
 		if in.method == "" || in.url == "" {
 			return node, fmt.Errorf("--method and --url are required for request nodes")
 		}
+		headers, err := parseHeaders(in.headers)
+		if err != nil {
+			return node, err
+		}
 		reqNode := api.RequestFlowNode{
 			Id:          in.id,
 			Type:        nodeTypeRequest,
@@ -967,7 +949,7 @@ func buildFlowNode(in nodeBuildInput) (api.FlowNode, error) {
 			Data: api.RequestNodeData{
 				Method:  api.HttpMethod(in.method),
 				Url:     in.url,
-				Headers: parseHeaders(in.headers),
+				Headers: headers,
 			},
 		}
 		if in.body != "" {
@@ -1186,28 +1168,17 @@ func nodeIDExists(nodes []api.FlowNode, id string) (bool, error) {
 	return false, nil
 }
 
-func parseHeaders(headers string) *map[string]string {
+func parseHeaders(headers string) (*map[string]string, error) {
 	if headers == "" {
-		return nil
+		return nil, nil
 	}
 
 	var result map[string]string
 	if err := json.Unmarshal([]byte(headers), &result); err != nil {
-		fmt.Fprintf(os.Stderr, "Warning: failed to parse headers: %v\n", err)
-		return nil
+		return nil, fmt.Errorf("--headers must be a JSON object of strings: %w", err)
 	}
 
-	return &result
-}
-
-// Helper function to check if string is in slice
-func containsString(slice []string, s string) bool {
-	for _, item := range slice {
-		if strings.EqualFold(item, s) {
-			return true
-		}
-	}
-	return false
+	return &result, nil
 }
 
 func derefAssertions(assertions *[]api.CompositeAssertion) []api.CompositeAssertion {

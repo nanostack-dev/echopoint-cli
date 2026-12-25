@@ -2,10 +2,12 @@ package commands
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"os"
+	"strings"
 
 	"echopoint-cli/internal/api"
 	"echopoint-cli/internal/output"
@@ -214,11 +216,18 @@ func newCollectionUpdateCmd(state *AppState) *cobra.Command {
 				return fmt.Errorf("invalid collection id")
 			}
 
+			flags := cmd.Flags()
+			if !flags.Changed("name") && !flags.Changed("description") {
+				return errors.New("pass at least one of --name and --description")
+			}
 			req := api.UpdateCollectionRequest{}
-			if name != "" {
+			if flags.Changed("name") {
+				if strings.TrimSpace(name) == "" {
+					return errors.New("--name must not be empty")
+				}
 				req.Name = &name
 			}
-			if description != "" {
+			if flags.Changed("description") {
 				req.Description = &description
 			}
 
