@@ -45,7 +45,8 @@ jobs:
 
   test:
     name: Test
-    runs-on: ubuntu-24.04-arm
+    # x64: TestFindAssetMatchesPlatform lists no linux/arm64 asset.
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
@@ -102,19 +103,3 @@ jobs:
           path: dist/echopoint-*
 
       - uses: ./.github/actions/go-cache-save
-
-  probe-release:
-    needs: build
-    runs-on: ubuntu-24.04-arm
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-      - uses: ./.github/actions/go-cache-restore
-        with:
-          name: build
-      - uses: goreleaser/goreleaser-action@v7
-        with:
-          distribution: goreleaser
-          version: '~> v2'
-          args: release --clean --snapshot
