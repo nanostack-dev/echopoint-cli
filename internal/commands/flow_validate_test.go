@@ -66,9 +66,11 @@ func TestValidateReferencesAcceptsLaunchInputs(t *testing.T) {
 	nodes := []api.FlowNode{
 		requestNodeWithURL("register", "{{webhook.url}}"),
 		requestNodeWithURL("poll", "{{webhook.requests_url}}"),
+		requestNodeWithURL("invite", "https://x/{{inbox.address}}/{{inbox.local}}/{{inbox.domain}}"),
+		requestNodeWithURL("read", "{{inbox.messages_url}}"),
 		requestNodeWithURL("typo", "{{missing.url}}"),
 	}
-	ids := map[string]bool{"register": true, "poll": true, "typo": true}
+	ids := map[string]bool{"register": true, "poll": true, "invite": true, "read": true, "typo": true}
 
 	got := validateReferences(nodes, ids, nil)
 	if len(got) != 1 || !strings.Contains(got[0], `no node "missing" exists`) {

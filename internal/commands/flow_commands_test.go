@@ -90,24 +90,6 @@ func TestFlowViewShowsTheSummaryAndWithAnOutputFormatTheWholeFlow(t *testing.T) 
 	}
 }
 
-func TestFlowViewAnswersToGetAndShowToo(t *testing.T) {
-	stub := newAPIStub(t)
-	stub.on(http.MethodGet, "/flows/"+idFor("1").String(), http.StatusOK, sampleFlow(idFor("1"), "Checkout", nil))
-	var outputs []string
-
-	for _, verb := range []string{"view", "get", "show"} {
-		stdout, _, err := execute(t, newFlowCmd(stub.tableState(t)), "", verb, idFor("1").String())
-		if err != nil {
-			t.Fatal(err)
-		}
-		outputs = append(outputs, stdout)
-	}
-
-	if outputs[0] != outputs[1] || outputs[0] != outputs[2] || outputs[0] == "" {
-		t.Errorf("view, get and show differ: %q", outputs)
-	}
-}
-
 func TestFlowLaunchAndRunSayWhatSeparatesThem(t *testing.T) {
 	root := NewRootCmd()
 	launch, run := find(t, root, "flow", "launch"), find(t, root, "flow", "run")

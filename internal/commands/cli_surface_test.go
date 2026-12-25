@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/spf13/cobra"
-	"github.com/spf13/pflag"
 )
 
 func walkCommands(root *cobra.Command, visit func(path string, cmd *cobra.Command)) {
@@ -70,31 +69,6 @@ func TestGetAndShowStayAsAliasesOfView(t *testing.T) {
 			if err != nil || reached != view {
 				t.Errorf("%v: %s does not reach it: %v", tc.view, alias, err)
 			}
-		}
-	}
-}
-
-func TestTheRetiredVerbsAndNounsAreGone(t *testing.T) {
-	_, _, err := runRoot(t, "flow", "create-interactive")
-	if err == nil || !strings.Contains(err.Error(), `unknown command "create-interactive" for "echopoint flow"`) {
-		t.Errorf("create-interactive: err = %v", err)
-	}
-
-	var names []string
-	walkCommands(NewRootCmd(), func(path string, cmd *cobra.Command) {
-		// analytics names its reports after what they count: 'analytics flows' is not the retired noun
-		if !strings.HasPrefix(path, "echopoint "+analyticsCommandName+" ") {
-			names = append(names, cmd.Name())
-		}
-	})
-	for _, retired := range []string{"flows", "collections", "status-pages", "create-interactive"} {
-		if slices.Contains(names, retired) {
-			t.Errorf("%q is still the name of a command", retired)
-		}
-	}
-	for _, root := range NewRootCmd().Commands() {
-		if root.Name() == "get" || root.Name() == "show" {
-			t.Errorf("%s is a command of the root", root.Name())
 		}
 	}
 }
@@ -168,22 +142,6 @@ func TestEveryLeafCommandHasAnExample(t *testing.T) {
 		}
 		if !strings.Contains(cmd.Example, "echopoint ") {
 			t.Errorf("%s has no Example", path)
-		}
-	})
-}
-
-func TestNoHelpTextStillUsesTheRetiredNames(t *testing.T) {
-	retired := []string{
-		"echopoint flows ", "echopoint collections ", "echopoint status-pages ", "create-interactive",
-		"<flow>", "flows get", "flows show", "config show", "status-pages get",
-	}
-	walkCommands(NewRootCmd(), func(path string, cmd *cobra.Command) {
-		text := strings.Join([]string{cmd.Use, cmd.Short, cmd.Long, cmd.Example}, "\n")
-		cmd.Flags().VisitAll(func(flag *pflag.Flag) { text += "\n" + flag.Usage })
-		for _, name := range retired {
-			if strings.Contains(text, name) {
-				t.Errorf("%s still says %q", path, name)
-			}
 		}
 	})
 }

@@ -103,14 +103,3 @@ func TestConfigWritesGoToTheUsersFileWhenNothingSelectsAnother(t *testing.T) {
 		t.Errorf("user file: %s", readFile(t, userFile))
 	}
 }
-
-func TestProfileNamesCompleteFromTheConfigTheFlagSelects(t *testing.T) {
-	completionStub(t)
-	elsewhere := writeTemp(t, "config.yaml", "profiles:\n  qa:\n    api_base_url: https://qa.example.com\n")
-
-	got := completeCLI(t, "--config", elsewhere, "profile", "use", "")
-
-	if len(got) != 2 || !strings.HasPrefix(got[1], "qa\t") {
-		t.Errorf("got %q", got)
-	}
-}

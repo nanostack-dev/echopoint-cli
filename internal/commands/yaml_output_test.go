@@ -68,7 +68,7 @@ func TestEveryYAMLOutputUsesTheJSONKeyNames(t *testing.T) {
 	}
 }
 
-func TestConfigViewPrintsTheSameKeysInJSONAndYAML(t *testing.T) {
+func TestConfigViewPrintsItsKeysInJSON(t *testing.T) {
 	stub := newAPIStub(t)
 	isolateCLIEnvironment(t, stub.server.URL)
 

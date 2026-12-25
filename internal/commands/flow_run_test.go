@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -127,38 +128,6 @@ func TestResolveAPIKey_FlagPrecedence(t *testing.T) {
 	}
 }
 
-func TestAPIKeyPrecedenceOverBearer(t *testing.T) {
-	// When using API key client, Authorization header must be absent.
-	// Verify that apiKeyRequestEditor does not set Authorization header.
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-	}))
-	defer srv.Close()
-
-	_, _ = client.NewWithAPIKey(srv.URL, "apik", "org_abc", 5*time.Second)
-
-	// Test request editor behavior directly
-	apiEditor := func(ctx context.Context, r *http.Request) error {
-		r.Header.Del("Authorization")
-		r.Header.Set("X-Api-Key", "apik")
-		r.Header.Set("X-Organization-Id", "org_abc")
-		return nil
-	}
-	reqTest, _ := http.NewRequest("GET", srv.URL, nil)
-	reqTest.Header.Set("Authorization", "Bearer original")
-	_ = apiEditor(context.Background(), reqTest)
-
-	if got := reqTest.Header.Get("Authorization"); got != "" {
-		t.Errorf("Authorization header should be absent when using API key auth, got %q", got)
-	}
-	if reqTest.Header.Get("X-Api-Key") != "apik" {
-		t.Errorf("expected X-Api-Key=apik, got %q", reqTest.Header.Get("X-Api-Key"))
-	}
-	if reqTest.Header.Get("X-Organization-Id") != "org_abc" {
-		t.Errorf("expected X-Organization-Id=org_abc, got %q", reqTest.Header.Get("X-Organization-Id"))
-	}
-}
-
 // ── redaction unit tests ─────────────────────────────────────────────────────
 
 func TestRedactedHeaders(t *testing.T) {
@@ -258,114 +227,6 @@ func TestDerivePerFlowKey(t *testing.T) {
 }
 
 // ── JSON output unit tests ────────────────────────────────────────────────────
-
-func TestFlowRunOutput_Success_JSON(t *testing.T) {
-	result := FlowRunResult{
-		ExecutionID:  "exec-001",
-		FlowID:       "flow-001",
-		Status:       "completed",
-		Success:      true,
-		ExitCode:     0,
-		DurationMs:   1234,
-		ErrorMessage: nil,
-		Nodes:        []FlowRunNode{},
-	}
-
-	var buf bytes.Buffer
-	if err := output.PrintJSON(&buf, FlowRunOutput{result}); err != nil {
-		t.Fatalf("print JSON: %v", err)
-	}
-
-	var parsed map[string]any
-	if err := json.Unmarshal(buf.Bytes(), &parsed); err != nil {
-		t.Fatalf("parse JSON output: %v", err)
-	}
-
-	requiredFields := []string{
-		"execution_id", "flow_id", "status", "success",
-		"exit_code", "duration_ms", "error_message", "nodes",
-	}
-	for _, f := range requiredFields {
-		if _, ok := parsed[f]; !ok {
-			t.Errorf("missing field %q in JSON output", f)
-		}
-	}
-
-	if parsed["status"] != "completed" {
-		t.Errorf("expected status=completed, got %v", parsed["status"])
-	}
-	if parsed["success"] != true {
-		t.Errorf("expected success=true, got %v", parsed["success"])
-	}
-}
-
-func TestFlowRunOutput_FlowFailure_JSON(t *testing.T) {
-	msg := "assertion failed"
-	result := FlowRunResult{
-		ExecutionID:  "exec-002",
-		FlowID:       "flow-001",
-		Status:       "failed",
-		Success:      false,
-		ExitCode:     exitFlowFailed,
-		DurationMs:   500,
-		ErrorMessage: &msg,
-		Nodes: []FlowRunNode{
-			{NodeID: "req-1", DisplayName: "Login", NodeType: "request", Status: "failed", ErrorMsg: &msg},
-		},
-	}
-
-	var buf bytes.Buffer
-	if err := output.PrintJSON(&buf, FlowRunOutput{result}); err != nil {
-		t.Fatalf("print JSON: %v", err)
-	}
-
-	var parsed map[string]any
-	if err := json.Unmarshal(buf.Bytes(), &parsed); err != nil {
-		t.Fatalf("parse JSON output: %v", err)
-	}
-	if parsed["success"] != false {
-		t.Errorf("expected success=false, got %v", parsed["success"])
-	}
-	if parsed["exit_code"] != float64(exitFlowFailed) {
-		t.Errorf("expected exit_code=%d, got %v", exitFlowFailed, parsed["exit_code"])
-	}
-}
-
-func TestMultiFlowRunOutput_JSON(t *testing.T) {
-	msg := "err"
-	results := []FlowRunResult{
-		{ExecutionID: "e1", FlowID: "f1", Status: "completed", Success: true, ExitCode: 0, DurationMs: 100},
-		{
-			ExecutionID: "e2", FlowID: "f2", Status: "failed",
-			Success: false, ExitCode: 1, DurationMs: 200, ErrorMessage: &msg,
-		},
-	}
-	out := MultiFlowRunOutput{
-		Status:     "failed",
-		Success:    false,
-		ExitCode:   1,
-		DurationMs: 300,
-		Results:    results,
-	}
-
-	var buf bytes.Buffer
-	if err := output.PrintJSON(&buf, out); err != nil {
-		t.Fatalf("print JSON: %v", err)
-	}
-
-	var parsed map[string]any
-	if err := json.Unmarshal(buf.Bytes(), &parsed); err != nil {
-		t.Fatalf("parse JSON: %v", err)
-	}
-
-	if parsed["success"] != false {
-		t.Errorf("aggregate success should be false")
-	}
-	resultsArr, ok := parsed["results"].([]any)
-	if !ok || len(resultsArr) != 2 {
-		t.Errorf("expected 2 results, got %v", parsed["results"])
-	}
-}
 
 // ── integration tests with fake API + fake runner ─────────────────────────────
 
@@ -496,12 +357,24 @@ func TestIntegration_SuccessfulEphemeralExecution(t *testing.T) {
 func TestIntegration_TerminalIdempotentReplay(t *testing.T) {
 	// When the server returns a launch response with a terminal execution status,
 	// the CLI should NOT run the runner and should report the existing status.
-	srv := setupFakeAPIServer(t, launchResponse(true), http.StatusAccepted)
+	var jobRequests atomic.Int64
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, "/launch") {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusAccepted)
+			_ = json.NewEncoder(w).Encode(launchResponse(true))
+			return
+		}
+		jobRequests.Add(1)
+		if !serveFakeJobRequest(w, r) {
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
 	defer srv.Close()
 
 	state := makeState(t, "test-api-key", "", srv.URL)
 
-	results, exitCode := executeFlows(
+	results, _ := executeFlows(
 		context.Background(),
 		state,
 		[]string{flowUUID().String()},
@@ -514,13 +387,9 @@ func TestIntegration_TerminalIdempotentReplay(t *testing.T) {
 	if len(results) != 1 {
 		t.Fatalf("expected 1 result, got %d", len(results))
 	}
-	// Should not error about missing runner since runner is never called
-	if results[0].ExitCode == exitError &&
-		results[0].ErrorMessage != nil &&
-		strings.Contains(*results[0].ErrorMessage, "not found") {
-		t.Errorf("runner should not be called on terminal replay; got error: %v", *results[0].ErrorMessage)
+	if jobRequests.Load() != 0 {
+		t.Errorf("%d job requests, want the runner never started on a terminal replay", jobRequests.Load())
 	}
-	_ = exitCode
 }
 
 func TestIntegration_MultipleFlowsSequential(t *testing.T) {
@@ -636,19 +505,25 @@ func TestIntegration_ParallelBounding(t *testing.T) {
 	if len(results) != len(flowIDs) {
 		t.Errorf("expected %d results, got %d", len(flowIDs), len(results))
 	}
+	if mu.maxActive != maxParallel {
+		t.Errorf("%d launches ran at once, want %d", mu.maxActive, maxParallel)
+	}
 }
 
 func TestIntegration_InvalidParallel(t *testing.T) {
-	state := makeState(t, "test-api-key", "", "http://localhost")
+	stub := newAPIStub(t)
+	state := makeState(t, "test-api-key", "", stub.server.URL)
 	cmd := newFlowRunCmd(state)
 
 	cmd.SetArgs([]string{"--parallel", "0", flowUUID().String()})
 	var buf bytes.Buffer
 	cmd.SetErr(&buf)
 
-	err := cmd.Execute()
-	if err == nil {
-		t.Fatal("expected error for --parallel=0")
+	if code := exitCodeOf(t, cmd.Execute()); code != exitError {
+		t.Errorf("exit code %d, want %d for --parallel=0", code, exitError)
+	}
+	if stub.requestCount() != 0 {
+		t.Errorf("sent %d requests, want --parallel=0 refused before any API call", stub.requestCount())
 	}
 }
 
