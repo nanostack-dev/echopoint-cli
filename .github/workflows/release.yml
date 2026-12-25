@@ -114,7 +114,8 @@ jobs:
 
   goreleaser:
     name: Release
-    runs-on: ubuntu-latest
+    # The runner type of go.yml's Build job, whose cache this job restores.
+    runs-on: ubuntu-24.04-arm
     needs: create-tag
     if: needs.create-tag.outputs.release == 'true'
     steps:
@@ -122,9 +123,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-go@v6
+      - uses: ./.github/actions/go-cache-restore
         with:
-          go-version-file: go.mod
+          name: build
 
       - name: Run GoReleaser
         uses: goreleaser/goreleaser-action@v7
