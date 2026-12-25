@@ -8,6 +8,7 @@ on:
       - '**/go.mod'
       - '**/go.sum'
       - '.github/workflows/go.yml'
+      - '.github/actions/**'
       - '.golangci.yml'
   pull_request:
     paths:
@@ -15,37 +16,51 @@ on:
       - '**/go.mod'
       - '**/go.sum'
       - '.github/workflows/go.yml'
+      - '.github/actions/**'
       - '.golangci.yml'
   workflow_dispatch:
 
+# How this workflow stays fast, and what it costs to change: docs/development/ci.md
 jobs:
-  verify:
-    name: Verify
-    runs-on: ubuntu-latest
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/setup-go@v6
+      - uses: ./.github/actions/go-cache-restore
         with:
-          go-version-file: go.mod
-          cache-dependency-path: go.sum
-
-      - name: Download dependencies
-        run: go mod download
+          name: lint
 
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9.3.0
         with:
           version: latest
           args: --timeout 5m
+          skip-cache: true
+          skip-save-cache: true
+
+      - uses: ./.github/actions/go-cache-save
+
+  test:
+    name: Test
+    # x64: TestFindAssetMatchesPlatform lists no linux/arm64 asset.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: ./.github/actions/go-cache-restore
+        with:
+          name: test
 
       - name: Install gotestsum
-        run: |
-          go install gotest.tools/gotestsum@v1.13.0
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+        run: go install gotest.tools/gotestsum@v1.13.0
 
+      # -count=1: the restored build cache must never answer for a test run.
       - name: Run tests
-        run: gotestsum --format github-actions -- -race -coverprofile=coverage.out ./...
+        run: gotestsum --format github-actions -- -count=1 -race -coverprofile=coverage.out ./...
 
       - name: Upload coverage
         uses: actions/upload-artifact@v7
@@ -53,41 +68,38 @@ jobs:
           name: coverage
           path: coverage.out
 
+      - uses: ./.github/actions/go-cache-save
+
+  # One job for every platform GoReleaser ships: they share most of what they
+  # compile. release.yml restores this job's cache, so keep CGO_ENABLED and the
+  # platforms the same as .goreleaser.yml.
   build:
     name: Build
-    runs-on: ubuntu-latest
-    needs: verify
-    strategy:
-      matrix:
-        goos: [linux, darwin, windows]
-        goarch: [amd64, arm64]
-        exclude:
-          - goos: windows
-            goarch: arm64
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/setup-go@v6
+      - uses: ./.github/actions/go-cache-restore
         with:
-          go-version-file: go.mod
-          cache-dependency-path: go.sum
-
-      - name: Download dependencies
-        run: go mod download
+          name: build
 
       - name: Build
         env:
-          GOOS: ${{ matrix.goos }}
-          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: '0'
         run: |
-          EXT=""
-          if [ "$GOOS" = "windows" ]; then
-            EXT=".exe"
-          fi
-          go build -ldflags="-s -w" -o dist/echopoint-${{ matrix.goos }}-${{ matrix.goarch }}${EXT} ./cmd/echopoint
+          set -euo pipefail
+          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64; do
+            os="${target%/*}" arch="${target#*/}" ext=""
+            if [ "$os" = "windows" ]; then ext=".exe"; fi
+            echo "$target"
+            GOOS="$os" GOARCH="$arch" go build -ldflags="-s -w" -o "dist/echopoint-${os}-${arch}${ext}" ./cmd/echopoint
+          done
 
-      - name: Upload artifact
+      - name: Upload binaries
         uses: actions/upload-artifact@v7
         with:
-          name: echopoint-${{ matrix.goos }}-${{ matrix.goarch }}
+          name: echopoint-binaries
           path: dist/echopoint-*
+
+      - uses: ./.github/actions/go-cache-save
