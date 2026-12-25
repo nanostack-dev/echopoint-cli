@@ -9,7 +9,6 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/spf13/cobra"
 
 	"echopoint-cli/internal/api"
@@ -117,7 +116,7 @@ func readStatusPageRequest(cmd *cobra.Command, path string) (api.SaveStatusPageR
 	if err := json.Unmarshal(data, &value); err != nil {
 		return request, fmt.Errorf("invalid status page JSON: %w", err)
 	}
-	spec, err := openapi3.NewLoader().LoadFromData(api.OpenAPISpec)
+	spec, err := apiContract()
 	if err != nil {
 		return request, fmt.Errorf("load status page schema: %w", err)
 	}

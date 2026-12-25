@@ -9,7 +9,6 @@ import (
 	"os"
 	"strings"
 
-	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 
@@ -48,7 +47,7 @@ func readMonitorRequest[T any](cmd *cobra.Command, path, schema string) (T, erro
 	if _, isObject := value.(map[string]any); !isObject {
 		return request, errors.New("monitor input must be an object")
 	}
-	spec, err := openapi3.NewLoader().LoadFromData(api.OpenAPISpec)
+	spec, err := apiContract()
 	if err != nil {
 		return request, fmt.Errorf("load monitor schema: %w", err)
 	}
