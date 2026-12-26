@@ -877,8 +877,10 @@ paths:
         installation the member can access is linked here already. An `installation_id` with such a
         state answers 400 `GITHUB_INSTALLATION_STATE_INVALID`.
 
-        A link holds only the repositories the member can read, and a delivery reaches it only for
-        one of them; the token is never stored or returned. GitHub unreachable or failing answers 502
+        The token is never stored or returned; the member's GitHub user id is. When that user owns the
+        GitHub account (their own, or an organization they are an active owner of), the link belongs to
+        the account and receives every repository of the installation. Otherwise it follows what that
+        user can still read (`access_mode`). GitHub unreachable or failing answers 502
         `GITHUB_INSTALLATION_FAILED`. The state is spent even when a later step fails. Linking an
         installation already linked to the workspace replaces its set. An installation is linked to
         at most 10 workspaces of one organization (409 `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`);
@@ -1060,9 +1062,9 @@ paths:
         - Integration
       summary: Refresh a GitHub Installation's Access
       description: |
-        Starts a refresh of the repositories a link holds (ADR-0059). A link holds the repositories
-        its member could read when they linked it: a repository added to the installation later, or
-        one the member gained access to, starts no run until a refresh. Echopoint stores a one-time
+        Proves the access of a link again, with the GitHub account of the member who asks (ADR-0059).
+        Only a link with a `stops_at` needs it: the member then takes the link over. A link that
+        belongs to its GitHub account keeps doing so. Echopoint stores a one-time
         state bound to the workspace, the member and the link's installation, valid for 10 minutes,
         and answers `install_url`, GitHub's OAuth authorize page
         (`https://github.com/login/oauth/authorize?client_id=…&state=…`). GitHub sends the browser back
@@ -1819,11 +1821,12 @@ paths:
         `X-GitHub-Delivery` answers 400 `GITHUB_WEBHOOK_HEADERS_REQUIRED`. The body is capped at 1 MiB
         (413) and the ingest rate limit counts per installation in both of its scopes, so a delivery
         spends no organization's budget (429). A valid delivery is stored once per
-        `X-GitHub-Delivery` and queued with one job per unsuspended link whose member could read its
-        repository when the link's access was last checked, within the last 30 days, in one
-        transaction. An installation event is stored and queued only when some workspace linked the
+        `X-GitHub-Delivery` and queued with one job per unsuspended link that receives its repository, in
+        one transaction. A link that follows its member receives every repository here: before a run,
+        the worker asks GitHub whether the member can read it, so the first push of a new repository
+        starts one. An installation event is stored and queued only when some workspace linked the
         installation. Any other delivery that no link can receive (no installation, an installation
-        nobody linked, a repository no linking member reads, an access check over 30 days old) is
+        nobody linked, a link past its `stops_at`) is
         acknowledged and dropped without its body being stored. A `push`, `pull_request`, `release`
         or `workflow_run` body already received under another `X-GitHub-Delivery` within 30 days is
         a replay: acknowledged as `duplicate`, neither stored nor queued. Other events are not
@@ -1998,7 +2001,7 @@ paths:
     parameters:
       - name: id
         in: path
-        description: The unique identifier of the collection.
+        description: The unique identifier of the flow.
         required: true
         schema:
           type: string
@@ -2037,20 +2040,20 @@ paths:
         ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 
         A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
-        `redis` or `bash` step, or a request with `internal_network` true, cannot run on Cloud:
-        a database step or an internal request reaches a private network, and a `bash` step runs
-        a command on the runner host. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
+        `redis`, `bash` or `browser` step, or a request with `internal_network` true, cannot run on
+        Cloud: a database step or an internal request reaches a private network, a `bash` step runs
+        a command on the runner host and a `browser` step runs Chromium there. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
         Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
         `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
-        self-hosted runner that declares `bash_node`: a runner or CLI without it that claims the
-        job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+        self-hosted runner that declares `bash_node`, and a `browser` step only on one that
+        declares `browser_node`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
         names no matching database package answers 400 `DATABASE_STEP_INVALID`.
       operationId: launchFlow
       parameters:
         - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
         - name: id
           in: path
-          description: The unique identifier of the collection.
+          description: The unique identifier of the flow.
           required: true
           schema:
             type: string
@@ -4252,7 +4255,7 @@ paths:
             - workspace.collections:read
         - ApiKeys:
             - collections:read
-      x-ai-description: 'Deprecated: use search_collections instead, which pages with a cursor. List API request collections in the organization.'
+      x-ai-description: 'Deprecated: use search_collections instead, which pages with a cursor. List API request collections in the workspace.'
       x-ai-tool: true
       x-ai-title: List collections
       x-ai-read-only: true
@@ -4299,7 +4302,7 @@ paths:
       tags:
         - Collections
       summary: Search Collections
-      description: 'Searches the organization''s collections and pages with a cursor. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, case-insensitively.'
+      description: 'Searches the workspace''s collections and pages with a cursor. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, case-insensitively.'
       operationId: searchCollections
       parameters:
         - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
@@ -4328,7 +4331,7 @@ paths:
             - workspace.collections:read
         - ApiKeys:
             - collections:read
-      x-ai-description: Search API request collections in the organization. Page with the returned next_cursor.
+      x-ai-description: Search API request collections in the workspace. Page with the returned next_cursor.
       x-ai-tool: true
       x-ai-title: Search collections
       x-ai-read-only: true
@@ -5810,10 +5813,10 @@ paths:
     get:
       tags:
         - Flows
-      summary: Get Organization Execution Summary
+      summary: Get Workspace Execution Summary
       description: |
         Returns windowed run and failed counts plus current running and pending
-        counts for the organization. Running and pending ignore the window.
+        counts for the workspace. Running and pending ignore the window.
       operationId: getExecutionsSummary
       parameters:
         - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
@@ -5927,7 +5930,7 @@ paths:
         - Analytics
       summary: Get Execution Analytics Summary
       description: |
-        Totals and a time series over the organization's finished runs in the
+        Totals and a time series over the workspace's finished runs in the
         window: runs, failures by error code, run time, and the HTTP calls the
         runs sent with their failures by class.
 
@@ -6058,7 +6061,7 @@ paths:
     get:
       tags:
         - Flows
-      summary: 'Deprecated: use search_executions instead, which pages with a cursor. List Organization Executions'
+      summary: 'Deprecated: use search_executions instead, which pages with a cursor. List Workspace Executions'
       description: |
         Deprecated: use `searchExecutions`, which pages with a cursor.
         Retrieves org-wide execution activity, newest first. Rows are slim
@@ -6123,7 +6126,7 @@ paths:
       tags:
         - Flows
       summary: Search Executions
-      description: 'Searches execution activity and pages with a cursor, for the whole organization or for the flows named in the flow_ids filter, optionally by status, trigger_type and since (inclusive lower bound on started_at). Rows are slim activity records and do not include flow snapshots; read one execution with its snapshot through getExecution. Default order: started_at DESC, then id DESC. A sort_by without sort_direction sorts DESC. full_text_search is not used by this search.'
+      description: 'Searches execution activity and pages with a cursor, for the whole workspace or for the flows named in the flow_ids filter, optionally by status, trigger_type and since (inclusive lower bound on started_at). Rows are slim activity records and do not include flow snapshots; read one execution with its snapshot through getExecution. Default order: started_at DESC, then id DESC. A sort_by without sort_direction sorts DESC. full_text_search is not used by this search.'
       operationId: searchExecutions
       parameters:
         - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
@@ -6152,7 +6155,7 @@ paths:
             - workspace.flows:read
         - ApiKeys:
             - flows:read
-      x-ai-description: Search executions across the organization or for chosen flows, newest first, filtered by status, trigger and start time. Page with the returned next_cursor.
+      x-ai-description: Search executions across the workspace or for chosen flows, newest first, filtered by status, trigger and start time. Page with the returned next_cursor.
       x-ai-tool: true
       x-ai-title: Search executions
       x-ai-read-only: true
@@ -6519,7 +6522,7 @@ paths:
         409 `DATABASE_WRITES_NOT_ALLOWED`.
 
         The whole flow decides the runner, as for a launch: a flow with a database step, a `bash`
-        step or an internal request runs on a self-hosted runner without a `runner_type`, and
+        or `browser` step or an internal request runs on a self-hosted runner without a `runner_type`, and
         `cloud` answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
         live runner of the organization declares the capabilities it needs: with none it answers
         409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
@@ -7389,9 +7392,10 @@ paths:
         - Invitations
       summary: Invite A Member
       description: |
-        Invites an email address to the current organization as an admin and
-        emails the invitation link. The role is always admin: the caller cannot
-        choose it. The organization's members plus its pending invitations must
+        Invites an email address to the current organization and emails the
+        invitation link. `role` is `admin` or `member`, and `admin` when omitted;
+        `workspaces` also grants workspace roles.
+        The organization's members plus its pending invitations must
         stay within the licensed `max_members`, counting the new invitation.
 
         The invitation link is sent by email only. The invitation token is never
@@ -7633,7 +7637,7 @@ paths:
       tags:
         - Monitors
       summary: 'Deprecated: use search_flow_schedules instead, which pages with a cursor. List Monitors'
-      description: 'Deprecated: use `searchFlowSchedules`, which pages with a cursor. Lists the organization''s monitors, optionally only enabled ones or only monitors with a health policy. A monitor with a health policy includes its current health. Callable by bearer users and API keys scoped with flows:read.'
+      description: 'Deprecated: use `searchFlowSchedules`, which pages with a cursor. Lists the workspace''s monitors, optionally only enabled ones or only monitors with a health policy. A monitor with a health policy includes its current health. Callable by bearer users and API keys scoped with flows:read.'
       operationId: listFlowSchedules
       parameters:
         - $ref: '#/components/parameters/LimitParameter'
@@ -7719,7 +7723,7 @@ paths:
       tags:
         - Monitors
       summary: Search Monitors
-      description: 'Searches the organization''s monitors, optionally only enabled ones or only monitors with a health policy, and pages with a cursor. A monitor with a health policy includes its current health. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. next_run_at sorts monitors without a next run last when ascending. full_text_search matches the monitor name or description, case-insensitively. Callable by bearer users and API keys scoped with flows:read.'
+      description: 'Searches the workspace''s monitors, optionally only enabled ones or only monitors with a health policy, and pages with a cursor. A monitor with a health policy includes its current health. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. next_run_at sorts monitors without a next run last when ascending. full_text_search matches the monitor name or description, case-insensitively. Callable by bearer users and API keys scoped with flows:read.'
       operationId: searchFlowSchedules
       parameters:
         - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
@@ -7748,7 +7752,7 @@ paths:
             - workspace.flows:read
         - ApiKeys:
             - flows:read
-      x-ai-description: Search the monitors of the organization by name, state or health policy. Page with the returned next_cursor.
+      x-ai-description: Search the monitors of the workspace by name, state or health policy. Page with the returned next_cursor.
       x-ai-tool: true
       x-ai-title: Search monitors
       x-ai-read-only: true
@@ -7827,7 +7831,7 @@ paths:
       tags:
         - Monitors
       summary: Preview Tag-Suite Flows
-      description: Resolves which organization flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
+      description: Resolves which workspace flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
       operationId: previewScheduleTags
       parameters:
         - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
@@ -7874,7 +7878,7 @@ paths:
       tags:
         - Monitors
       summary: Get Monitor
-      description: 'Returns one monitor of the organization: its selection, cadence, runner, environment, health policy and current health, and whether it is enabled.'
+      description: 'Returns one monitor of the workspace: its selection, cadence, runner, environment, health policy and current health, and whether it is enabled.'
       operationId: getFlowSchedule
       parameters:
         - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
@@ -8242,7 +8246,7 @@ paths:
       tags:
         - Specs
       summary: 'Deprecated: use search_specs instead, which pages with a cursor. List Specs'
-      description: 'Deprecated: use `searchSpecs`, which pages with a cursor. Lists the organization''s specs with their Live version, by slug.'
+      description: 'Deprecated: use `searchSpecs`, which pages with a cursor. Lists the workspace''s specs with their Live version, by slug.'
       operationId: listSpecs
       parameters:
         - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
@@ -8325,7 +8329,7 @@ paths:
       tags:
         - Specs
       summary: Search Specs
-      description: 'Searches the organization''s specs with their Live version and pages with a cursor. Default order: slug ASC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the slug or the title, case-insensitively.'
+      description: 'Searches the workspace''s specs with their Live version and pages with a cursor. Default order: slug ASC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the slug or the title, case-insensitively.'
       operationId: searchSpecs
       parameters:
         - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
@@ -8354,7 +8358,7 @@ paths:
             - workspace.specs:read
         - ApiKeys:
             - specs:read
-      x-ai-description: Search the specs of the organization by slug or title, with their Live version. Page with the returned next_cursor.
+      x-ai-description: Search the specs of the workspace by slug or title, with their Live version. Page with the returned next_cursor.
       x-ai-tool: true
       x-ai-title: Search specs
       x-ai-read-only: true
@@ -10479,14 +10483,6 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/Permission'
-    AnalyticsPeriod:
-      type: string
-      enum:
-        - 1h
-        - 6h
-        - 24h
-        - 7d
-        - 30d
     PagedListResponse:
       type: object
       required:
@@ -10868,7 +10864,7 @@ components:
             - $ref: '#/components/schemas/WebhookSignature'
             - type: "null"
         workspace_id:
-          description: Reserved workspace ownership. Absent or null in this stage; resources remain organization-scoped.
+          description: The workspace that owns the resource.
           type:
             - string
             - "null"
@@ -11628,6 +11624,7 @@ components:
         - account_type
         - repository_selection
         - readable_repository_count
+        - access_mode
         - access_refresh_needed
         - html_url
         - linked_by
@@ -11657,22 +11654,34 @@ components:
           format: date-time
         readable_repository_count:
           description: |
-            How many repositories the link holds: those its member could read in the installation at
-            `access_checked_at`. A delivery reaches the link only for one of them. A repository added
-            later starts no run until a refresh (`refreshGithubInstallation`); one removed from the
-            installation leaves the set. 0 for a link made before the set existed: refresh it.
+            How many repositories the link knows: those its member could read when they linked, and those
+            that joined since. With `access_mode` `owner` or `member` a new repository joins by itself. With
+            `refresh`, only these repositories start runs, and 0 means the link starts none.
           type: integer
           minimum: 0
         access_checked_at:
-          description: When the member's access was last read from GitHub, at link or refresh. Absent for a link made before the check existed.
+          description: When GitHub last confirmed the link's access, at link, at refresh or in the daily check. Absent for a link made before the check existed.
           type: string
           format: date-time
+        access_mode:
+          $ref: '#/components/schemas/GithubInstallationAccessMode'
+        github_login:
+          description: The GitHub user whose access the link was made with. Absent for a link made before Echopoint stored it.
+          type: string
+          examples:
+            - octocat
+        stops_at:
+          description: |
+            When the link stops starting runs unless a member refreshes it (`refreshGithubInstallation`), past
+            dates included. Absent for a link that keeps working by itself.
+          type: string
+          format: date-time
+        stop_reason:
+          $ref: '#/components/schemas/GithubInstallationStopReason'
         access_refresh_needed:
           description: |
-            True when the link starts no run until a member refreshes it (`refreshGithubInstallation`): it
-            holds no repository, or its access was checked more than 30 days ago. A link receives a
-            delivery only while its member's access was read from GitHub within the last 30 days, so access
-            the member lost on GitHub cannot keep starting runs.
+            True when the link starts no run until a member refreshes it (`refreshGithubInstallation`):
+            `stops_at` has passed, or the link was made before it recorded any repository.
           type: boolean
         html_url:
           description: Where the account manages the installation on github.com.
@@ -11687,6 +11696,39 @@ components:
         updated_at:
           type: string
           format: date-time
+    GithubInstallationAccessMode:
+      description: |
+        What keeps the link starting runs.
+
+        - `owner`: an owner of the GitHub account made it. It receives every repository of the installation,
+          new ones included, until the app is removed or suspended or the link is deleted, even when that
+          person leaves.
+        - `member`: it follows `github_login`. Echopoint asks GitHub whether they can still read a repository
+          before it starts a run, and every day.
+        - `refresh`: it was made before Echopoint could check by itself. It stops 30 days after
+          `access_checked_at`; one refresh turns it into one of the two others.
+      type: string
+      enum:
+        - owner
+        - member
+        - refresh
+      x-enum-varnames:
+        - GithubAccessOwner
+        - GithubAccessMember
+        - GithubAccessRefresh
+    GithubInstallationStopReason:
+      description: |
+        Why the link has a `stops_at`: `member_left` when the member lost the workspace, `app_revoked` when
+        they revoked the app on GitHub, `refresh_due` for `access_mode` `refresh`.
+      type: string
+      enum:
+        - member_left
+        - app_revoked
+        - refresh_due
+      x-enum-varnames:
+        - GithubStopMemberLeft
+        - GithubStopAppRevoked
+        - GithubStopRefreshDue
     GithubInstallationStart:
       type: object
       required:
@@ -13227,6 +13269,7 @@ components:
           postgres: '#/components/schemas/PostgresFlowNode'
           redis: '#/components/schemas/RedisFlowNode'
           bash: '#/components/schemas/BashFlowNode'
+          browser: '#/components/schemas/BrowserFlowNode'
           input: '#/components/schemas/InputFlowNode'
           output: '#/components/schemas/OutputFlowNode'
           event: '#/components/schemas/EventFlowNode'
@@ -13245,6 +13288,7 @@ components:
         - $ref: '#/components/schemas/PostgresFlowNode'
         - $ref: '#/components/schemas/RedisFlowNode'
         - $ref: '#/components/schemas/BashFlowNode'
+        - $ref: '#/components/schemas/BrowserFlowNode'
         - $ref: '#/components/schemas/InputFlowNode'
         - $ref: '#/components/schemas/OutputFlowNode'
         - $ref: '#/components/schemas/EventFlowNode'
@@ -13608,6 +13652,122 @@ components:
           default: 60000
           minimum: 1
           maximum: 600000
+    BrowserFlowNode:
+      allOf:
+        - $ref: '#/components/schemas/BaseFlowNode'
+        - type: object
+          required:
+            - data
+          properties:
+            type:
+              type: string
+              const: browser
+            data:
+              $ref: '#/components/schemas/BrowserNodeData'
+    BrowserNodeData:
+      description: |
+        Runs steps in Chromium on a self-hosted runner: open a page, fill a form, click, check
+        what a person sees, read a value. The result body is `values` (what `read` steps saved,
+        by `save_as`), `final_url`, `title` and `duration_ms`; the result also reports each step
+        and its screenshots. It runs only on a self-hosted runner whose operator enabled browser
+        steps (the runner declares the capability `browser_node`), never on Echopoint Cloud and
+        never in the CLI. A launch with no runner type goes to a self-hosted runner, and a launch
+        on a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Each node starts its own
+        browser with a new profile, and all its steps share it. The first step that fails ends
+        the node, and no step is retried. Inside a loop, a poll or a module flow the result
+        keeps no list of steps and no screenshots.
+      type: object
+      required:
+        - steps
+      properties:
+        base_url:
+          description: Address that relative addresses in the steps start from. Supports template variables.
+          type: string
+          examples:
+            - https://shop.example
+        viewport:
+          description: Page size as width x height, at most 4096 on a side.
+          type: string
+          pattern: '^[1-9][0-9]*x[1-9][0-9]*$'
+          examples:
+            - 1280x720
+        locale:
+          description: Language of the browser.
+          type: string
+          examples:
+            - fr-CA
+        timezone:
+          description: Time zone of the browser.
+          type: string
+          examples:
+            - Europe/Paris
+        steps:
+          description: |
+            The steps, in order. The format is that of saltimbanque
+            (https://github.com/nanostack-dev/saltimbanque/blob/main/docs/steps.md): each step has
+            one verb (`goto`, `click`, `fill`, `press`, `select`, `check`, `uncheck`, `hover`,
+            `upload`, `expect`, `read` or `screenshot`) and the options of that verb. A target is
+            an object (`{"role": "button", "name": "Sign in"}`) or its short form
+            (`button "Sign in"`). Texts support template variables; `{{steps.name}}` is a value
+            that an earlier `read` step saved. The runner checks every step when the flow is
+            saved, and a key that no step has is refused.
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/BrowserStep'
+        files:
+          description: |
+            Files that `upload` steps send, by the name the steps use. A step never reads a file
+            of the runner's host.
+          type: object
+          maxProperties: 10
+          additionalProperties:
+            $ref: '#/components/schemas/BrowserFile'
+        timeout_ms:
+          description: |
+            Bounds all the steps in milliseconds, 120000 when it is not set. When it elapses the
+            node fails with `BROWSER_TIMEOUT`.
+          type: integer
+          minimum: 1
+          maximum: 600000
+    BrowserStep:
+      description: One step in the browser, such as `{"goto":"/login"}`.
+      type: object
+      minProperties: 1
+      additionalProperties: true
+      examples:
+        - click:
+            role: button
+            name: Sign in
+    BrowserFile:
+      description: A file that an `upload` step sends.
+      type: object
+      required:
+        - filename
+        - content
+      properties:
+        filename:
+          description: Name that the page sees, without a path.
+          type: string
+          minLength: 1
+          examples:
+            - invoice.csv
+        content_type:
+          description: Media type.
+          type: string
+          examples:
+            - text/csv
+        encoding:
+          description: How `content` is written, `text` when it is not set. Only text supports template variables.
+          type: string
+          enum:
+            - text
+            - base64
+        content:
+          description: The content, at most 1 MiB.
+          type: string
+          maxLength: 1048576
     InputFlowNode:
       allOf:
         - $ref: '#/components/schemas/BaseFlowNode'
@@ -14382,88 +14542,6 @@ components:
             - failure
           examples:
             - success
-    FlowExecutionResponse:
-      type: object
-      required:
-        - success
-      properties:
-        success:
-          description: Whether the flow executed successfully
-          type: boolean
-          examples:
-            - true
-        executed_nodes:
-          description: List of node IDs that were executed
-          type: array
-          items:
-            type: string
-          examples:
-            - - req-1
-              - req-success
-        results:
-          description: Detailed results from each node
-          type: object
-          additionalProperties: true
-        error:
-          description: Error message if execution failed
-          type: string
-    WebhookAnalytics:
-      type: object
-      required:
-        - period
-        - total_requests
-        - method_distribution
-        - response_time_distribution
-      properties:
-        period:
-          description: Time period for the analytics data.
-          type: string
-          examples:
-            - 24h
-        total_requests:
-          description: Total number of requests in the period.
-          type: integer
-          examples:
-            - 1247
-        time_series:
-          description: Time series data points for the period.
-          type: array
-          items:
-            $ref: '#/components/schemas/TimeSeriesPoint'
-          x-go-type-skip-optional-pointer: true
-        method_distribution:
-          type: array
-          items:
-            $ref: '#/components/schemas/MethodDistribution'
-    TimeSeriesPoint:
-      type: object
-      required:
-        - timestamp
-        - request_count
-        - success_rate
-        - avg_response_time
-      properties:
-        timestamp:
-          description: Timestamp for this data point.
-          type: string
-          format: date-time
-        request_count:
-          description: Number of requests in this time bucket.
-          type: integer
-          examples:
-            - 42
-        success_rate:
-          description: Success rate for this time bucket (0.0 to 1.0).
-          type: number
-          format: float
-          examples:
-            - 0.95
-        avg_response_time:
-          description: Average response time in milliseconds for this time bucket.
-          type: number
-          format: float
-          examples:
-            - 150.2
     MethodDistribution:
       type: object
       required:
@@ -14536,63 +14614,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MethodDistribution'
-    MetricsResponse:
-      type: object
-      required:
-        - bucket
-        - since
-        - until
-        - series
-      properties:
-        bucket:
-          description: Aggregation bucket size used for the metrics.
-          type: string
-          examples:
-            - 1h
-        since:
-          description: Start timestamp for the metrics window.
-          type: string
-          format: date-time
-        until:
-          description: End timestamp for the metrics window.
-          type: string
-          format: date-time
-        series:
-          description: Array of metric series data.
-          type: array
-          items:
-            $ref: '#/components/schemas/MetricsSeries'
-    MetricsSeries:
-      type: object
-      required:
-        - label
-        - points
-      properties:
-        label:
-          description: Label identifying this series (e.g., HTTP method when grouped).
-          type: string
-          examples:
-            - POST
-        points:
-          description: Array of data points for this series.
-          type: array
-          items:
-            $ref: '#/components/schemas/MetricsPoint'
-    MetricsPoint:
-      type: object
-      required:
-        - timestamp
-        - value
-      properties:
-        timestamp:
-          description: Timestamp for this data point.
-          type: string
-          format: date-time
-        value:
-          description: Metric value at this timestamp.
-          type: integer
-          examples:
-            - 42
     EventNodeFailure:
       description: The last launch an event node's delivery could not start.
       type: object
@@ -14708,7 +14729,7 @@ components:
           type: string
           format: date-time
         workspace_id:
-          description: Reserved workspace ownership. Absent or null in this stage; resources remain organization-scoped.
+          description: The workspace that owns the resource.
           type:
             - string
             - "null"
@@ -14967,7 +14988,7 @@ components:
           type: string
           format: date-time
         workspace_id:
-          description: Reserved workspace ownership. Absent or null in this stage; resources remain organization-scoped.
+          description: The workspace that owns the resource.
           type:
             - string
             - "null"
@@ -15294,7 +15315,7 @@ components:
           type: string
           format: date-time
         workspace_id:
-          description: Reserved workspace ownership. Absent or null in this stage; resources remain organization-scoped.
+          description: The workspace that owns the resource.
           type:
             - string
             - "null"
@@ -15359,6 +15380,7 @@ components:
         - postgres
         - redis
         - bash
+        - browser
         - input
         - output
     FlowNodeRunWhen:
@@ -15806,18 +15828,17 @@ components:
         A feature a runner build supports. `secret_outputs`: the runner masks the values of
         node outputs declared `secret` in everything it reports (ADR-0018). `form_body`: the
         runner sends a request node with `body_encoding: form` form-encoded (ADR-0024).
-        `email_wait`: the runner can execute an `email_wait` node (accepted so runners that
-        declare it can claim; launch does not hand out email_wait nodes until the control
-        plane supports them). `contract_nodes`: the runner can parse and execute `input`
-        and `output` contract nodes (ADR-0037). `postgres_node` and `redis_node`: the runner can
-        execute a `postgres` or `redis` database step (design `private-network-data-stores`);
-        accepted so runners that declare them can claim, while launch hands out no database
-        step until the contract has those node kinds. `postgres_rollback`: the runner runs a
-        `postgres` node whose `transaction` is `rollback` inside a transaction it always rolls
+        `email_wait`: the runner can execute an `email_wait` node.
+        `contract_nodes`: the runner can parse and execute `input` and `output` contract nodes (ADR-0037).
+        `postgres_node` and `redis_node`: the runner can execute a `postgres` or `redis` database step (design `private-network-data-stores`).
+        `postgres_rollback`: the runner runs a `postgres` node whose `transaction` is `rollback` inside a transaction it always rolls
         back, and reports `rolled_back` in the result (design `database-step-editor-and-step-runs`).
         `bash_node`: the runner's operator enabled the `bash` node (`ECHOPOINT_BASH_ENABLED`),
         which runs a shell command on the runner host. Only a claim that declares it is handed a
         job with a `bash` step.
+        `browser_node`: the runner's operator enabled the `browser` node
+        (`ECHOPOINT_BROWSER_ENABLED`), which runs steps in Chromium on the runner host. Only a
+        claim that declares it is handed a job with a `browser` step.
       type: string
       enum:
         - secret_outputs
@@ -15828,6 +15849,7 @@ components:
         - redis_node
         - postgres_rollback
         - bash_node
+        - browser_node
     EphemeralJobClaimResponse:
       description: One-time delivery of the Job credential and runnable payload.
       type: object
@@ -16265,7 +16287,7 @@ components:
           type: string
           format: date-time
         workspace_id:
-          description: Reserved workspace ownership. Absent or null in this stage; resources remain organization-scoped.
+          description: The workspace that owns the resource.
           type:
             - string
             - "null"
@@ -16954,6 +16976,9 @@ components:
           items:
             $ref: '#/components/schemas/NodeExecutionResult'
     NodeExecutionHistoryResponse:
+      description: |
+        One page of the results of a node. A screenshot of a browser node has `"omitted": "history"`
+        in place of its `data`: read the result of one run to get it.
       allOf:
         - $ref: '#/components/schemas/PagedListResponse'
         - type: object
@@ -17063,7 +17088,7 @@ components:
           type: string
           format: date-time
         workspace_id:
-          description: Reserved workspace ownership. Absent or null in this stage; resources remain organization-scoped.
+          description: The workspace that owns the resource.
           type:
             - string
             - "null"
@@ -18095,6 +18120,7 @@ components:
         - postgres
         - redis
         - bash
+        - browser
     ExtractorType:
       description: |
         Type of extractor to use for data extraction.
@@ -19020,7 +19046,7 @@ components:
           type: string
           format: date-time
         workspace_id:
-          description: Reserved workspace ownership. Absent or null in this stage; resources remain organization-scoped.
+          description: The workspace that owns the resource.
           type:
             - string
             - "null"
@@ -19834,7 +19860,7 @@ components:
           type: string
           format: date-time
         workspace_id:
-          description: Reserved workspace ownership. Absent or null in this stage; resources remain organization-scoped.
+          description: The workspace that owns the resource.
           type:
             - string
             - "null"
@@ -19943,7 +19969,7 @@ components:
         - document
       properties:
         slug:
-          description: Lowercase letters, digits, and single hyphens; unique in the organization.
+          description: Lowercase letters, digits, and single hyphens; unique in the workspace.
           type: string
           maxLength: 64
           pattern: ^[a-z0-9]+(-[a-z0-9]+)*$

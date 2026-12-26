@@ -10,8 +10,8 @@ require (
 	github.com/mattn/go-isatty v0.0.24
 	github.com/minio/selfupdate v0.6.0
 	github.com/nanostack-dev/echopoint-kit v0.3.0
-	github.com/nanostack-dev/echopoint-runner v0.146.0
-	github.com/nanostack-dev/echopoint-runner/pkg/flowdsl v0.12.0
+	github.com/nanostack-dev/echopoint-runner v0.147.0
+	github.com/nanostack-dev/echopoint-runner/pkg/flowdsl v0.13.0
 	github.com/oapi-codegen/oapi-codegen/v2 v2.8.0
 	github.com/oapi-codegen/runtime v1.6.0
 	github.com/rs/zerolog v1.35.1
@@ -37,6 +37,7 @@ require (
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
 	github.com/jackc/pgx/v5 v5.13.0 // indirect
 	github.com/mattn/go-colorable v0.1.15 // indirect
+	github.com/nanostack-dev/saltimbanque v0.1.0 // indirect
 	github.com/oasdiff/oasdiff v1.33.0 // indirect
 	github.com/redis/go-redis/v9 v9.24.1 // indirect
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 // indirect

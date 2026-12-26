@@ -172,6 +172,39 @@ func (e BranchFlowNodeType) Valid() bool {
 	}
 }
 
+// Defines values for BrowserFileEncoding.
+const (
+	BrowserFileEncodingBase64 BrowserFileEncoding = "base64"
+	BrowserFileEncodingText   BrowserFileEncoding = "text"
+)
+
+// Valid indicates whether the value is a known member of the BrowserFileEncoding enum.
+func (e BrowserFileEncoding) Valid() bool {
+	switch e {
+	case BrowserFileEncodingBase64:
+		return true
+	case BrowserFileEncodingText:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BrowserFlowNodeType.
+const (
+	BrowserFlowNodeTypeBrowser BrowserFlowNodeType = "browser"
+)
+
+// Valid indicates whether the value is a known member of the BrowserFlowNodeType enum.
+func (e BrowserFlowNodeType) Valid() bool {
+	switch e {
+	case BrowserFlowNodeTypeBrowser:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CloudFleetSettingsSource.
 const (
 	AdminOverride      CloudFleetSettingsSource = "admin_override"
@@ -1009,6 +1042,27 @@ func (e GithubEventNodeDataSource) Valid() bool {
 	}
 }
 
+// Defines values for GithubInstallationAccessMode.
+const (
+	GithubAccessMember  GithubInstallationAccessMode = "member"
+	GithubAccessOwner   GithubInstallationAccessMode = "owner"
+	GithubAccessRefresh GithubInstallationAccessMode = "refresh"
+)
+
+// Valid indicates whether the value is a known member of the GithubInstallationAccessMode enum.
+func (e GithubInstallationAccessMode) Valid() bool {
+	switch e {
+	case GithubAccessMember:
+		return true
+	case GithubAccessOwner:
+		return true
+	case GithubAccessRefresh:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GithubInstallationRepositorySelection.
 const (
 	GithubInstallationRepositorySelectionAll      GithubInstallationRepositorySelection = "all"
@@ -1021,6 +1075,27 @@ func (e GithubInstallationRepositorySelection) Valid() bool {
 	case GithubInstallationRepositorySelectionAll:
 		return true
 	case GithubInstallationRepositorySelectionSelected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GithubInstallationStopReason.
+const (
+	GithubStopAppRevoked GithubInstallationStopReason = "app_revoked"
+	GithubStopMemberLeft GithubInstallationStopReason = "member_left"
+	GithubStopRefreshDue GithubInstallationStopReason = "refresh_due"
+)
+
+// Valid indicates whether the value is a known member of the GithubInstallationStopReason enum.
+func (e GithubInstallationStopReason) Valid() bool {
+	switch e {
+	case GithubStopAppRevoked:
+		return true
+	case GithubStopMemberLeft:
+		return true
+	case GithubStopRefreshDue:
 		return true
 	default:
 		return false
@@ -1590,6 +1665,7 @@ const (
 	NodeExecutionResultNodeTypeAssert      NodeExecutionResultNodeType = "assert"
 	NodeExecutionResultNodeTypeBash        NodeExecutionResultNodeType = "bash"
 	NodeExecutionResultNodeTypeBranch      NodeExecutionResultNodeType = "branch"
+	NodeExecutionResultNodeTypeBrowser     NodeExecutionResultNodeType = "browser"
 	NodeExecutionResultNodeTypeDelay       NodeExecutionResultNodeType = "delay"
 	NodeExecutionResultNodeTypeEmailWait   NodeExecutionResultNodeType = "email_wait"
 	NodeExecutionResultNodeTypeInput       NodeExecutionResultNodeType = "input"
@@ -1613,6 +1689,8 @@ func (e NodeExecutionResultNodeType) Valid() bool {
 	case NodeExecutionResultNodeTypeBash:
 		return true
 	case NodeExecutionResultNodeTypeBranch:
+		return true
+	case NodeExecutionResultNodeTypeBrowser:
 		return true
 	case NodeExecutionResultNodeTypeDelay:
 		return true
@@ -1675,6 +1753,7 @@ func (e NodeExecutionStatus) Valid() bool {
 // Defines values for NodeType.
 const (
 	NodeTypeBash     NodeType = "bash"
+	NodeTypeBrowser  NodeType = "browser"
 	NodeTypeDelay    NodeType = "delay"
 	NodeTypeModule   NodeType = "module"
 	NodeTypePostgres NodeType = "postgres"
@@ -1685,6 +1764,8 @@ const (
 func (e NodeType) Valid() bool {
 	switch e {
 	case NodeTypeBash:
+		return true
+	case NodeTypeBrowser:
 		return true
 	case NodeTypeDelay:
 		return true
@@ -2188,6 +2269,7 @@ func (e ResourceSearchType) Valid() bool {
 // Defines values for RunnerCapability.
 const (
 	RunnerCapabilityBashNode         RunnerCapability = "bash_node"
+	RunnerCapabilityBrowserNode      RunnerCapability = "browser_node"
 	RunnerCapabilityContractNodes    RunnerCapability = "contract_nodes"
 	RunnerCapabilityEmailWait        RunnerCapability = "email_wait"
 	RunnerCapabilityFormBody         RunnerCapability = "form_body"
@@ -2201,6 +2283,8 @@ const (
 func (e RunnerCapability) Valid() bool {
 	switch e {
 	case RunnerCapabilityBashNode:
+		return true
+	case RunnerCapabilityBrowserNode:
 		return true
 	case RunnerCapabilityContractNodes:
 		return true
@@ -3519,6 +3603,121 @@ type BranchNodeData struct {
 	Target interface{} `json:"target,omitempty"`
 }
 
+// BrowserFile A file that an `upload` step sends.
+type BrowserFile struct {
+	// Content The content, at most 1 MiB.
+	Content string `json:"content"`
+
+	// ContentType Media type.
+	//
+	// Examples: text/csv
+	ContentType *string `json:"content_type,omitempty"`
+
+	// Encoding How `content` is written, `text` when it is not set. Only text supports template variables.
+	Encoding *BrowserFileEncoding `json:"encoding,omitempty"`
+
+	// Filename Name that the page sees, without a path.
+	//
+	// Examples: invoice.csv
+	Filename string `json:"filename"`
+}
+
+// BrowserFileEncoding How `content` is written, `text` when it is not set. Only text supports template variables.
+type BrowserFileEncoding string
+
+// BrowserFlowNode defines model for BrowserFlowNode.
+type BrowserFlowNode struct {
+	// Assertions Validation assertions for the node
+	Assertions *[]CompositeAssertion `json:"assertions,omitempty"`
+
+	// Data Runs steps in Chromium on a self-hosted runner: open a page, fill a form, click, check
+	// what a person sees, read a value. The result body is `values` (what `read` steps saved,
+	// by `save_as`), `final_url`, `title` and `duration_ms`; the result also reports each step
+	// and its screenshots. It runs only on a self-hosted runner whose operator enabled browser
+	// steps (the runner declares the capability `browser_node`), never on Echopoint Cloud and
+	// never in the CLI. A launch with no runner type goes to a self-hosted runner, and a launch
+	// on a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Each node starts its own
+	// browser with a new profile, and all its steps share it. The first step that fails ends
+	// the node, and no step is retried. Inside a loop, a poll or a module flow the result
+	// keeps no list of steps and no screenshots.
+	Data BrowserNodeData `json:"data"`
+
+	// DisplayName Human-readable name for the node
+	//
+	// Examples: My Node
+	DisplayName string `json:"display_name"`
+
+	// Id Unique identifier for the node
+	//
+	// Examples: node-1
+	Id string `json:"id"`
+
+	// Outputs Named outputs extracted from the response/data
+	Outputs *[]Output `json:"outputs,omitempty"`
+
+	// RunWhen Controls whether a node runs only in the normal success path or also after the main flow has already failed.
+	RunWhen *FlowNodeRunWhen    `json:"run_when,omitempty"`
+	Type    BrowserFlowNodeType `json:"type"`
+}
+
+// BrowserFlowNodeType defines model for BrowserFlowNode.Type.
+type BrowserFlowNodeType string
+
+// BrowserNodeData Runs steps in Chromium on a self-hosted runner: open a page, fill a form, click, check
+// what a person sees, read a value. The result body is `values` (what `read` steps saved,
+// by `save_as`), `final_url`, `title` and `duration_ms`; the result also reports each step
+// and its screenshots. It runs only on a self-hosted runner whose operator enabled browser
+// steps (the runner declares the capability `browser_node`), never on Echopoint Cloud and
+// never in the CLI. A launch with no runner type goes to a self-hosted runner, and a launch
+// on a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Each node starts its own
+// browser with a new profile, and all its steps share it. The first step that fails ends
+// the node, and no step is retried. Inside a loop, a poll or a module flow the result
+// keeps no list of steps and no screenshots.
+type BrowserNodeData struct {
+	// BaseUrl Address that relative addresses in the steps start from. Supports template variables.
+	//
+	// Examples: https://shop.example
+	BaseUrl *string `json:"base_url,omitempty"`
+
+	// Files Files that `upload` steps send, by the name the steps use. A step never reads a file
+	// of the runner's host.
+	Files *map[string]BrowserFile `json:"files,omitempty"`
+
+	// Locale Language of the browser.
+	//
+	// Examples: fr-CA
+	Locale *string `json:"locale,omitempty"`
+
+	// Steps The steps, in order. The format is that of saltimbanque
+	// (https://github.com/nanostack-dev/saltimbanque/blob/main/docs/steps.md): each step has
+	// one verb (`goto`, `click`, `fill`, `press`, `select`, `check`, `uncheck`, `hover`,
+	// `upload`, `expect`, `read` or `screenshot`) and the options of that verb. A target is
+	// an object (`{"role": "button", "name": "Sign in"}`) or its short form
+	// (`button "Sign in"`). Texts support template variables; `{{steps.name}}` is a value
+	// that an earlier `read` step saved. The runner checks every step when the flow is
+	// saved, and a key that no step has is refused.
+	Steps []BrowserStep `json:"steps"`
+
+	// TimeoutMs Bounds all the steps in milliseconds, 120000 when it is not set. When it elapses the
+	// node fails with `BROWSER_TIMEOUT`.
+	TimeoutMs *int `json:"timeout_ms,omitempty"`
+
+	// Timezone Time zone of the browser.
+	//
+	// Examples: Europe/Paris
+	Timezone *string `json:"timezone,omitempty"`
+
+	// Viewport Page size as width x height, at most 4096 on a side.
+	//
+	// Examples: 1280x720
+	Viewport *string `json:"viewport,omitempty"`
+}
+
+// BrowserStep One step in the browser, such as `{"goto":"/login"}`.
+//
+// Examples: {"click":{"name":"Sign in","role":"button"}}
+type BrowserStep map[string]interface{}
+
 // BulkMoveFlowsRequest Moves many flows into one folder in a single operation. Provide exactly one selector: flow_ids (an explicit set) or filter (every flow matching a search, moved server-side — not just a page). folder_id is the shared destination; send null to move them all to the Uncategorized bucket.
 type BulkMoveFlowsRequest struct {
 	// Filter The same criteria as flow search — every matching flow is moved, regardless of how many pages it spans. pagination, sort_direction, and include_definition are ignored.
@@ -3664,7 +3863,7 @@ type Collection struct {
 	// UpdatedAt Timestamp when the collection was last updated
 	UpdatedAt time.Time `json:"updated_at"`
 
-	// WorkspaceId Reserved workspace ownership. Absent or null in this stage; resources remain organization-scoped.
+	// WorkspaceId The workspace that owns the resource.
 	WorkspaceId *string `json:"workspace_id,omitempty"`
 }
 
@@ -4210,7 +4409,7 @@ type CreateSpecRequest struct {
 	// 15 MB. It must be self-contained: no external `$ref`.
 	Document string `json:"document"`
 
-	// Slug Lowercase letters, digits, and single hyphens; unique in the organization.
+	// Slug Lowercase letters, digits, and single hyphens; unique in the workspace.
 	//
 	// Examples: echopoint-api
 	Slug string `json:"slug"`
@@ -5387,7 +5586,7 @@ type Flow struct {
 	// Examples: 1.0
 	Version string `json:"version"`
 
-	// WorkspaceId Reserved workspace ownership. Absent or null in this stage; resources remain organization-scoped.
+	// WorkspaceId The workspace that owns the resource.
 	WorkspaceId *string `json:"workspace_id,omitempty"`
 }
 
@@ -5589,7 +5788,7 @@ type FlowExecution struct {
 	// WaitingReason Why this pending self-hosted run waits. Present only while the run waits and no live runner of the organization holds all its labels; absent again as soon as such a runner is live or claims the run, and once the run ends. Also absent when Echopoint could not read the live runners. Computed when the response is written. Set on the launch responses and on getExecution; run lists leave it out.
 	WaitingReason *ExecutionWaitingReason `json:"waiting_reason,omitempty"`
 
-	// WorkspaceId Reserved workspace ownership. Absent or null in this stage; resources remain organization-scoped.
+	// WorkspaceId The workspace that owns the resource.
 	WorkspaceId *string `json:"workspace_id,omitempty"`
 }
 
@@ -5693,7 +5892,7 @@ type FlowFolder struct {
 	ParentId  *openapi_types.UUID `json:"parent_id,omitempty"`
 	UpdatedAt time.Time           `json:"updated_at"`
 
-	// WorkspaceId Reserved workspace ownership. Absent or null in this stage; resources remain organization-scoped.
+	// WorkspaceId The workspace that owns the resource.
 	WorkspaceId *string `json:"workspace_id,omitempty"`
 }
 
@@ -5934,7 +6133,7 @@ type FlowVersion struct {
 	// OrganizationId Organization ID.
 	OrganizationId string `json:"organization_id"`
 
-	// WorkspaceId Reserved workspace ownership. Absent or null in this stage; resources remain organization-scoped.
+	// WorkspaceId The workspace that owns the resource.
 	WorkspaceId *string `json:"workspace_id,omitempty"`
 }
 
@@ -6148,13 +6347,22 @@ type GithubEventNodeDataSource string
 
 // GithubInstallation An installation of the official Echopoint GitHub App linked to the workspace.
 type GithubInstallation struct {
-	// AccessCheckedAt When the member's access was last read from GitHub, at link or refresh. Absent for a link made before the check existed.
+	// AccessCheckedAt When GitHub last confirmed the link's access, at link, at refresh or in the daily check. Absent for a link made before the check existed.
 	AccessCheckedAt *time.Time `json:"access_checked_at,omitempty"`
 
-	// AccessRefreshNeeded True when the link starts no run until a member refreshes it (`refreshGithubInstallation`): it
-	// holds no repository, or its access was checked more than 30 days ago. A link receives a
-	// delivery only while its member's access was read from GitHub within the last 30 days, so access
-	// the member lost on GitHub cannot keep starting runs.
+	// AccessMode What keeps the link starting runs.
+	//
+	// - `owner`: an owner of the GitHub account made it. It receives every repository of the installation,
+	//   new ones included, until the app is removed or suspended or the link is deleted, even when that
+	//   person leaves.
+	// - `member`: it follows `github_login`. Echopoint asks GitHub whether they can still read a repository
+	//   before it starts a run, and every day.
+	// - `refresh`: it was made before Echopoint could check by itself. It stops 30 days after
+	//   `access_checked_at`; one refresh turns it into one of the two others.
+	AccessMode GithubInstallationAccessMode `json:"access_mode"`
+
+	// AccessRefreshNeeded True when the link starts no run until a member refreshes it (`refreshGithubInstallation`):
+	// `stops_at` has passed, or the link was made before it recorded any repository.
 	AccessRefreshNeeded bool `json:"access_refresh_needed"`
 
 	// AccountLogin The GitHub user or organization the app is installed on.
@@ -6165,6 +6373,11 @@ type GithubInstallation struct {
 	// AccountType Who owns the GitHub App, or the account an installation is on, on GitHub.
 	AccountType GithubAppOwnerType `json:"account_type"`
 	CreatedAt   time.Time          `json:"created_at"`
+
+	// GithubLogin The GitHub user whose access the link was made with. Absent for a link made before Echopoint stored it.
+	//
+	// Examples: octocat
+	GithubLogin *string `json:"github_login,omitempty"`
 
 	// HtmlUrl Where the account manages the installation on github.com.
 	HtmlUrl string `json:"html_url"`
@@ -6178,19 +6391,37 @@ type GithubInstallation struct {
 	// LinkedBy The member who linked it.
 	LinkedBy string `json:"linked_by"`
 
-	// ReadableRepositoryCount How many repositories the link holds: those its member could read in the installation at
-	// `access_checked_at`. A delivery reaches the link only for one of them. A repository added
-	// later starts no run until a refresh (`refreshGithubInstallation`); one removed from the
-	// installation leaves the set. 0 for a link made before the set existed: refresh it.
+	// ReadableRepositoryCount How many repositories the link knows: those its member could read when they linked, and those
+	// that joined since. With `access_mode` `owner` or `member` a new repository joins by itself. With
+	// `refresh`, only these repositories start runs, and 0 means the link starts none.
 	ReadableRepositoryCount int `json:"readable_repository_count"`
 
 	// RepositorySelection `all` repositories of the account, or the `selected` ones.
 	RepositorySelection GithubInstallationRepositorySelection `json:"repository_selection"`
 
+	// StopReason Why the link has a `stops_at`: `member_left` when the member lost the workspace, `app_revoked` when
+	// they revoked the app on GitHub, `refresh_due` for `access_mode` `refresh`.
+	StopReason *GithubInstallationStopReason `json:"stop_reason,omitempty"`
+
+	// StopsAt When the link stops starting runs unless a member refreshes it (`refreshGithubInstallation`), past
+	// dates included. Absent for a link that keeps working by itself.
+	StopsAt *time.Time `json:"stops_at,omitempty"`
+
 	// SuspendedAt When the installation was suspended on GitHub. A suspended installation starts no run.
 	SuspendedAt *time.Time `json:"suspended_at,omitempty"`
 	UpdatedAt   time.Time  `json:"updated_at"`
 }
+
+// GithubInstallationAccessMode What keeps the link starting runs.
+//
+//   - `owner`: an owner of the GitHub account made it. It receives every repository of the installation,
+//     new ones included, until the app is removed or suspended or the link is deleted, even when that
+//     person leaves.
+//   - `member`: it follows `github_login`. Echopoint asks GitHub whether they can still read a repository
+//     before it starts a run, and every day.
+//   - `refresh`: it was made before Echopoint could check by itself. It stops 30 days after
+//     `access_checked_at`; one refresh turns it into one of the two others.
+type GithubInstallationAccessMode string
 
 // GithubInstallationChoice defines model for GithubInstallationChoice.
 type GithubInstallationChoice struct {
@@ -6289,6 +6520,10 @@ type GithubInstallationStart struct {
 	// State The one-time state, also in `install_url`. Valid for 10 minutes and for one link.
 	State string `json:"state"`
 }
+
+// GithubInstallationStopReason Why the link has a `stops_at`: `member_left` when the member lost the workspace, `app_revoked` when
+// they revoked the app on GitHub, `refresh_due` for `access_mode` `refresh`.
+type GithubInstallationStopReason string
 
 // HTTPCallFailureCounts Failed HTTP calls by class. A call with a response fails on a status of
 // 400 or more; one without a response fails with the transport error the
@@ -7778,7 +8013,7 @@ type Monitor struct {
 	Timezone  string    `json:"timezone"`
 	UpdatedAt time.Time `json:"updated_at"`
 
-	// WorkspaceId Reserved workspace ownership. Absent or null in this stage; resources remain organization-scoped.
+	// WorkspaceId The workspace that owns the resource.
 	WorkspaceId *string `json:"workspace_id,omitempty"`
 }
 
@@ -8051,7 +8286,8 @@ type NodeDefinition_Metadata struct {
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
-// NodeExecutionHistoryResponse defines model for NodeExecutionHistoryResponse.
+// NodeExecutionHistoryResponse One page of the results of a node. A screenshot of a browser node has `"omitted": "history"`
+// in place of its `data`: read the result of one run to get it.
 type NodeExecutionHistoryResponse struct {
 	// Count The number of items returned in this response.
 	Count int                   `json:"count"`
@@ -9416,18 +9652,17 @@ type RunOpenAPISyncNowRequest struct {
 // RunnerCapability A feature a runner build supports. `secret_outputs`: the runner masks the values of
 // node outputs declared `secret` in everything it reports (ADR-0018). `form_body`: the
 // runner sends a request node with `body_encoding: form` form-encoded (ADR-0024).
-// `email_wait`: the runner can execute an `email_wait` node (accepted so runners that
-// declare it can claim; launch does not hand out email_wait nodes until the control
-// plane supports them). `contract_nodes`: the runner can parse and execute `input`
-// and `output` contract nodes (ADR-0037). `postgres_node` and `redis_node`: the runner can
-// execute a `postgres` or `redis` database step (design `private-network-data-stores`);
-// accepted so runners that declare them can claim, while launch hands out no database
-// step until the contract has those node kinds. `postgres_rollback`: the runner runs a
-// `postgres` node whose `transaction` is `rollback` inside a transaction it always rolls
+// `email_wait`: the runner can execute an `email_wait` node.
+// `contract_nodes`: the runner can parse and execute `input` and `output` contract nodes (ADR-0037).
+// `postgres_node` and `redis_node`: the runner can execute a `postgres` or `redis` database step (design `private-network-data-stores`).
+// `postgres_rollback`: the runner runs a `postgres` node whose `transaction` is `rollback` inside a transaction it always rolls
 // back, and reports `rolled_back` in the result (design `database-step-editor-and-step-runs`).
 // `bash_node`: the runner's operator enabled the `bash` node (`ECHOPOINT_BASH_ENABLED`),
 // which runs a shell command on the runner host. Only a claim that declares it is handed a
 // job with a `bash` step.
+// `browser_node`: the runner's operator enabled the `browser` node
+// (`ECHOPOINT_BROWSER_ENABLED`), which runs steps in Chromium on the runner host. Only a
+// claim that declares it is handed a job with a `browser` step.
 type RunnerCapability string
 
 // RunnerInputs Effective root inputs snapshot resolved for a runner execution.
@@ -9827,7 +10062,7 @@ type Spec struct {
 	Title     string    `json:"title"`
 	UpdatedAt time.Time `json:"updated_at"`
 
-	// WorkspaceId Reserved workspace ownership. Absent or null in this stage; resources remain organization-scoped.
+	// WorkspaceId The workspace that owns the resource.
 	WorkspaceId *string `json:"workspace_id,omitempty"`
 }
 
@@ -10705,7 +10940,7 @@ type Webhook struct {
 	// Examples: https://api.echopoint.com/webhook/wh_abc123def456
 	Url string `json:"url"`
 
-	// WorkspaceId Reserved workspace ownership. Absent or null in this stage; resources remain organization-scoped.
+	// WorkspaceId The workspace that owns the resource.
 	WorkspaceId *string `json:"workspace_id,omitempty"`
 }
 
@@ -14585,6 +14820,40 @@ func (t *FlowNode) MergeBashFlowNode(v BashFlowNode) error {
 	return err
 }
 
+// AsBrowserFlowNode returns the union data inside the FlowNode as a BrowserFlowNode
+func (t FlowNode) AsBrowserFlowNode() (BrowserFlowNode, error) {
+	var body BrowserFlowNode
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBrowserFlowNode overwrites any union data inside the FlowNode as the provided BrowserFlowNode
+func (t *FlowNode) FromBrowserFlowNode(v BrowserFlowNode) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"browser"}`))
+	t.union = b
+	return err
+}
+
+// MergeBrowserFlowNode performs a merge with any union data inside the FlowNode, using the provided BrowserFlowNode
+func (t *FlowNode) MergeBrowserFlowNode(v BrowserFlowNode) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"browser"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsInputFlowNode returns the union data inside the FlowNode as a InputFlowNode
 func (t FlowNode) AsInputFlowNode() (InputFlowNode, error) {
 	var body InputFlowNode
@@ -14707,6 +14976,8 @@ func (t FlowNode) ValueByDiscriminator() (interface{}, error) {
 		return t.AsBashFlowNode()
 	case "branch":
 		return t.AsBranchFlowNode()
+	case "browser":
+		return t.AsBrowserFlowNode()
 	case "delay":
 		return t.AsDelayFlowNode()
 	case "email_wait":
@@ -15250,7 +15521,7 @@ type ClientInterface interface {
 
 	// GetExecutionAnalyticsSummary Get Execution Analytics Summary
 	//
-	// Totals and a time series over the organization's finished runs in the
+	// Totals and a time series over the workspace's finished runs in the
 	// window: runs, failures by error code, run time, and the HTTP calls the
 	// runs sent with their failures by class.
 	//
@@ -15394,7 +15665,7 @@ type ClientInterface interface {
 
 	// SearchCollectionsWithBody Search Collections
 	//
-	// Searches the organization's collections and pages with a cursor. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, case-insensitively.
+	// Searches the workspace's collections and pages with a cursor. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, case-insensitively.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -15403,7 +15674,7 @@ type ClientInterface interface {
 
 	// SearchCollections Search Collections
 	//
-	// Searches the organization's collections and pages with a cursor. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, case-insensitively.
+	// Searches the workspace's collections and pages with a cursor. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, case-insensitively.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -15890,7 +16161,7 @@ type ClientInterface interface {
 	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query (the `QueryDatabaseRows` operationId).
 	QueryDatabaseRows(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, body QueryDatabaseRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// ListExecutions Deprecated: use search_executions instead, which pages with a cursor. List Organization Executions
+	// ListExecutions Deprecated: use search_executions instead, which pages with a cursor. List Workspace Executions
 	//
 	// Deprecated: use `searchExecutions`, which pages with a cursor.
 	// Retrieves org-wide execution activity, newest first. Rows are slim
@@ -15903,7 +16174,7 @@ type ClientInterface interface {
 
 	// SearchExecutionsWithBody Search Executions
 	//
-	// Searches execution activity and pages with a cursor, for the whole organization or for the flows named in the flow_ids filter, optionally by status, trigger_type and since (inclusive lower bound on started_at). Rows are slim activity records and do not include flow snapshots; read one execution with its snapshot through getExecution. Default order: started_at DESC, then id DESC. A sort_by without sort_direction sorts DESC. full_text_search is not used by this search.
+	// Searches execution activity and pages with a cursor, for the whole workspace or for the flows named in the flow_ids filter, optionally by status, trigger_type and since (inclusive lower bound on started_at). Rows are slim activity records and do not include flow snapshots; read one execution with its snapshot through getExecution. Default order: started_at DESC, then id DESC. A sort_by without sort_direction sorts DESC. full_text_search is not used by this search.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -15912,17 +16183,17 @@ type ClientInterface interface {
 
 	// SearchExecutions Search Executions
 	//
-	// Searches execution activity and pages with a cursor, for the whole organization or for the flows named in the flow_ids filter, optionally by status, trigger_type and since (inclusive lower bound on started_at). Rows are slim activity records and do not include flow snapshots; read one execution with its snapshot through getExecution. Default order: started_at DESC, then id DESC. A sort_by without sort_direction sorts DESC. full_text_search is not used by this search.
+	// Searches execution activity and pages with a cursor, for the whole workspace or for the flows named in the flow_ids filter, optionally by status, trigger_type and since (inclusive lower bound on started_at). Rows are slim activity records and do not include flow snapshots; read one execution with its snapshot through getExecution. Default order: started_at DESC, then id DESC. A sort_by without sort_direction sorts DESC. full_text_search is not used by this search.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /executions/search (the `SearchExecutions` operationId).
 	SearchExecutions(ctx context.Context, params *SearchExecutionsParams, body SearchExecutionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetExecutionsSummary Get Organization Execution Summary
+	// GetExecutionsSummary Get Workspace Execution Summary
 	//
 	// Returns windowed run and failed counts plus current running and pending
-	// counts for the organization. Running and pending ignore the window.
+	// counts for the workspace. Running and pending ignore the window.
 	//
 	// Corresponds with GET /executions/summary (the `GetExecutionsSummary` operationId).
 	GetExecutionsSummary(ctx context.Context, params *GetExecutionsSummaryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -16210,7 +16481,7 @@ type ClientInterface interface {
 	// 409 `DATABASE_WRITES_NOT_ALLOWED`.
 	//
 	// The whole flow decides the runner, as for a launch: a flow with a database step, a `bash`
-	// step or an internal request runs on a self-hosted runner without a `runner_type`, and
+	// or `browser` step or an internal request runs on a self-hosted runner without a `runner_type`, and
 	// `cloud` answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
 	// live runner of the organization declares the capabilities it needs: with none it answers
 	// 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
@@ -16254,7 +16525,7 @@ type ClientInterface interface {
 	// 409 `DATABASE_WRITES_NOT_ALLOWED`.
 	//
 	// The whole flow decides the runner, as for a launch: a flow with a database step, a `bash`
-	// step or an internal request runs on a self-hosted runner without a `runner_type`, and
+	// or `browser` step or an internal request runs on a self-hosted runner without a `runner_type`, and
 	// `cloud` answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
 	// live runner of the organization declares the capabilities it needs: with none it answers
 	// 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
@@ -16361,13 +16632,13 @@ type ClientInterface interface {
 	// ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 	//
 	// A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
-	// `redis` or `bash` step, or a request with `internal_network` true, cannot run on Cloud:
-	// a database step or an internal request reaches a private network, and a `bash` step runs
-	// a command on the runner host. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
+	// `redis`, `bash` or `browser` step, or a request with `internal_network` true, cannot run on
+	// Cloud: a database step or an internal request reaches a private network, a `bash` step runs
+	// a command on the runner host and a `browser` step runs Chromium there. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
-	// self-hosted runner that declares `bash_node`: a runner or CLI without it that claims the
-	// job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
+	// declares `browser_node`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes any type of body and a specified content type.
@@ -16405,13 +16676,13 @@ type ClientInterface interface {
 	// ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 	//
 	// A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
-	// `redis` or `bash` step, or a request with `internal_network` true, cannot run on Cloud:
-	// a database step or an internal request reaches a private network, and a `bash` step runs
-	// a command on the runner host. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
+	// `redis`, `bash` or `browser` step, or a request with `internal_network` true, cannot run on
+	// Cloud: a database step or an internal request reaches a private network, a `bash` step runs
+	// a command on the runner host and a `browser` step runs Chromium there. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
-	// self-hosted runner that declares `bash_node`: a runner or CLI without it that claims the
-	// job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
+	// declares `browser_node`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes a body of the `application/json` content type.
@@ -16500,11 +16771,12 @@ type ClientInterface interface {
 	// `X-GitHub-Delivery` answers 400 `GITHUB_WEBHOOK_HEADERS_REQUIRED`. The body is capped at 1 MiB
 	// (413) and the ingest rate limit counts per installation in both of its scopes, so a delivery
 	// spends no organization's budget (429). A valid delivery is stored once per
-	// `X-GitHub-Delivery` and queued with one job per unsuspended link whose member could read its
-	// repository when the link's access was last checked, within the last 30 days, in one
-	// transaction. An installation event is stored and queued only when some workspace linked the
+	// `X-GitHub-Delivery` and queued with one job per unsuspended link that receives its repository, in
+	// one transaction. A link that follows its member receives every repository here: before a run,
+	// the worker asks GitHub whether the member can read it, so the first push of a new repository
+	// starts one. An installation event is stored and queued only when some workspace linked the
 	// installation. Any other delivery that no link can receive (no installation, an installation
-	// nobody linked, a repository no linking member reads, an access check over 30 days old) is
+	// nobody linked, a link past its `stops_at`) is
 	// acknowledged and dropped without its body being stored. A `push`, `pull_request`, `release`
 	// or `workflow_run` body already received under another `X-GitHub-Delivery` within 30 days is
 	// a replay: acknowledged as `duplicate`, neither stored nor queued. Other events are not
@@ -16676,8 +16948,10 @@ type ClientInterface interface {
 	// installation the member can access is linked here already. An `installation_id` with such a
 	// state answers 400 `GITHUB_INSTALLATION_STATE_INVALID`.
 	//
-	// A link holds only the repositories the member can read, and a delivery reaches it only for
-	// one of them; the token is never stored or returned. GitHub unreachable or failing answers 502
+	// The token is never stored or returned; the member's GitHub user id is. When that user owns the
+	// GitHub account (their own, or an organization they are an active owner of), the link belongs to
+	// the account and receives every repository of the installation. Otherwise it follows what that
+	// user can still read (`access_mode`). GitHub unreachable or failing answers 502
 	// `GITHUB_INSTALLATION_FAILED`. The state is spent even when a later step fails. Linking an
 	// installation already linked to the workspace replaces its set. An installation is linked to
 	// at most 10 workspaces of one organization (409 `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`);
@@ -16714,8 +16988,10 @@ type ClientInterface interface {
 	// installation the member can access is linked here already. An `installation_id` with such a
 	// state answers 400 `GITHUB_INSTALLATION_STATE_INVALID`.
 	//
-	// A link holds only the repositories the member can read, and a delivery reaches it only for
-	// one of them; the token is never stored or returned. GitHub unreachable or failing answers 502
+	// The token is never stored or returned; the member's GitHub user id is. When that user owns the
+	// GitHub account (their own, or an organization they are an active owner of), the link belongs to
+	// the account and receives every repository of the installation. Otherwise it follows what that
+	// user can still read (`access_mode`). GitHub unreachable or failing answers 502
 	// `GITHUB_INSTALLATION_FAILED`. The state is spent even when a later step fails. Linking an
 	// installation already linked to the workspace replaces its set. An installation is linked to
 	// at most 10 workspaces of one organization (409 `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`);
@@ -16801,9 +17077,9 @@ type ClientInterface interface {
 
 	// RefreshGithubInstallation Refresh a GitHub Installation's Access
 	//
-	// Starts a refresh of the repositories a link holds (ADR-0059). A link holds the repositories
-	// its member could read when they linked it: a repository added to the installation later, or
-	// one the member gained access to, starts no run until a refresh. Echopoint stores a one-time
+	// Proves the access of a link again, with the GitHub account of the member who asks (ADR-0059).
+	// Only a link with a `stops_at` needs it: the member then takes the link over. A link that
+	// belongs to its GitHub account keeps doing so. Echopoint stores a one-time
 	// state bound to the workspace, the member and the link's installation, valid for 10 minutes,
 	// and answers `install_url`, GitHub's OAuth authorize page
 	// (`https://github.com/login/oauth/authorize?client_id=…&state=…`). GitHub sends the browser back
@@ -16961,9 +17237,10 @@ type ClientInterface interface {
 
 	// CreateOrganizationInvitationWithBody Invite A Member
 	//
-	// Invites an email address to the current organization as an admin and
-	// emails the invitation link. The role is always admin: the caller cannot
-	// choose it. The organization's members plus its pending invitations must
+	// Invites an email address to the current organization and emails the
+	// invitation link. `role` is `admin` or `member`, and `admin` when omitted;
+	// `workspaces` also grants workspace roles.
+	// The organization's members plus its pending invitations must
 	// stay within the licensed `max_members`, counting the new invitation.
 	//
 	// The invitation link is sent by email only. The invitation token is never
@@ -16991,9 +17268,10 @@ type ClientInterface interface {
 
 	// CreateOrganizationInvitation Invite A Member
 	//
-	// Invites an email address to the current organization as an admin and
-	// emails the invitation link. The role is always admin: the caller cannot
-	// choose it. The organization's members plus its pending invitations must
+	// Invites an email address to the current organization and emails the
+	// invitation link. `role` is `admin` or `member`, and `admin` when omitted;
+	// `workspaces` also grants workspace roles.
+	// The organization's members plus its pending invitations must
 	// stay within the licensed `max_members`, counting the new invitation.
 	//
 	// The invitation link is sent by email only. The invitation token is never
@@ -17434,7 +17712,7 @@ type ClientInterface interface {
 
 	// ListFlowSchedules Deprecated: use search_flow_schedules instead, which pages with a cursor. List Monitors
 	//
-	// Deprecated: use `searchFlowSchedules`, which pages with a cursor. Lists the organization's monitors, optionally only enabled ones or only monitors with a health policy. A monitor with a health policy includes its current health. Callable by bearer users and API keys scoped with flows:read.
+	// Deprecated: use `searchFlowSchedules`, which pages with a cursor. Lists the workspace's monitors, optionally only enabled ones or only monitors with a health policy. A monitor with a health policy includes its current health. Callable by bearer users and API keys scoped with flows:read.
 	//
 	// Corresponds with GET /monitors (the `ListFlowSchedules` operationId).
 	//
@@ -17486,7 +17764,7 @@ type ClientInterface interface {
 
 	// PreviewScheduleTagsWithBody Preview Tag-Suite Flows
 	//
-	// Resolves which organization flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
+	// Resolves which workspace flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -17495,7 +17773,7 @@ type ClientInterface interface {
 
 	// PreviewScheduleTags Preview Tag-Suite Flows
 	//
-	// Resolves which organization flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
+	// Resolves which workspace flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -17504,7 +17782,7 @@ type ClientInterface interface {
 
 	// SearchFlowSchedulesWithBody Search Monitors
 	//
-	// Searches the organization's monitors, optionally only enabled ones or only monitors with a health policy, and pages with a cursor. A monitor with a health policy includes its current health. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. next_run_at sorts monitors without a next run last when ascending. full_text_search matches the monitor name or description, case-insensitively. Callable by bearer users and API keys scoped with flows:read.
+	// Searches the workspace's monitors, optionally only enabled ones or only monitors with a health policy, and pages with a cursor. A monitor with a health policy includes its current health. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. next_run_at sorts monitors without a next run last when ascending. full_text_search matches the monitor name or description, case-insensitively. Callable by bearer users and API keys scoped with flows:read.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -17513,7 +17791,7 @@ type ClientInterface interface {
 
 	// SearchFlowSchedules Search Monitors
 	//
-	// Searches the organization's monitors, optionally only enabled ones or only monitors with a health policy, and pages with a cursor. A monitor with a health policy includes its current health. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. next_run_at sorts monitors without a next run last when ascending. full_text_search matches the monitor name or description, case-insensitively. Callable by bearer users and API keys scoped with flows:read.
+	// Searches the workspace's monitors, optionally only enabled ones or only monitors with a health policy, and pages with a cursor. A monitor with a health policy includes its current health. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. next_run_at sorts monitors without a next run last when ascending. full_text_search matches the monitor name or description, case-insensitively. Callable by bearer users and API keys scoped with flows:read.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -17529,7 +17807,7 @@ type ClientInterface interface {
 
 	// GetFlowSchedule Get Monitor
 	//
-	// Returns one monitor of the organization: its selection, cadence, runner, environment, health policy and current health, and whether it is enabled.
+	// Returns one monitor of the workspace: its selection, cadence, runner, environment, health policy and current health, and whether it is enabled.
 	//
 	// Corresponds with GET /monitors/{monitorId} (the `GetFlowSchedule` operationId).
 	GetFlowSchedule(ctx context.Context, monitorId openapi_types.UUID, params *GetFlowScheduleParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -18041,7 +18319,7 @@ type ClientInterface interface {
 
 	// ListSpecs Deprecated: use search_specs instead, which pages with a cursor. List Specs
 	//
-	// Deprecated: use `searchSpecs`, which pages with a cursor. Lists the organization's specs with their Live version, by slug.
+	// Deprecated: use `searchSpecs`, which pages with a cursor. Lists the workspace's specs with their Live version, by slug.
 	//
 	// Corresponds with GET /specs (the `ListSpecs` operationId).
 	//
@@ -18088,7 +18366,7 @@ type ClientInterface interface {
 
 	// SearchSpecsWithBody Search Specs
 	//
-	// Searches the organization's specs with their Live version and pages with a cursor. Default order: slug ASC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the slug or the title, case-insensitively.
+	// Searches the workspace's specs with their Live version and pages with a cursor. Default order: slug ASC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the slug or the title, case-insensitively.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -18097,7 +18375,7 @@ type ClientInterface interface {
 
 	// SearchSpecs Search Specs
 	//
-	// Searches the organization's specs with their Live version and pages with a cursor. Default order: slug ASC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the slug or the title, case-insensitively.
+	// Searches the workspace's specs with their Live version and pages with a cursor. Default order: slug ASC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the slug or the title, case-insensitively.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -19024,7 +19302,7 @@ func (c *Client) ListFlowAnalytics(ctx context.Context, params *ListFlowAnalytic
 
 // GetExecutionAnalyticsSummary Get Execution Analytics Summary
 //
-// Totals and a time series over the organization's finished runs in the
+// Totals and a time series over the workspace's finished runs in the
 // window: runs, failures by error code, run time, and the HTTP calls the
 // runs sent with their failures by class.
 //
@@ -19326,7 +19604,7 @@ func (c *Client) ImportFromOpenAPI(ctx context.Context, params *ImportFromOpenAP
 
 // SearchCollectionsWithBody Search Collections
 //
-// Searches the organization's collections and pages with a cursor. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, case-insensitively.
+// Searches the workspace's collections and pages with a cursor. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, case-insensitively.
 //
 // Takes any type of body and a specified content type.
 //
@@ -19345,7 +19623,7 @@ func (c *Client) SearchCollectionsWithBody(ctx context.Context, params *SearchCo
 
 // SearchCollections Search Collections
 //
-// Searches the organization's collections and pages with a cursor. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, case-insensitively.
+// Searches the workspace's collections and pages with a cursor. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, case-insensitively.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -20348,7 +20626,7 @@ func (c *Client) QueryDatabaseRows(ctx context.Context, integrationId Integratio
 	return c.Client.Do(req)
 }
 
-// ListExecutions Deprecated: use search_executions instead, which pages with a cursor. List Organization Executions
+// ListExecutions Deprecated: use search_executions instead, which pages with a cursor. List Workspace Executions
 //
 // Deprecated: use `searchExecutions`, which pages with a cursor.
 // Retrieves org-wide execution activity, newest first. Rows are slim
@@ -20370,7 +20648,7 @@ func (c *Client) ListExecutions(ctx context.Context, params *ListExecutionsParam
 
 // SearchExecutionsWithBody Search Executions
 //
-// Searches execution activity and pages with a cursor, for the whole organization or for the flows named in the flow_ids filter, optionally by status, trigger_type and since (inclusive lower bound on started_at). Rows are slim activity records and do not include flow snapshots; read one execution with its snapshot through getExecution. Default order: started_at DESC, then id DESC. A sort_by without sort_direction sorts DESC. full_text_search is not used by this search.
+// Searches execution activity and pages with a cursor, for the whole workspace or for the flows named in the flow_ids filter, optionally by status, trigger_type and since (inclusive lower bound on started_at). Rows are slim activity records and do not include flow snapshots; read one execution with its snapshot through getExecution. Default order: started_at DESC, then id DESC. A sort_by without sort_direction sorts DESC. full_text_search is not used by this search.
 //
 // Takes any type of body and a specified content type.
 //
@@ -20389,7 +20667,7 @@ func (c *Client) SearchExecutionsWithBody(ctx context.Context, params *SearchExe
 
 // SearchExecutions Search Executions
 //
-// Searches execution activity and pages with a cursor, for the whole organization or for the flows named in the flow_ids filter, optionally by status, trigger_type and since (inclusive lower bound on started_at). Rows are slim activity records and do not include flow snapshots; read one execution with its snapshot through getExecution. Default order: started_at DESC, then id DESC. A sort_by without sort_direction sorts DESC. full_text_search is not used by this search.
+// Searches execution activity and pages with a cursor, for the whole workspace or for the flows named in the flow_ids filter, optionally by status, trigger_type and since (inclusive lower bound on started_at). Rows are slim activity records and do not include flow snapshots; read one execution with its snapshot through getExecution. Default order: started_at DESC, then id DESC. A sort_by without sort_direction sorts DESC. full_text_search is not used by this search.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -20406,10 +20684,10 @@ func (c *Client) SearchExecutions(ctx context.Context, params *SearchExecutionsP
 	return c.Client.Do(req)
 }
 
-// GetExecutionsSummary Get Organization Execution Summary
+// GetExecutionsSummary Get Workspace Execution Summary
 //
 // Returns windowed run and failed counts plus current running and pending
-// counts for the organization. Running and pending ignore the window.
+// counts for the workspace. Running and pending ignore the window.
 //
 // Corresponds with GET /executions/summary (the `GetExecutionsSummary` operationId).
 func (c *Client) GetExecutionsSummary(ctx context.Context, params *GetExecutionsSummaryParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -20994,7 +21272,7 @@ func (c *Client) SearchNodeExecutionHistory(ctx context.Context, flowId openapi_
 // 409 `DATABASE_WRITES_NOT_ALLOWED`.
 //
 // The whole flow decides the runner, as for a launch: a flow with a database step, a `bash`
-// step or an internal request runs on a self-hosted runner without a `runner_type`, and
+// or `browser` step or an internal request runs on a self-hosted runner without a `runner_type`, and
 // `cloud` answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
 // live runner of the organization declares the capabilities it needs: with none it answers
 // 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
@@ -21048,7 +21326,7 @@ func (c *Client) RunFlowStepWithBody(ctx context.Context, flowId openapi_types.U
 // 409 `DATABASE_WRITES_NOT_ALLOWED`.
 //
 // The whole flow decides the runner, as for a launch: a flow with a database step, a `bash`
-// step or an internal request runs on a self-hosted runner without a `runner_type`, and
+// or `browser` step or an internal request runs on a self-hosted runner without a `runner_type`, and
 // `cloud` answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
 // live runner of the organization declares the capabilities it needs: with none it answers
 // 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
@@ -21234,13 +21512,13 @@ func (c *Client) ExportFlow(ctx context.Context, id openapi_types.UUID, params *
 // ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 //
 // A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
-// `redis` or `bash` step, or a request with `internal_network` true, cannot run on Cloud:
-// a database step or an internal request reaches a private network, and a `bash` step runs
-// a command on the runner host. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
+// `redis`, `bash` or `browser` step, or a request with `internal_network` true, cannot run on
+// Cloud: a database step or an internal request reaches a private network, a `bash` step runs
+// a command on the runner host and a `browser` step runs Chromium there. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
-// self-hosted runner that declares `bash_node`: a runner or CLI without it that claims the
-// job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
+// declares `browser_node`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes any type of body and a specified content type.
@@ -21288,13 +21566,13 @@ func (c *Client) LaunchFlowWithBody(ctx context.Context, id openapi_types.UUID, 
 // ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 //
 // A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
-// `redis` or `bash` step, or a request with `internal_network` true, cannot run on Cloud:
-// a database step or an internal request reaches a private network, and a `bash` step runs
-// a command on the runner host. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
+// `redis`, `bash` or `browser` step, or a request with `internal_network` true, cannot run on
+// Cloud: a database step or an internal request reaches a private network, a `bash` step runs
+// a command on the runner host and a `browser` step runs Chromium there. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
-// self-hosted runner that declares `bash_node`: a runner or CLI without it that claims the
-// job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
+// declares `browser_node`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes a body of the `application/json` content type.
@@ -21483,11 +21761,12 @@ func (c *Client) RestoreFlowVersion(ctx context.Context, id openapi_types.UUID, 
 // `X-GitHub-Delivery` answers 400 `GITHUB_WEBHOOK_HEADERS_REQUIRED`. The body is capped at 1 MiB
 // (413) and the ingest rate limit counts per installation in both of its scopes, so a delivery
 // spends no organization's budget (429). A valid delivery is stored once per
-// `X-GitHub-Delivery` and queued with one job per unsuspended link whose member could read its
-// repository when the link's access was last checked, within the last 30 days, in one
-// transaction. An installation event is stored and queued only when some workspace linked the
+// `X-GitHub-Delivery` and queued with one job per unsuspended link that receives its repository, in
+// one transaction. A link that follows its member receives every repository here: before a run,
+// the worker asks GitHub whether the member can read it, so the first push of a new repository
+// starts one. An installation event is stored and queued only when some workspace linked the
 // installation. Any other delivery that no link can receive (no installation, an installation
-// nobody linked, a repository no linking member reads, an access check over 30 days old) is
+// nobody linked, a link past its `stops_at`) is
 // acknowledged and dropped without its body being stored. A `push`, `pull_request`, `release`
 // or `workflow_run` body already received under another `X-GitHub-Delivery` within 30 days is
 // a replay: acknowledged as `duplicate`, neither stored nor queued. Other events are not
@@ -21769,8 +22048,10 @@ func (c *Client) ListGithubInstallations(ctx context.Context, params *ListGithub
 // installation the member can access is linked here already. An `installation_id` with such a
 // state answers 400 `GITHUB_INSTALLATION_STATE_INVALID`.
 //
-// A link holds only the repositories the member can read, and a delivery reaches it only for
-// one of them; the token is never stored or returned. GitHub unreachable or failing answers 502
+// The token is never stored or returned; the member's GitHub user id is. When that user owns the
+// GitHub account (their own, or an organization they are an active owner of), the link belongs to
+// the account and receives every repository of the installation. Otherwise it follows what that
+// user can still read (`access_mode`). GitHub unreachable or failing answers 502
 // `GITHUB_INSTALLATION_FAILED`. The state is spent even when a later step fails. Linking an
 // installation already linked to the workspace replaces its set. An installation is linked to
 // at most 10 workspaces of one organization (409 `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`);
@@ -21817,8 +22098,10 @@ func (c *Client) LinkGithubInstallationWithBody(ctx context.Context, params *Lin
 // installation the member can access is linked here already. An `installation_id` with such a
 // state answers 400 `GITHUB_INSTALLATION_STATE_INVALID`.
 //
-// A link holds only the repositories the member can read, and a delivery reaches it only for
-// one of them; the token is never stored or returned. GitHub unreachable or failing answers 502
+// The token is never stored or returned; the member's GitHub user id is. When that user owns the
+// GitHub account (their own, or an organization they are an active owner of), the link belongs to
+// the account and receives every repository of the installation. Otherwise it follows what that
+// user can still read (`access_mode`). GitHub unreachable or failing answers 502
 // `GITHUB_INSTALLATION_FAILED`. The state is spent even when a later step fails. Linking an
 // installation already linked to the workspace replaces its set. An installation is linked to
 // at most 10 workspaces of one organization (409 `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`);
@@ -21964,9 +22247,9 @@ func (c *Client) UnlinkGithubInstallation(ctx context.Context, githubInstallatio
 
 // RefreshGithubInstallation Refresh a GitHub Installation's Access
 //
-// Starts a refresh of the repositories a link holds (ADR-0059). A link holds the repositories
-// its member could read when they linked it: a repository added to the installation later, or
-// one the member gained access to, starts no run until a refresh. Echopoint stores a one-time
+// Proves the access of a link again, with the GitHub account of the member who asks (ADR-0059).
+// Only a link with a `stops_at` needs it: the member then takes the link over. A link that
+// belongs to its GitHub account keeps doing so. Echopoint stores a one-time
 // state bound to the workspace, the member and the link's installation, valid for 10 minutes,
 // and answers `install_url`, GitHub's OAuth authorize page
 // (`https://github.com/login/oauth/authorize?client_id=…&state=…`). GitHub sends the browser back
@@ -22283,9 +22566,10 @@ func (c *Client) ListOrganizationInvitations(ctx context.Context, params *ListOr
 
 // CreateOrganizationInvitationWithBody Invite A Member
 //
-// Invites an email address to the current organization as an admin and
-// emails the invitation link. The role is always admin: the caller cannot
-// choose it. The organization's members plus its pending invitations must
+// Invites an email address to the current organization and emails the
+// invitation link. `role` is `admin` or `member`, and `admin` when omitted;
+// `workspaces` also grants workspace roles.
+// The organization's members plus its pending invitations must
 // stay within the licensed `max_members`, counting the new invitation.
 //
 // The invitation link is sent by email only. The invitation token is never
@@ -22323,9 +22607,10 @@ func (c *Client) CreateOrganizationInvitationWithBody(ctx context.Context, param
 
 // CreateOrganizationInvitation Invite A Member
 //
-// Invites an email address to the current organization as an admin and
-// emails the invitation link. The role is always admin: the caller cannot
-// choose it. The organization's members plus its pending invitations must
+// Invites an email address to the current organization and emails the
+// invitation link. `role` is `admin` or `member`, and `admin` when omitted;
+// `workspaces` also grants workspace roles.
+// The organization's members plus its pending invitations must
 // stay within the licensed `max_members`, counting the new invitation.
 //
 // The invitation link is sent by email only. The invitation token is never
@@ -23134,7 +23419,7 @@ func (c *Client) SetOrganizationMemberRole(ctx context.Context, userId string, p
 
 // ListFlowSchedules Deprecated: use search_flow_schedules instead, which pages with a cursor. List Monitors
 //
-// Deprecated: use `searchFlowSchedules`, which pages with a cursor. Lists the organization's monitors, optionally only enabled ones or only monitors with a health policy. A monitor with a health policy includes its current health. Callable by bearer users and API keys scoped with flows:read.
+// Deprecated: use `searchFlowSchedules`, which pages with a cursor. Lists the workspace's monitors, optionally only enabled ones or only monitors with a health policy. A monitor with a health policy includes its current health. Callable by bearer users and API keys scoped with flows:read.
 //
 // Corresponds with GET /monitors (the `ListFlowSchedules` operationId).
 // Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
@@ -23245,7 +23530,7 @@ func (c *Client) EstimateMonitor(ctx context.Context, params *EstimateMonitorPar
 
 // PreviewScheduleTagsWithBody Preview Tag-Suite Flows
 //
-// Resolves which organization flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
+// Resolves which workspace flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
 //
 // Takes any type of body and a specified content type.
 //
@@ -23264,7 +23549,7 @@ func (c *Client) PreviewScheduleTagsWithBody(ctx context.Context, params *Previe
 
 // PreviewScheduleTags Preview Tag-Suite Flows
 //
-// Resolves which organization flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
+// Resolves which workspace flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -23283,7 +23568,7 @@ func (c *Client) PreviewScheduleTags(ctx context.Context, params *PreviewSchedul
 
 // SearchFlowSchedulesWithBody Search Monitors
 //
-// Searches the organization's monitors, optionally only enabled ones or only monitors with a health policy, and pages with a cursor. A monitor with a health policy includes its current health. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. next_run_at sorts monitors without a next run last when ascending. full_text_search matches the monitor name or description, case-insensitively. Callable by bearer users and API keys scoped with flows:read.
+// Searches the workspace's monitors, optionally only enabled ones or only monitors with a health policy, and pages with a cursor. A monitor with a health policy includes its current health. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. next_run_at sorts monitors without a next run last when ascending. full_text_search matches the monitor name or description, case-insensitively. Callable by bearer users and API keys scoped with flows:read.
 //
 // Takes any type of body and a specified content type.
 //
@@ -23302,7 +23587,7 @@ func (c *Client) SearchFlowSchedulesWithBody(ctx context.Context, params *Search
 
 // SearchFlowSchedules Search Monitors
 //
-// Searches the organization's monitors, optionally only enabled ones or only monitors with a health policy, and pages with a cursor. A monitor with a health policy includes its current health. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. next_run_at sorts monitors without a next run last when ascending. full_text_search matches the monitor name or description, case-insensitively. Callable by bearer users and API keys scoped with flows:read.
+// Searches the workspace's monitors, optionally only enabled ones or only monitors with a health policy, and pages with a cursor. A monitor with a health policy includes its current health. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. next_run_at sorts monitors without a next run last when ascending. full_text_search matches the monitor name or description, case-insensitively. Callable by bearer users and API keys scoped with flows:read.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -23338,7 +23623,7 @@ func (c *Client) DeleteFlowSchedule(ctx context.Context, monitorId openapi_types
 
 // GetFlowSchedule Get Monitor
 //
-// Returns one monitor of the organization: its selection, cadence, runner, environment, health policy and current health, and whether it is enabled.
+// Returns one monitor of the workspace: its selection, cadence, runner, environment, health policy and current health, and whether it is enabled.
 //
 // Corresponds with GET /monitors/{monitorId} (the `GetFlowSchedule` operationId).
 func (c *Client) GetFlowSchedule(ctx context.Context, monitorId openapi_types.UUID, params *GetFlowScheduleParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -24386,7 +24671,7 @@ func (c *Client) ListLiveRunners(ctx context.Context, params *ListLiveRunnersPar
 
 // ListSpecs Deprecated: use search_specs instead, which pages with a cursor. List Specs
 //
-// Deprecated: use `searchSpecs`, which pages with a cursor. Lists the organization's specs with their Live version, by slug.
+// Deprecated: use `searchSpecs`, which pages with a cursor. Lists the workspace's specs with their Live version, by slug.
 //
 // Corresponds with GET /specs (the `ListSpecs` operationId).
 // Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
@@ -24462,7 +24747,7 @@ func (c *Client) CreateSpec(ctx context.Context, params *CreateSpecParams, body 
 
 // SearchSpecsWithBody Search Specs
 //
-// Searches the organization's specs with their Live version and pages with a cursor. Default order: slug ASC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the slug or the title, case-insensitively.
+// Searches the workspace's specs with their Live version and pages with a cursor. Default order: slug ASC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the slug or the title, case-insensitively.
 //
 // Takes any type of body and a specified content type.
 //
@@ -24481,7 +24766,7 @@ func (c *Client) SearchSpecsWithBody(ctx context.Context, params *SearchSpecsPar
 
 // SearchSpecs Search Specs
 //
-// Searches the organization's specs with their Live version and pages with a cursor. Default order: slug ASC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the slug or the title, case-insensitively.
+// Searches the workspace's specs with their Live version and pages with a cursor. Default order: slug ASC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the slug or the title, case-insensitively.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -40671,7 +40956,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetExecutionAnalyticsSummaryWithResponse Get Execution Analytics Summary
 	//
-	// Totals and a time series over the organization's finished runs in the
+	// Totals and a time series over the workspace's finished runs in the
 	// window: runs, failures by error code, run time, and the HTTP calls the
 	// runs sent with their failures by class.
 	//
@@ -40827,7 +41112,7 @@ type ClientWithResponsesInterface interface {
 
 	// SearchCollectionsWithBodyWithResponse Search Collections
 	//
-	// Searches the organization's collections and pages with a cursor. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, case-insensitively.
+	// Searches the workspace's collections and pages with a cursor. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, case-insensitively.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -40836,7 +41121,7 @@ type ClientWithResponsesInterface interface {
 
 	// SearchCollectionsWithResponse Search Collections
 	//
-	// Searches the organization's collections and pages with a cursor. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, case-insensitively.
+	// Searches the workspace's collections and pages with a cursor. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, case-insensitively.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -41349,7 +41634,7 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /databases/{integrationId}/environments/{environmentKey}/tables/{schema}/{table}/rows/query (the `QueryDatabaseRows` operationId).
 	QueryDatabaseRowsWithResponse(ctx context.Context, integrationId IntegrationIdParameter, environmentKey IntegrationEnvironmentKeyParameter, schema DatabaseSchemaParameter, table DatabaseTableParameter, params *QueryDatabaseRowsParams, body QueryDatabaseRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*QueryDatabaseRowsResponse, error)
 
-	// ListExecutionsWithResponse Deprecated: use search_executions instead, which pages with a cursor. List Organization Executions
+	// ListExecutionsWithResponse Deprecated: use search_executions instead, which pages with a cursor. List Workspace Executions
 	//
 	// Deprecated: use `searchExecutions`, which pages with a cursor.
 	// Retrieves org-wide execution activity, newest first. Rows are slim
@@ -41364,7 +41649,7 @@ type ClientWithResponsesInterface interface {
 
 	// SearchExecutionsWithBodyWithResponse Search Executions
 	//
-	// Searches execution activity and pages with a cursor, for the whole organization or for the flows named in the flow_ids filter, optionally by status, trigger_type and since (inclusive lower bound on started_at). Rows are slim activity records and do not include flow snapshots; read one execution with its snapshot through getExecution. Default order: started_at DESC, then id DESC. A sort_by without sort_direction sorts DESC. full_text_search is not used by this search.
+	// Searches execution activity and pages with a cursor, for the whole workspace or for the flows named in the flow_ids filter, optionally by status, trigger_type and since (inclusive lower bound on started_at). Rows are slim activity records and do not include flow snapshots; read one execution with its snapshot through getExecution. Default order: started_at DESC, then id DESC. A sort_by without sort_direction sorts DESC. full_text_search is not used by this search.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -41373,17 +41658,17 @@ type ClientWithResponsesInterface interface {
 
 	// SearchExecutionsWithResponse Search Executions
 	//
-	// Searches execution activity and pages with a cursor, for the whole organization or for the flows named in the flow_ids filter, optionally by status, trigger_type and since (inclusive lower bound on started_at). Rows are slim activity records and do not include flow snapshots; read one execution with its snapshot through getExecution. Default order: started_at DESC, then id DESC. A sort_by without sort_direction sorts DESC. full_text_search is not used by this search.
+	// Searches execution activity and pages with a cursor, for the whole workspace or for the flows named in the flow_ids filter, optionally by status, trigger_type and since (inclusive lower bound on started_at). Rows are slim activity records and do not include flow snapshots; read one execution with its snapshot through getExecution. Default order: started_at DESC, then id DESC. A sort_by without sort_direction sorts DESC. full_text_search is not used by this search.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /executions/search (the `SearchExecutions` operationId).
 	SearchExecutionsWithResponse(ctx context.Context, params *SearchExecutionsParams, body SearchExecutionsJSONRequestBody, reqEditors ...RequestEditorFn) (*SearchExecutionsResponse, error)
 
-	// GetExecutionsSummaryWithResponse Get Organization Execution Summary
+	// GetExecutionsSummaryWithResponse Get Workspace Execution Summary
 	//
 	// Returns windowed run and failed counts plus current running and pending
-	// counts for the organization. Running and pending ignore the window.
+	// counts for the workspace. Running and pending ignore the window.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -41691,7 +41976,7 @@ type ClientWithResponsesInterface interface {
 	// 409 `DATABASE_WRITES_NOT_ALLOWED`.
 	//
 	// The whole flow decides the runner, as for a launch: a flow with a database step, a `bash`
-	// step or an internal request runs on a self-hosted runner without a `runner_type`, and
+	// or `browser` step or an internal request runs on a self-hosted runner without a `runner_type`, and
 	// `cloud` answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
 	// live runner of the organization declares the capabilities it needs: with none it answers
 	// 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
@@ -41735,7 +42020,7 @@ type ClientWithResponsesInterface interface {
 	// 409 `DATABASE_WRITES_NOT_ALLOWED`.
 	//
 	// The whole flow decides the runner, as for a launch: a flow with a database step, a `bash`
-	// step or an internal request runs on a self-hosted runner without a `runner_type`, and
+	// or `browser` step or an internal request runs on a self-hosted runner without a `runner_type`, and
 	// `cloud` answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
 	// live runner of the organization declares the capabilities it needs: with none it answers
 	// 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
@@ -41852,13 +42137,13 @@ type ClientWithResponsesInterface interface {
 	// ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 	//
 	// A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
-	// `redis` or `bash` step, or a request with `internal_network` true, cannot run on Cloud:
-	// a database step or an internal request reaches a private network, and a `bash` step runs
-	// a command on the runner host. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
+	// `redis`, `bash` or `browser` step, or a request with `internal_network` true, cannot run on
+	// Cloud: a database step or an internal request reaches a private network, a `bash` step runs
+	// a command on the runner host and a `browser` step runs Chromium there. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
-	// self-hosted runner that declares `bash_node`: a runner or CLI without it that claims the
-	// job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
+	// declares `browser_node`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -41896,13 +42181,13 @@ type ClientWithResponsesInterface interface {
 	// ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 	//
 	// A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
-	// `redis` or `bash` step, or a request with `internal_network` true, cannot run on Cloud:
-	// a database step or an internal request reaches a private network, and a `bash` step runs
-	// a command on the runner host. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
+	// `redis`, `bash` or `browser` step, or a request with `internal_network` true, cannot run on
+	// Cloud: a database step or an internal request reaches a private network, a `bash` step runs
+	// a command on the runner host and a `browser` step runs Chromium there. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
-	// self-hosted runner that declares `bash_node`: a runner or CLI without it that claims the
-	// job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
+	// declares `browser_node`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
@@ -42001,11 +42286,12 @@ type ClientWithResponsesInterface interface {
 	// `X-GitHub-Delivery` answers 400 `GITHUB_WEBHOOK_HEADERS_REQUIRED`. The body is capped at 1 MiB
 	// (413) and the ingest rate limit counts per installation in both of its scopes, so a delivery
 	// spends no organization's budget (429). A valid delivery is stored once per
-	// `X-GitHub-Delivery` and queued with one job per unsuspended link whose member could read its
-	// repository when the link's access was last checked, within the last 30 days, in one
-	// transaction. An installation event is stored and queued only when some workspace linked the
+	// `X-GitHub-Delivery` and queued with one job per unsuspended link that receives its repository, in
+	// one transaction. A link that follows its member receives every repository here: before a run,
+	// the worker asks GitHub whether the member can read it, so the first push of a new repository
+	// starts one. An installation event is stored and queued only when some workspace linked the
 	// installation. Any other delivery that no link can receive (no installation, an installation
-	// nobody linked, a repository no linking member reads, an access check over 30 days old) is
+	// nobody linked, a link past its `stops_at`) is
 	// acknowledged and dropped without its body being stored. A `push`, `pull_request`, `release`
 	// or `workflow_run` body already received under another `X-GitHub-Delivery` within 30 days is
 	// a replay: acknowledged as `duplicate`, neither stored nor queued. Other events are not
@@ -42183,8 +42469,10 @@ type ClientWithResponsesInterface interface {
 	// installation the member can access is linked here already. An `installation_id` with such a
 	// state answers 400 `GITHUB_INSTALLATION_STATE_INVALID`.
 	//
-	// A link holds only the repositories the member can read, and a delivery reaches it only for
-	// one of them; the token is never stored or returned. GitHub unreachable or failing answers 502
+	// The token is never stored or returned; the member's GitHub user id is. When that user owns the
+	// GitHub account (their own, or an organization they are an active owner of), the link belongs to
+	// the account and receives every repository of the installation. Otherwise it follows what that
+	// user can still read (`access_mode`). GitHub unreachable or failing answers 502
 	// `GITHUB_INSTALLATION_FAILED`. The state is spent even when a later step fails. Linking an
 	// installation already linked to the workspace replaces its set. An installation is linked to
 	// at most 10 workspaces of one organization (409 `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`);
@@ -42221,8 +42509,10 @@ type ClientWithResponsesInterface interface {
 	// installation the member can access is linked here already. An `installation_id` with such a
 	// state answers 400 `GITHUB_INSTALLATION_STATE_INVALID`.
 	//
-	// A link holds only the repositories the member can read, and a delivery reaches it only for
-	// one of them; the token is never stored or returned. GitHub unreachable or failing answers 502
+	// The token is never stored or returned; the member's GitHub user id is. When that user owns the
+	// GitHub account (their own, or an organization they are an active owner of), the link belongs to
+	// the account and receives every repository of the installation. Otherwise it follows what that
+	// user can still read (`access_mode`). GitHub unreachable or failing answers 502
 	// `GITHUB_INSTALLATION_FAILED`. The state is spent even when a later step fails. Linking an
 	// installation already linked to the workspace replaces its set. An installation is linked to
 	// at most 10 workspaces of one organization (409 `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`);
@@ -42314,9 +42604,9 @@ type ClientWithResponsesInterface interface {
 
 	// RefreshGithubInstallationWithResponse Refresh a GitHub Installation's Access
 	//
-	// Starts a refresh of the repositories a link holds (ADR-0059). A link holds the repositories
-	// its member could read when they linked it: a repository added to the installation later, or
-	// one the member gained access to, starts no run until a refresh. Echopoint stores a one-time
+	// Proves the access of a link again, with the GitHub account of the member who asks (ADR-0059).
+	// Only a link with a `stops_at` needs it: the member then takes the link over. A link that
+	// belongs to its GitHub account keeps doing so. Echopoint stores a one-time
 	// state bound to the workspace, the member and the link's installation, valid for 10 minutes,
 	// and answers `install_url`, GitHub's OAuth authorize page
 	// (`https://github.com/login/oauth/authorize?client_id=…&state=…`). GitHub sends the browser back
@@ -42482,9 +42772,10 @@ type ClientWithResponsesInterface interface {
 
 	// CreateOrganizationInvitationWithBodyWithResponse Invite A Member
 	//
-	// Invites an email address to the current organization as an admin and
-	// emails the invitation link. The role is always admin: the caller cannot
-	// choose it. The organization's members plus its pending invitations must
+	// Invites an email address to the current organization and emails the
+	// invitation link. `role` is `admin` or `member`, and `admin` when omitted;
+	// `workspaces` also grants workspace roles.
+	// The organization's members plus its pending invitations must
 	// stay within the licensed `max_members`, counting the new invitation.
 	//
 	// The invitation link is sent by email only. The invitation token is never
@@ -42512,9 +42803,10 @@ type ClientWithResponsesInterface interface {
 
 	// CreateOrganizationInvitationWithResponse Invite A Member
 	//
-	// Invites an email address to the current organization as an admin and
-	// emails the invitation link. The role is always admin: the caller cannot
-	// choose it. The organization's members plus its pending invitations must
+	// Invites an email address to the current organization and emails the
+	// invitation link. `role` is `admin` or `member`, and `admin` when omitted;
+	// `workspaces` also grants workspace roles.
+	// The organization's members plus its pending invitations must
 	// stay within the licensed `max_members`, counting the new invitation.
 	//
 	// The invitation link is sent by email only. The invitation token is never
@@ -42983,7 +43275,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListFlowSchedulesWithResponse Deprecated: use search_flow_schedules instead, which pages with a cursor. List Monitors
 	//
-	// Deprecated: use `searchFlowSchedules`, which pages with a cursor. Lists the organization's monitors, optionally only enabled ones or only monitors with a health policy. A monitor with a health policy includes its current health. Callable by bearer users and API keys scoped with flows:read.
+	// Deprecated: use `searchFlowSchedules`, which pages with a cursor. Lists the workspace's monitors, optionally only enabled ones or only monitors with a health policy. A monitor with a health policy includes its current health. Callable by bearer users and API keys scoped with flows:read.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -43039,7 +43331,7 @@ type ClientWithResponsesInterface interface {
 
 	// PreviewScheduleTagsWithBodyWithResponse Preview Tag-Suite Flows
 	//
-	// Resolves which organization flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
+	// Resolves which workspace flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -43048,7 +43340,7 @@ type ClientWithResponsesInterface interface {
 
 	// PreviewScheduleTagsWithResponse Preview Tag-Suite Flows
 	//
-	// Resolves which organization flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
+	// Resolves which workspace flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -43057,7 +43349,7 @@ type ClientWithResponsesInterface interface {
 
 	// SearchFlowSchedulesWithBodyWithResponse Search Monitors
 	//
-	// Searches the organization's monitors, optionally only enabled ones or only monitors with a health policy, and pages with a cursor. A monitor with a health policy includes its current health. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. next_run_at sorts monitors without a next run last when ascending. full_text_search matches the monitor name or description, case-insensitively. Callable by bearer users and API keys scoped with flows:read.
+	// Searches the workspace's monitors, optionally only enabled ones or only monitors with a health policy, and pages with a cursor. A monitor with a health policy includes its current health. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. next_run_at sorts monitors without a next run last when ascending. full_text_search matches the monitor name or description, case-insensitively. Callable by bearer users and API keys scoped with flows:read.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -43066,7 +43358,7 @@ type ClientWithResponsesInterface interface {
 
 	// SearchFlowSchedulesWithResponse Search Monitors
 	//
-	// Searches the organization's monitors, optionally only enabled ones or only monitors with a health policy, and pages with a cursor. A monitor with a health policy includes its current health. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. next_run_at sorts monitors without a next run last when ascending. full_text_search matches the monitor name or description, case-insensitively. Callable by bearer users and API keys scoped with flows:read.
+	// Searches the workspace's monitors, optionally only enabled ones or only monitors with a health policy, and pages with a cursor. A monitor with a health policy includes its current health. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. next_run_at sorts monitors without a next run last when ascending. full_text_search matches the monitor name or description, case-insensitively. Callable by bearer users and API keys scoped with flows:read.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -43084,7 +43376,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetFlowScheduleWithResponse Get Monitor
 	//
-	// Returns one monitor of the organization: its selection, cadence, runner, environment, health policy and current health, and whether it is enabled.
+	// Returns one monitor of the workspace: its selection, cadence, runner, environment, health policy and current health, and whether it is enabled.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -43644,7 +43936,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListSpecsWithResponse Deprecated: use search_specs instead, which pages with a cursor. List Specs
 	//
-	// Deprecated: use `searchSpecs`, which pages with a cursor. Lists the organization's specs with their Live version, by slug.
+	// Deprecated: use `searchSpecs`, which pages with a cursor. Lists the workspace's specs with their Live version, by slug.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -43693,7 +43985,7 @@ type ClientWithResponsesInterface interface {
 
 	// SearchSpecsWithBodyWithResponse Search Specs
 	//
-	// Searches the organization's specs with their Live version and pages with a cursor. Default order: slug ASC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the slug or the title, case-insensitively.
+	// Searches the workspace's specs with their Live version and pages with a cursor. Default order: slug ASC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the slug or the title, case-insensitively.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -43702,7 +43994,7 @@ type ClientWithResponsesInterface interface {
 
 	// SearchSpecsWithResponse Search Specs
 	//
-	// Searches the organization's specs with their Live version and pages with a cursor. Default order: slug ASC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the slug or the title, case-insensitively.
+	// Searches the workspace's specs with their Live version and pages with a cursor. Default order: slug ASC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the slug or the title, case-insensitively.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -60587,7 +60879,7 @@ func (c *ClientWithResponses) ListFlowAnalyticsWithResponse(ctx context.Context,
 
 // GetExecutionAnalyticsSummaryWithResponse Get Execution Analytics Summary
 //
-// Totals and a time series over the organization's finished runs in the
+// Totals and a time series over the workspace's finished runs in the
 // window: runs, failures by error code, run time, and the HTTP calls the
 // runs sent with their failures by class.
 //
@@ -60839,7 +61131,7 @@ func (c *ClientWithResponses) ImportFromOpenAPIWithResponse(ctx context.Context,
 
 // SearchCollectionsWithBodyWithResponse Search Collections
 //
-// Searches the organization's collections and pages with a cursor. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, case-insensitively.
+// Searches the workspace's collections and pages with a cursor. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, case-insensitively.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -60854,7 +61146,7 @@ func (c *ClientWithResponses) SearchCollectionsWithBodyWithResponse(ctx context.
 
 // SearchCollectionsWithResponse Search Collections
 //
-// Searches the organization's collections and pages with a cursor. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, case-insensitively.
+// Searches the workspace's collections and pages with a cursor. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, case-insensitively.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -61679,7 +61971,7 @@ func (c *ClientWithResponses) QueryDatabaseRowsWithResponse(ctx context.Context,
 	return ParseQueryDatabaseRowsResponse(rsp)
 }
 
-// ListExecutionsWithResponse Deprecated: use search_executions instead, which pages with a cursor. List Organization Executions
+// ListExecutionsWithResponse Deprecated: use search_executions instead, which pages with a cursor. List Workspace Executions
 //
 // Deprecated: use `searchExecutions`, which pages with a cursor.
 // Retrieves org-wide execution activity, newest first. Rows are slim
@@ -61700,7 +61992,7 @@ func (c *ClientWithResponses) ListExecutionsWithResponse(ctx context.Context, pa
 
 // SearchExecutionsWithBodyWithResponse Search Executions
 //
-// Searches execution activity and pages with a cursor, for the whole organization or for the flows named in the flow_ids filter, optionally by status, trigger_type and since (inclusive lower bound on started_at). Rows are slim activity records and do not include flow snapshots; read one execution with its snapshot through getExecution. Default order: started_at DESC, then id DESC. A sort_by without sort_direction sorts DESC. full_text_search is not used by this search.
+// Searches execution activity and pages with a cursor, for the whole workspace or for the flows named in the flow_ids filter, optionally by status, trigger_type and since (inclusive lower bound on started_at). Rows are slim activity records and do not include flow snapshots; read one execution with its snapshot through getExecution. Default order: started_at DESC, then id DESC. A sort_by without sort_direction sorts DESC. full_text_search is not used by this search.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -61715,7 +62007,7 @@ func (c *ClientWithResponses) SearchExecutionsWithBodyWithResponse(ctx context.C
 
 // SearchExecutionsWithResponse Search Executions
 //
-// Searches execution activity and pages with a cursor, for the whole organization or for the flows named in the flow_ids filter, optionally by status, trigger_type and since (inclusive lower bound on started_at). Rows are slim activity records and do not include flow snapshots; read one execution with its snapshot through getExecution. Default order: started_at DESC, then id DESC. A sort_by without sort_direction sorts DESC. full_text_search is not used by this search.
+// Searches execution activity and pages with a cursor, for the whole workspace or for the flows named in the flow_ids filter, optionally by status, trigger_type and since (inclusive lower bound on started_at). Rows are slim activity records and do not include flow snapshots; read one execution with its snapshot through getExecution. Default order: started_at DESC, then id DESC. A sort_by without sort_direction sorts DESC. full_text_search is not used by this search.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -61728,10 +62020,10 @@ func (c *ClientWithResponses) SearchExecutionsWithResponse(ctx context.Context, 
 	return ParseSearchExecutionsResponse(rsp)
 }
 
-// GetExecutionsSummaryWithResponse Get Organization Execution Summary
+// GetExecutionsSummaryWithResponse Get Workspace Execution Summary
 //
 // Returns windowed run and failed counts plus current running and pending
-// counts for the organization. Running and pending ignore the window.
+// counts for the workspace. Running and pending ignore the window.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -62219,7 +62511,7 @@ func (c *ClientWithResponses) SearchNodeExecutionHistoryWithResponse(ctx context
 // 409 `DATABASE_WRITES_NOT_ALLOWED`.
 //
 // The whole flow decides the runner, as for a launch: a flow with a database step, a `bash`
-// step or an internal request runs on a self-hosted runner without a `runner_type`, and
+// or `browser` step or an internal request runs on a self-hosted runner without a `runner_type`, and
 // `cloud` answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
 // live runner of the organization declares the capabilities it needs: with none it answers
 // 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
@@ -62269,7 +62561,7 @@ func (c *ClientWithResponses) RunFlowStepWithBodyWithResponse(ctx context.Contex
 // 409 `DATABASE_WRITES_NOT_ALLOWED`.
 //
 // The whole flow decides the runner, as for a launch: a flow with a database step, a `bash`
-// step or an internal request runs on a self-hosted runner without a `runner_type`, and
+// or `browser` step or an internal request runs on a self-hosted runner without a `runner_type`, and
 // `cloud` answers 400 `FLOW_NEEDS_SELF_HOSTED_RUNNER`. A self-hosted step run first checks that a
 // live runner of the organization declares the capabilities it needs: with none it answers
 // 409 `NO_RUNNER_ONLINE` with `cli_command` in its metadata, and with only runners that
@@ -62434,13 +62726,13 @@ func (c *ClientWithResponses) ExportFlowWithResponse(ctx context.Context, id ope
 // ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 //
 // A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
-// `redis` or `bash` step, or a request with `internal_network` true, cannot run on Cloud:
-// a database step or an internal request reaches a private network, and a `bash` step runs
-// a command on the runner host. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
+// `redis`, `bash` or `browser` step, or a request with `internal_network` true, cannot run on
+// Cloud: a database step or an internal request reaches a private network, a `bash` step runs
+// a command on the runner host and a `browser` step runs Chromium there. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
-// self-hosted runner that declares `bash_node`: a runner or CLI without it that claims the
-// job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
+// declares `browser_node`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -62484,13 +62776,13 @@ func (c *ClientWithResponses) LaunchFlowWithBodyWithResponse(ctx context.Context
 // ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 //
 // A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
-// `redis` or `bash` step, or a request with `internal_network` true, cannot run on Cloud:
-// a database step or an internal request reaches a private network, and a `bash` step runs
-// a command on the runner host. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
+// `redis`, `bash` or `browser` step, or a request with `internal_network` true, cannot run on
+// Cloud: a database step or an internal request reaches a private network, a `bash` step runs
+// a command on the runner host and a `browser` step runs Chromium there. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
-// self-hosted runner that declares `bash_node`: a runner or CLI without it that claims the
-// job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
+// declares `browser_node`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
@@ -62649,11 +62941,12 @@ func (c *ClientWithResponses) RestoreFlowVersionWithResponse(ctx context.Context
 // `X-GitHub-Delivery` answers 400 `GITHUB_WEBHOOK_HEADERS_REQUIRED`. The body is capped at 1 MiB
 // (413) and the ingest rate limit counts per installation in both of its scopes, so a delivery
 // spends no organization's budget (429). A valid delivery is stored once per
-// `X-GitHub-Delivery` and queued with one job per unsuspended link whose member could read its
-// repository when the link's access was last checked, within the last 30 days, in one
-// transaction. An installation event is stored and queued only when some workspace linked the
+// `X-GitHub-Delivery` and queued with one job per unsuspended link that receives its repository, in
+// one transaction. A link that follows its member receives every repository here: before a run,
+// the worker asks GitHub whether the member can read it, so the first push of a new repository
+// starts one. An installation event is stored and queued only when some workspace linked the
 // installation. Any other delivery that no link can receive (no installation, an installation
-// nobody linked, a repository no linking member reads, an access check over 30 days old) is
+// nobody linked, a link past its `stops_at`) is
 // acknowledged and dropped without its body being stored. A `push`, `pull_request`, `release`
 // or `workflow_run` body already received under another `X-GitHub-Delivery` within 30 days is
 // a replay: acknowledged as `duplicate`, neither stored nor queued. Other events are not
@@ -62897,8 +63190,10 @@ func (c *ClientWithResponses) ListGithubInstallationsWithResponse(ctx context.Co
 // installation the member can access is linked here already. An `installation_id` with such a
 // state answers 400 `GITHUB_INSTALLATION_STATE_INVALID`.
 //
-// A link holds only the repositories the member can read, and a delivery reaches it only for
-// one of them; the token is never stored or returned. GitHub unreachable or failing answers 502
+// The token is never stored or returned; the member's GitHub user id is. When that user owns the
+// GitHub account (their own, or an organization they are an active owner of), the link belongs to
+// the account and receives every repository of the installation. Otherwise it follows what that
+// user can still read (`access_mode`). GitHub unreachable or failing answers 502
 // `GITHUB_INSTALLATION_FAILED`. The state is spent even when a later step fails. Linking an
 // installation already linked to the workspace replaces its set. An installation is linked to
 // at most 10 workspaces of one organization (409 `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`);
@@ -62941,8 +63236,10 @@ func (c *ClientWithResponses) LinkGithubInstallationWithBodyWithResponse(ctx con
 // installation the member can access is linked here already. An `installation_id` with such a
 // state answers 400 `GITHUB_INSTALLATION_STATE_INVALID`.
 //
-// A link holds only the repositories the member can read, and a delivery reaches it only for
-// one of them; the token is never stored or returned. GitHub unreachable or failing answers 502
+// The token is never stored or returned; the member's GitHub user id is. When that user owns the
+// GitHub account (their own, or an organization they are an active owner of), the link belongs to
+// the account and receives every repository of the installation. Otherwise it follows what that
+// user can still read (`access_mode`). GitHub unreachable or failing answers 502
 // `GITHUB_INSTALLATION_FAILED`. The state is spent even when a later step fails. Linking an
 // installation already linked to the workspace replaces its set. An installation is linked to
 // at most 10 workspaces of one organization (409 `GITHUB_INSTALLATION_LINK_LIMIT_REACHED`);
@@ -63070,9 +63367,9 @@ func (c *ClientWithResponses) UnlinkGithubInstallationWithResponse(ctx context.C
 
 // RefreshGithubInstallationWithResponse Refresh a GitHub Installation's Access
 //
-// Starts a refresh of the repositories a link holds (ADR-0059). A link holds the repositories
-// its member could read when they linked it: a repository added to the installation later, or
-// one the member gained access to, starts no run until a refresh. Echopoint stores a one-time
+// Proves the access of a link again, with the GitHub account of the member who asks (ADR-0059).
+// Only a link with a `stops_at` needs it: the member then takes the link over. A link that
+// belongs to its GitHub account keeps doing so. Echopoint stores a one-time
 // state bound to the workspace, the member and the link's installation, valid for 10 minutes,
 // and answers `install_url`, GitHub's OAuth authorize page
 // (`https://github.com/login/oauth/authorize?client_id=…&state=…`). GitHub sends the browser back
@@ -63334,9 +63631,10 @@ func (c *ClientWithResponses) ListOrganizationInvitationsWithResponse(ctx contex
 
 // CreateOrganizationInvitationWithBodyWithResponse Invite A Member
 //
-// Invites an email address to the current organization as an admin and
-// emails the invitation link. The role is always admin: the caller cannot
-// choose it. The organization's members plus its pending invitations must
+// Invites an email address to the current organization and emails the
+// invitation link. `role` is `admin` or `member`, and `admin` when omitted;
+// `workspaces` also grants workspace roles.
+// The organization's members plus its pending invitations must
 // stay within the licensed `max_members`, counting the new invitation.
 //
 // The invitation link is sent by email only. The invitation token is never
@@ -63370,9 +63668,10 @@ func (c *ClientWithResponses) CreateOrganizationInvitationWithBodyWithResponse(c
 
 // CreateOrganizationInvitationWithResponse Invite A Member
 //
-// Invites an email address to the current organization as an admin and
-// emails the invitation link. The role is always admin: the caller cannot
-// choose it. The organization's members plus its pending invitations must
+// Invites an email address to the current organization and emails the
+// invitation link. `role` is `admin` or `member`, and `admin` when omitted;
+// `workspaces` also grants workspace roles.
+// The organization's members plus its pending invitations must
 // stay within the licensed `max_members`, counting the new invitation.
 //
 // The invitation link is sent by email only. The invitation token is never
@@ -64063,7 +64362,7 @@ func (c *ClientWithResponses) SetOrganizationMemberRoleWithResponse(ctx context.
 
 // ListFlowSchedulesWithResponse Deprecated: use search_flow_schedules instead, which pages with a cursor. List Monitors
 //
-// Deprecated: use `searchFlowSchedules`, which pages with a cursor. Lists the organization's monitors, optionally only enabled ones or only monitors with a health policy. A monitor with a health policy includes its current health. Callable by bearer users and API keys scoped with flows:read.
+// Deprecated: use `searchFlowSchedules`, which pages with a cursor. Lists the workspace's monitors, optionally only enabled ones or only monitors with a health policy. A monitor with a health policy includes its current health. Callable by bearer users and API keys scoped with flows:read.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -64155,7 +64454,7 @@ func (c *ClientWithResponses) EstimateMonitorWithResponse(ctx context.Context, p
 
 // PreviewScheduleTagsWithBodyWithResponse Preview Tag-Suite Flows
 //
-// Resolves which organization flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
+// Resolves which workspace flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -64170,7 +64469,7 @@ func (c *ClientWithResponses) PreviewScheduleTagsWithBodyWithResponse(ctx contex
 
 // PreviewScheduleTagsWithResponse Preview Tag-Suite Flows
 //
-// Resolves which organization flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
+// Resolves which workspace flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -64185,7 +64484,7 @@ func (c *ClientWithResponses) PreviewScheduleTagsWithResponse(ctx context.Contex
 
 // SearchFlowSchedulesWithBodyWithResponse Search Monitors
 //
-// Searches the organization's monitors, optionally only enabled ones or only monitors with a health policy, and pages with a cursor. A monitor with a health policy includes its current health. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. next_run_at sorts monitors without a next run last when ascending. full_text_search matches the monitor name or description, case-insensitively. Callable by bearer users and API keys scoped with flows:read.
+// Searches the workspace's monitors, optionally only enabled ones or only monitors with a health policy, and pages with a cursor. A monitor with a health policy includes its current health. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. next_run_at sorts monitors without a next run last when ascending. full_text_search matches the monitor name or description, case-insensitively. Callable by bearer users and API keys scoped with flows:read.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -64200,7 +64499,7 @@ func (c *ClientWithResponses) SearchFlowSchedulesWithBodyWithResponse(ctx contex
 
 // SearchFlowSchedulesWithResponse Search Monitors
 //
-// Searches the organization's monitors, optionally only enabled ones or only monitors with a health policy, and pages with a cursor. A monitor with a health policy includes its current health. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. next_run_at sorts monitors without a next run last when ascending. full_text_search matches the monitor name or description, case-insensitively. Callable by bearer users and API keys scoped with flows:read.
+// Searches the workspace's monitors, optionally only enabled ones or only monitors with a health policy, and pages with a cursor. A monitor with a health policy includes its current health. Default order: created_at DESC, then id. A sort_by without sort_direction sorts DESC. next_run_at sorts monitors without a next run last when ascending. full_text_search matches the monitor name or description, case-insensitively. Callable by bearer users and API keys scoped with flows:read.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -64230,7 +64529,7 @@ func (c *ClientWithResponses) DeleteFlowScheduleWithResponse(ctx context.Context
 
 // GetFlowScheduleWithResponse Get Monitor
 //
-// Returns one monitor of the organization: its selection, cadence, runner, environment, health policy and current health, and whether it is enabled.
+// Returns one monitor of the workspace: its selection, cadence, runner, environment, health policy and current health, and whether it is enabled.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -65113,7 +65412,7 @@ func (c *ClientWithResponses) ListLiveRunnersWithResponse(ctx context.Context, p
 
 // ListSpecsWithResponse Deprecated: use search_specs instead, which pages with a cursor. List Specs
 //
-// Deprecated: use `searchSpecs`, which pages with a cursor. Lists the organization's specs with their Live version, by slug.
+// Deprecated: use `searchSpecs`, which pages with a cursor. Lists the workspace's specs with their Live version, by slug.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -65180,7 +65479,7 @@ func (c *ClientWithResponses) CreateSpecWithResponse(ctx context.Context, params
 
 // SearchSpecsWithBodyWithResponse Search Specs
 //
-// Searches the organization's specs with their Live version and pages with a cursor. Default order: slug ASC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the slug or the title, case-insensitively.
+// Searches the workspace's specs with their Live version and pages with a cursor. Default order: slug ASC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the slug or the title, case-insensitively.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -65195,7 +65494,7 @@ func (c *ClientWithResponses) SearchSpecsWithBodyWithResponse(ctx context.Contex
 
 // SearchSpecsWithResponse Search Specs
 //
-// Searches the organization's specs with their Live version and pages with a cursor. Default order: slug ASC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the slug or the title, case-insensitively.
+// Searches the workspace's specs with their Live version and pages with a cursor. Default order: slug ASC, then id. A sort_by without sort_direction sorts DESC. full_text_search matches the slug or the title, case-insensitively.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
