@@ -324,7 +324,7 @@ A run that no runner took in time fails, and both commands print the API's messa
 
 `-e/--environment` overlays a named organization environment (`dev`, `prd`) on the flow's variables, on both commands.
 
-A stored flow with a `browser` step runs with `flow run` too, in Chromium of this machine ([which one](#chromium)). The CLI starts the browser before it claims the Job, and uploads the videos that the flow asks for. Without a browser it exits 3 with the command that installs one. The run then stays unclaimed: a retry with the same `--idempotency-key` within 10 minutes can still run it, and after that Echopoint fails it.
+A stored flow with a `browser` step runs with `flow run` too, in Chromium of this machine ([which one](#chromium)). The CLI starts the browser before it claims the Job, uploads the videos that the flow asks for, and reports the [errors of the page](#errors-of-the-page). Without a browser it exits 3 with the command that installs one. The run then stays unclaimed: a retry with the same `--idempotency-key` within 10 minutes can still run it, and after that Echopoint fails it.
 
 ### Run a Flow File
 
@@ -383,12 +383,55 @@ The folder is the path of the file below `--root`. Only you can read the files. 
 
 A picture covers the secrets that the page shows. **A video covers nothing**: with `--video` it shows everything that the page shows, secrets too. Think of that before a CI job uploads the folder. A browser step that sets `video` itself keeps its own setting, and `video: false` keeps it out. Pictures and videos come only from browser steps at the top of the file, not from those in a loop, a poll or a function.
 
+#### Errors of the Page
+
+A page can look right while one of its scripts has failed. With `fail_on_page_errors`, a browser step fails when a page has an error that no script has caught, or a rejected promise that nobody handles. It is off by default. Turn it on for an app that is yours:
+
+```yaml
+nodes:
+  pay:
+    browser:
+      base_url: "{{appUrl}}"
+      fail_on_page_errors: true        # or the errors that are expected:
+      # fail_on_page_errors:
+      #   allow:
+      #     - "TypeError: x is null"    # the whole error, with its kind in front
+      #     - {contains: was not hydrated}
+      #     - {matches: '^ChunkLoadError: Loading chunk \d+ failed'}
+      steps:
+        - goto: /
+        - click: button "Pay"
+        - expect: heading "Paid"
+```
+
+`allow` needs at least one entry, and an entry can read a `{{name}}`. An error counts for the step that runs when it comes, so end the list with an `expect`. The run exits 1, and the summary names the error, its place and what called it:
+
+```text
+✗ Flow e2e/pay.flow.yaml: failed (513ms)
+  Error: step 2 (click button "Pay"): an uncaught error in the page: TypeError: Cannot read properties of null (reading 'sum') (http://localhost:3000/app.js:2:15)
+when it is expected, add it to allow in fail_on_page_errors
+  Node Pay for the tea (pay) failed: ...
+    Page error in step 2: TypeError: Cannot read properties of null (reading 'sum')
+      at total (http://localhost:3000/app.js:2:15)
+      at pay.onclick (http://localhost:3000/app.js:4:50)
+```
+
+The summary shows the first 3 errors with 5 callers each. `-o json` has them all in `page_errors` of the node, at most 50, and the first 10 have a `stack`. `step` counts from 0 there, as in `result.json`, so it is one less than in the messages:
+
+```json
+{"node_id": "pay", "status": "failed", "page_errors": [{"step": 1, "message": "TypeError: Cannot read properties of null (reading 'sum')", "times": 1, "url": "http://localhost:3000/app.js", "line": 2, "column": 15, "stack": "TypeError: ...\n    at total (http://localhost:3000/app.js:2:15)"}]}
+```
+
+A step that fails for a reason of its own, such as an `expect`, has both in its message and the same list: the error of the page is often the cause. In a loop, a poll or a function there is only the message.
+
+The steps `go: back` and `go: forward` move in the history of the page, like the buttons of a browser.
+
 #### Chromium
 
 The CLI starts a browser only when a flow has a browser step, and takes the first of these: the program in `SALTIMBANQUE_CHROMIUM`, the build that saltimbanque installed, a Chromium or Chrome of the machine. `--verbose` prints its version. When there is none, the error has the exact command that installs the tested build, which needs Go:
 
 ```bash
-go run github.com/nanostack-dev/saltimbanque/cmd/saltimbanque@v0.3.0 install
+go run github.com/nanostack-dev/saltimbanque/cmd/saltimbanque@v0.4.0 install
 ```
 
 A page can reach `localhost` and private addresses, as a request step can. The code is [flow_run_file.go](../internal/commands/flow_run_file.go) and [internal/localflow](../internal/localflow/doc.go).

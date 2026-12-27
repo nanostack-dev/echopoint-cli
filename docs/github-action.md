@@ -233,6 +233,9 @@ Multiple flows:
 }
 ```
 
+A node of a browser step that failed on [errors of the page](flows.md#errors-of-the-page) also has
+`page_errors`: the text, the step from 0, the place in the script and the stack of each error.
+
 ## Idempotency and retries
 
 Ephemeral launch is idempotent so CI retries do not duplicate side-effecting runs. Pass

@@ -304,7 +304,7 @@ func buildStepResultFromJob(flowID, executionID, nodeID string, runnerResult job
 	if code, ok := node["error_code"].(string); ok {
 		result.ErrorCode = &code
 	}
-	result.Assertions = decodeNodeAssertions(node["assertion_results"])
+	result.Assertions = decodeNodeList[AssertionSummary](node["assertion_results"])
 	for _, key := range stepOutputKeys {
 		if value, ok := node[key]; ok {
 			result.Output[key] = value

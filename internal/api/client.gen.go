@@ -2291,6 +2291,7 @@ func (e ResourceSearchType) Valid() bool {
 const (
 	RunnerCapabilityBashNode            RunnerCapability = "bash_node"
 	RunnerCapabilityBrowserNode         RunnerCapability = "browser_node"
+	RunnerCapabilityBrowserPageErrors   RunnerCapability = "browser_page_errors"
 	RunnerCapabilityBrowserPageSettings RunnerCapability = "browser_page_settings"
 	RunnerCapabilityBrowserVideo        RunnerCapability = "browser_video"
 	RunnerCapabilityContractNodes       RunnerCapability = "contract_nodes"
@@ -2308,6 +2309,8 @@ func (e RunnerCapability) Valid() bool {
 	case RunnerCapabilityBashNode:
 		return true
 	case RunnerCapabilityBrowserNode:
+		return true
+	case RunnerCapabilityBrowserPageErrors:
 		return true
 	case RunnerCapabilityBrowserPageSettings:
 		return true
@@ -3661,8 +3664,8 @@ type BrowserFlowNode struct {
 	// what a person sees, read a value. The result body is `values` (what `read` steps saved,
 	// by `save_as`), `final_url`, `title` and `duration_ms`; the result also reports each step
 	// and its screenshots, and `video` when the step records one. It runs only on a self-hosted runner whose operator enabled browser
-	// steps (the runner declares the capability `browser_node`), never on Echopoint Cloud and
-	// never in the CLI. A launch with no runner type goes to a self-hosted runner, and a launch
+	// steps (the runner declares the capability `browser_node`) or in the echopoint CLI on a machine
+	// with Chromium, never on Echopoint Cloud. A launch with no runner type goes to a self-hosted runner, and a launch
 	// on a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Each node starts its own
 	// browser with a new profile, and all its steps share it. The first step that fails ends
 	// the node, and no step is retried. Inside a loop, a poll or a module flow the result
@@ -3738,8 +3741,8 @@ type BrowserMock map[string]interface{}
 // what a person sees, read a value. The result body is `values` (what `read` steps saved,
 // by `save_as`), `final_url`, `title` and `duration_ms`; the result also reports each step
 // and its screenshots, and `video` when the step records one. It runs only on a self-hosted runner whose operator enabled browser
-// steps (the runner declares the capability `browser_node`), never on Echopoint Cloud and
-// never in the CLI. A launch with no runner type goes to a self-hosted runner, and a launch
+// steps (the runner declares the capability `browser_node`) or in the echopoint CLI on a machine
+// with Chromium, never on Echopoint Cloud. A launch with no runner type goes to a self-hosted runner, and a launch
 // on a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Each node starts its own
 // browser with a new profile, and all its steps share it. The first step that fails ends
 // the node, and no step is retried. Inside a loop, a poll or a module flow the result
@@ -9846,6 +9849,10 @@ type RunOpenAPISyncNowRequest struct {
 // `browser_video`: the runner records the video of a `browser` node and uploads it. A
 // runner without it ignores `video`, so only a claim that declares it is handed a job with
 // a `browser` step that records one.
+// `browser_page_errors`: the runner fails a `browser` node when a script of the page
+// throws an error that `fail_on_page_errors` does not allow. A runner without it ignores
+// `fail_on_page_errors` and the step passes, so only a claim that declares it is handed a
+// job with a `browser` step that turns it on.
 type RunnerCapability string
 
 // RunnerInputs Effective root inputs snapshot resolved for a runner execution.
@@ -17057,7 +17064,7 @@ type ClientInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, and `browser_video` when the step records a video: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes any type of body and a specified content type.
@@ -17101,7 +17108,7 @@ type ClientInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, and `browser_video` when the step records a video: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes a body of the `application/json` content type.
@@ -21935,7 +21942,7 @@ func (c *Client) ExportFlow(ctx context.Context, id openapi_types.UUID, params *
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, and `browser_video` when the step records a video: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes any type of body and a specified content type.
@@ -21989,7 +21996,7 @@ func (c *Client) LaunchFlowWithBody(ctx context.Context, id openapi_types.UUID, 
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, and `browser_video` when the step records a video: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes a body of the `application/json` content type.
@@ -42617,7 +42624,7 @@ type ClientWithResponsesInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, and `browser_video` when the step records a video: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -42661,7 +42668,7 @@ type ClientWithResponsesInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, and `browser_video` when the step records a video: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
@@ -63300,7 +63307,7 @@ func (c *ClientWithResponses) ExportFlowWithResponse(ctx context.Context, id ope
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, and `browser_video` when the step records a video: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -63350,7 +63357,7 @@ func (c *ClientWithResponses) LaunchFlowWithBodyWithResponse(ctx context.Context
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, and `browser_video` when the step records a video: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
