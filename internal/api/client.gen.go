@@ -205,6 +205,27 @@ func (e BrowserFlowNodeType) Valid() bool {
 	}
 }
 
+// Defines values for BrowserNodeDataColorScheme.
+const (
+	Dark         BrowserNodeDataColorScheme = "dark"
+	Light        BrowserNodeDataColorScheme = "light"
+	NoPreference BrowserNodeDataColorScheme = "no-preference"
+)
+
+// Valid indicates whether the value is a known member of the BrowserNodeDataColorScheme enum.
+func (e BrowserNodeDataColorScheme) Valid() bool {
+	switch e {
+	case Dark:
+		return true
+	case Light:
+		return true
+	case NoPreference:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CloudFleetSettingsSource.
 const (
 	AdminOverride      CloudFleetSettingsSource = "admin_override"
@@ -2268,15 +2289,16 @@ func (e ResourceSearchType) Valid() bool {
 
 // Defines values for RunnerCapability.
 const (
-	RunnerCapabilityBashNode         RunnerCapability = "bash_node"
-	RunnerCapabilityBrowserNode      RunnerCapability = "browser_node"
-	RunnerCapabilityContractNodes    RunnerCapability = "contract_nodes"
-	RunnerCapabilityEmailWait        RunnerCapability = "email_wait"
-	RunnerCapabilityFormBody         RunnerCapability = "form_body"
-	RunnerCapabilityPostgresNode     RunnerCapability = "postgres_node"
-	RunnerCapabilityPostgresRollback RunnerCapability = "postgres_rollback"
-	RunnerCapabilityRedisNode        RunnerCapability = "redis_node"
-	RunnerCapabilitySecretOutputs    RunnerCapability = "secret_outputs"
+	RunnerCapabilityBashNode            RunnerCapability = "bash_node"
+	RunnerCapabilityBrowserNode         RunnerCapability = "browser_node"
+	RunnerCapabilityBrowserPageSettings RunnerCapability = "browser_page_settings"
+	RunnerCapabilityContractNodes       RunnerCapability = "contract_nodes"
+	RunnerCapabilityEmailWait           RunnerCapability = "email_wait"
+	RunnerCapabilityFormBody            RunnerCapability = "form_body"
+	RunnerCapabilityPostgresNode        RunnerCapability = "postgres_node"
+	RunnerCapabilityPostgresRollback    RunnerCapability = "postgres_rollback"
+	RunnerCapabilityRedisNode           RunnerCapability = "redis_node"
+	RunnerCapabilitySecretOutputs       RunnerCapability = "secret_outputs"
 )
 
 // Valid indicates whether the value is a known member of the RunnerCapability enum.
@@ -2285,6 +2307,8 @@ func (e RunnerCapability) Valid() bool {
 	case RunnerCapabilityBashNode:
 		return true
 	case RunnerCapabilityBrowserNode:
+		return true
+	case RunnerCapabilityBrowserPageSettings:
 		return true
 	case RunnerCapabilityContractNodes:
 		return true
@@ -3663,6 +3687,50 @@ type BrowserFlowNode struct {
 // BrowserFlowNodeType defines model for BrowserFlowNode.Type.
 type BrowserFlowNodeType string
 
+// BrowserGeolocation Where the device is, in degrees. Pages may read it without asking.
+type BrowserGeolocation struct {
+	// Latitude Degrees to the north, negative to the south.
+	//
+	// Examples: 48.85
+	Latitude float64 `json:"latitude"`
+
+	// Longitude Degrees to the east, negative to the west.
+	//
+	// Examples: 2.35
+	Longitude float64 `json:"longitude"`
+}
+
+// BrowserHttpCredentials The login for a site that asks for a name and a password before it shows a page. Only one
+// site gets it: `origin`, else the site of `base_url`, else that of the first `goto`. The
+// password is a secret of the run.
+type BrowserHttpCredentials struct {
+	// Origin Scheme and host of the site that gets the login. Supports template variables.
+	//
+	// Examples: https://login.example
+	Origin *string `json:"origin,omitempty"`
+
+	// Password Exactly one template variable, never the password itself: a flow that holds a password
+	// is refused.
+	//
+	//
+	// Examples: {{site_password}}
+	Password string `json:"password"`
+
+	// Username Name of the user. Supports template variables.
+	//
+	// Examples: ada
+	Username string `json:"username"`
+}
+
+// BrowserMock The answer that requests to an address get in place of the server's: `url` (required, a
+// pattern such as `**/api/cart`), `method`, `status`, `json` or `body`, `content_type`,
+// `headers`, `abort`, `times` and `delay`. The keys are those of `mock` in saltimbanque. The
+// runner checks them when the flow is saved, and a key that a mock does not have is refused.
+// A mock never answers a request for a page or a script.
+//
+// Examples: {"json":{"available":false},"url":"**/api/stock/*"}
+type BrowserMock map[string]interface{}
+
 // BrowserNodeData Runs steps in Chromium on a self-hosted runner: open a page, fill a form, click, check
 // what a person sees, read a value. The result body is `values` (what `read` steps saved,
 // by `save_as`), `final_url`, `title` and `duration_ms`; the result also reports each step
@@ -3679,19 +3747,64 @@ type BrowserNodeData struct {
 	// Examples: https://shop.example
 	BaseUrl *string `json:"base_url,omitempty"`
 
+	// Clock Time that the pages see at the first step, as RFC 3339 with a time zone. It runs on
+	// from there, and `clock` steps move it.
+	//
+	//
+	// Examples: 2026-12-24T09:00:00Z
+	Clock *string `json:"clock,omitempty"`
+
+	// ColorScheme Colors that the page is asked to use, `light` when it is not set.
+	ColorScheme *BrowserNodeDataColorScheme `json:"color_scheme,omitempty"`
+
+	// Device A phone, a tablet or a desktop of Playwright's list of devices. The page gets its
+	// size, its touch screen and its user agent. The browser stays Chromium.
+	//
+	//
+	// Examples: Pixel 7
+	Device *string `json:"device,omitempty"`
+
 	// Files Files that `upload` steps send, by the name the steps use. A step never reads a file
 	// of the runner's host.
 	Files *map[string]BrowserFile `json:"files,omitempty"`
+
+	// Geolocation Where the device is, in degrees. Pages may read it without asking.
+	Geolocation *BrowserGeolocation `json:"geolocation,omitempty"`
+
+	// HttpCredentials The login for a site that asks for a name and a password before it shows a page. Only one
+	// site gets it: `origin`, else the site of `base_url`, else that of the first `goto`. The
+	// password is a secret of the run.
+	HttpCredentials *BrowserHttpCredentials `json:"http_credentials,omitempty"`
 
 	// Locale Language of the browser.
 	//
 	// Examples: fr-CA
 	Locale *string `json:"locale,omitempty"`
 
+	// Mocks Answers that requests of the pages get in place of the server, from the first step on.
+	// At most 50 together with the `mock` steps, each at most 256 KiB once its variables have
+	// values. With `base_url`, `http_credentials` and `overlays` they take at most 4 MiB.
+	Mocks *[]BrowserMock `json:"mocks,omitempty"`
+
+	// Overlays What can come over the page at any time, such as a cookie banner, and what to click
+	// then.
+	Overlays *[]BrowserOverlay `json:"overlays,omitempty"`
+
+	// Permissions What pages may do without asking: `background-sync`, `clipboard-read`,
+	// `clipboard-write`, `geolocation` (only together with the field `geolocation`, which
+	// also grants it), `notifications`, `payment-handler`, `screen-wake-lock` and
+	// `storage-access`. The runner refuses the ones that give a page something of its host,
+	// such as the camera.
+	//
+	//
+	// Examples: ["clipboard-write"]
+	Permissions *[]string `json:"permissions,omitempty"`
+
 	// Steps The steps, in order. The format is that of saltimbanque
 	// (https://github.com/nanostack-dev/saltimbanque/blob/main/docs/steps.md): each step has
 	// one verb (`goto`, `click`, `fill`, `press`, `select`, `check`, `uncheck`, `hover`,
-	// `upload`, `expect`, `read` or `screenshot`) and the options of that verb. A target is
+	// `upload`, `drag`, `expect`, `read`, `screenshot`, `clock` or `mock`) and the options of
+	// that verb. A target is
 	// an object (`{"role": "button", "name": "Sign in"}`) or its short form
 	// (`button "Sign in"`). Texts support template variables; `{{steps.name}}` is a value
 	// that an earlier `read` step saved. The runner checks every step when the flow is
@@ -3707,11 +3820,23 @@ type BrowserNodeData struct {
 	// Examples: Europe/Paris
 	Timezone *string `json:"timezone,omitempty"`
 
-	// Viewport Page size as width x height, at most 4096 on a side.
+	// Viewport Page size as width x height, at most 4096 on a side. It wins over the size of
+	// `device`.
+	//
 	//
 	// Examples: 1280x720
 	Viewport *string `json:"viewport,omitempty"`
 }
+
+// BrowserNodeDataColorScheme Colors that the page is asked to use, `light` when it is not set.
+type BrowserNodeDataColorScheme string
+
+// BrowserOverlay Something that can come over the page: `when` names the element that shows it is there,
+// `click` the element that closes it, and `frame` the iframe that holds both. Targets are
+// written as in a step.
+//
+// Examples: {"click":"button \"Reject all\"","when":"dialog \"Cookies\""}
+type BrowserOverlay map[string]interface{}
 
 // BrowserStep One step in the browser, such as `{"goto":"/login"}`.
 //
@@ -4390,7 +4515,7 @@ type CreateRequestRequest struct {
 	Name         string                         `json:"name"`
 	ResponseSpec *CollectionRequestResponseSpec `json:"response_spec,omitempty"`
 
-	// Timeout Request timeout in milliseconds
+	// Timeout Request timeout in milliseconds, at most 2147483647
 	//
 	// Examples: 30000
 	Timeout *int `json:"timeout,omitempty"`
@@ -4541,12 +4666,12 @@ type DatabaseColumn struct {
 	HasDefault bool `json:"has_default"`
 
 	// Kind How a page treats the column's values, from its type and category. `other` is every type no other kind names (inet, point, xml, ranges, composites, domains over a date or time).
-	Kind     *DatabaseColumnKind `json:"kind,omitempty"`
-	Name     string              `json:"name"`
-	Nullable bool                `json:"nullable"`
+	Kind     DatabaseColumnKind `json:"kind"`
+	Name     string             `json:"name"`
+	Nullable bool               `json:"nullable"`
 
 	// Operators The filter operators a page offers for the column; `is_null` and `is_not_null` only for a nullable column. The rows query accepts every other operator too, except a comparison the database has no operator for (any on `json`, `xml` or `polygon`, all but `neq` on `point`).
-	Operators *[]DatabaseFilterOperator `json:"operators,omitempty"`
+	Operators []DatabaseFilterOperator `json:"operators"`
 
 	// Type The database's own type name, such as `timestamp with time zone`.
 	Type string `json:"type"`
@@ -5112,39 +5237,6 @@ type EnvironmentSearchResponse struct {
 // EnvironmentSortField Field to sort environment search results by.
 type EnvironmentSortField string
 
-// EphemeralCompletionRequest Terminal result for an ephemeral execution, published by a caller-owned runner via the
-// CLI. Mirrors the self-hosted runner completion payload without claim/lease/identity
-// fields (an ephemeral runner never claims a job and holds no lease).
-type EphemeralCompletionRequest struct {
-	// CompletedAt Time the local runner finished executing the flow.
-	CompletedAt time.Time `json:"completed_at"`
-
-	// DurationMs Execution duration in milliseconds.
-	DurationMs int64 `json:"duration_ms"`
-
-	// ErrorCode Terminal error code when the runner reports failure.
-	ErrorCode *string `json:"error_code,omitempty"`
-
-	// ErrorMessage Terminal error message when the runner reports failure.
-	ErrorMessage *string `json:"error_message,omitempty"`
-
-	// Result Terminal flow execution result payload for successful executions.
-	Result *map[string]interface{} `json:"result,omitempty"`
-
-	// StartedAt Time the local runner started executing the flow.
-	StartedAt time.Time `json:"started_at"`
-
-	// Status Terminal status reported by a runner for a claimed job
-	Status RunnerJobTerminalStatus `json:"status"`
-}
-
-// EphemeralCompletionResponse Terminal execution and node summary returned after completing an ephemeral execution,
-// so the CLI/action can render a report without an additional read.
-type EphemeralCompletionResponse struct {
-	Execution FlowExecution         `json:"execution"`
-	Nodes     []NodeExecutionResult `json:"nodes"`
-}
-
 // EphemeralJobClaimRequest defines model for EphemeralJobClaimRequest.
 type EphemeralJobClaimRequest struct {
 	BootId openapi_types.UUID `json:"boot_id"`
@@ -5285,7 +5377,7 @@ type ExecuteRequestRequest struct {
 	Name         *string                        `json:"name,omitempty"`
 	ResponseSpec *CollectionRequestResponseSpec `json:"response_spec,omitempty"`
 
-	// Timeout Request timeout in milliseconds
+	// Timeout Request timeout in milliseconds, at most 2147483647
 	Timeout *int `json:"timeout,omitempty"`
 
 	// Url Request URL. Supports template variables such as {{baseUrl}}/users/123.
@@ -6725,7 +6817,9 @@ type InputFlowNode struct {
 	// Data Declares the typed JSON Schema input contract of a function flow (ADR-0037).
 	// At run time, each property reads its value using precedence: call input, flow variables,
 	// environment overlay, organization base, then `default`. Validated values are exposed to
-	// downstream steps as `{{<nodeId>.<property>}}`. Only allowed on function (`module`) flows.
+	// downstream steps as `{{<nodeId>.<property>}}`. A property that is not required and has no value is
+	// `null` there: no text inside a string, and a called function treats it as left empty.
+	// Only allowed on function (`module`) flows.
 	Data InputNodeData `json:"data"`
 
 	// DisplayName Human-readable name for the node
@@ -6752,7 +6846,9 @@ type InputFlowNodeType string
 // InputNodeData Declares the typed JSON Schema input contract of a function flow (ADR-0037).
 // At run time, each property reads its value using precedence: call input, flow variables,
 // environment overlay, organization base, then `default`. Validated values are exposed to
-// downstream steps as `{{<nodeId>.<property>}}`. Only allowed on function (`module`) flows.
+// downstream steps as `{{<nodeId>.<property>}}`. A property that is not required and has no value is
+// `null` there: no text inside a string, and a called function treats it as left empty.
+// Only allowed on function (`module`) flows.
 type InputNodeData struct {
 	// Properties Map of input parameter names to their JSON Schema property definitions.
 	Properties map[string]InputProperty `json:"properties"`
@@ -7354,6 +7450,15 @@ type LicenseRules struct {
 	// MaxCloudExecutionDurationSeconds A Cloud run is stopped at this wall-clock time.
 	MaxCloudExecutionDurationSeconds int64 `json:"max_cloud_execution_duration_seconds"`
 
+	// MaxFileSizeMib The largest file, such as a picture of a browser step, that is kept for a run, in MiB. A larger one is left out and the run does not fail.
+	MaxFileSizeMib int64 `json:"max_file_size_mib"`
+
+	// MaxFilesPerStep Files that are kept for one step of a run. The last ones are kept and the run does not fail.
+	MaxFilesPerStep int64 `json:"max_files_per_step"`
+
+	// MaxFilesSizePerStepMib What the files of one step of a run may have together, in MiB. The last ones are kept and the run does not fail.
+	MaxFilesSizePerStepMib int64 `json:"max_files_size_per_step_mib"`
+
 	// MaxFlowsPerScheduledRun A tag suite matching more flows runs the first ones only.
 	MaxFlowsPerScheduledRun int64 `json:"max_flows_per_scheduled_run"`
 
@@ -7523,7 +7628,7 @@ type LoopNodeData struct {
 	// IndexVar Input key the current zero-based index is injected under.
 	IndexVar *string `json:"index_var,omitempty"`
 
-	// ItemVar Input key the current item is injected under.
+	// ItemVar Input key the current item is injected under. A loop without one uses `item`.
 	ItemVar *string `json:"item_var,omitempty"`
 
 	// Items Template resolving to an array, or a literal array.
@@ -8400,13 +8505,13 @@ type OpenAPIImportOptions struct {
 	// Examples: Pet Store API
 	CollectionName *string `json:"collection_name,omitempty"`
 
-	// GroupingStrategy How imported operations should be grouped into folders
+	// GroupingStrategy How imported operations should be grouped into folders. Omitted, `tags_as_folders` decides. The default is not declared in the schema, because a schema default is filled in before the server reads the request.
 	GroupingStrategy *OpenAPIGroupingStrategy `json:"grouping_strategy,omitempty"`
 
 	// SourceUrl Original source URL for the imported spec when available
 	SourceUrl *string `json:"source_url,omitempty"`
 
-	// TagsAsFolders Whether to use OpenAPI tags as folder structure
+	// TagsAsFolders Whether to use OpenAPI tags as folder structure. `false` imports without folders. Ignored when `grouping_strategy` is sent.
 	TagsAsFolders *bool `json:"tags_as_folders,omitempty"`
 
 	// UseBaseUrlVariable Whether to rewrite imported request URLs as {{baseUrl}}/path
@@ -9663,6 +9768,10 @@ type RunOpenAPISyncNowRequest struct {
 // `browser_node`: the runner's operator enabled the `browser` node
 // (`ECHOPOINT_BROWSER_ENABLED`), which runs steps in Chromium on the runner host. Only a
 // claim that declares it is handed a job with a `browser` step.
+// `browser_page_settings`: the runner applies the page settings `device`, `color_scheme`,
+// `geolocation`, `permissions`, `clock`, `http_credentials`, `mocks` and `overlays` of a
+// `browser` node. A runner without it ignores them, so only a claim that declares it is
+// handed a job with a `browser` step that has one.
 type RunnerCapability string
 
 // RunnerInputs Effective root inputs snapshot resolved for a runner execution.
@@ -10399,7 +10508,9 @@ type SseFlowNode struct {
 
 	// Data Consumes a `text/event-stream` endpoint, collecting events until the stream
 	// ends, the event cap is hit, the completion event arrives, or the timeout
-	// expires. The node's `assertions` run against each event as it arrives.
+	// expires. The node's `assertions` run against each event as it arrives. A node
+	// with assertions fails when the stream sends no event, unless `allow_no_events`
+	// is true or `stop_on_assertion_failure` is false.
 	Data SseNodeData `json:"data"`
 
 	// DisplayName Human-readable name for the node
@@ -10425,8 +10536,15 @@ type SseFlowNodeType string
 
 // SseNodeData Consumes a `text/event-stream` endpoint, collecting events until the stream
 // ends, the event cap is hit, the completion event arrives, or the timeout
-// expires. The node's `assertions` run against each event as it arrives.
+// expires. The node's `assertions` run against each event as it arrives. A node
+// with assertions fails when the stream sends no event, unless `allow_no_events`
+// is true or `stop_on_assertion_failure` is false.
 type SseNodeData struct {
+	// AllowNoEvents Let a node with assertions pass when the stream sends no event. Use it when
+	// silence is a valid answer, such as "no error event in this window". An event
+	// that does arrive is still checked. False when omitted.
+	AllowNoEvents *bool `json:"allow_no_events,omitempty"`
+
 	// CompletionEvent Stop as soon as an event whose `event:` name or raw data equals this value is
 	// dispatched. Use it to end on a terminal event rather than waiting for EOF.
 	//
@@ -10604,7 +10722,7 @@ type StepRunRequest struct {
 	// SecretValues Like `values`, for secret outputs. Each value must be a string; it is encrypted before storage and masked in every report.
 	SecretValues *map[string]map[string]string `json:"secret_values,omitempty"`
 
-	// Values Outputs of upstream steps the step reads, by node id then output name.
+	// Values Outputs of upstream steps the step reads, by node id then output name. The value of an output the flow declares secret is encrypted before storage, as in `secret_values`, and must be a string; any other type returns 400 `STEP_RUN_SECRET_NOT_TEXT`.
 	//
 	// Examples: {"signup":{"email":"ada@example.com"}}
 	Values *map[string]map[string]interface{} `json:"values,omitempty"`
@@ -10810,7 +10928,7 @@ type UpdateRequestRequest struct {
 	Name         *string                        `json:"name,omitempty"`
 	ResponseSpec *CollectionRequestResponseSpec `json:"response_spec,omitempty"`
 
-	// Timeout Request timeout in milliseconds
+	// Timeout Request timeout in milliseconds, at most 2147483647
 	Timeout *int `json:"timeout,omitempty"`
 
 	// Url Request URL. Supports template variables such as {{baseUrl}}/users/123.
@@ -12092,7 +12210,7 @@ type SearchFlowFoldersParams struct {
 
 // DeleteFlowFolderParams defines parameters for DeleteFlowFolder.
 type DeleteFlowFolderParams struct {
-	// DeleteFlows When true, permanently deletes every flow in the deleted subtree (including execution history). Irreversible. When false or omitted, flows move to the Uncategorized bucket.
+	// DeleteFlows When true, permanently deletes every flow in the deleted subtree. Their past runs can no longer be opened, and the pictures of those runs are deleted. Irreversible. When false or omitted, flows move to the Uncategorized bucket.
 	DeleteFlows *bool `form:"delete_flows,omitempty" json:"delete_flows,omitempty"`
 
 	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
@@ -12982,15 +13100,6 @@ type ClaimEphemeralJobParams struct {
 	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
 }
 
-// CompleteEphemeralExecutionParams defines parameters for CompleteEphemeralExecution.
-type CompleteEphemeralExecutionParams struct {
-	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
-	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
-
-	// XOrganizationID Organization context for the request. The authenticated user must be a member.
-	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
-}
-
 // ListRunnerJobInboxMessagesParams defines parameters for ListRunnerJobInboxMessages.
 type ListRunnerJobInboxMessagesParams struct {
 	// After The id of a message of this inbox. The response holds only the messages stored after it, oldest first,
@@ -13651,11 +13760,6 @@ type SearchResourcesJSONRequestBody = ResourceSearchRequest
 
 // ClaimEphemeralJobJSONRequestBody defines body for ClaimEphemeralJob for application/json ContentType.
 type ClaimEphemeralJobJSONRequestBody = EphemeralJobClaimRequest
-
-// CompleteEphemeralExecutionJSONRequestBody defines body for CompleteEphemeralExecution for application/json ContentType.
-//
-// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-type CompleteEphemeralExecutionJSONRequestBody = EphemeralCompletionRequest
 
 // HeartbeatRunnerJobsJSONRequestBody defines body for HeartbeatRunnerJobs for application/json ContentType.
 type HeartbeatRunnerJobsJSONRequestBody = RunnerJobHeartbeatRequest
@@ -16569,6 +16673,7 @@ type ClientInterface interface {
 	// UpdateFlowWithBody Update Flow
 	//
 	// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+	// A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 	// Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
 	//
 	// Takes any type of body and a specified content type.
@@ -16579,6 +16684,7 @@ type ClientInterface interface {
 	// UpdateFlow Update Flow
 	//
 	// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+	// A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 	// Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
 	//
 	// Takes a body of the `application/json` content type.
@@ -16638,7 +16744,7 @@ type ClientInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes any type of body and a specified content type.
@@ -16682,7 +16788,7 @@ type ClientInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes a body of the `application/json` content type.
@@ -17894,7 +18000,7 @@ type ClientInterface interface {
 
 	// SearchOpenAPISyncConfigsWithBody Search OpenAPI Sync Configs
 	//
-	// Server-side search with pagination and sorting for top-level OpenAPI sync configs. Default order: updated_at DESC, then collection_id. name orders by the collection name. A sort_by without sort_direction sorts DESC. Page with pagination.cursor.
+	// Server-side search with pagination and sorting for top-level OpenAPI sync configs. Default order: updated_at DESC, then collection_id. name orders by the collection name. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, the source URL or the base URL variable name, case-insensitively. Page with pagination.cursor.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -17903,7 +18009,7 @@ type ClientInterface interface {
 
 	// SearchOpenAPISyncConfigs Search OpenAPI Sync Configs
 	//
-	// Server-side search with pagination and sorting for top-level OpenAPI sync configs. Default order: updated_at DESC, then collection_id. name orders by the collection name. A sort_by without sort_direction sorts DESC. Page with pagination.cursor.
+	// Server-side search with pagination and sorting for top-level OpenAPI sync configs. Default order: updated_at DESC, then collection_id. name orders by the collection name. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, the source URL or the base URL variable name, case-insensitively. Page with pagination.cursor.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -18136,48 +18242,6 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /runner/ephemeral/executions/{executionId}/claim (the `ClaimEphemeralJob` operationId).
 	ClaimEphemeralJob(ctx context.Context, executionId openapi_types.UUID, params *ClaimEphemeralJobParams, body ClaimEphemeralJobJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CompleteEphemeralExecutionWithBody Complete a pre-Job ephemeral execution
-	//
-	// Reports the terminal result for an ephemeral execution that has no runner Job.
-	// Current launches create a one-shot Job, and an execution that has one is refused
-	// with 409 `EPHEMERAL_JOB_COMPLETION_REQUIRED`: complete it through
-	// POST /runner/jobs/{jobId}/complete with the claimed job token. An execution
-	// without a Job, created before Jobs existed, accepts its result here, keyed by
-	// execution and without a claim. Only valid for executions with
-	// `runner_type = ephemeral` belonging to the requesting organization. Duplicate
-	// publication of the same payload is idempotent; a different payload for an
-	// already-terminal execution returns 409 Conflict. The response includes the
-	// terminal execution and node summaries so the CLI/action can report without an
-	// extra read.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /runner/ephemeral/executions/{executionId}/complete (the `CompleteEphemeralExecution` operationId).
-	//
-	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	CompleteEphemeralExecutionWithBody(ctx context.Context, executionId openapi_types.UUID, params *CompleteEphemeralExecutionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CompleteEphemeralExecution Complete a pre-Job ephemeral execution
-	//
-	// Reports the terminal result for an ephemeral execution that has no runner Job.
-	// Current launches create a one-shot Job, and an execution that has one is refused
-	// with 409 `EPHEMERAL_JOB_COMPLETION_REQUIRED`: complete it through
-	// POST /runner/jobs/{jobId}/complete with the claimed job token. An execution
-	// without a Job, created before Jobs existed, accepts its result here, keyed by
-	// execution and without a claim. Only valid for executions with
-	// `runner_type = ephemeral` belonging to the requesting organization. Duplicate
-	// publication of the same payload is idempotent; a different payload for an
-	// already-terminal execution returns 409 Conflict. The response includes the
-	// terminal execution and node summaries so the CLI/action can report without an
-	// extra read.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /runner/ephemeral/executions/{executionId}/complete (the `CompleteEphemeralExecution` operationId).
-	//
-	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	CompleteEphemeralExecution(ctx context.Context, executionId openapi_types.UUID, params *CompleteEphemeralExecutionParams, body CompleteEphemeralExecutionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// HeartbeatRunnerJobsWithBody Renew leases for active runner jobs
 	//
@@ -21410,6 +21474,7 @@ func (c *Client) GetFlow(ctx context.Context, id openapi_types.UUID, params *Get
 // UpdateFlowWithBody Update Flow
 //
 // Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+// A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 // Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
 //
 // Takes any type of body and a specified content type.
@@ -21430,6 +21495,7 @@ func (c *Client) UpdateFlowWithBody(ctx context.Context, id openapi_types.UUID, 
 // UpdateFlow Update Flow
 //
 // Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+// A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 // Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
 //
 // Takes a body of the `application/json` content type.
@@ -21518,7 +21584,7 @@ func (c *Client) ExportFlow(ctx context.Context, id openapi_types.UUID, params *
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes any type of body and a specified content type.
@@ -21572,7 +21638,7 @@ func (c *Client) LaunchFlowWithBody(ctx context.Context, id openapi_types.UUID, 
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes a body of the `application/json` content type.
@@ -23819,7 +23885,7 @@ func (c *Client) ListNodes(ctx context.Context, params *ListNodesParams, reqEdit
 
 // SearchOpenAPISyncConfigsWithBody Search OpenAPI Sync Configs
 //
-// Server-side search with pagination and sorting for top-level OpenAPI sync configs. Default order: updated_at DESC, then collection_id. name orders by the collection name. A sort_by without sort_direction sorts DESC. Page with pagination.cursor.
+// Server-side search with pagination and sorting for top-level OpenAPI sync configs. Default order: updated_at DESC, then collection_id. name orders by the collection name. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, the source URL or the base URL variable name, case-insensitively. Page with pagination.cursor.
 //
 // Takes any type of body and a specified content type.
 //
@@ -23838,7 +23904,7 @@ func (c *Client) SearchOpenAPISyncConfigsWithBody(ctx context.Context, params *S
 
 // SearchOpenAPISyncConfigs Search OpenAPI Sync Configs
 //
-// Server-side search with pagination and sorting for top-level OpenAPI sync configs. Default order: updated_at DESC, then collection_id. name orders by the collection name. A sort_by without sort_direction sorts DESC. Page with pagination.cursor.
+// Server-side search with pagination and sorting for top-level OpenAPI sync configs. Default order: updated_at DESC, then collection_id. name orders by the collection name. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, the source URL or the base URL variable name, case-insensitively. Page with pagination.cursor.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -24341,66 +24407,6 @@ func (c *Client) ClaimEphemeralJobWithBody(ctx context.Context, executionId open
 // Corresponds with POST /runner/ephemeral/executions/{executionId}/claim (the `ClaimEphemeralJob` operationId).
 func (c *Client) ClaimEphemeralJob(ctx context.Context, executionId openapi_types.UUID, params *ClaimEphemeralJobParams, body ClaimEphemeralJobJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewClaimEphemeralJobRequest(c.Server, executionId, params, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// CompleteEphemeralExecutionWithBody Complete a pre-Job ephemeral execution
-//
-// Reports the terminal result for an ephemeral execution that has no runner Job.
-// Current launches create a one-shot Job, and an execution that has one is refused
-// with 409 `EPHEMERAL_JOB_COMPLETION_REQUIRED`: complete it through
-// POST /runner/jobs/{jobId}/complete with the claimed job token. An execution
-// without a Job, created before Jobs existed, accepts its result here, keyed by
-// execution and without a claim. Only valid for executions with
-// `runner_type = ephemeral` belonging to the requesting organization. Duplicate
-// publication of the same payload is idempotent; a different payload for an
-// already-terminal execution returns 409 Conflict. The response includes the
-// terminal execution and node summaries so the CLI/action can report without an
-// extra read.
-//
-// Takes any type of body and a specified content type.
-//
-// Corresponds with POST /runner/ephemeral/executions/{executionId}/complete (the `CompleteEphemeralExecution` operationId).
-// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-func (c *Client) CompleteEphemeralExecutionWithBody(ctx context.Context, executionId openapi_types.UUID, params *CompleteEphemeralExecutionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCompleteEphemeralExecutionRequestWithBody(c.Server, executionId, params, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// CompleteEphemeralExecution Complete a pre-Job ephemeral execution
-//
-// Reports the terminal result for an ephemeral execution that has no runner Job.
-// Current launches create a one-shot Job, and an execution that has one is refused
-// with 409 `EPHEMERAL_JOB_COMPLETION_REQUIRED`: complete it through
-// POST /runner/jobs/{jobId}/complete with the claimed job token. An execution
-// without a Job, created before Jobs existed, accepts its result here, keyed by
-// execution and without a claim. Only valid for executions with
-// `runner_type = ephemeral` belonging to the requesting organization. Duplicate
-// publication of the same payload is idempotent; a different payload for an
-// already-terminal execution returns 409 Conflict. The response includes the
-// terminal execution and node summaries so the CLI/action can report without an
-// extra read.
-//
-// Takes a body of the `application/json` content type.
-//
-// Corresponds with POST /runner/ephemeral/executions/{executionId}/complete (the `CompleteEphemeralExecution` operationId).
-// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-func (c *Client) CompleteEphemeralExecution(ctx context.Context, executionId openapi_types.UUID, params *CompleteEphemeralExecutionParams, body CompleteEphemeralExecutionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCompleteEphemeralExecutionRequest(c.Server, executionId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -37199,77 +37205,6 @@ func NewClaimEphemeralJobRequestWithBody(server string, executionId openapi_type
 	return req, nil
 }
 
-// NewCompleteEphemeralExecutionRequest calls the generic CompleteEphemeralExecution builder with application/json body
-func NewCompleteEphemeralExecutionRequest(server string, executionId openapi_types.UUID, params *CompleteEphemeralExecutionParams, body CompleteEphemeralExecutionJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCompleteEphemeralExecutionRequestWithBody(server, executionId, params, "application/json", bodyReader)
-}
-
-// NewCompleteEphemeralExecutionRequestWithBody constructs an http.Request for the CompleteEphemeralExecution method, with any body, and a specified content type
-func NewCompleteEphemeralExecutionRequestWithBody(server string, executionId openapi_types.UUID, params *CompleteEphemeralExecutionParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "executionId", executionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/runner/ephemeral/executions/%s/complete", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.XWorkspaceId != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("X-Workspace-Id", headerParam0)
-		}
-
-		var headerParam1 string
-
-		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("X-Organization-ID", headerParam1)
-
-	}
-
-	return req, nil
-}
-
 // NewHeartbeatRunnerJobsRequest calls the generic HeartbeatRunnerJobs builder with application/json body
 func NewHeartbeatRunnerJobsRequest(server string, body HeartbeatRunnerJobsJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -42070,6 +42005,7 @@ type ClientWithResponsesInterface interface {
 	// UpdateFlowWithBodyWithResponse Update Flow
 	//
 	// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+	// A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 	// Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -42080,6 +42016,7 @@ type ClientWithResponsesInterface interface {
 	// UpdateFlowWithResponse Update Flow
 	//
 	// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+	// A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 	// Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
@@ -42143,7 +42080,7 @@ type ClientWithResponsesInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -42187,7 +42124,7 @@ type ClientWithResponsesInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
@@ -43477,7 +43414,7 @@ type ClientWithResponsesInterface interface {
 
 	// SearchOpenAPISyncConfigsWithBodyWithResponse Search OpenAPI Sync Configs
 	//
-	// Server-side search with pagination and sorting for top-level OpenAPI sync configs. Default order: updated_at DESC, then collection_id. name orders by the collection name. A sort_by without sort_direction sorts DESC. Page with pagination.cursor.
+	// Server-side search with pagination and sorting for top-level OpenAPI sync configs. Default order: updated_at DESC, then collection_id. name orders by the collection name. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, the source URL or the base URL variable name, case-insensitively. Page with pagination.cursor.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -43486,7 +43423,7 @@ type ClientWithResponsesInterface interface {
 
 	// SearchOpenAPISyncConfigsWithResponse Search OpenAPI Sync Configs
 	//
-	// Server-side search with pagination and sorting for top-level OpenAPI sync configs. Default order: updated_at DESC, then collection_id. name orders by the collection name. A sort_by without sort_direction sorts DESC. Page with pagination.cursor.
+	// Server-side search with pagination and sorting for top-level OpenAPI sync configs. Default order: updated_at DESC, then collection_id. name orders by the collection name. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, the source URL or the base URL variable name, case-insensitively. Page with pagination.cursor.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -43745,48 +43682,6 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /runner/ephemeral/executions/{executionId}/claim (the `ClaimEphemeralJob` operationId).
 	ClaimEphemeralJobWithResponse(ctx context.Context, executionId openapi_types.UUID, params *ClaimEphemeralJobParams, body ClaimEphemeralJobJSONRequestBody, reqEditors ...RequestEditorFn) (*ClaimEphemeralJobResponse, error)
-
-	// CompleteEphemeralExecutionWithBodyWithResponse Complete a pre-Job ephemeral execution
-	//
-	// Reports the terminal result for an ephemeral execution that has no runner Job.
-	// Current launches create a one-shot Job, and an execution that has one is refused
-	// with 409 `EPHEMERAL_JOB_COMPLETION_REQUIRED`: complete it through
-	// POST /runner/jobs/{jobId}/complete with the claimed job token. An execution
-	// without a Job, created before Jobs existed, accepts its result here, keyed by
-	// execution and without a claim. Only valid for executions with
-	// `runner_type = ephemeral` belonging to the requesting organization. Duplicate
-	// publication of the same payload is idempotent; a different payload for an
-	// already-terminal execution returns 409 Conflict. The response includes the
-	// terminal execution and node summaries so the CLI/action can report without an
-	// extra read.
-	//
-	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with POST /runner/ephemeral/executions/{executionId}/complete (the `CompleteEphemeralExecution` operationId).
-	//
-	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	CompleteEphemeralExecutionWithBodyWithResponse(ctx context.Context, executionId openapi_types.UUID, params *CompleteEphemeralExecutionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CompleteEphemeralExecutionResponse, error)
-
-	// CompleteEphemeralExecutionWithResponse Complete a pre-Job ephemeral execution
-	//
-	// Reports the terminal result for an ephemeral execution that has no runner Job.
-	// Current launches create a one-shot Job, and an execution that has one is refused
-	// with 409 `EPHEMERAL_JOB_COMPLETION_REQUIRED`: complete it through
-	// POST /runner/jobs/{jobId}/complete with the claimed job token. An execution
-	// without a Job, created before Jobs existed, accepts its result here, keyed by
-	// execution and without a claim. Only valid for executions with
-	// `runner_type = ephemeral` belonging to the requesting organization. Duplicate
-	// publication of the same payload is idempotent; a different payload for an
-	// already-terminal execution returns 409 Conflict. The response includes the
-	// terminal execution and node summaries so the CLI/action can report without an
-	// extra read.
-	//
-	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with POST /runner/ephemeral/executions/{executionId}/complete (the `CompleteEphemeralExecution` operationId).
-	//
-	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	CompleteEphemeralExecutionWithResponse(ctx context.Context, executionId openapi_types.UUID, params *CompleteEphemeralExecutionParams, body CompleteEphemeralExecutionJSONRequestBody, reqEditors ...RequestEditorFn) (*CompleteEphemeralExecutionResponse, error)
 
 	// HeartbeatRunnerJobsWithBodyWithResponse Renew leases for active runner jobs
 	//
@@ -56479,89 +56374,6 @@ func (r ClaimEphemeralJobResponse) ContentType() string {
 	return ""
 }
 
-type CompleteEphemeralExecutionResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *EphemeralCompletionResponse
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *BadRequest
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *Unauthorized
-	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *Forbidden
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *NotFound
-	// JSON409 the response for an HTTP 409 `application/json` response
-	JSON409 *Conflict
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *InternalServerError
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r CompleteEphemeralExecutionResponse) GetJSON200() *EphemeralCompletionResponse {
-	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r CompleteEphemeralExecutionResponse) GetJSON400() *BadRequest {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r CompleteEphemeralExecutionResponse) GetJSON401() *Unauthorized {
-	return r.JSON401
-}
-
-// GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r CompleteEphemeralExecutionResponse) GetJSON403() *Forbidden {
-	return r.JSON403
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r CompleteEphemeralExecutionResponse) GetJSON404() *NotFound {
-	return r.JSON404
-}
-
-// GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r CompleteEphemeralExecutionResponse) GetJSON409() *Conflict {
-	return r.JSON409
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r CompleteEphemeralExecutionResponse) GetJSON500() *InternalServerError {
-	return r.JSON500
-}
-
-// GetBody returns the raw response body bytes
-func (r CompleteEphemeralExecutionResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r CompleteEphemeralExecutionResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r CompleteEphemeralExecutionResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r CompleteEphemeralExecutionResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
 type HeartbeatRunnerJobsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -62635,6 +62447,7 @@ func (c *ClientWithResponses) GetFlowWithResponse(ctx context.Context, id openap
 // UpdateFlowWithBodyWithResponse Update Flow
 //
 // Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+// A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 // Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -62651,6 +62464,7 @@ func (c *ClientWithResponses) UpdateFlowWithBodyWithResponse(ctx context.Context
 // UpdateFlowWithResponse Update Flow
 //
 // Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+// A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 // Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
@@ -62732,7 +62546,7 @@ func (c *ClientWithResponses) ExportFlowWithResponse(ctx context.Context, id ope
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -62782,7 +62596,7 @@ func (c *ClientWithResponses) LaunchFlowWithBodyWithResponse(ctx context.Context
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
@@ -64696,7 +64510,7 @@ func (c *ClientWithResponses) ListNodesWithResponse(ctx context.Context, params 
 
 // SearchOpenAPISyncConfigsWithBodyWithResponse Search OpenAPI Sync Configs
 //
-// Server-side search with pagination and sorting for top-level OpenAPI sync configs. Default order: updated_at DESC, then collection_id. name orders by the collection name. A sort_by without sort_direction sorts DESC. Page with pagination.cursor.
+// Server-side search with pagination and sorting for top-level OpenAPI sync configs. Default order: updated_at DESC, then collection_id. name orders by the collection name. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, the source URL or the base URL variable name, case-insensitively. Page with pagination.cursor.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -64711,7 +64525,7 @@ func (c *ClientWithResponses) SearchOpenAPISyncConfigsWithBodyWithResponse(ctx c
 
 // SearchOpenAPISyncConfigsWithResponse Search OpenAPI Sync Configs
 //
-// Server-side search with pagination and sorting for top-level OpenAPI sync configs. Default order: updated_at DESC, then collection_id. name orders by the collection name. A sort_by without sort_direction sorts DESC. Page with pagination.cursor.
+// Server-side search with pagination and sorting for top-level OpenAPI sync configs. Default order: updated_at DESC, then collection_id. name orders by the collection name. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, the source URL or the base URL variable name, case-insensitively. Page with pagination.cursor.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -65137,59 +64951,6 @@ func (c *ClientWithResponses) ClaimEphemeralJobWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParseClaimEphemeralJobResponse(rsp)
-}
-
-// CompleteEphemeralExecutionWithBodyWithResponse Complete a pre-Job ephemeral execution
-//
-// Reports the terminal result for an ephemeral execution that has no runner Job.
-// Current launches create a one-shot Job, and an execution that has one is refused
-// with 409 `EPHEMERAL_JOB_COMPLETION_REQUIRED`: complete it through
-// POST /runner/jobs/{jobId}/complete with the claimed job token. An execution
-// without a Job, created before Jobs existed, accepts its result here, keyed by
-// execution and without a claim. Only valid for executions with
-// `runner_type = ephemeral` belonging to the requesting organization. Duplicate
-// publication of the same payload is idempotent; a different payload for an
-// already-terminal execution returns 409 Conflict. The response includes the
-// terminal execution and node summaries so the CLI/action can report without an
-// extra read.
-//
-// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with POST /runner/ephemeral/executions/{executionId}/complete (the `CompleteEphemeralExecution` operationId).
-//
-// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-func (c *ClientWithResponses) CompleteEphemeralExecutionWithBodyWithResponse(ctx context.Context, executionId openapi_types.UUID, params *CompleteEphemeralExecutionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CompleteEphemeralExecutionResponse, error) {
-	rsp, err := c.CompleteEphemeralExecutionWithBody(ctx, executionId, params, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseCompleteEphemeralExecutionResponse(rsp)
-}
-
-// CompleteEphemeralExecutionWithResponse Complete a pre-Job ephemeral execution
-//
-// Reports the terminal result for an ephemeral execution that has no runner Job.
-// Current launches create a one-shot Job, and an execution that has one is refused
-// with 409 `EPHEMERAL_JOB_COMPLETION_REQUIRED`: complete it through
-// POST /runner/jobs/{jobId}/complete with the claimed job token. An execution
-// without a Job, created before Jobs existed, accepts its result here, keyed by
-// execution and without a claim. Only valid for executions with
-// `runner_type = ephemeral` belonging to the requesting organization. Duplicate
-// publication of the same payload is idempotent; a different payload for an
-// already-terminal execution returns 409 Conflict. The response includes the
-// terminal execution and node summaries so the CLI/action can report without an
-// extra read.
-//
-// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with POST /runner/ephemeral/executions/{executionId}/complete (the `CompleteEphemeralExecution` operationId).
-// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-func (c *ClientWithResponses) CompleteEphemeralExecutionWithResponse(ctx context.Context, executionId openapi_types.UUID, params *CompleteEphemeralExecutionParams, body CompleteEphemeralExecutionJSONRequestBody, reqEditors ...RequestEditorFn) (*CompleteEphemeralExecutionResponse, error) {
-	rsp, err := c.CompleteEphemeralExecution(ctx, executionId, params, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseCompleteEphemeralExecutionResponse(rsp)
 }
 
 // HeartbeatRunnerJobsWithBodyWithResponse Renew leases for active runner jobs
@@ -75844,74 +75605,6 @@ func ParseClaimEphemeralJobResponse(rsp *http.Response) (*ClaimEphemeralJobRespo
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest EphemeralJobClaimResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequest
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest Unauthorized
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Forbidden
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFound
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest Conflict
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseCompleteEphemeralExecutionResponse parses an HTTP response from a CompleteEphemeralExecutionWithResponse call
-func ParseCompleteEphemeralExecutionResponse(rsp *http.Response) (*CompleteEphemeralExecutionResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &CompleteEphemeralExecutionResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest EphemeralCompletionResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

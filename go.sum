@@ -93,10 +93,10 @@ github.com/nanostack-dev/echopoint-kit v0.3.0 h1:ITG1EpK0hZIAyudxzJiFEsGYlxpHZwL
 github.com/nanostack-dev/echopoint-kit v0.3.0/go.mod h1:+NQxoG0w/0nOpjh9Q7S88qgeNQ2varjD4U15Fn+5wPs=
 github.com/nanostack-dev/echopoint-runner v0.147.0 h1:vfAjmLEWNQg5JJwuuUSfj4r5N+ntKwIok0rTrBkHUBc=
 github.com/nanostack-dev/echopoint-runner v0.147.0/go.mod h1:JbWt/+lgQGb00e9KjBksDNfp2i5xHamE5dGEYM8agP0=
-github.com/nanostack-dev/echopoint-runner/pkg/flowdsl v0.13.0 h1:cLNSK555hyGIHYAMMvu6kCowCVyhzZLo/iKzM+y3JWY=
-github.com/nanostack-dev/echopoint-runner/pkg/flowdsl v0.13.0/go.mod h1:bgIEcbjVcqTYOdu/B1BFoJsze1nGUBnPEd0YsAE/lWo=
-github.com/nanostack-dev/saltimbanque v0.1.0 h1:IH8zzD7jR21fmzVWYWTnr0M2fNYOadpCoLfkUBrsXeM=
-github.com/nanostack-dev/saltimbanque v0.1.0/go.mod h1:qkGJBLas1Qx2LWSY54dv1zSMa5ld45aAw4NxKKpgyWU=
+github.com/nanostack-dev/echopoint-runner/pkg/flowdsl v0.15.0 h1:w0vgkppEYUv8YMcQbg35QQ1gRqT1QBOT1L0JQyHTheo=
+github.com/nanostack-dev/echopoint-runner/pkg/flowdsl v0.15.0/go.mod h1:VbvgsccAZn9AMGMw+gONDThUmcCOvPCu8K3BZospIts=
+github.com/nanostack-dev/saltimbanque v0.2.0 h1:h9SXL2EaQcpPnH3fcKcf9hBgXs544KnO8SEO4HWap6U=
+github.com/nanostack-dev/saltimbanque v0.2.0/go.mod h1:qkGJBLas1Qx2LWSY54dv1zSMa5ld45aAw4NxKKpgyWU=
 github.com/nxadm/tail v1.4.4/go.mod h1:kenIhsEOeOJmVchQTgglprH7qJGnHDVpk1VPCcaMI8A=
 github.com/nxadm/tail v1.4.8 h1:nPr65rt6Y5JFSKQO7qToXr7pePgD6Gwiw05lkbyAQTE=
 github.com/nxadm/tail v1.4.8/go.mod h1:+ncqLTQzXmGhMZNUePPaPqPvBxHAIsmXswZKocGu+AU=
