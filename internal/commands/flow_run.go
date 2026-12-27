@@ -14,8 +14,10 @@ import (
 	"time"
 
 	"github.com/nanostack-dev/echopoint-runner/pkg/jobrunner"
+	"github.com/nanostack-dev/echopoint-runner/pkg/node"
 
 	"echopoint-cli/internal/api"
+	"echopoint-cli/internal/localflow"
 	"echopoint-cli/internal/output"
 
 	"github.com/google/uuid"
@@ -33,6 +35,8 @@ const (
 )
 
 const cliRunnerID = "echopoint-cli"
+
+var errParallelTooLow = errors.New("--parallel must be >= 1")
 
 const (
 	statusCompleted        = "completed"
@@ -83,6 +87,22 @@ type FlowRunResult struct {
 	DurationMs   int64         `json:"duration_ms"`
 	ErrorMessage *string       `json:"error_message"`
 	Nodes        []FlowRunNode `json:"nodes"`
+
+	// A run of a flow file has these too.
+	File      string   `json:"file,omitempty"`
+	Name      string   `json:"name,omitempty"`
+	Artifacts []string `json:"artifacts,omitempty"`
+
+	// notes are lines of the summary, such as a picture that was left out.
+	notes []string
+}
+
+// label is how the summaries name the flow.
+func (r FlowRunResult) label() string {
+	if r.File != "" {
+		return r.File
+	}
+	return r.FlowID
 }
 
 // FlowRunNode holds a node summary for JSON output.
@@ -129,10 +149,11 @@ func newFlowRunCmd(state *AppState) *cobra.Command {
 		flagMatchMode      string
 		flagIgnoreModules  bool
 		flagMaxFlows       int
+		fileFlags          flowFileFlags
 	)
 
 	cmd := &cobra.Command{
-		Use:   "run [<flow-id>...] [--tag <tag>...]",
+		Use:   "run [<flow-id>...] [--tag <tag>...] [-f <file>...]",
 		Short: "Run flows from this CLI as an Ephemeral runner, and wait for the result",
 		Long: `Run one or more flows with this CLI as the Ephemeral runner, and wait for them.
 
@@ -143,9 +164,26 @@ command ends with the result, as an exit code (below) and with -o json.
 To ask EchoPoint to run a flow on Cloud or a Self-hosted runner and return
 without waiting, use 'echopoint flow launch'.
 
+With -f the CLI runs a flow file from disk instead, with the same engine and with
+Chromium of this machine for browser steps. It needs no account, makes no request
+to EchoPoint and stores nothing there. Repeat -f for more files. All files are
+checked before the first one starts.
+
+  Functions  a module step runs the file below --root with that path or id
+  Values     --values-file and --value, --secrets-file and --secret-env; a flag
+             wins over a file, and every output shows *** for a secret
+  Artifacts  --artifacts DIR keeps DIR/<file>/result.json and the pictures of
+             browser steps; --video adds a video of each browser step. A video
+             shows everything that the page shows, secrets too
+  Refused    webhook_wait, email_wait, integration, postgres, redis and bash
+             steps, which need a stored run in EchoPoint
+
+A browser step, of a stored flow too, uses Chromium of this machine. When there is
+none, the error has the command that installs it.
+
 Authentication: a logged-in session (echopoint auth login) or an organization
 API key (--api-key / ECHOPOINT_API_KEY). An organization ID is always required
-(--org / ECHOPOINT_ORGANIZATION_ID, or the profile default).
+(--org / ECHOPOINT_ORGANIZATION_ID, or the profile default). -f needs neither.
 
 Output: -o table (the default) prints a summary on stderr; -o json prints one
 JSON object on stdout, and -o yaml the same object as YAML.
@@ -154,17 +192,32 @@ Exit codes:
   0  all flows succeeded
   1  one or more flows failed (node assertions or runner failure)
   2  cancelled
-  3  API / runner / contract error
+  3  API / runner / contract error, or a file, value or browser that cannot run
   4  timeout`,
 		Example: `  echopoint flow run <flow-id>
   echopoint flow run <flow-id> <flow-id> --parallel 2 -e dev
   echopoint flow run --tag smoke --match-mode all -o json
-  echopoint flow run --tag smoke --ignore-modules`,
+  echopoint flow run --tag smoke --ignore-modules
+  echopoint flow run -f e2e/open-shop.flow.yaml --value appUrl=http://localhost:3000
+  echopoint flow run -f e2e/a.flow.yaml -f e2e/b.flow.yaml --root e2e --parallel 2 \
+    --values-file values.yaml --secret-env password=SHOP_PASSWORD --artifacts out --video`,
 		Args:          cobra.ArbitraryArgs,
 		SilenceUsage:  true,
 		SilenceErrors: true,
+		Annotations:   offlineWithFile(),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			format := state.OutputFormat
+
+			if flagPollTimeout == 0 {
+				flagPollTimeout = 30 * time.Minute
+			}
+			if err := errors.Join(checkFiles(fileFlags.files), refuseMixedModes(cmd, args)); err != nil {
+				return runError(format, err.Error())
+			}
+			if cmd.Flags().Changed("file") {
+				zerolog.SetGlobalLevel(runnerLogLevel(flagVerbose, state.Debug))
+				return runFlowFiles(format, fileFlags, flagParallel, flagPollTimeout, flagVerbose)
+			}
 
 			// Launch and one-time claim use flows:execute. Reporting uses the
 			// one-Job token returned by the claim.
@@ -180,7 +233,7 @@ Exit codes:
 			}
 
 			if flagParallel < 1 {
-				return runError(format, "--parallel must be >= 1")
+				return runError(format, errParallelTooLow.Error())
 			}
 			if flagMaxFlows < 1 || flagMaxFlows > maxTagScannedFlows {
 				return runError(format,
@@ -215,10 +268,6 @@ Exit codes:
 						api.TagMatchModeAll,
 					),
 				)
-			}
-
-			if flagPollTimeout == 0 {
-				flagPollTimeout = 30 * time.Minute
 			}
 
 			ctx, cancel := context.WithTimeout(context.Background(), flagPollTimeout)
@@ -265,6 +314,7 @@ Exit codes:
 	cmd.Flags().IntVar(&flagMaxFlows, "max-flows", maxTagResolvedFlows,
 		fmt.Sprintf("With --tag, refuse to launch when the tags match more than this many flows (1-%d)",
 			maxTagScannedFlows))
+	fileFlags.bind(cmd)
 	cmd.ValidArgsFunction = completeFlowArgs(state, -1)
 	registerEnvironmentFlagCompletion(state, cmd)
 	_ = cmd.RegisterFlagCompletionFunc(
@@ -501,6 +551,7 @@ func executeFlows(
 	parallel int,
 	outputFormat string,
 ) ([]FlowRunResult, int) {
+	browser := &localBrowser{parallel: parallel}
 	results := make([]FlowRunResult, len(flowIDs))
 	for i := range results {
 		results[i] = FlowRunResult{FlowID: flowIDs[i]}
@@ -512,7 +563,7 @@ func executeFlows(
 			if len(flowIDs) == 1 && baseKey != "" {
 				key = baseKey
 			}
-			results[i] = runSingleFlow(ctx, state, flowID, key, environment, outputFormat)
+			results[i] = runSingleFlow(ctx, state, browser, flowID, key, environment, outputFormat)
 		}
 	} else {
 		sem := make(chan struct{}, parallel)
@@ -527,7 +578,7 @@ func executeFlows(
 				defer func() { <-sem }()
 
 				key := derivePerFlowKey(baseKey, fid)
-				result := runSingleFlow(ctx, state, fid, key, environment, outputFormat)
+				result := runSingleFlow(ctx, state, browser, fid, key, environment, outputFormat)
 				mu.Lock()
 				results[idx] = result
 				mu.Unlock()
@@ -558,6 +609,7 @@ func flowWebURL(frontendURL, flowID string) string {
 func runSingleFlow(
 	ctx context.Context,
 	state *AppState,
+	browser *localBrowser,
 	flowID string,
 	idempotencyKey string,
 	environment string,
@@ -568,19 +620,37 @@ func runSingleFlow(
 		return errorResult(flowID, "", exitError, invalidFlowIDMessage(flowID, err))
 	}
 
-	executionID, terminalResult, launchErr := launchEphemeral(
+	execution, launchErr := launchEphemeral(
 		ctx, state, flowUUID, idempotencyKey, environment, outputFormat,
 	)
 	if launchErr != nil {
 		return errorResult(flowID, "", exitCodeForError(launchErr), launchErr.Error())
 	}
 
-	if terminalResult != nil {
-		return *terminalResult
+	// Idempotent terminal replay: the server returns the existing execution when a duplicate
+	// launch is detected and the execution has already reached a terminal state. The runner must
+	// not run in this case, so the existing status is the result.
+	executionID := execution.Id
+	if isTerminalStatus(string(execution.Status)) {
+		return buildRunResultFromExecution(execution.FlowId.String(), executionID.String(), execution)
+	}
+
+	capabilities := runnerCapabilities()
+	var browsers *node.BrowserHost
+	if hasBrowserStep(execution) {
+		// Echopoint fails a Job for good when a claim lacks a capability it needs, so the
+		// browser starts before the claim. Without one the Job stays unclaimed, and a retry with
+		// the same idempotency key can still run it.
+		if browsers, err = browser.start(ctx); err != nil {
+			return errorResult(flowID, executionID.String(), exitCodeForBrowser(ctx),
+				fmt.Sprintf("the flow has a browser step, and %v", err))
+		}
+		capabilities = append(capabilities, api.RunnerCapabilityBrowserNode,
+			api.RunnerCapabilityBrowserPageSettings, api.RunnerCapabilityBrowserVideo)
 	}
 
 	bootID := uuid.Must(uuid.NewV7())
-	job, token, claimErr := claimEphemeralJob(ctx, state, executionID, bootID, outputFormat)
+	job, token, claimErr := claimEphemeralJob(ctx, state, executionID, bootID, capabilities, outputFormat)
 	if claimErr != nil {
 		return errorResult(flowID, executionID.String(), exitCodeForError(claimErr), claimErr.Error())
 	}
@@ -591,6 +661,7 @@ func runSingleFlow(
 		RunnerID: cliRunnerID,
 		BootID:   bootID,
 		Timeout:  state.Config.API.Timeout,
+		Browsers: browsers,
 	})
 	if clientErr != nil {
 		return errorResult(flowID, executionID.String(), exitError, clientErr.Error())
@@ -635,7 +706,7 @@ func launchEphemeral(
 	idempotencyKey string,
 	environment string,
 	outputFormat string,
-) (uuid.UUID, *FlowRunResult, error) {
+) (api.FlowExecution, error) {
 	runnerTypEphemeral := api.Ephemeral
 	jobVersion := api.LaunchFlowRequestEphemeralJobVersion(1)
 	req := api.LaunchFlowRequest{
@@ -651,7 +722,7 @@ func launchEphemeral(
 		req.TriggerType = &triggerGit
 		var tm api.TriggerMetadata
 		if err := tm.FromGitTriggerMetadata(buildGitHubTriggerMetadata()); err != nil {
-			return uuid.UUID{}, nil, fmt.Errorf("build trigger metadata: %w", err)
+			return api.FlowExecution{}, fmt.Errorf("build trigger metadata: %w", err)
 		}
 		req.TriggerMetadata = &tm
 	}
@@ -665,26 +736,39 @@ func launchEphemeral(
 
 	resp, err := state.Client.API().LaunchFlowWithResponse(ctx, flowUUID, params, req)
 	if err != nil {
-		return uuid.UUID{}, nil, fmt.Errorf("launch flow: %w", err)
+		return api.FlowExecution{}, fmt.Errorf("launch flow: %w", err)
 	}
 	if resp.JSON202 == nil {
-		return uuid.UUID{}, nil, fmt.Errorf(
+		return api.FlowExecution{}, fmt.Errorf(
 			"launch flow: unexpected status %d: %s", resp.StatusCode(), string(resp.Body),
 		)
 	}
 
-	execution := resp.JSON202.Execution
-	executionID := execution.Id
+	return resp.JSON202.Execution, nil
+}
 
-	// Idempotent terminal replay: the server returns the existing execution when a duplicate
-	// launch is detected and the execution has already reached a terminal state. The caller
-	// must not run the runner in this case — just surface the existing status.
-	if isTerminalStatus(string(execution.Status)) {
-		result := buildRunResultFromExecution(execution.FlowId.String(), executionID.String(), execution)
-		return executionID, &result, nil
+// hasBrowserStep looks at the launched flow and at the functions it calls.
+func hasBrowserStep(execution api.FlowExecution) bool {
+	definitions := make([]json.RawMessage, 0, len(execution.ReferencedFlows)+1)
+	add := func(definition api.FlowDefinition) {
+		if encoded, err := json.Marshal(definition); err == nil {
+			definitions = append(definitions, encoded)
+		}
 	}
+	add(execution.FlowSnapshot)
+	for _, function := range execution.ReferencedFlows {
+		add(function.FlowDefinition)
+	}
+	return localflow.HasBrowserStep(definitions...)
+}
 
-	return executionID, nil, nil
+// exitCodeForBrowser tells a browser that cannot start from a run that ended while
+// it started.
+func exitCodeForBrowser(ctx context.Context) int {
+	if ctx.Err() != nil {
+		return exitCodeForError(ctx.Err())
+	}
+	return exitError
 }
 
 func isTerminalStatus(status string) bool {
@@ -698,11 +782,11 @@ func claimEphemeralJob(
 	state *AppState,
 	executionID uuid.UUID,
 	bootID uuid.UUID,
+	capabilities []api.RunnerCapability,
 	outputFormat string,
 ) (jobrunner.Job, string, error) {
 	progressf(outputFormat, "Claiming Job for execution %s...\n", executionID)
 	params := &api.ClaimEphemeralJobParams{XOrganizationID: state.OrganizationID}
-	capabilities := runnerCapabilities()
 	response, err := state.Client.API().ClaimEphemeralJobWithResponse(
 		ctx, executionID, params,
 		api.EphemeralJobClaimRequest{RunnerId: cliRunnerID, BootId: bootID, Capabilities: &capabilities},
@@ -732,7 +816,8 @@ func claimEphemeralJob(
 
 // runnerCapabilities declares what the embedded runner supports, so Echopoint
 // can refuse a Job this build cannot run safely, such as a flow with a secret
-// output on a runner that would report it in clear.
+// output on a runner that would report it in clear. The browser capabilities are
+// not here: runSingleFlow adds them once a browser has started.
 func runnerCapabilities() []api.RunnerCapability {
 	declared := jobrunner.Capabilities()
 	capabilities := make([]api.RunnerCapability, 0, len(declared))
@@ -925,15 +1010,19 @@ func buildJSONOutput(results []FlowRunResult, exitCode int, numFlows int) any {
 // runError reports a run that could not start: on stderr, and as a result object
 // for the structured formats.
 func runError(format output.Format, msg string) error {
+	return runStopped(format, exitError, msg)
+}
+
+func runStopped(format output.Format, code int, msg string) error {
 	fmt.Fprintf(os.Stderr, "error: %s\n", msg)
 
 	_, _ = printStructured(os.Stdout, format, FlowRunResult{
-		Status:       statusForExit(exitError),
-		ExitCode:     exitError,
+		Status:       statusForExit(code),
+		ExitCode:     code,
 		ErrorMessage: new(msg),
 	})
 
-	return &exitCodeError{code: exitError}
+	return &exitCodeError{code: code}
 }
 
 // exitCodeError is an error that carries an exit code so main can call os.Exit.
@@ -983,7 +1072,7 @@ func writeSummary(results []FlowRunResult, exitCode int, verbose bool) {
 		if !r.Success {
 			icon = "✗"
 		}
-		fmt.Fprintf(os.Stderr, "%s Flow %s: %s", icon, r.FlowID, r.Status)
+		fmt.Fprintf(os.Stderr, "%s Flow %s: %s", icon, r.label(), r.Status)
 		if r.DurationMs > 0 {
 			fmt.Fprintf(os.Stderr, " (%dms)", r.DurationMs)
 		}
@@ -991,7 +1080,7 @@ func writeSummary(results []FlowRunResult, exitCode int, verbose bool) {
 
 		if r.ErrorMessage != nil && *r.ErrorMessage != "" {
 			if isGitHub {
-				fmt.Fprintf(os.Stderr, "::error::Flow %s failed: %s\n", r.FlowID, *r.ErrorMessage)
+				fmt.Fprintf(os.Stderr, "::error::Flow %s failed: %s\n", r.label(), *r.ErrorMessage)
 			} else {
 				fmt.Fprintf(os.Stderr, "  Error: %s\n", *r.ErrorMessage)
 			}
@@ -1021,6 +1110,12 @@ func writeSummary(results []FlowRunResult, exitCode int, verbose bool) {
 				fmt.Fprintf(os.Stderr, "  Node %s (%s) failed%s\n", n.DisplayName, n.NodeID, nodeMsg)
 			}
 		}
+		for _, path := range r.Artifacts {
+			fmt.Fprintf(os.Stderr, "  Saved %s\n", path)
+		}
+		for _, note := range r.notes {
+			fmt.Fprintf(os.Stderr, "  Left out: %s\n", note)
+		}
 	}
 
 	if isGitHub {
@@ -1042,7 +1137,12 @@ func writeGitHubStepSummary(path string, results []FlowRunResult) error {
 
 	fmt.Fprintln(f, "## Echopoint Flow Results")
 	fmt.Fprintln(f)
-	fmt.Fprintln(f, "| Flow ID | Status | Duration | Error |")
+	ofFiles := len(results) > 0 && results[0].File != ""
+	if ofFiles {
+		fmt.Fprintln(f, "| Flow | Status | Duration | Error |")
+	} else {
+		fmt.Fprintln(f, "| Flow ID | Status | Duration | Error |")
+	}
 	fmt.Fprintln(f, "|---------|--------|----------|-------|")
 
 	for _, r := range results {
@@ -1050,14 +1150,45 @@ func writeGitHubStepSummary(path string, results []FlowRunResult) error {
 		if r.ErrorMessage != nil {
 			errStr = markdownCell(*r.ErrorMessage)
 		}
-		flowCell := fmt.Sprintf("`%s`", r.FlowID)
+		flowCell := fmt.Sprintf("`%s`", r.label())
+		if r.Name != "" {
+			flowCell = markdownCell(r.Name) + "<br>" + flowCell
+		}
 		if r.FlowURL != "" {
 			flowCell = fmt.Sprintf("[`%s`](%s)", r.FlowID, r.FlowURL)
 		}
 		fmt.Fprintf(f, "| %s | %s | %dms | %s |\n", flowCell, r.Status, r.DurationMs, errStr)
 	}
+	if ofFiles {
+		writeFileDetails(f, results)
+	}
 
 	return nil
+}
+
+// writeFileDetails names the failed steps of each file and the files it saved.
+func writeFileDetails(w io.Writer, results []FlowRunResult) {
+	for _, r := range results {
+		var lines []string
+		for _, n := range r.Nodes {
+			if n.Status == statusFailed {
+				line := fmt.Sprintf("Step `%s` (%s) failed", n.NodeID, markdownCell(n.DisplayName))
+				if n.ErrorMsg != nil {
+					line += ": " + markdownCell(*n.ErrorMsg)
+				}
+				lines = append(lines, line)
+			}
+		}
+		for _, path := range r.Artifacts {
+			lines = append(lines, fmt.Sprintf("Saved `%s`", path))
+		}
+		for _, note := range r.notes {
+			lines = append(lines, "Left out: "+markdownCell(note))
+		}
+		if len(lines) > 0 {
+			fmt.Fprintf(w, "\n`%s`\n\n- %s\n", r.label(), strings.Join(lines, "\n- "))
+		}
+	}
 }
 
 func progressf(outputFormat, format string, args ...any) {

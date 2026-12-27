@@ -35,6 +35,14 @@ func offlineWithStoredCredentials() map[string]string {
 	return map[string]string{offlineAnnotation: annotationEnabled, storedCredentialsAnnotation: annotationEnabled}
 }
 
+// offlineWithFileAnnotation marks a command that is offline when -f is given and
+// needs credentials otherwise.
+const offlineWithFileAnnotation = "echopoint/offline-with-file"
+
+func offlineWithFile() map[string]string {
+	return map[string]string{offlineWithFileAnnotation: annotationEnabled}
+}
+
 // draftAction routes two local CLI commands; it is not an API/domain enum.
 type draftAction int
 

@@ -579,4 +579,10 @@ func TestIntegration_EphemeralClaimDeclaresEveryGatedCapability(t *testing.T) {
 			t.Errorf("the ephemeral claim must declare %s, got %v", want, capabilities)
 		}
 	}
+	// The CLI starts a browser only for a flow that has a browser step.
+	for _, unwanted := range browserCapabilities() {
+		if slices.Contains(capabilities, unwanted) {
+			t.Errorf("the claim of a flow without a browser step declares %s", unwanted)
+		}
+	}
 }

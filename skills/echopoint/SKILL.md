@@ -120,6 +120,18 @@ echopoint flow node remove <flow-id> <node-id>
 
 To keep a flow in the repository, write it as a `*.flow.yaml` file: `echopoint flow compile -f <file> --check` lints it, `echopoint flow create -f <file>` creates it and `echopoint flow update <flow-id> -f <file>` replaces it. The grammar is in <https://github.com/nanostack-dev/echopoint-cli/blob/main/docs/flows.md#compile-a-flow-file>.
 
+`echopoint flow run -f <file>` runs such a file from disk without an account and stores nothing, for example to test the app of a branch:
+
+```bash
+echopoint flow run -f e2e/checkout.flow.yaml --root e2e --value appUrl=http://localhost:3000 \
+  --secret-env password=SHOP_PASSWORD --artifacts out -o json
+```
+
+- Give each `{{NAME}}` that the file reads with `--value` or `--values-file`, and a secret with `--secret-env` or `--secrets-file`.
+- A failed browser step leaves its picture in `out/checkout/`; the paths are in `artifacts` of the JSON. `--video` adds a video, which shows secrets that are on the page.
+- `webhook_wait`, `email_wait`, `integration`, `postgres`, `redis` and `bash` steps are refused with exit code 3: they need a stored run.
+- A browser step needs Chromium. When there is none, the error has the command that installs it.
+
 ## 4. Validate and run
 
 1. `echopoint flow validate <flow-id>` checks the graph without running it: an edge to a missing node, a `{{node.output}}` with no path from that node, a cycle. It exits non-zero on a problem.
