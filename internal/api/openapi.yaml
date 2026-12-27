@@ -2046,7 +2046,7 @@ paths:
         Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
         `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
         self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-        declares `browser_node`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+        declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
         names no matching database package answers 400 `DATABASE_STEP_INVALID`.
       operationId: launchFlow
       parameters:
@@ -2186,67 +2186,6 @@ paths:
             - workspace.flows:execute
         - ApiKeys:
             - flows:execute
-      x-ai-danger: 'Not a person action: runner protocol, machine-to-machine and authenticated by a job token.'
-  /runner/ephemeral/executions/{executionId}/complete:
-    parameters:
-      - name: executionId
-        in: path
-        description: The unique identifier of the ephemeral execution.
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
-    post:
-      tags:
-        - Runner
-      summary: Complete a pre-Job ephemeral execution
-      description: |
-        Reports the terminal result for an ephemeral execution that has no runner Job.
-        Current launches create a one-shot Job, and an execution that has one is refused
-        with 409 `EPHEMERAL_JOB_COMPLETION_REQUIRED`: complete it through
-        POST /runner/jobs/{jobId}/complete with the claimed job token. An execution
-        without a Job, created before Jobs existed, accepts its result here, keyed by
-        execution and without a claim. Only valid for executions with
-        `runner_type = ephemeral` belonging to the requesting organization. Duplicate
-        publication of the same payload is idempotent; a different payload for an
-        already-terminal execution returns 409 Conflict. The response includes the
-        terminal execution and node summaries so the CLI/action can report without an
-        extra read.
-      operationId: completeEphemeralExecution
-      deprecated: true
-      parameters:
-        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/EphemeralCompletionRequest'
-        required: true
-      responses:
-        "200":
-          description: Ephemeral result accepted; terminal execution and node summary returned.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EphemeralCompletionResponse'
-        "400":
-          $ref: '#/components/responses/BadRequest'
-        "401":
-          $ref: '#/components/responses/Unauthorized'
-        "403":
-          $ref: '#/components/responses/Forbidden'
-        "404":
-          $ref: '#/components/responses/NotFound'
-        "409":
-          $ref: '#/components/responses/Conflict'
-        "500":
-          $ref: '#/components/responses/InternalServerError'
-      security:
-        - ApiKeys:
-            - runner:complete
-        - BearerAuth:
-            - workspace.flows:execute
       x-ai-danger: 'Not a person action: runner protocol, machine-to-machine and authenticated by a job token.'
   /runners:
     parameters:
@@ -2958,7 +2897,7 @@ paths:
         - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
         - name: delete_flows
           in: query
-          description: When true, permanently deletes every flow in the deleted subtree (including execution history). Irreversible. When false or omitted, flows move to the Uncategorized bucket.
+          description: When true, permanently deletes every flow in the deleted subtree. Their past runs can no longer be opened, and the pictures of those runs are deleted. Irreversible. When false or omitted, flows move to the Uncategorized bucket.
           required: false
           schema:
             type: boolean
@@ -2985,7 +2924,7 @@ paths:
             - workspace.flows:delete
         - ApiKeys:
             - flows:delete
-      x-ai-description: 'Delete a flow folder subtree. Keep delete_flows false unless the user explicitly asked to also delete the flows inside: delete_flows=true irreversibly deletes every flow in the subtree with its execution history.'
+      x-ai-description: 'Delete a flow folder subtree. Keep delete_flows false unless the user explicitly asked to also delete the flows inside: delete_flows=true irreversibly deletes every flow in the subtree, and their past runs can no longer be opened.'
       x-ai-tool: true
       x-ai-title: Delete flow folder
       x-ai-read-only: false
@@ -3120,6 +3059,7 @@ paths:
       summary: Update Flow
       description: |
         Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+        A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
         Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
       operationId: updateFlow
       parameters:
@@ -4745,7 +4685,7 @@ paths:
       tags:
         - Collections
       summary: Search OpenAPI Sync Configs
-      description: 'Server-side search with pagination and sorting for top-level OpenAPI sync configs. Default order: updated_at DESC, then collection_id. name orders by the collection name. A sort_by without sort_direction sorts DESC. Page with pagination.cursor.'
+      description: 'Server-side search with pagination and sorting for top-level OpenAPI sync configs. Default order: updated_at DESC, then collection_id. name orders by the collection name. A sort_by without sort_direction sorts DESC. full_text_search matches the collection name, the source URL or the base URL variable name, case-insensitively. Page with pagination.cursor.'
       operationId: searchOpenAPISyncConfigs
       parameters:
         - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
@@ -11968,6 +11908,8 @@ components:
         - nullable
         - has_default
         - generated
+        - kind
+        - operators
       properties:
         name:
           type: string
@@ -13685,8 +13627,17 @@ components:
           type: string
           examples:
             - https://shop.example
+        device:
+          description: |
+            A phone, a tablet or a desktop of Playwright's list of devices. The page gets its
+            size, its touch screen and its user agent. The browser stays Chromium.
+          type: string
+          examples:
+            - Pixel 7
         viewport:
-          description: Page size as width x height, at most 4096 on a side.
+          description: |
+            Page size as width x height, at most 4096 on a side. It wins over the size of
+            `device`.
           type: string
           pattern: '^[1-9][0-9]*x[1-9][0-9]*$'
           examples:
@@ -13701,12 +13652,60 @@ components:
           type: string
           examples:
             - Europe/Paris
+        color_scheme:
+          description: Colors that the page is asked to use, `light` when it is not set.
+          type: string
+          enum:
+            - light
+            - dark
+            - no-preference
+        geolocation:
+          $ref: '#/components/schemas/BrowserGeolocation'
+        permissions:
+          description: |
+            What pages may do without asking: `background-sync`, `clipboard-read`,
+            `clipboard-write`, `geolocation` (only together with the field `geolocation`, which
+            also grants it), `notifications`, `payment-handler`, `screen-wake-lock` and
+            `storage-access`. The runner refuses the ones that give a page something of its host,
+            such as the camera.
+          type: array
+          items:
+            type: string
+          examples:
+            - - clipboard-write
+        clock:
+          description: |
+            Time that the pages see at the first step, as RFC 3339 with a time zone. It runs on
+            from there, and `clock` steps move it.
+          type: string
+          examples:
+            - '2026-12-24T09:00:00Z'
+        http_credentials:
+          $ref: '#/components/schemas/BrowserHttpCredentials'
+        mocks:
+          description: |
+            Answers that requests of the pages get in place of the server, from the first step on.
+            At most 50 together with the `mock` steps, each at most 256 KiB once its variables have
+            values. With `base_url`, `http_credentials` and `overlays` they take at most 4 MiB.
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/BrowserMock'
+        overlays:
+          description: |
+            What can come over the page at any time, such as a cookie banner, and what to click
+            then.
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/BrowserOverlay'
         steps:
           description: |
             The steps, in order. The format is that of saltimbanque
             (https://github.com/nanostack-dev/saltimbanque/blob/main/docs/steps.md): each step has
             one verb (`goto`, `click`, `fill`, `press`, `select`, `check`, `uncheck`, `hover`,
-            `upload`, `expect`, `read` or `screenshot`) and the options of that verb. A target is
+            `upload`, `drag`, `expect`, `read`, `screenshot`, `clock` or `mock`) and the options of
+            that verb. A target is
             an object (`{"role": "button", "name": "Sign in"}`) or its short form
             (`button "Sign in"`). Texts support template variables; `{{steps.name}}` is a value
             that an earlier `read` step saved. The runner checks every step when the flow is
@@ -13740,6 +13739,81 @@ components:
         - click:
             role: button
             name: Sign in
+    BrowserGeolocation:
+      description: Where the device is, in degrees. Pages may read it without asking.
+      type: object
+      required:
+        - latitude
+        - longitude
+      properties:
+        latitude:
+          description: Degrees to the north, negative to the south.
+          type: number
+          format: double
+          minimum: -90
+          maximum: 90
+          examples:
+            - 48.85
+        longitude:
+          description: Degrees to the east, negative to the west.
+          type: number
+          format: double
+          minimum: -180
+          maximum: 180
+          examples:
+            - 2.35
+    BrowserHttpCredentials:
+      description: |
+        The login for a site that asks for a name and a password before it shows a page. Only one
+        site gets it: `origin`, else the site of `base_url`, else that of the first `goto`. The
+        password is a secret of the run.
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          description: Name of the user. Supports template variables.
+          type: string
+          examples:
+            - ada
+        password:
+          description: |
+            Exactly one template variable, never the password itself: a flow that holds a password
+            is refused.
+          type: string
+          examples:
+            - '{{site_password}}'
+        origin:
+          description: Scheme and host of the site that gets the login. Supports template variables.
+          type: string
+          examples:
+            - https://login.example
+    BrowserMock:
+      description: |
+        The answer that requests to an address get in place of the server's: `url` (required, a
+        pattern such as `**/api/cart`), `method`, `status`, `json` or `body`, `content_type`,
+        `headers`, `abort`, `times` and `delay`. The keys are those of `mock` in saltimbanque. The
+        runner checks them when the flow is saved, and a key that a mock does not have is refused.
+        A mock never answers a request for a page or a script.
+      type: object
+      minProperties: 1
+      additionalProperties: true
+      examples:
+        - url: '**/api/stock/*'
+          json:
+            available: false
+    BrowserOverlay:
+      description: |
+        Something that can come over the page: `when` names the element that shows it is there,
+        `click` the element that closes it, and `frame` the iframe that holds both. Targets are
+        written as in a step.
+      type: object
+      minProperties: 1
+      additionalProperties: true
+      examples:
+        - when: dialog "Cookies"
+          click: button "Reject all"
     BrowserFile:
       description: A file that an `upload` step sends.
       type: object
@@ -13785,7 +13859,9 @@ components:
         Declares the typed JSON Schema input contract of a function flow (ADR-0037).
         At run time, each property reads its value using precedence: call input, flow variables,
         environment overlay, organization base, then `default`. Validated values are exposed to
-        downstream steps as `{{<nodeId>.<property>}}`. Only allowed on function (`module`) flows.
+        downstream steps as `{{<nodeId>.<property>}}`. A property that is not required and has no value is
+        `null` there: no text inside a string, and a called function treats it as left empty.
+        Only allowed on function (`module`) flows.
       type: object
       required:
         - properties
@@ -14320,9 +14396,8 @@ components:
         body:
           $ref: '#/components/schemas/InlineFlowDefinition'
         item_var:
-          description: Input key the current item is injected under.
+          description: Input key the current item is injected under. A loop without one uses `item`.
           type: string
-          default: item
         index_var:
           description: Input key the current zero-based index is injected under.
           type: string
@@ -14364,7 +14439,9 @@ components:
       description: |
         Consumes a `text/event-stream` endpoint, collecting events until the stream
         ends, the event cap is hit, the completion event arrives, or the timeout
-        expires. The node's `assertions` run against each event as it arrives.
+        expires. The node's `assertions` run against each event as it arrives. A node
+        with assertions fails when the stream sends no event, unless `allow_no_events`
+        is true or `stop_on_assertion_failure` is false.
       type: object
       required:
         - url
@@ -14404,6 +14481,12 @@ components:
           description: Stop and fail the node on the first failing per-event assertion.
           type: boolean
           default: true
+        allow_no_events:
+          description: |
+            Let a node with assertions pass when the stream sends no event. Use it when
+            silence is a valid answer, such as "no error event in this window". An event
+            that does arrive is still checked. False when omitted.
+          type: boolean
     InlineFlowDefinition:
       description: |
         A nested flow definition executed by a loop or poll node. It has the same shape
@@ -15569,7 +15652,7 @@ components:
             - rollback
             - commit
         values:
-          description: Outputs of upstream steps the step reads, by node id then output name.
+          description: Outputs of upstream steps the step reads, by node id then output name. The value of an output the flow declares secret is encrypted before storage, as in `secret_values`, and must be a string; any other type returns 400 `STEP_RUN_SECRET_NOT_TEXT`.
           type: object
           additionalProperties:
             type: object
@@ -15839,6 +15922,10 @@ components:
         `browser_node`: the runner's operator enabled the `browser` node
         (`ECHOPOINT_BROWSER_ENABLED`), which runs steps in Chromium on the runner host. Only a
         claim that declares it is handed a job with a `browser` step.
+        `browser_page_settings`: the runner applies the page settings `device`, `color_scheme`,
+        `geolocation`, `permissions`, `clock`, `http_credentials`, `mocks` and `overlays` of a
+        `browser` node. A runner without it ignores them, so only a claim that declares it is
+        handed a job with a `browser` step that has one.
       type: string
       enum:
         - secret_outputs
@@ -15850,6 +15937,7 @@ components:
         - postgres_rollback
         - bash_node
         - browser_node
+        - browser_page_settings
     EphemeralJobClaimResponse:
       description: One-time delivery of the Job credential and runnable payload.
       type: object
@@ -16818,6 +16906,9 @@ components:
         - max_mcp_servers_per_member
         - max_mcp_servers_per_workspace
         - run_history_retention_days
+        - max_file_size_mib
+        - max_files_per_step
+        - max_files_size_per_step_mib
       properties:
         max_http_calls_per_execution:
           description: Outbound HTTP calls one execution may send across every node, nested body, retry and followed redirect. The next call is refused and the sending node fails.
@@ -16859,6 +16950,21 @@ components:
           type: integer
           format: int64
           minimum: 31
+        max_file_size_mib:
+          description: The largest file, such as a picture of a browser step, that is kept for a run, in MiB. A larger one is left out and the run does not fail.
+          type: integer
+          format: int64
+          minimum: 1
+        max_files_per_step:
+          description: Files that are kept for one step of a run. The last ones are kept and the run does not fail.
+          type: integer
+          format: int64
+          minimum: 1
+        max_files_size_per_step_mib:
+          description: What the files of one step of a run may have together, in MiB. The last ones are kept and the run does not fail.
+          type: integer
+          format: int64
+          minimum: 1
     ExecutionSummary:
       type: object
       required:
@@ -16917,64 +17023,6 @@ components:
             Omitted when the flow has no `output` nodes or failed before reaching them.
           type: object
           additionalProperties: true
-    EphemeralCompletionRequest:
-      description: |
-        Terminal result for an ephemeral execution, published by a caller-owned runner via the
-        CLI. Mirrors the self-hosted runner completion payload without claim/lease/identity
-        fields (an ephemeral runner never claims a job and holds no lease).
-      type: object
-      required:
-        - status
-        - started_at
-        - completed_at
-        - duration_ms
-      properties:
-        status:
-          $ref: '#/components/schemas/RunnerJobTerminalStatus'
-        started_at:
-          description: Time the local runner started executing the flow.
-          type: string
-          format: date-time
-        completed_at:
-          description: Time the local runner finished executing the flow.
-          type: string
-          format: date-time
-        duration_ms:
-          description: Execution duration in milliseconds.
-          type: integer
-          format: int64
-          minimum: 0
-        result:
-          description: Terminal flow execution result payload for successful executions.
-          type:
-            - object
-            - "null"
-          additionalProperties: true
-        error_message:
-          description: Terminal error message when the runner reports failure.
-          type:
-            - string
-            - "null"
-        error_code:
-          description: Terminal error code when the runner reports failure.
-          type:
-            - string
-            - "null"
-    EphemeralCompletionResponse:
-      description: |
-        Terminal execution and node summary returned after completing an ephemeral execution,
-        so the CLI/action can render a report without an additional read.
-      type: object
-      required:
-        - execution
-        - nodes
-      properties:
-        execution:
-          $ref: '#/components/schemas/FlowExecution'
-        nodes:
-          type: array
-          items:
-            $ref: '#/components/schemas/NodeExecutionResult'
     NodeExecutionHistoryResponse:
       description: |
         One page of the results of a node. A screenshot of a browser node has `"omitted": "history"`
@@ -17451,10 +17499,11 @@ components:
             - "null"
           additionalProperties: true
         timeout:
-          description: Request timeout in milliseconds
+          description: Request timeout in milliseconds, at most 2147483647
           type:
             - integer
             - "null"
+          maximum: 2147483647
           examples:
             - 30000
         response_spec:
@@ -17505,10 +17554,11 @@ components:
             - "null"
           additionalProperties: true
         timeout:
-          description: Request timeout in milliseconds
+          description: Request timeout in milliseconds, at most 2147483647
           type:
             - integer
             - "null"
+          maximum: 2147483647
         response_spec:
           $ref: '#/components/schemas/CollectionRequestResponseSpec'
         folder_id:
@@ -17648,13 +17698,12 @@ components:
             - string
             - "null"
         tags_as_folders:
-          description: Whether to use OpenAPI tags as folder structure
+          description: Whether to use OpenAPI tags as folder structure. `false` imports without folders. Ignored when `grouping_strategy` is sent.
           type: boolean
           default: true
         grouping_strategy:
           $ref: '#/components/schemas/OpenAPIGroupingStrategy'
-          description: How imported operations should be grouped into folders
-          default: tags
+          description: How imported operations should be grouped into folders. Omitted, `tags_as_folders` decides. The default is not declared in the schema, because a schema default is filled in before the server reads the request.
         source_url:
           description: Original source URL for the imported spec when available
           type:
