@@ -82,11 +82,17 @@ func readLocalFile(file, shown string) (map[string]any, error) {
 		switch {
 		case key.Value != localValues:
 			// The key can be a secret that somebody pasted, so only its line is named.
-			return nil, fmt.Errorf("%s:%d: only the key %s is known here, with plain values below it; give a secret with "+
-				"%s<name> or --secret-env", shown, key.Line, localValues, secretPrefix)
+			return nil, fmt.Errorf(
+				"%s:%d: only the key %s is known here, with plain values below it; give a secret with "+
+					"%s<name> or --secret-env",
+				shown,
+				key.Line,
+				localValues,
+				secretPrefix,
+			)
 		case values != nil:
 			return nil, fmt.Errorf("%s:%d: %q is there twice", shown, key.Line, localValues)
-		case value.ShortTag() != "!!null":
+		case value.ShortTag() != nullTag:
 			values = value
 		}
 	}

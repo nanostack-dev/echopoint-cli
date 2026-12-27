@@ -346,7 +346,10 @@ func (t *Test) parse(given []string) (*flow.Flow, error) {
 // RecordVideos asks for a video of each browser step at the top of the file that
 // says nothing about one.
 func (t *Test) RecordVideos() error {
-	definition, err := recordVideos(t.Definition, func(id string, _ map[string]any) bool { return t.source.setsVideo(id) })
+	definition, err := recordVideos(
+		t.Definition,
+		func(id string, _ map[string]any) bool { return t.source.setsVideo(id) },
+	)
 	if err == nil {
 		t.Definition = definition
 	}

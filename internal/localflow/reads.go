@@ -119,7 +119,10 @@ func sameAddress(job jobrunner.Job, values Values, name, environment string) []s
 			for other, value := range others.values {
 				_, given := values.Inputs[other]
 				if !given && !slices.Contains(others.secrets, other) && startsWithAddress(text(value), address) {
-					found = append(found, fmt.Sprintf("%s still has the address that %s has in %s", other, name, environment))
+					found = append(
+						found,
+						fmt.Sprintf("%s still has the address that %s has in %s", other, name, environment),
+					)
 				}
 			}
 		}

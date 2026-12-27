@@ -264,7 +264,6 @@ func TestNothingRunsWhenOneFileCannot(t *testing.T) {
 		"hook.flow.yaml":   "name: Hook\nnodes:\n  arrived:\n    webhook_wait: {timeout_ms: 1000}\n",
 		"values.flow.yaml": "name: Values\nnodes:\n  a:\n    request: {method: GET, url: \"{{appUrl}}/{{color}}\"}\n",
 		"page.flow.yaml":   "name: Page\nnodes:\n  page:\n    browser:\n      steps:\n        - goto: \"{{appUrl}}/page\"\n",
-		"secret.yaml":      "appUrl: x\n",
 	})
 	at := func(name string) string { return filepath.Join(root, name) }
 	t.Setenv("SALTIMBANQUE_CHROMIUM", at("no-browser"))
@@ -280,7 +279,8 @@ func TestNothingRunsWhenOneFileCannot(t *testing.T) {
 		}},
 		"no file":                {[]string{"-f", at("nothing.flow.yaml")}, []string{"nothing.flow.yaml"}},
 		"the same file":          {[]string{"-f", at("ready.flow.yaml")}, []string{"ready.flow.yaml", "twice"}},
-		"plain and secret":       {[]string{"--secrets-file", at("secret.yaml")}, []string{`"appUrl"`, "plain and as a secret"}},
+		"plain and secret":       {[]string{"--secret-env", "appUrl=HOME"}, []string{`"appUrl"`, "plain and as a secret"}},
+		"a name nobody reads":    {[]string{"--value", "appURL=x"}, []string{`"appURL" (from --value)`}},
 		"unset variable":         {[]string{"--secret-env", "key=NOT_SET_HERE"}, []string{"NOT_SET_HERE"}},
 		"one folder for two":     {[]string{"-f", filepath.Join(other, "ready.flow.yaml"), "--artifacts", at("out")}, []string{"--root", "ready"}},
 		"video without a folder": {[]string{"--video"}, []string{"--video", "--artifacts"}},
@@ -363,15 +363,17 @@ func TestFlagsOfOneModeAreRefusedInTheOther(t *testing.T) {
 		{[]string{"-f", file, "--match-mode", "all"}, "--match-mode"},
 		{[]string{"-f", file, "--ignore-modules"}, "--ignore-modules"},
 		{[]string{"-f", file, "--max-flows", "3"}, "--max-flows"},
-		{[]string{"-f", file, "-e", "dev"}, "--environment"},
+		{[]string{"-f", file, "-e", "dev"}, "echopoint flow run <flow-id> -e dev --no-record"},
+		{[]string{"-f", file, "--no-record"}, "--no-record"},
+		{[]string{"-f", file, "--record"}, "--record"},
 		{[]string{"-f", file, "--idempotency-key", "k"}, "--idempotency-key"},
 		{[]string{id, "--root", "."}, "--root"},
-		{[]string{id, "--values-file", "v"}, "--values-file"},
-		{[]string{id, "--value", "a=b"}, "--value"},
-		{[]string{id, "--secrets-file", "s"}, "--secrets-file"},
-		{[]string{id, "--secret-env", "a=B"}, "--secret-env"},
 		{[]string{id, "--artifacts", "d"}, "--artifacts"},
 		{[]string{"--tag", "smoke", "--video"}, "--video"},
+		{[]string{id, "--record", "--no-record"}, "--no-record"},
+		{[]string{id, "--record", "--value", "appUrl=x"}, `"appUrl" (from --value)`},
+		{[]string{id, "--no-record", "--idempotency-key", "k"}, "--idempotency-key"},
+		{[]string{id, "--value", "appUrl"}, "name=value"},
 	} {
 		stdout, stderr, code := runCLI(t, append([]string{"flow", "run", "-o", "json"}, tc.args...)...)
 
@@ -497,6 +499,41 @@ func TestCtrlCEndsTheRunAtOnce(t *testing.T) {
 	}
 	if opened := app.opened(); !slices.Equal(opened, []string{"/slow"}) {
 		t.Errorf("the app got %v", opened)
+	}
+}
+
+// The variables of this computer and the local file count for a file too, and only a
+// flag that no file reads stops it.
+func TestAFileReadsTheValuesOfThisComputer(t *testing.T) {
+	app := newShopApp(t)
+	withoutAccount(t)
+	root := flowFiles(t, map[string]string{"ready.flow.yaml": readyFlow, "values.yaml": "color: red\n"})
+	workIn(t, root)
+	if err := os.Mkdir(".echopoint", 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(".echopoint", "local.yaml"),
+		[]byte("values:\n  appUrl: http://127.0.0.1:1\n  size: 3\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("ECHOPOINT_VALUE_appUrl", app.URL)
+
+	_, stderr, code := runCLI(t, "flow", "run", "-f", "ready.flow.yaml", "--values-file", "values.yaml", "-o", "json")
+
+	if code != exitSuccess || !slices.Equal(app.opened(), []string{"/ready"}) {
+		t.Fatalf("exit %d\n%s", code, stderr)
+	}
+	for _, want := range []string{
+		"appUrl: from ECHOPOINT_VALUE_appUrl\n",
+		`Warning: no file, and no function that it calls, reads "color" (from values.yaml), "size" (from ` +
+			filepath.Join(".echopoint", "local.yaml") + ")\n",
+	} {
+		if !strings.Contains(stderr, want) {
+			t.Errorf("stderr lacks %q:\n%s", want, stderr)
+		}
+	}
+	if strings.Contains(stderr, app.URL) || strings.Contains(stderr, "Not stored") {
+		t.Errorf("stderr = %s", stderr)
 	}
 }
 

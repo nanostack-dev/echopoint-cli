@@ -34,7 +34,7 @@ type ValueSources struct {
 
 const (
 	valuePrefix  = "ECHOPOINT_VALUE_"
-	secretPrefix = "ECHOPOINT_SECRET_" //nolint:gosec // the start of a name, no credential
+	secretPrefix = "ECHOPOINT_SECRET_"
 )
 
 // Values are the inputs of a run.
@@ -139,7 +139,10 @@ func flagLevel(sources ValueSources) (level, error) {
 		if err != nil {
 			return nil, err
 		}
-		if err = values.add(name, given{value: value, secret: true, fromFlag: true, source: "--secret-env"}); err != nil {
+		if err = values.add(
+			name,
+			given{value: value, secret: true, fromFlag: true, source: "--secret-env"},
+		); err != nil {
 			return nil, err
 		}
 	}
@@ -271,12 +274,15 @@ func readPairs(file string, body *yaml.Node, read func(*yaml.Node) (any, string)
 	return values, nil
 }
 
-const noValue = "has no value"
+const (
+	noValue = "has no value"
+	nullTag = "!!null"
+)
 
 // plainValue keeps the type that the file gives. A date stays the text it is.
 func plainValue(node *yaml.Node) (any, string) {
 	switch node.ShortTag() {
-	case "!!null":
+	case nullTag:
 		return nil, noValue + `: write "" for an empty text`
 	case "!!int", "!!float", "!!bool":
 		var value any
@@ -294,7 +300,7 @@ func plainValue(node *yaml.Node) (any, string) {
 
 // secretValue keeps the text as it is written, so 0123 stays 0123.
 func secretValue(node *yaml.Node) (any, string) {
-	if node.ShortTag() == "!!null" || node.Value == "" {
+	if node.ShortTag() == nullTag || node.Value == "" {
 		return nil, noValue
 	}
 	return node.Value, ""

@@ -149,7 +149,7 @@ Exit codes:
 		"Environment to run the step in (e.g. dev); defaults to the flow's target environment")
 	cmd.Flags().SetNormalizeFunc(func(_ *pflag.FlagSet, name string) pflag.NormalizedName {
 		if name == "env" {
-			name = "environment"
+			name = environmentFlag
 		}
 		return pflag.NormalizedName(name)
 	})
