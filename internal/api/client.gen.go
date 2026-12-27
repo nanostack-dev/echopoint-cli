@@ -2292,6 +2292,7 @@ const (
 	RunnerCapabilityBashNode            RunnerCapability = "bash_node"
 	RunnerCapabilityBrowserNode         RunnerCapability = "browser_node"
 	RunnerCapabilityBrowserPageSettings RunnerCapability = "browser_page_settings"
+	RunnerCapabilityBrowserVideo        RunnerCapability = "browser_video"
 	RunnerCapabilityContractNodes       RunnerCapability = "contract_nodes"
 	RunnerCapabilityEmailWait           RunnerCapability = "email_wait"
 	RunnerCapabilityFormBody            RunnerCapability = "form_body"
@@ -2309,6 +2310,8 @@ func (e RunnerCapability) Valid() bool {
 	case RunnerCapabilityBrowserNode:
 		return true
 	case RunnerCapabilityBrowserPageSettings:
+		return true
+	case RunnerCapabilityBrowserVideo:
 		return true
 	case RunnerCapabilityContractNodes:
 		return true
@@ -3657,7 +3660,7 @@ type BrowserFlowNode struct {
 	// Data Runs steps in Chromium on a self-hosted runner: open a page, fill a form, click, check
 	// what a person sees, read a value. The result body is `values` (what `read` steps saved,
 	// by `save_as`), `final_url`, `title` and `duration_ms`; the result also reports each step
-	// and its screenshots. It runs only on a self-hosted runner whose operator enabled browser
+	// and its screenshots, and `video` when the step records one. It runs only on a self-hosted runner whose operator enabled browser
 	// steps (the runner declares the capability `browser_node`), never on Echopoint Cloud and
 	// never in the CLI. A launch with no runner type goes to a self-hosted runner, and a launch
 	// on a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Each node starts its own
@@ -3734,7 +3737,7 @@ type BrowserMock map[string]interface{}
 // BrowserNodeData Runs steps in Chromium on a self-hosted runner: open a page, fill a form, click, check
 // what a person sees, read a value. The result body is `values` (what `read` steps saved,
 // by `save_as`), `final_url`, `title` and `duration_ms`; the result also reports each step
-// and its screenshots. It runs only on a self-hosted runner whose operator enabled browser
+// and its screenshots, and `video` when the step records one. It runs only on a self-hosted runner whose operator enabled browser
 // steps (the runner declares the capability `browser_node`), never on Echopoint Cloud and
 // never in the CLI. A launch with no runner type goes to a self-hosted runner, and a launch
 // on a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Each node starts its own
@@ -3820,6 +3823,17 @@ type BrowserNodeData struct {
 	// Examples: Europe/Paris
 	Timezone *string `json:"timezone,omitempty"`
 
+	// Video Records the page, from the first step to the last one, also when a step fails: `true`
+	// for the defaults, or an object with settings. Without it, and with `false`, nothing is
+	// recorded. The result of the node has `video` with the type, size and length, or with
+	// `omitted`, the reason why there is no video. A run that uses secrets is not recorded
+	// unless `with_secrets` is set. Inside a loop, a poll or a module flow nothing is
+	// recorded. It needs a runner that declares the capability `browser_video`.
+	//
+	//
+	// Examples: true, {"format":"gif","size":"960x540"}
+	Video *BrowserNodeData_Video `json:"video,omitempty"`
+
 	// Viewport Page size as width x height, at most 4096 on a side. It wins over the size of
 	// `device`.
 	//
@@ -3830,6 +3844,21 @@ type BrowserNodeData struct {
 
 // BrowserNodeDataColorScheme Colors that the page is asked to use, `light` when it is not set.
 type BrowserNodeDataColorScheme string
+
+// BrowserNodeDataVideo0 defines model for BrowserNodeData.Video.0.
+type BrowserNodeDataVideo0 = bool
+
+// BrowserNodeData_Video Records the page, from the first step to the last one, also when a step fails: `true`
+// for the defaults, or an object with settings. Without it, and with `false`, nothing is
+// recorded. The result of the node has `video` with the type, size and length, or with
+// `omitted`, the reason why there is no video. A run that uses secrets is not recorded
+// unless `with_secrets` is set. Inside a loop, a poll or a module flow nothing is
+// recorded. It needs a runner that declares the capability `browser_video`.
+//
+// Examples: true, {"format":"gif","size":"960x540"}
+type BrowserNodeData_Video struct {
+	union json.RawMessage
+}
 
 // BrowserOverlay Something that can come over the page: `when` names the element that shows it is there,
 // `click` the element that closes it, and `frame` the iframe that holds both. Targets are
@@ -3842,6 +3871,45 @@ type BrowserOverlay map[string]interface{}
 //
 // Examples: {"click":{"name":"Sign in","role":"button"}}
 type BrowserStep map[string]interface{}
+
+// BrowserVideoSettings How the video of a browser step is made. An empty object is all defaults. The runner checks
+// the values when the flow is saved, and a key that a video does not have is refused.
+type BrowserVideoSettings struct {
+	// Format `mp4` (default) or `gif`. A gif plays everywhere and is much larger: a page that
+	// scrolls all the time fills 10 MiB in about 13 seconds.
+	//
+	//
+	// Examples: mp4
+	Format *string `json:"format,omitempty"`
+
+	// Fps Pictures in a second, 1 to 60, for a gif to 50. 25 when it is not set, for a gif 10.
+	//
+	// Examples: 25
+	Fps *int `json:"fps,omitempty"`
+
+	// Quality `high` (default), `medium` or `low`. In `low`, small text that moves can be misread,
+	// digits too. For a gif it is the number of colors: 256, 64 or 16.
+	//
+	//
+	// Examples: high
+	Quality *string `json:"quality,omitempty"`
+
+	// ShowActions Shows the pointer, an outline and a label before each action. Each action takes about
+	// 0.6 seconds longer.
+	ShowActions *bool `json:"show_actions,omitempty"`
+
+	// Size Width x height that the picture fits in, in the shape of the page, from 2x2 to
+	// 4096x4096. The size of the page when it is not set.
+	//
+	//
+	// Examples: 960x540
+	Size *string `json:"size,omitempty"`
+
+	// WithSecrets Records a run that uses secrets too. Nothing covers a secret in a video, so everybody
+	// who can open the run sees what the page shows.
+	WithSecrets          *bool                  `json:"with_secrets,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
 
 // BulkMoveFlowsRequest Moves many flows into one folder in a single operation. Provide exactly one selector: flow_ids (an explicit set) or filter (every flow matching a search, moved server-side — not just a page). folder_id is the shared destination; send null to move them all to the Uncategorized bucket.
 type BulkMoveFlowsRequest struct {
@@ -7474,6 +7542,9 @@ type LicenseRules struct {
 	// MaxMcpServersPerWorkspace Shared connectors one workspace may hold. Past it a new one is refused with 409 MCP_SERVER_LIMIT.
 	MaxMcpServersPerWorkspace int64 `json:"max_mcp_servers_per_workspace"`
 
+	// MaxVideoSizeMib The largest video of a browser step that is kept for a run, in MiB. A larger one is left out and the run does not fail.
+	MaxVideoSizeMib int64 `json:"max_video_size_mib"`
+
 	// MinScheduledRunIntervalSeconds A schedule that would run more often is rejected on save.
 	MinScheduledRunIntervalSeconds int64 `json:"min_scheduled_run_interval_seconds"`
 
@@ -9772,6 +9843,9 @@ type RunOpenAPISyncNowRequest struct {
 // `geolocation`, `permissions`, `clock`, `http_credentials`, `mocks` and `overlays` of a
 // `browser` node. A runner without it ignores them, so only a claim that declares it is
 // handed a job with a `browser` step that has one.
+// `browser_video`: the runner records the video of a `browser` node and uploads it. A
+// runner without it ignores `video`, so only a claim that declares it is handed a job with
+// a `browser` step that records one.
 type RunnerCapability string
 
 // RunnerInputs Effective root inputs snapshot resolved for a runner execution.
@@ -11605,11 +11679,17 @@ type InternalServerError = ApiErrorResponse
 // NotFound defines model for NotFound.
 type NotFound = ApiErrorResponse
 
+// ServiceUnavailable defines model for ServiceUnavailable.
+type ServiceUnavailable = ApiErrorResponse
+
 // TooManyRequests defines model for TooManyRequests.
 type TooManyRequests = ApiErrorResponse
 
 // Unauthorized defines model for Unauthorized.
 type Unauthorized = ApiErrorResponse
+
+// UnsupportedMediaType defines model for UnsupportedMediaType.
+type UnsupportedMediaType = ApiErrorResponse
 
 // WebhookRateLimited defines model for WebhookRateLimited.
 type WebhookRateLimited = ApiErrorResponse
@@ -12276,6 +12356,15 @@ type GetExecutionNodeResultsParams struct {
 
 // GetNodeExecutionResultParams defines parameters for GetNodeExecutionResult.
 type GetNodeExecutionResultParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// GetNodeExecutionVideoParams defines parameters for GetNodeExecutionVideo.
+type GetNodeExecutionVideoParams struct {
 	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
 	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
 
@@ -13108,6 +13197,15 @@ type ListRunnerJobInboxMessagesParams struct {
 	After *string `form:"after,omitempty" json:"after,omitempty"`
 }
 
+// SaveRunnerNodeVideoParams defines parameters for SaveRunnerNodeVideo.
+type SaveRunnerNodeVideoParams struct {
+	// RunnerId The runner that claimed the job. Not read with X-Job-Token.
+	RunnerId string `form:"runner_id" json:"runner_id"`
+
+	// BootId The boot of the runner that claimed the job. Not read with X-Job-Token.
+	BootId openapi_types.UUID `form:"boot_id" json:"boot_id"`
+}
+
 // ListLiveRunnersParams defines parameters for ListLiveRunners.
 type ListLiveRunnersParams struct {
 	// XOrganizationID Organization context for the request. The authenticated user must be a member.
@@ -13848,6 +13946,149 @@ type SearchWorkspaceMembersJSONRequestBody = WorkspaceMemberSearchRequest
 // SetWorkspaceMemberRoleJSONRequestBody defines body for SetWorkspaceMemberRole for application/json ContentType.
 type SetWorkspaceMemberRoleJSONRequestBody = WorkspaceMemberRoleRequest
 
+// Getter for additional properties for BrowserVideoSettings. Returns the specified
+// element and whether it was found
+func (a BrowserVideoSettings) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BrowserVideoSettings
+func (a *BrowserVideoSettings) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BrowserVideoSettings to handle AdditionalProperties
+func (a *BrowserVideoSettings) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["format"]; found {
+		err = json.Unmarshal(raw, &a.Format)
+		if err != nil {
+			return fmt.Errorf("error reading 'format': %w", err)
+		}
+		delete(object, "format")
+	}
+
+	if raw, found := object["fps"]; found {
+		err = json.Unmarshal(raw, &a.Fps)
+		if err != nil {
+			return fmt.Errorf("error reading 'fps': %w", err)
+		}
+		delete(object, "fps")
+	}
+
+	if raw, found := object["quality"]; found {
+		err = json.Unmarshal(raw, &a.Quality)
+		if err != nil {
+			return fmt.Errorf("error reading 'quality': %w", err)
+		}
+		delete(object, "quality")
+	}
+
+	if raw, found := object["show_actions"]; found {
+		err = json.Unmarshal(raw, &a.ShowActions)
+		if err != nil {
+			return fmt.Errorf("error reading 'show_actions': %w", err)
+		}
+		delete(object, "show_actions")
+	}
+
+	if raw, found := object["size"]; found {
+		err = json.Unmarshal(raw, &a.Size)
+		if err != nil {
+			return fmt.Errorf("error reading 'size': %w", err)
+		}
+		delete(object, "size")
+	}
+
+	if raw, found := object["with_secrets"]; found {
+		err = json.Unmarshal(raw, &a.WithSecrets)
+		if err != nil {
+			return fmt.Errorf("error reading 'with_secrets': %w", err)
+		}
+		delete(object, "with_secrets")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BrowserVideoSettings to handle AdditionalProperties
+func (a BrowserVideoSettings) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Format != nil {
+		object["format"], err = json.Marshal(a.Format)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'format': %w", err)
+		}
+	}
+
+	if a.Fps != nil {
+		object["fps"], err = json.Marshal(a.Fps)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'fps': %w", err)
+		}
+	}
+
+	if a.Quality != nil {
+		object["quality"], err = json.Marshal(a.Quality)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'quality': %w", err)
+		}
+	}
+
+	if a.ShowActions != nil {
+		object["show_actions"], err = json.Marshal(a.ShowActions)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'show_actions': %w", err)
+		}
+	}
+
+	if a.Size != nil {
+		object["size"], err = json.Marshal(a.Size)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'size': %w", err)
+		}
+	}
+
+	if a.WithSecrets != nil {
+		object["with_secrets"], err = json.Marshal(a.WithSecrets)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'with_secrets': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for DefinitionBase_Metadata. Returns the specified
 // element and whether it was found
 func (a DefinitionBase_Metadata) Get(fieldName string) (value interface{}, found bool) {
@@ -14195,6 +14436,68 @@ func (a OperationDefinition_Metadata) MarshalJSON() ([]byte, error) {
 		}
 	}
 	return json.Marshal(object)
+}
+
+// AsBrowserNodeDataVideo0 returns the union data inside the BrowserNodeData_Video as a BrowserNodeDataVideo0
+func (t BrowserNodeData_Video) AsBrowserNodeDataVideo0() (BrowserNodeDataVideo0, error) {
+	var body BrowserNodeDataVideo0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBrowserNodeDataVideo0 overwrites any union data inside the BrowserNodeData_Video as the provided BrowserNodeDataVideo0
+func (t *BrowserNodeData_Video) FromBrowserNodeDataVideo0(v BrowserNodeDataVideo0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBrowserNodeDataVideo0 performs a merge with any union data inside the BrowserNodeData_Video, using the provided BrowserNodeDataVideo0
+func (t *BrowserNodeData_Video) MergeBrowserNodeDataVideo0(v BrowserNodeDataVideo0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsBrowserVideoSettings returns the union data inside the BrowserNodeData_Video as a BrowserVideoSettings
+func (t BrowserNodeData_Video) AsBrowserVideoSettings() (BrowserVideoSettings, error) {
+	var body BrowserVideoSettings
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBrowserVideoSettings overwrites any union data inside the BrowserNodeData_Video as the provided BrowserVideoSettings
+func (t *BrowserNodeData_Video) FromBrowserVideoSettings(v BrowserVideoSettings) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBrowserVideoSettings performs a merge with any union data inside the BrowserNodeData_Video, using the provided BrowserVideoSettings
+func (t *BrowserNodeData_Video) MergeBrowserVideoSettings(v BrowserVideoSettings) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t BrowserNodeData_Video) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *BrowserNodeData_Video) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
 }
 
 // AsDatabaseWhereGroupLevel2 returns the union data inside the DatabaseWhereGroup_Children_Item as a DatabaseWhereGroupLevel2
@@ -16524,6 +16827,16 @@ type ClientInterface interface {
 	// Corresponds with GET /flows/{flowId}/executions/{executionId}/nodes/{nodeId} (the `GetNodeExecutionResult` operationId).
 	GetNodeExecutionResult(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, nodeId string, params *GetNodeExecutionResultParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetNodeExecutionVideo Get the video of a browser node
+	//
+	// The video that a `browser` node with `video` recorded in this execution. The result of the
+	// node says whether there is one: `video` has its type, size and length, or `omitted` with
+	// the reason why there is none. Without a video this answers 404 `NODE_VIDEO_NOT_FOUND`, and
+	// while the store of the files does not answer 503 `NODE_VIDEO_UNAVAILABLE`.
+	//
+	// Corresponds with GET /flows/{flowId}/executions/{executionId}/nodes/{nodeId}/video (the `GetNodeExecutionVideo` operationId).
+	GetNodeExecutionVideo(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, nodeId string, params *GetNodeExecutionVideoParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// StreamExecution Stream execution events
 	//
 	// Streams real-time execution events for a specific flow execution using Server-Sent Events.
@@ -16744,7 +17057,7 @@ type ClientInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, and `browser_video` when the step records a video: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes any type of body and a specified content type.
@@ -16788,7 +17101,7 @@ type ClientInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, and `browser_video` when the step records a video: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes a body of the `application/json` content type.
@@ -18339,6 +18652,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /runner/jobs/{jobId}/inbox-messages (the `ListRunnerJobInboxMessages` operationId).
 	ListRunnerJobInboxMessages(ctx context.Context, jobId RunnerJobIDParameter, params *ListRunnerJobInboxMessagesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SaveRunnerNodeVideoWithBody Save the video of a browser node
+	//
+	// Keeps the video of one node of a claimed runner job, in place of an earlier one of that
+	// node. The runner sends it before the event of the node, with `Content-Type` `video/mp4` or
+	// `image/gif` and a `Content-Length`. These refusals come before the body is read: 404
+	// `NODE_VIDEO_NOT_EXPECTED` when the run has no such node, 409 `RUNNER_JOB_VIDEO_REJECTED`
+	// when the job is over or another runner has it, 413 `NODE_VIDEO_TOO_LARGE` over the license
+	// limit `max_video_size_mib`, and 503 `NODE_VIDEO_STORE_OFF` when this Echopoint keeps no
+	// files. A body whose first bytes are not those of the declared type answers 415
+	// `NODE_VIDEO_TYPE_INVALID`. A refused video leaves the earlier one as it is.
+	// Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
+	// Do not send both headers.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /runner/jobs/{jobId}/nodes/{nodeId}/video (the `SaveRunnerNodeVideo` operationId).
+	SaveRunnerNodeVideoWithBody(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, params *SaveRunnerNodeVideoParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetCloudJobPayload Fetch the Cloud job payload
 	//
@@ -21236,6 +21567,26 @@ func (c *Client) GetNodeExecutionResult(ctx context.Context, flowId openapi_type
 	return c.Client.Do(req)
 }
 
+// GetNodeExecutionVideo Get the video of a browser node
+//
+// The video that a `browser` node with `video` recorded in this execution. The result of the
+// node says whether there is one: `video` has its type, size and length, or `omitted` with
+// the reason why there is none. Without a video this answers 404 `NODE_VIDEO_NOT_FOUND`, and
+// while the store of the files does not answer 503 `NODE_VIDEO_UNAVAILABLE`.
+//
+// Corresponds with GET /flows/{flowId}/executions/{executionId}/nodes/{nodeId}/video (the `GetNodeExecutionVideo` operationId).
+func (c *Client) GetNodeExecutionVideo(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, nodeId string, params *GetNodeExecutionVideoParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetNodeExecutionVideoRequest(c.Server, flowId, executionId, nodeId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // StreamExecution Stream execution events
 //
 // Streams real-time execution events for a specific flow execution using Server-Sent Events.
@@ -21584,7 +21935,7 @@ func (c *Client) ExportFlow(ctx context.Context, id openapi_types.UUID, params *
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, and `browser_video` when the step records a video: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes any type of body and a specified content type.
@@ -21638,7 +21989,7 @@ func (c *Client) LaunchFlowWithBody(ctx context.Context, id openapi_types.UUID, 
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, and `browser_video` when the step records a video: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes a body of the `application/json` content type.
@@ -24594,6 +24945,34 @@ func (c *Client) SendRunnerJobEvents(ctx context.Context, jobId RunnerJobIDParam
 // Corresponds with GET /runner/jobs/{jobId}/inbox-messages (the `ListRunnerJobInboxMessages` operationId).
 func (c *Client) ListRunnerJobInboxMessages(ctx context.Context, jobId RunnerJobIDParameter, params *ListRunnerJobInboxMessagesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListRunnerJobInboxMessagesRequest(c.Server, jobId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SaveRunnerNodeVideoWithBody Save the video of a browser node
+//
+// Keeps the video of one node of a claimed runner job, in place of an earlier one of that
+// node. The runner sends it before the event of the node, with `Content-Type` `video/mp4` or
+// `image/gif` and a `Content-Length`. These refusals come before the body is read: 404
+// `NODE_VIDEO_NOT_EXPECTED` when the run has no such node, 409 `RUNNER_JOB_VIDEO_REJECTED`
+// when the job is over or another runner has it, 413 `NODE_VIDEO_TOO_LARGE` over the license
+// limit `max_video_size_mib`, and 503 `NODE_VIDEO_STORE_OFF` when this Echopoint keeps no
+// files. A body whose first bytes are not those of the declared type answers 415
+// `NODE_VIDEO_TYPE_INVALID`. A refused video leaves the earlier one as it is.
+// Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
+// Do not send both headers.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /runner/jobs/{jobId}/nodes/{nodeId}/video (the `SaveRunnerNodeVideo` operationId).
+func (c *Client) SaveRunnerNodeVideoWithBody(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, params *SaveRunnerNodeVideoParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSaveRunnerNodeVideoRequestWithBody(c.Server, jobId, nodeId, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -31138,6 +31517,78 @@ func NewGetNodeExecutionResultRequest(server string, flowId openapi_types.UUID, 
 	return req, nil
 }
 
+// NewGetNodeExecutionVideoRequest constructs an http.Request for the GetNodeExecutionVideo method
+func NewGetNodeExecutionVideoRequest(server string, flowId openapi_types.UUID, executionId openapi_types.UUID, nodeId string, params *GetNodeExecutionVideoParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "flowId", flowId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "executionId", executionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "nodeId", nodeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/flows/%s/executions/%s/nodes/%s/video", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
 // NewStreamExecutionRequest constructs an http.Request for the StreamExecution method
 func NewStreamExecutionRequest(server string, flowId openapi_types.UUID, executionId openapi_types.UUID, params *StreamExecutionParams) (*http.Request, error) {
 	var err error
@@ -37440,6 +37891,80 @@ func NewListRunnerJobInboxMessagesRequest(server string, jobId RunnerJobIDParame
 	return req, nil
 }
 
+// NewSaveRunnerNodeVideoRequestWithBody constructs an http.Request for the SaveRunnerNodeVideo method, with any body, and a specified content type
+func NewSaveRunnerNodeVideoRequestWithBody(server string, jobId RunnerJobIDParameter, nodeId string, params *SaveRunnerNodeVideoParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "jobId", jobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "nodeId", nodeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/runner/jobs/%s/nodes/%s/video", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "runner_id", params.RunnerId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "boot_id", params.BootId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "uuid"}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetCloudJobPayloadRequest constructs an http.Request for the GetCloudJobPayload method
 func NewGetCloudJobPayloadRequest(server string, jobId RunnerJobIDParameter) (*http.Request, error) {
 	var err error
@@ -41846,6 +42371,18 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /flows/{flowId}/executions/{executionId}/nodes/{nodeId} (the `GetNodeExecutionResult` operationId).
 	GetNodeExecutionResultWithResponse(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, nodeId string, params *GetNodeExecutionResultParams, reqEditors ...RequestEditorFn) (*GetNodeExecutionResultResponse, error)
 
+	// GetNodeExecutionVideoWithResponse Get the video of a browser node
+	//
+	// The video that a `browser` node with `video` recorded in this execution. The result of the
+	// node says whether there is one: `video` has its type, size and length, or `omitted` with
+	// the reason why there is none. Without a video this answers 404 `NODE_VIDEO_NOT_FOUND`, and
+	// while the store of the files does not answer 503 `NODE_VIDEO_UNAVAILABLE`.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /flows/{flowId}/executions/{executionId}/nodes/{nodeId}/video (the `GetNodeExecutionVideo` operationId).
+	GetNodeExecutionVideoWithResponse(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, nodeId string, params *GetNodeExecutionVideoParams, reqEditors ...RequestEditorFn) (*GetNodeExecutionVideoResponse, error)
+
 	// StreamExecutionWithResponse Stream execution events
 	//
 	// Streams real-time execution events for a specific flow execution using Server-Sent Events.
@@ -42080,7 +42617,7 @@ type ClientWithResponsesInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, and `browser_video` when the step records a video: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -42124,7 +42661,7 @@ type ClientWithResponsesInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, and `browser_video` when the step records a video: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
@@ -43781,6 +44318,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /runner/jobs/{jobId}/inbox-messages (the `ListRunnerJobInboxMessages` operationId).
 	ListRunnerJobInboxMessagesWithResponse(ctx context.Context, jobId RunnerJobIDParameter, params *ListRunnerJobInboxMessagesParams, reqEditors ...RequestEditorFn) (*ListRunnerJobInboxMessagesResponse, error)
+
+	// SaveRunnerNodeVideoWithBodyWithResponse Save the video of a browser node
+	//
+	// Keeps the video of one node of a claimed runner job, in place of an earlier one of that
+	// node. The runner sends it before the event of the node, with `Content-Type` `video/mp4` or
+	// `image/gif` and a `Content-Length`. These refusals come before the body is read: 404
+	// `NODE_VIDEO_NOT_EXPECTED` when the run has no such node, 409 `RUNNER_JOB_VIDEO_REJECTED`
+	// when the job is over or another runner has it, 413 `NODE_VIDEO_TOO_LARGE` over the license
+	// limit `max_video_size_mib`, and 503 `NODE_VIDEO_STORE_OFF` when this Echopoint keeps no
+	// files. A body whose first bytes are not those of the declared type answers 415
+	// `NODE_VIDEO_TYPE_INVALID`. A refused video leaves the earlier one as it is.
+	// Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
+	// Do not send both headers.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /runner/jobs/{jobId}/nodes/{nodeId}/video (the `SaveRunnerNodeVideo` operationId).
+	SaveRunnerNodeVideoWithBodyWithResponse(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, params *SaveRunnerNodeVideoParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SaveRunnerNodeVideoResponse, error)
 
 	// GetCloudJobPayloadWithResponse Fetch the Cloud job payload
 	//
@@ -49526,6 +50081,90 @@ func (r GetNodeExecutionResultResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetNodeExecutionResultResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetNodeExecutionVideoResponse200Headers the declared response headers of an HTTP 200 response for GetNodeExecutionVideo
+type GetNodeExecutionVideoResponse200Headers struct {
+	CacheControl       *string
+	ContentDisposition *string
+}
+
+type GetNodeExecutionVideoResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ServiceUnavailable
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetNodeExecutionVideoResponse200Headers
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetNodeExecutionVideoResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetNodeExecutionVideoResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetNodeExecutionVideoResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetNodeExecutionVideoResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetNodeExecutionVideoResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetNodeExecutionVideoResponse) GetJSON503() *ServiceUnavailable {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetNodeExecutionVideoResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetNodeExecutionVideoResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetNodeExecutionVideoResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetNodeExecutionVideoResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -56726,6 +57365,103 @@ func (r ListRunnerJobInboxMessagesResponse) ContentType() string {
 	return ""
 }
 
+type SaveRunnerNodeVideoResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON413 the response for an HTTP 413 `application/json` response
+	JSON413 *ContentTooLarge
+	// JSON415 the response for an HTTP 415 `application/json` response
+	JSON415 *UnsupportedMediaType
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ServiceUnavailable
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SaveRunnerNodeVideoResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r SaveRunnerNodeVideoResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r SaveRunnerNodeVideoResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r SaveRunnerNodeVideoResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r SaveRunnerNodeVideoResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON413 returns the response for an HTTP 413 `application/json` response
+func (r SaveRunnerNodeVideoResponse) GetJSON413() *ContentTooLarge {
+	return r.JSON413
+}
+
+// GetJSON415 returns the response for an HTTP 415 `application/json` response
+func (r SaveRunnerNodeVideoResponse) GetJSON415() *UnsupportedMediaType {
+	return r.JSON415
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r SaveRunnerNodeVideoResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r SaveRunnerNodeVideoResponse) GetJSON503() *ServiceUnavailable {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r SaveRunnerNodeVideoResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SaveRunnerNodeVideoResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SaveRunnerNodeVideoResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SaveRunnerNodeVideoResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetCloudJobPayloadResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -62234,6 +62970,24 @@ func (c *ClientWithResponses) GetNodeExecutionResultWithResponse(ctx context.Con
 	return ParseGetNodeExecutionResultResponse(rsp)
 }
 
+// GetNodeExecutionVideoWithResponse Get the video of a browser node
+//
+// The video that a `browser` node with `video` recorded in this execution. The result of the
+// node says whether there is one: `video` has its type, size and length, or `omitted` with
+// the reason why there is none. Without a video this answers 404 `NODE_VIDEO_NOT_FOUND`, and
+// while the store of the files does not answer 503 `NODE_VIDEO_UNAVAILABLE`.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /flows/{flowId}/executions/{executionId}/nodes/{nodeId}/video (the `GetNodeExecutionVideo` operationId).
+func (c *ClientWithResponses) GetNodeExecutionVideoWithResponse(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, nodeId string, params *GetNodeExecutionVideoParams, reqEditors ...RequestEditorFn) (*GetNodeExecutionVideoResponse, error) {
+	rsp, err := c.GetNodeExecutionVideo(ctx, flowId, executionId, nodeId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetNodeExecutionVideoResponse(rsp)
+}
+
 // StreamExecutionWithResponse Stream execution events
 //
 // Streams real-time execution events for a specific flow execution using Server-Sent Events.
@@ -62546,7 +63300,7 @@ func (c *ClientWithResponses) ExportFlowWithResponse(ctx context.Context, id ope
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, and `browser_video` when the step records a video: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -62596,7 +63350,7 @@ func (c *ClientWithResponses) LaunchFlowWithBodyWithResponse(ctx context.Context
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, and `browser_video` when the step records a video: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
@@ -65104,6 +65858,30 @@ func (c *ClientWithResponses) ListRunnerJobInboxMessagesWithResponse(ctx context
 		return nil, err
 	}
 	return ParseListRunnerJobInboxMessagesResponse(rsp)
+}
+
+// SaveRunnerNodeVideoWithBodyWithResponse Save the video of a browser node
+//
+// Keeps the video of one node of a claimed runner job, in place of an earlier one of that
+// node. The runner sends it before the event of the node, with `Content-Type` `video/mp4` or
+// `image/gif` and a `Content-Length`. These refusals come before the body is read: 404
+// `NODE_VIDEO_NOT_EXPECTED` when the run has no such node, 409 `RUNNER_JOB_VIDEO_REJECTED`
+// when the job is over or another runner has it, 413 `NODE_VIDEO_TOO_LARGE` over the license
+// limit `max_video_size_mib`, and 503 `NODE_VIDEO_STORE_OFF` when this Echopoint keeps no
+// files. A body whose first bytes are not those of the declared type answers 415
+// `NODE_VIDEO_TYPE_INVALID`. A refused video leaves the earlier one as it is.
+// Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
+// Do not send both headers.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /runner/jobs/{jobId}/nodes/{nodeId}/video (the `SaveRunnerNodeVideo` operationId).
+func (c *ClientWithResponses) SaveRunnerNodeVideoWithBodyWithResponse(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, params *SaveRunnerNodeVideoParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SaveRunnerNodeVideoResponse, error) {
+	rsp, err := c.SaveRunnerNodeVideoWithBody(ctx, jobId, nodeId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSaveRunnerNodeVideoResponse(rsp)
 }
 
 // GetCloudJobPayloadWithResponse Fetch the Cloud job payload
@@ -70289,6 +71067,87 @@ func ParseGetNodeExecutionResultResponse(rsp *http.Response) (*GetNodeExecutionR
 		}
 		response.JSON404 = &dest
 
+	}
+
+	return response, nil
+}
+
+// ParseGetNodeExecutionVideoResponse parses an HTTP response from a GetNodeExecutionVideoWithResponse call
+func ParseGetNodeExecutionVideoResponse(rsp *http.Response) (*GetNodeExecutionVideoResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetNodeExecutionVideoResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ServiceUnavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetNodeExecutionVideoResponse200Headers
+		if values := rsp.Header.Values("Cache-Control"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Cache-Control", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.CacheControl = &value
+		}
+		if values := rsp.Header.Values("Content-Disposition"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Disposition", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentDisposition = &value
+		}
+		response.Headers200 = &headers
 	}
 
 	return response, nil
@@ -75934,6 +76793,91 @@ func ParseListRunnerJobInboxMessagesResponse(rsp *http.Response) (*ListRunnerJob
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSaveRunnerNodeVideoResponse parses an HTTP response from a SaveRunnerNodeVideoWithResponse call
+func ParseSaveRunnerNodeVideoResponse(rsp *http.Response) (*SaveRunnerNodeVideoResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SaveRunnerNodeVideoResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
+		var dest ContentTooLarge
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON413 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 415:
+		var dest UnsupportedMediaType
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON415 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ServiceUnavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 
