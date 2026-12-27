@@ -100,7 +100,8 @@ func (l *Library) readSources() error {
 }
 
 // Load prepares one file. It fails when the file, or a function that it reaches,
-// does not compile or cannot run without Echopoint, and names every reason.
+// does not compile or cannot run without Echopoint, and names every reason. The
+// Test of a failure has the warnings, which often tell the cause.
 func (l *Library) Load(file string) (Test, error) {
 	path, err := l.modulePath(file)
 	if err != nil {
@@ -130,7 +131,7 @@ func (l *Library) Load(file string) (Test, error) {
 		reach.problem("%s", l.sameID(test.ID, twins))
 	}
 	if len(reach.problems) > 0 {
-		return Test{}, errors.New(strings.Join(reach.problems, "\n"))
+		return test, errors.New(strings.Join(reach.problems, "\n"))
 	}
 	return test, nil
 }
@@ -167,6 +168,13 @@ func (l *Library) files(paths []string) []string {
 	}
 	return files
 }
+
+// The compiler asks for the id of a stored function. A run from disk only needs
+// the file to have one.
+const (
+	needsStoredID = "create the module, then set id to its flow id"
+	needsAnyID    = "add an id: line with any new UUID to that file"
+)
 
 const (
 	visiting = 1
@@ -205,12 +213,13 @@ func (r *reacher) visit(path string) (json.RawMessage, error) {
 				r.test.Warnings = append(r.test.Warnings, diagnostic.String())
 				continue
 			}
+			diagnostic.Message = strings.Replace(diagnostic.Message, needsStoredID, needsAnyID, 1)
 			r.problem("%s", diagnostic)
 		}
 	}
 	request, compiled := r.library.compiled[path]
 	if !compiled {
-		return nil, nil
+		return nil, r.explain(path)
 	}
 	encoded, err := json.Marshal(request.FlowDefinition)
 	if err != nil {
@@ -226,6 +235,21 @@ func (r *reacher) visit(path string) (json.RawMessage, error) {
 		}
 	}
 	return encoded, nil
+}
+
+// explain adds what is wrong with the functions that a broken file calls by path:
+// a caller often does not compile because its function does not.
+func (r *reacher) explain(path string) error {
+	for _, reference := range moduleReferences(r.library.sources[path].document) {
+		called, err := flowdsl.ModulePath(r.library.root, filepath.Join(r.library.root, filepath.FromSlash(reference)))
+		if _, found := r.library.sources[called]; err != nil || !found || r.state[called] != 0 {
+			continue
+		}
+		if _, err = r.visit(called); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (r *reacher) step(path string, step step) error {
@@ -373,6 +397,21 @@ func (s sourceFile) setsVideo(stepID string) bool {
 		}
 	}
 	return child(child(step, kindBrowser), "video") != nil
+}
+
+// moduleReferences lists the text of each key module, wherever it is.
+func moduleReferences(node *yaml.Node) []string {
+	if node == nil {
+		return nil
+	}
+	var found []string
+	if reference := child(node, kindModule); reference != nil && reference.Kind == yaml.ScalarNode {
+		found = append(found, strings.TrimSpace(reference.Value))
+	}
+	for _, item := range node.Content {
+		found = append(found, moduleReferences(item)...)
+	}
+	return found
 }
 
 func child(node *yaml.Node, key string) *yaml.Node {

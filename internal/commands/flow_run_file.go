@@ -183,15 +183,15 @@ func (r *fileRun) load() error {
 		}
 		seen[absolute] = true
 		test, err := r.loadOne(libraries, file)
-		if err != nil {
-			problems = append(problems, err)
-			continue
-		}
 		for _, warning := range test.Warnings {
 			if !seen[warning] {
 				seen[warning] = true
 				fmt.Fprintln(os.Stderr, warning)
 			}
+		}
+		if err != nil {
+			problems = append(problems, err)
+			continue
 		}
 		r.tests = append(r.tests, test)
 	}

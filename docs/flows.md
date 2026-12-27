@@ -342,7 +342,7 @@ echopoint flow run -f e2e/open-shop.flow.yaml -f e2e/pay.flow.yaml --root e2e --
 | --- | --- |
 | `-f, --file` | A `*.flow.yaml` file. Repeat it for each file. |
 | `--root` | The folder that holds the functions, as for `flow compile`. The default is the folder of the file. |
-| `--values-file` | A flat YAML or JSON map. A number and `true` keep their type. |
+| `--values-file` | A flat YAML or JSON map. A number and `true` keep their type. In a stored run each variable is text: write `"5"` to get the same. |
 | `--value name=value` | One value, always text. It wins over the file. |
 | `--secrets-file` | A flat YAML or JSON map. Every value is text and secret. |
 | `--secret-env name=ENV_VAR` | One secret from an environment variable. It wins over the file. A variable that is not set or empty is an error. |
@@ -353,7 +353,7 @@ echopoint flow run -f e2e/open-shop.flow.yaml -f e2e/pay.flow.yaml --root e2e --
 
 **Values.** The file has no variables of an Echopoint environment, so give each `{{name}}` that it reads. A value that the file itself reads and nobody gave stops the run before it starts. One that only a function, or the body of a loop or a poll, reads is found when that step runs. A name cannot be plain and secret. There is no flag that takes a secret itself, because the list of processes would show it. Every output has `***` in place of a secret, so a very short one also hides the same text elsewhere.
 
-**Functions.** A module step runs the file below `--root` with that path, or the file whose `id:` is the flow id that the step calls. An error in a file that the test does not reach does not matter. Two files with one id are an error when the test reaches them. A file with `role: function` cannot be run itself.
+**Functions.** A module step runs the file below `--root` with that path, or the file whose `id:` is the flow id that the step calls. A function needs an `id:` also when it is called by path; one that is not stored in Echopoint can have any new UUID. An error in a file that the test does not reach does not matter. Two files with one id are an error when the test reaches them. A file with `role: function` cannot be run itself.
 
 **Steps that are refused.** These need something that only Echopoint gives. The run stops before anything starts, exits 3, and names the file and the step, also when the step is in a function or in the body of a loop or a poll:
 
@@ -379,7 +379,7 @@ out/open-shop/page-3-failure.jpg   <step>-<number of the browser step>-<name of 
 out/open-shop/page.mp4             or .gif
 ```
 
-The folder is the path of the file below `--root`. Only you can read the files. A run first removes the `result.json`, pictures and videos that an earlier run of the same file left in its folder, and touches nothing else. A picture or a video that was left out is named in the summary with the reason.
+The folder is the path of the file below `--root`. Only you can read the files. When the folder has the `result.json` of an earlier run, a run first removes that file and every `.jpg`, `.mp4` and `.gif` beside it. It touches nothing else. A picture or a video that was left out is named in the summary with the reason.
 
 A picture covers the secrets that the page shows. **A video covers nothing**: with `--video` it shows everything that the page shows, secrets too. Think of that before a CI job uploads the folder. A browser step that sets `video` itself keeps its own setting, and `video: false` keeps it out. Pictures and videos come only from browser steps at the top of the file, not from those in a loop, a poll or a function.
 

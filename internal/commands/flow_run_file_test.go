@@ -313,6 +313,22 @@ func TestNothingRunsWhenOneFileCannot(t *testing.T) {
 	}
 }
 
+// A warning of a function is often the reason why its caller does not compile.
+func TestTheWarningsOfAFileThatCannotRunAreShown(t *testing.T) {
+	withoutAccount(t)
+	root := flowFiles(t, map[string]string{
+		"caller.flow.yaml": "name: Caller\nnodes:\n  a:\n    module: twice\n    next: b\n  b:\n    set: {x: \"{{a.q}}\"}\n",
+		"twice.flow.yaml": "name: Twice\nrole: function\nid: " + fileFunctionID +
+			"\nnodes:\n  c:\n    set: {q: 1}\n  d:\n    set: {q: 2}\n",
+	})
+
+	_, stderr, code := runCLI(t, "flow", "run", "-f", filepath.Join(root, "caller.flow.yaml"))
+
+	if code != exitError || !strings.Contains(stderr, `"q" is declared more than once`) {
+		t.Errorf("exit %d: %s", code, stderr)
+	}
+}
+
 // The engine checks the functions itself, before the first step. The test could not
 // run, so it did not fail.
 func TestAFunctionThatTheEngineRefusesIsNoFailedTest(t *testing.T) {

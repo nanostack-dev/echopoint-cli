@@ -42,8 +42,8 @@ type Folder struct {
 	saved []string
 }
 
-// OpenFolder makes DIR/<test> and removes the files that an earlier run of the test
-// left there. It touches no other file, because DIR belongs to the caller.
+// OpenFolder makes DIR/<test> and removes the result, the pictures and the videos
+// that an earlier run of the test left there. DIR belongs to the caller.
 func OpenFolder(dir, test string) (*Folder, error) {
 	local := filepath.FromSlash(test)
 	if !filepath.IsLocal(local) || filepath.Clean(local) == "." {
@@ -71,7 +71,12 @@ func OpenFolder(dir, test string) (*Folder, error) {
 	return folder, nil
 }
 
+// clear does nothing without the result of an earlier run: then the pictures are
+// not from a run.
 func (f *Folder) clear() error {
+	if _, err := f.root.Lstat(resultFile); errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
 	entries, err := fs.ReadDir(f.root.FS(), ".")
 	if err != nil {
 		return err

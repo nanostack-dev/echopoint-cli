@@ -188,6 +188,24 @@ func TestTheFilesOfTheLastRunAreReplacedAndNoOthers(t *testing.T) {
 	}
 }
 
+// DIR can be a folder of the caller, such as the one with the flow files: a folder
+// beside shop.flow.yaml can be called shop and hold pictures that no run made.
+func TestPicturesThatNoRunMadeStay(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "shop"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "shop", "logo.jpg"), []byte("mine"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	save(t, dir, "shop", resultOf(nil))
+
+	if got, want := filesBelow(t, dir), []string{"shop/logo.jpg", "shop/result.json"}; !slices.Equal(got, want) {
+		t.Errorf("files %v, want %v", got, want)
+	}
+}
+
 func TestWhatWasLeftOutIsNamedWithItsReason(t *testing.T) {
 	got := localflow.LeftOut(resultOf(map[string]any{
 		"b": map[string]any{

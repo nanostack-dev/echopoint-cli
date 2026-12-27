@@ -162,6 +162,34 @@ func TestLoadNamesWhatIsMissing(t *testing.T) {
 	refuses(t, err, "far.flow.yaml", "is outside", "--root")
 }
 
+// A caller that does not compile often has a function that does not, or one with a
+// warning that tells why.
+func TestABrokenCallerNamesWhatIsWrongWithItsFunctions(t *testing.T) {
+	caller := "name: Caller\nnodes:\n  a:\n    module: fn/%\n    next: b\n  b:\n    set: {x: \"{{a.q}}\"}\n"
+	root := library(t, map[string]string{
+		"broken.flow.yaml":    strings.ReplaceAll(caller, "%", "broken"),
+		"twice.flow.yaml":     strings.ReplaceAll(caller, "%", "twice"),
+		"no-id.flow.yaml":     strings.ReplaceAll(caller, "%", "no-id"),
+		"fn/broken.flow.yaml": function(loginID, "  w:\n    delay: x\n"),
+		"fn/twice.flow.yaml":  function(ticketID, "  c:\n    set: {q: 1}\n  d:\n    set: {q: 2}\n"),
+		"fn/no-id.flow.yaml":  "name: No id\nrole: function\nnodes:\n" + wait,
+	})
+
+	_, err := load(t, root, "broken.flow.yaml")
+	refuses(t, err, "broken.flow.yaml:7", "fn/broken.flow.yaml:6")
+	test, err := load(t, root, "twice.flow.yaml")
+	refuses(t, err, "twice.flow.yaml:7")
+	if len(test.Warnings) != 1 || !strings.Contains(test.Warnings[0], "declared more than once") {
+		t.Errorf("warnings %q", test.Warnings)
+	}
+	// Nobody has to store a function to run it here.
+	_, err = load(t, root, "no-id.flow.yaml")
+	refuses(t, err, "no-id.flow.yaml:4", `"fn/no-id"`, "any new UUID")
+	if strings.Contains(err.Error(), "create the module") {
+		t.Errorf("the error asks to store the function: %v", err)
+	}
+}
+
 // refusedSteps has one step of each kind that Echopoint has to prepare or serve.
 func refusedSteps() map[string]string {
 	return map[string]string{
