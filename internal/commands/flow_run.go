@@ -114,6 +114,20 @@ type FlowRunNode struct {
 	DurationMs  *int               `json:"duration_ms"`
 	ErrorMsg    *string            `json:"error_message"`
 	Assertions  []AssertionSummary `json:"assertions,omitempty"`
+	PageErrors  []PageErrorSummary `json:"page_errors,omitempty"`
+}
+
+// PageErrorSummary mirrors an error of a page that failed a browser step with
+// fail_on_page_errors. Step counts from 0, as in result.json and in the API.
+type PageErrorSummary struct {
+	Step    int    `json:"step"`
+	Page    string `json:"page,omitempty"`
+	Message string `json:"message"`
+	Times   int    `json:"times"`
+	URL     string `json:"url,omitempty"`
+	Line    int    `json:"line,omitempty"`
+	Column  int    `json:"column,omitempty"`
+	Stack   string `json:"stack,omitempty"`
 }
 
 // AssertionSummary mirrors a runner AssertionResult so `flow run` can show what
@@ -646,7 +660,8 @@ func runSingleFlow(
 				fmt.Sprintf("the flow has a browser step, and %v", err))
 		}
 		capabilities = append(capabilities, api.RunnerCapabilityBrowserNode,
-			api.RunnerCapabilityBrowserPageSettings, api.RunnerCapabilityBrowserVideo)
+			api.RunnerCapabilityBrowserPageSettings, api.RunnerCapabilityBrowserVideo,
+			api.RunnerCapabilityBrowserPageErrors)
 	}
 
 	bootID := uuid.Must(uuid.NewV7())
@@ -897,7 +912,8 @@ func buildJobNodeReport(result map[string]any) []FlowRunNode {
 		nodes = append(nodes, FlowRunNode{
 			NodeID: nodeID, DisplayName: name, NodeType: nodeType,
 			Status: status, DurationMs: durationMs, ErrorMsg: errorMessage,
-			Assertions: decodeNodeAssertions(node["assertion_results"]),
+			Assertions: decodeNodeList[AssertionSummary](node["assertion_results"]),
+			PageErrors: decodeNodeList[PageErrorSummary](node["page_errors"]),
 		})
 	}
 	sort.Slice(nodes, func(i, j int) bool { return nodes[i].NodeID < nodes[j].NodeID })
@@ -932,14 +948,14 @@ func buildRunResultFromExecution(flowID, executionID string, execution api.FlowE
 	}
 }
 
-// decodeNodeAssertions tolerates absent or malformed legacy assertion data.
-// Invalid lists are omitted as a whole, matching the original report behavior.
-func decodeNodeAssertions(value any) []AssertionSummary {
+// decodeNodeList reads a list of a node result. It tolerates absent or malformed
+// legacy data: an invalid list is omitted as a whole.
+func decodeNodeList[T any](value any) []T {
 	encoded, err := json.Marshal(value)
 	if err != nil {
 		return nil
 	}
-	var summaries []AssertionSummary
+	var summaries []T
 	if json.Unmarshal(encoded, &summaries) != nil || len(summaries) == 0 {
 		return nil
 	}
@@ -1060,6 +1076,54 @@ func writeAssertions(assertions []AssertionSummary) {
 	}
 }
 
+const (
+	shownPageErrors = 3
+	shownCallers    = 5
+)
+
+// writePageErrors prints below a failed node where the errors of its page came from.
+// Of a stack it prints only the callers: the page writes the rest of it, and a line
+// that starts with :: is a command for GitHub.
+func writePageErrors(w io.Writer, pageErrors []PageErrorSummary) {
+	left := len(pageErrors) > shownPageErrors
+	for _, e := range pageErrors[:min(len(pageErrors), shownPageErrors)] {
+		fmt.Fprintf(w, "    Page error in step %d", e.Step+1)
+		if e.Page != "" {
+			fmt.Fprintf(w, ", on page %s", e.Page)
+		}
+		if e.Times > 1 {
+			fmt.Fprintf(w, ", %d times", e.Times)
+		}
+		fmt.Fprintf(w, ": %s\n", e.Message)
+
+		var callers []string
+		for line := range strings.FieldsFuncSeq(e.Stack, isLineBreak) {
+			if caller := strings.TrimSpace(line); strings.HasPrefix(caller, "at ") {
+				callers = append(callers, caller)
+			}
+		}
+		if len(callers) == 0 && e.URL != "" {
+			callers = []string{fmt.Sprintf("at %s:%d:%d", e.URL, e.Line, e.Column)}
+		}
+		left = left || len(callers) > shownCallers
+		for _, caller := range callers[:min(len(callers), shownCallers)] {
+			fmt.Fprintf(w, "      %s\n", caller)
+		}
+	}
+	if left {
+		fmt.Fprintln(w, "    The rest is in page_errors of -o json")
+	}
+}
+
+func isLineBreak(r rune) bool { return r == '\n' || r == '\r' }
+
+// annotationText keeps all lines of a text in one workflow command of GitHub, which
+// ends at a line break. Those at the end of the text stay as they are.
+func annotationText(text string) string {
+	lines := strings.TrimRight(text, "\r\n")
+	return strings.NewReplacer("%", "%25", "\r", "%0D", "\n", "%0A").Replace(lines) + text[len(lines):]
+}
+
 func writeSummary(results []FlowRunResult, exitCode int, verbose bool) {
 	isGitHub := os.Getenv("GITHUB_ACTIONS") == githubActionsTrueValue
 
@@ -1080,7 +1144,7 @@ func writeSummary(results []FlowRunResult, exitCode int, verbose bool) {
 
 		if r.ErrorMessage != nil && *r.ErrorMessage != "" {
 			if isGitHub {
-				fmt.Fprintf(os.Stderr, "::error::Flow %s failed: %s\n", r.label(), *r.ErrorMessage)
+				fmt.Fprintf(os.Stderr, "::error::Flow %s failed: %s\n", r.label(), annotationText(*r.ErrorMessage))
 			} else {
 				fmt.Fprintf(os.Stderr, "  Error: %s\n", *r.ErrorMessage)
 			}
@@ -1102,12 +1166,14 @@ func writeSummary(results []FlowRunResult, exitCode int, verbose bool) {
 				}
 				fmt.Fprintln(os.Stderr)
 				writeAssertions(n.Assertions)
+				writePageErrors(os.Stderr, n.PageErrors)
 			case n.Status == statusFailed:
 				nodeMsg := ""
 				if n.ErrorMsg != nil {
 					nodeMsg = ": " + *n.ErrorMsg
 				}
 				fmt.Fprintf(os.Stderr, "  Node %s (%s) failed%s\n", n.DisplayName, n.NodeID, nodeMsg)
+				writePageErrors(os.Stderr, n.PageErrors)
 			}
 		}
 		for _, path := range r.Artifacts {

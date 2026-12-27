@@ -2046,7 +2046,7 @@ paths:
         Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
         `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
         self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-        declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, and `browser_video` when the step records a video: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+        declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
         names no matching database package answers 400 `DATABASE_STEP_INVALID`.
       operationId: launchFlow
       parameters:
@@ -13760,8 +13760,8 @@ components:
         what a person sees, read a value. The result body is `values` (what `read` steps saved,
         by `save_as`), `final_url`, `title` and `duration_ms`; the result also reports each step
         and its screenshots, and `video` when the step records one. It runs only on a self-hosted runner whose operator enabled browser
-        steps (the runner declares the capability `browser_node`), never on Echopoint Cloud and
-        never in the CLI. A launch with no runner type goes to a self-hosted runner, and a launch
+        steps (the runner declares the capability `browser_node`) or in the echopoint CLI on a machine
+        with Chromium, never on Echopoint Cloud. A launch with no runner type goes to a self-hosted runner, and a launch
         on a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Each node starts its own
         browser with a new profile, and all its steps share it. The first step that fails ends
         the node, and no step is retried. Inside a loop, a poll or a module flow the result
@@ -16135,6 +16135,10 @@ components:
         `browser_video`: the runner records the video of a `browser` node and uploads it. A
         runner without it ignores `video`, so only a claim that declares it is handed a job with
         a `browser` step that records one.
+        `browser_page_errors`: the runner fails a `browser` node when a script of the page
+        throws an error that `fail_on_page_errors` does not allow. A runner without it ignores
+        `fail_on_page_errors` and the step passes, so only a claim that declares it is handed a
+        job with a `browser` step that turns it on.
       type: string
       enum:
         - secret_outputs
@@ -16148,6 +16152,7 @@ components:
         - browser_node
         - browser_page_settings
         - browser_video
+        - browser_page_errors
     EphemeralJobClaimResponse:
       description: One-time delivery of the Job credential and runnable payload.
       type: object

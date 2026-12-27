@@ -120,6 +120,7 @@ func newBrowserAPI(t *testing.T, definition api.FlowDefinition) *browserAPI {
 func browserCapabilities() []string {
 	return []string{
 		jobrunner.CapabilityBrowserNode, jobrunner.CapabilityBrowserPageSettings, jobrunner.CapabilityBrowserVideo,
+		jobrunner.CapabilityBrowserPageErrors,
 	}
 }
 

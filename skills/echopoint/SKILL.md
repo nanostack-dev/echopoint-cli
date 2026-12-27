@@ -129,6 +129,7 @@ echopoint flow run -f e2e/checkout.flow.yaml --root e2e --value appUrl=http://lo
 
 - Give each `{{NAME}}` that the file reads with `--value` or `--values-file`, and a secret with `--secret-env` or `--secrets-file`.
 - A failed browser step leaves its picture in `out/checkout/`; the paths are in `artifacts` of the JSON. `--video` adds a video, which shows secrets that are on the page.
+- `fail_on_page_errors: true` beside the `steps` of a browser step fails it when a script of the page throws. The error, its place and its stack are in `page_errors` of the node in the JSON. An error that is expected goes into `fail_on_page_errors: {allow: [{contains: "part of the text"}]}`.
 - `webhook_wait`, `email_wait`, `integration`, `postgres`, `redis` and `bash` steps are refused with exit code 3: they need a stored run.
 - A browser step needs Chromium. When there is none, the error has the command that installs it.
 
