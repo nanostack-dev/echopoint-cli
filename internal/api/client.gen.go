@@ -7546,8 +7546,8 @@ type LaunchFlowRequest struct {
 	EnvironmentKey *string `json:"environment_key,omitempty"`
 
 	// EphemeralJobVersion Required when runner_type is ephemeral. Prevents older clients from executing masked launch data.
-	// Send 2 with `record` false: an Echopoint that cannot launch such a run refuses 2 with
-	// 400 `EPHEMERAL_JOB_VERSION_REQUIRED` and stores nothing.
+	// Send 2 with `record` false: an Echopoint that cannot launch such a run knows only 1, so it
+	// refuses 2 with a 400 `BAD_REQUEST` that names `ephemeral_job_version`, and stores nothing.
 	EphemeralJobVersion *LaunchFlowRequestEphemeralJobVersion `json:"ephemeral_job_version,omitempty"`
 
 	// Inputs Optional call-time inputs for a function flow. Every key must be declared on an
@@ -7596,8 +7596,8 @@ type LaunchFlowRequest struct {
 }
 
 // LaunchFlowRequestEphemeralJobVersion Required when runner_type is ephemeral. Prevents older clients from executing masked launch data.
-// Send 2 with `record` false: an Echopoint that cannot launch such a run refuses 2 with
-// 400 `EPHEMERAL_JOB_VERSION_REQUIRED` and stores nothing.
+// Send 2 with `record` false: an Echopoint that cannot launch such a run knows only 1, so it
+// refuses 2 with a 400 `BAD_REQUEST` that names `ephemeral_job_version`, and stores nothing.
 type LaunchFlowRequestEphemeralJobVersion int
 
 // LicenseGauge A count the license caps. A create past `limit` is refused, except
