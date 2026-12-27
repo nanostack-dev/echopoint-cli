@@ -1097,7 +1097,7 @@ func writePageErrors(w io.Writer, pageErrors []PageErrorSummary) {
 		fmt.Fprintf(w, ": %s\n", e.Message)
 
 		var callers []string
-		for line := range strings.Lines(e.Stack) {
+		for line := range strings.FieldsFuncSeq(e.Stack, isLineBreak) {
 			if caller := strings.TrimSpace(line); strings.HasPrefix(caller, "at ") {
 				callers = append(callers, caller)
 			}
@@ -1114,6 +1114,8 @@ func writePageErrors(w io.Writer, pageErrors []PageErrorSummary) {
 		fmt.Fprintln(w, "    The rest is in page_errors of -o json")
 	}
 }
+
+func isLineBreak(r rune) bool { return r == '\n' || r == '\r' }
 
 // annotationText keeps all lines of a text in one workflow command of GitHub, which
 // ends at a line break. Those at the end of the text stay as they are.

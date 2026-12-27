@@ -165,7 +165,8 @@ func TestTheSummaryShowsTheFirstPageErrorsAndCallers(t *testing.T) {
 		// The message can have several lines, and only the lines of callers are printed.
 		{Step: 1, Message: "Error: a b", Page: "receipt", Times: 3, Stack: "Error: a\n::error::b" + frames},
 		{Step: 1, Message: "without a stack", URL: "https://shop.example/app.js", Line: 1, Column: 2},
-		{Step: 1, Message: "Error: 2", Stack: "Error: 2\n    at two (https://shop.example/app.js:4:1)"},
+		// GitHub ends a line at \r too, and the page can write one.
+		{Step: 1, Message: "Error: 2", Stack: "Error: 2\n    at two (https://shop.example/app.js:4:1)\r::error::c"},
 		{Step: 2, Message: "Error: 3", Stack: "Error: 3\n    at three (https://shop.example/app.js:5:1)"},
 	}
 	first := "    Page error in step 2, on page receipt, 3 times: Error: a b\n" +
