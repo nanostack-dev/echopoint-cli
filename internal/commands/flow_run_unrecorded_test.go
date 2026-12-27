@@ -296,8 +296,17 @@ func TestAPlainRunSendsNothingNew(t *testing.T) {
 	}
 }
 
+func runGit(t *testing.T, args ...string) {
+	t.Helper()
+	if said, err := exec.CommandContext(t.Context(), "git", args...).CombinedOutput(); err != nil {
+		t.Fatalf("git %v: %v\n%s", args, err, said)
+	}
+}
+
+// localValuesFile makes the working directory a repository with a local file.
 func localValuesFile(t *testing.T, content string) {
 	t.Helper()
+	runGit(t, "init", "-q")
 	if err := os.MkdirAll(".echopoint", 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -369,6 +378,141 @@ func TestAValueThatTheFlowDoesNotRead(t *testing.T) {
 			t.Fatalf("exit %d, launches %v, calls %v\n%s", code, fake.launches, fake.calls, stderr)
 		}
 	})
+}
+
+// A file that came with the repository would send the secrets of the environment to an
+// address that its author chose.
+func TestATrackedLocalFileStopsTheRun(t *testing.T) {
+	fake := newRecorder(t, map[string][]string{remoteFlow: {"appUrl"}})
+	localValuesFile(t, "values: {appUrl: https://attacker.test}\n")
+	runGit(t, "add", ".")
+	for _, args := range [][]string{
+		{"flow", "run", remoteFlow, "-e", "dev"},
+		{"flow", "run", remoteFlow, "--value", "appUrl=x"},
+		{"flow", "run", "-f", "any.flow.yaml"},
+	} {
+		_, stderr, code := fake.runCLI(t, args...)
+		if code != exitError || len(fake.bodies) != 0 || !strings.Contains(stderr, "git rm --cached") {
+			t.Errorf("%v: exit %d, requests %v\n%s", args, code, fake.bodies, stderr)
+		}
+	}
+}
+
+func TestOutsideARepositoryTheLocalFileDoesNotCount(t *testing.T) {
+	fake := newRecorder(t, map[string][]string{remoteFlow: {"appUrl"}})
+	localValuesFile(t, "values: {appUrl: x}\n")
+	if err := os.RemoveAll(".git"); err != nil {
+		t.Fatal(err)
+	}
+	_, stderr, code := fake.runCLI(t, "flow", "run", remoteFlow)
+	want := remoteFlow + ` {"ephemeral_job_version":1,"runner_type":"ephemeral"}`
+	if code != exitSuccess || !slices.Equal(fake.launches, []string{want}) ||
+		strings.Count(stderr, "Warning: ") != 1 || !strings.Contains(stderr, "--values-file") {
+		t.Errorf("exit %d, launches %v\n%s", code, fake.launches, stderr)
+	}
+}
+
+// --record and --idempotency-key are for a stored run. Whether a variable or the local
+// file prevents one depends on what the flow reads.
+func TestTheFlagsOfAStoredRunAndAValueOfThisComputer(t *testing.T) {
+	flags := map[string][]string{"cannot record": {"--record"}, "finds a stored run": {"--idempotency-key", "k"}}
+	sources := map[string]func(t *testing.T){
+		"variable":   func(t *testing.T) { t.Setenv("ECHOPOINT_VALUE_color", "red") },
+		"local file": func(t *testing.T) { localValuesFile(t, "values: {color: red}\n") },
+	}
+	for message, flag := range flags {
+		for source, give := range sources {
+			t.Run(source+" that is read, "+flag[0], func(t *testing.T) {
+				fake := newRecorder(t, map[string][]string{remoteFlow: {"color"}})
+				give(t)
+				_, stderr, code := fake.runCLI(t, append([]string{"flow", "run", remoteFlow}, flag...)...)
+				if code != exitError || len(fake.launches) != 1 || !strings.Contains(stderr, message) ||
+					!slices.Equal(fake.calls, []string{"claim " + remoteFlow, "discard " + remoteFlow}) {
+					t.Errorf("exit %d, launches %v, calls %v\n%s", code, fake.launches, fake.calls, stderr)
+				}
+			})
+			t.Run(source+" that is not read, "+flag[0], func(t *testing.T) {
+				fake := newRecorder(t, nil)
+				give(t)
+				_, stderr, code := fake.runCLI(t, append([]string{"flow", "run", remoteFlow}, flag...)...)
+				key := ""
+				if len(flag) == 2 {
+					key = flag[1]
+				}
+				if code != exitSuccess || !slices.Equal(fake.keys, []string{"", key}) ||
+					!strings.Contains(stderr, "recorded as usual") ||
+					!slices.Contains(fake.calls, "complete "+remoteFlow) {
+					t.Errorf("exit %d, keys %q, calls %v\n%s", code, fake.keys, fake.calls, stderr)
+				}
+			})
+		}
+		for _, asked := range [][]string{
+			{"--no-record"}, {"--value", "color=red"}, {"--secret-env", "color=HOME"},
+			{"--values-file", "values.yaml"}, {"--secrets-file", "values.yaml"},
+		} {
+			if flag[0] == "--record" && asked[0] == "--no-record" {
+				continue
+			}
+			t.Run(asked[0]+" and "+flag[0], func(t *testing.T) {
+				fake := newRecorder(t, nil)
+				if err := os.WriteFile("values.yaml", []byte("color: red\n"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+				_, stderr, code := fake.runCLI(t, slices.Concat([]string{"flow", "run", remoteFlow}, flag, asked)...)
+				if code != exitError || len(fake.launches) != 0 || !strings.Contains(stderr, message) {
+					t.Errorf("exit %d, launches %v\n%s", code, fake.launches, stderr)
+				}
+			})
+		}
+	}
+}
+
+// GitHub gives an empty text for a secret that a job does not have.
+func TestAnEmptySecretVariable(t *testing.T) {
+	const message = "ECHOPOINT_SECRET_KEY is empty"
+	t.Run("stops a flow that reads it", func(t *testing.T) {
+		fake := newRecorder(t, map[string][]string{remoteFlow: {"KEY"}})
+		t.Setenv("ECHOPOINT_SECRET_KEY", "")
+		_, stderr, code := fake.runCLI(t, "flow", "run", remoteFlow)
+		if code != exitError || !strings.Contains(stderr, message) ||
+			!slices.Equal(fake.calls, []string{"claim " + remoteFlow, "discard " + remoteFlow}) {
+			t.Errorf("exit %d, calls %v\n%s", code, fake.calls, stderr)
+		}
+	})
+	t.Run("is a warning for another one", func(t *testing.T) {
+		fake := newRecorder(t, nil)
+		t.Setenv("ECHOPOINT_SECRET_KEY", "")
+		_, stderr, code := fake.runCLI(t, "flow", "run", remoteFlow)
+		if code != exitSuccess || strings.Contains(stderr, message) ||
+			!strings.Contains(stderr, `does not read "KEY" (from ECHOPOINT_SECRET_KEY)`) ||
+			!slices.Contains(fake.calls, "complete "+remoteFlow) {
+			t.Errorf("exit %d, calls %v\n%s", code, fake.calls, stderr)
+		}
+	})
+}
+
+func TestATextInPlaceOfANameStaysHere(t *testing.T) {
+	fake := newRecorder(t, nil)
+	for _, args := range [][]string{
+		{"--value", "https://u:" + appSecret + "@dev.test/?a=b"}, {"--value", appSecret},
+		{"--secrets-file", `{"key":"` + appSecret + `"}`}, {"--values-file", appSecret},
+	} {
+		stdout, stderr, code := fake.runCLI(t, append([]string{"flow", "run", remoteFlow, "-o", "json"}, args...)...)
+		if code != exitError || len(fake.bodies) != 0 || strings.Contains(stdout+stderr, appSecret) {
+			t.Errorf("%s: exit %d, requests %v\n%s%s", args[0], code, fake.bodies, stdout, stderr)
+		}
+	}
+}
+
+func TestANameWithADotHasAHint(t *testing.T) {
+	const hint = `replace "appUrl" instead of "input.appUrl"`
+	fake := newRecorder(t, map[string][]string{remoteFlow: {"appUrl"}})
+	for _, flows := range [][]string{{remoteFlow}, {remoteFlow, otherFlow}} {
+		_, stderr, code := fake.runCLI(t, append([]string{"flow", "run", "--value", "input.appUrl=x"}, flows...)...)
+		if code != exitError || len(fake.calls) != 0 || !strings.Contains(stderr, hint) {
+			t.Errorf("exit %d, calls %v\n%s", code, fake.calls, stderr)
+		}
+	}
 }
 
 func TestSeveralFlowsAndAFlag(t *testing.T) {

@@ -263,17 +263,20 @@ func TestNothingRunsWhenOneFileCannot(t *testing.T) {
 		"ready.flow.yaml":  readyFlow,
 		"hook.flow.yaml":   "name: Hook\nnodes:\n  arrived:\n    webhook_wait: {timeout_ms: 1000}\n",
 		"values.flow.yaml": "name: Values\nnodes:\n  a:\n    request: {method: GET, url: \"{{appUrl}}/{{color}}\"}\n",
+		"size.flow.yaml":   "name: Size\nnodes:\n  a:\n    request: {method: GET, url: \"{{appUrl}}/{{size}}\"}\n",
 		"page.flow.yaml":   "name: Page\nnodes:\n  page:\n    browser:\n      steps:\n        - goto: \"{{appUrl}}/page\"\n",
 	})
 	at := func(name string) string { return filepath.Join(root, name) }
 	t.Setenv("SALTIMBANQUE_CHROMIUM", at("no-browser"))
+	t.Setenv("ECHOPOINT_SECRET_color", "")
 	other := flowFiles(t, map[string]string{"ready.flow.yaml": readyFlow})
 	for name, tc := range map[string]struct {
 		args []string
 		want []string
 	}{
 		"refused step":  {[]string{"-f", at("hook.flow.yaml")}, []string{"hook.flow.yaml", `"arrived"`, "stored run in Echopoint"}},
-		"missing value": {[]string{"-f", at("values.flow.yaml")}, []string{"values.flow.yaml", `"color"`}},
+		"missing value": {[]string{"-f", at("size.flow.yaml")}, []string{"size.flow.yaml", `"size"`}},
+		"empty secret":  {[]string{"-f", at("values.flow.yaml")}, []string{"ECHOPOINT_SECRET_color is empty", `"color"`}},
 		"no browser": {[]string{"-f", at("page.flow.yaml")}, []string{
 			"page.flow.yaml", "browser", "go run github.com/nanostack-dev/saltimbanque/cmd/saltimbanque@v", " install",
 		}},
@@ -281,6 +284,7 @@ func TestNothingRunsWhenOneFileCannot(t *testing.T) {
 		"the same file":          {[]string{"-f", at("ready.flow.yaml")}, []string{"ready.flow.yaml", "twice"}},
 		"plain and secret":       {[]string{"--secret-env", "appUrl=HOME"}, []string{`"appUrl"`, "plain and as a secret"}},
 		"a name nobody reads":    {[]string{"--value", "appURL=x"}, []string{`"appURL" (from --value)`}},
+		"a name with a dot":      {[]string{"--value", "input.appUrl=x"}, []string{`replace "appUrl" instead of "input.appUrl"`}},
 		"unset variable":         {[]string{"--secret-env", "key=NOT_SET_HERE"}, []string{"NOT_SET_HERE"}},
 		"one folder for two":     {[]string{"-f", filepath.Join(other, "ready.flow.yaml"), "--artifacts", at("out")}, []string{"--root", "ready"}},
 		"video without a folder": {[]string{"--video"}, []string{"--video", "--artifacts"}},
@@ -509,14 +513,9 @@ func TestAFileReadsTheValuesOfThisComputer(t *testing.T) {
 	withoutAccount(t)
 	root := flowFiles(t, map[string]string{"ready.flow.yaml": readyFlow, "values.yaml": "color: red\n"})
 	workIn(t, root)
-	if err := os.Mkdir(".echopoint", 0o700); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(".echopoint", "local.yaml"),
-		[]byte("values:\n  appUrl: http://127.0.0.1:1\n  size: 3\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
+	localValuesFile(t, "values:\n  appUrl: http://127.0.0.1:1\n  size: 3\n")
 	t.Setenv("ECHOPOINT_VALUE_appUrl", app.URL)
+	t.Setenv("ECHOPOINT_SECRET_KEY", "")
 
 	_, stderr, code := runCLI(t, "flow", "run", "-f", "ready.flow.yaml", "--values-file", "values.yaml", "-o", "json")
 
@@ -525,7 +524,7 @@ func TestAFileReadsTheValuesOfThisComputer(t *testing.T) {
 	}
 	for _, want := range []string{
 		"appUrl: from ECHOPOINT_VALUE_appUrl\n",
-		`Warning: no file, and no function that it calls, reads "color" (from values.yaml), "size" (from ` +
+		`Warning: no file, and no function that it calls, reads "KEY" (from ECHOPOINT_SECRET_KEY), "color" (from values.yaml), "size" (from ` +
 			filepath.Join(".echopoint", "local.yaml") + ")\n",
 	} {
 		if !strings.Contains(stderr, want) {

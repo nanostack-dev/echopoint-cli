@@ -1,6 +1,7 @@
 package localflow_test
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -101,15 +102,21 @@ func TestBadValuesAreRefusedWithoutShowingASecret(t *testing.T) {
 			environ("ECHOPOINT_VALUE_password=x", "ECHOPOINT_SECRET_password="+secret),
 			[]string{`"password"`, "plain and as a secret"},
 		},
-		"empty own secret":  {environ("ECHOPOINT_SECRET_key="), []string{"ECHOPOINT_SECRET_key", `"key"`, "empty"}},
-		"own without name":  {environ("ECHOPOINT_SECRET_=" + secret), []string{"ECHOPOINT_SECRET_", "name"}},
-		"unset variable":    {env("key=SHOP_KEY", ""), []string{"SHOP_KEY", `"key"`, "not set"}},
-		"empty variable":    {env("key=EMPTY", ""), []string{"EMPTY", "empty"}},
-		"no variable":       {env("key", ""), []string{"--secret-env", "name=ENV_VAR"}},
-		"no variable name":  {env("key="+secret+"/x", ""), []string{"--secret-env", "name=ENV_VAR"}},
-		"no value":          {localflow.ValueSources{Values: []string{"url"}}, []string{"--value", "name=value"}},
-		"no name":           {localflow.ValueSources{Values: []string{"=a"}}, []string{"--value", "name=value"}},
-		"no file":           {localflow.ValueSources{ValuesFile: "nothing.yaml"}, []string{"nothing.yaml"}},
+		"own without name": {environ("ECHOPOINT_SECRET_=" + secret), []string{"ECHOPOINT_SECRET_", "name"}},
+		"unset variable":   {env("key=SHOP_KEY", ""), []string{"SHOP_KEY", `"key"`, "not set"}},
+		"empty variable":   {env("key=EMPTY", ""), []string{"EMPTY", "empty"}},
+		"no variable":      {env("key", ""), []string{"--secret-env", "name=ENV_VAR"}},
+		"no variable name": {env("key="+secret+"/x", ""), []string{"--secret-env", "name=ENV_VAR"}},
+		"no value":         {localflow.ValueSources{Values: []string{secret}}, []string{"--value", "name=value"}},
+		"no name":          {localflow.ValueSources{Values: []string{"=a"}}, []string{"--value", "name=value"}},
+		"no values file": {
+			localflow.ValueSources{ValuesFile: "{url: " + secret + "}"},
+			[]string{"--values-file: the file cannot be read: "},
+		},
+		"no secrets file": {
+			localflow.ValueSources{SecretsFile: `{"password":"` + secret + `"}`},
+			[]string{"--secrets-file: the file cannot be read: "},
+		},
 		"nested value":      {plain("a:\n  b: 1\n"), []string{"values.yaml:1", `"a"`}},
 		"list":              {plain("- a\n"), []string{"values.yaml", "names and values"}},
 		"null":              {plain("a: 1\nb:\n"), []string{"values.yaml:2", `"b"`, "no value"}},
@@ -130,6 +137,50 @@ func TestBadValuesAreRefusedWithoutShowingASecret(t *testing.T) {
 	}
 }
 
+// Somebody who forgets the name writes a value in its place. The names go to Echopoint.
+func TestATextThatIsNoNameIsRefusedWithoutShowingIt(t *testing.T) {
+	const secret = "hunter2-hunter2"
+	for _, name := range []string{
+		"", "https://u:" + secret + "@dev.test/?a", secret + "/x", secret + "?x", secret + "#x", secret + "&x",
+		"a " + secret, "a\t" + secret, secret + "+x", secret + "!", secret + "%20", `"` + secret, secret + ",x",
+	} {
+		for from, sources := range map[string]localflow.ValueSources{
+			"--value":         {Values: []string{name + "=b"}},
+			"--secret-env":    {SecretEnv: []string{name + "=HOME"}},
+			"ECHOPOINT_VALUE": {Environ: []string{"ECHOPOINT_VALUE_" + name + "=b"}},
+			"values.yaml":     {ValuesFile: file(t, "values.yaml", fmt.Sprintf("%q: b\n", name))},
+			"secrets.yaml":    {SecretsFile: file(t, "secrets.yaml", fmt.Sprintf("%q: b\n", name))},
+			"local.yaml":      {Folder: repository(t, fmt.Sprintf("values: {%q: b}\n", name))},
+		} {
+			_, err := localflow.ReadValues(sources)
+			refuses(t, err, from, "name")
+			if strings.Contains(err.Error(), secret) {
+				t.Errorf("%s: the error shows the secret: %v", from, err)
+			}
+		}
+	}
+	values, err := localflow.ReadValues(localflow.ValueSources{Values: []string{"a-B_9=1", "é=2", "input.url=3"}})
+	if err != nil || len(values.Inputs) != 3 {
+		t.Errorf("values %v, err %v", values.Inputs, err)
+	}
+}
+
+func TestAnEmptySecretOfThisComputerMattersWhenItIsRead(t *testing.T) {
+	sources := localflow.ValueSources{Environ: []string{"ECHOPOINT_SECRET_key="}}
+	values, err := localflow.ReadValues(sources)
+	if err != nil {
+		t.Fatal(err)
+	}
+	refuses(t, values.CheckSecrets(), "ECHOPOINT_SECRET_key", `"key"`, "empty")
+	if err = values.Without([]string{"key"}).CheckSecrets(); err != nil {
+		t.Error(err)
+	}
+	sources.Values = []string{"key=mine"}
+	if values, err = localflow.ReadValues(sources); err != nil || values.CheckSecrets() != nil {
+		t.Errorf("a flag gives the value, but: %v, %v", err, values.CheckSecrets())
+	}
+}
+
 func TestAnEmptyFileHasNoValues(t *testing.T) {
 	values, err := localflow.ReadValues(localflow.ValueSources{ValuesFile: file(t, "values.yaml", "# nothing\n")})
 	if err != nil || len(values.Inputs) != 0 {
@@ -138,10 +189,7 @@ func TestAnEmptyFileHasNoValues(t *testing.T) {
 }
 
 func TestTheFirstLevelWinsAndASecretStaysOne(t *testing.T) {
-	root := t.TempDir()
-	write(t, filepath.Join(root, ".git", "HEAD"), "")
-	write(t, filepath.Join(root, ".echopoint", "local.yaml"),
-		"values:\n  a: local\n  b: local\n  c: local\n  d: 4\n  token: local\n")
+	root := repository(t, "values:\n  a: local\n  b: local\n  c: local\n  d: 4\n  token: local\n")
 	folder := filepath.Join(root, "apps", "shop")
 	if err := os.MkdirAll(folder, 0o700); err != nil {
 		t.Fatal(err)

@@ -99,10 +99,14 @@ func refuseMixedModes(cmd *cobra.Command, args []string) error {
 func (f *localRunFlags) read() (localflow.Values, error) {
 	// Without a working directory there is no local file to find.
 	folder, _ := os.Getwd()
-	return localflow.ReadValues(localflow.ValueSources{
+	values, err := localflow.ReadValues(localflow.ValueSources{
 		Values: f.values, SecretEnv: f.secretEnv, Environ: os.Environ(),
 		ValuesFile: f.valuesFile, SecretsFile: f.secretsFile, Folder: folder, LookupEnv: os.LookupEnv,
 	})
+	for _, warning := range values.Warnings {
+		fmt.Fprintln(os.Stderr, "Warning: "+warning)
+	}
+	return values, err
 }
 
 func (f *localRunFlags) checkVideo() error {
@@ -124,6 +128,11 @@ func withSources(values localflow.Values, names []string) string {
 		listed = append(listed, fmt.Sprintf("%q (from %s)", name, values.Source(name)))
 	}
 	return strings.Join(listed, ", ")
+}
+
+// unreadNames is withSources for names that nothing reads, with what to write instead.
+func unreadNames(values localflow.Values, names []string) string {
+	return withSources(values, names) + localflow.UnreadHint(names)
 }
 
 // both lists the names of left that right has too.

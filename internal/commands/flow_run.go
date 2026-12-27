@@ -189,7 +189,7 @@ for real. A replaced value implies --no-record. The first of these wins:
   2  the variables ECHOPOINT_VALUE_<name> and ECHOPOINT_SECRET_<name>
   3  --values-file, --secrets-file
   4  the map values: in .echopoint/local.yaml, in this folder or above it up to
-     the root of the git repository; plain values only
+     the root of the git repository; plain values only. Git must not track it
   5  the environment (-e)
 
 A replaced value also replaces the one that a function has of its own. A name that

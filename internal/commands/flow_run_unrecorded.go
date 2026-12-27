@@ -28,7 +28,12 @@ type localRun struct {
 	values localflow.Values
 	// asked is set when a flag asks for a run without a record. A value of another
 	// source does that only for the flows that read it.
-	asked     bool
+	asked bool
+	// record and idempotencyKey are set for the flags of that name. Such a run fails
+	// for a flow that reads a value of this computer.
+	record         bool
+	idempotencyKey bool
+
 	artifacts string
 	video     bool
 	limit     time.Duration
@@ -52,25 +57,39 @@ func newLocalRun(flags localRunFlags, idempotencyKey bool, limit time.Duration) 
 	if err != nil {
 		return nil, err
 	}
-	names := values.Names()
-	switch {
-	case flags.record && len(names) > 0:
-		return nil, fmt.Errorf("--record cannot record this run: this computer replaces %s, and a run with a replaced "+
-			"value is never stored, because it says nothing about the environment", withSources(values, names))
-	case !flags.noRecord && len(names) == 0 && flags.artifacts != "":
-		return nil, errors.New("--artifacts needs -f, --no-record or a replaced value: " +
-			"the results of a recorded run are in Echopoint")
-	case !flags.noRecord && len(names) == 0:
-		return nil, nil
-	case idempotencyKey:
-		return nil, errors.New("--idempotency-key finds a stored run again, and this one is not stored: " +
-			"leave it out, or run without --no-record and without replaced values")
-	}
-	return &localRun{
+	local := &localRun{
 		values: values, asked: flags.noRecord || len(values.FlagNames()) > 0,
+		record: flags.record, idempotencyKey: idempotencyKey,
 		artifacts: flags.artifacts, video: flags.video, limit: limit,
 		folders: map[uuid.UUID]*localflow.Folder{}, said: map[string]bool{},
-	}, nil
+	}
+	if asked := values.AskedNames(); flags.noRecord || len(asked) > 0 {
+		return local, local.checkRecord(asked)
+	}
+	// Whether a value of a variable or of the local file matters depends on the flow.
+	switch names := values.Names(); {
+	case len(names) == 0 && flags.artifacts != "":
+		return nil, errors.New("--artifacts needs -f, --no-record or a replaced value: " +
+			"the results of a recorded run are in Echopoint")
+	case len(names) == 0:
+		return nil, nil
+	}
+	return local, nil
+}
+
+// checkRecord refuses the flags for a stored run when the run is not stored, because
+// of the replaced names or of --no-record.
+func (l *localRun) checkRecord(replaced []string) error {
+	switch {
+	case l.record:
+		return fmt.Errorf("--record cannot record this run: this computer replaces %s, and a run with a replaced "+
+			"value is never stored, because it says nothing about the environment", withSources(l.values, replaced))
+	case l.idempotencyKey:
+		return errors.New("--idempotency-key finds a stored run again, and this one is not stored: " +
+			"leave it out, or run without --no-record and without replaced values")
+	default:
+		return nil
+	}
 }
 
 // prepare finds the reasons not to run before the first flow starts.
@@ -147,7 +166,7 @@ func (l *localRun) checkFlags(ctx context.Context, targets []localTarget, unsure
 	if len(open) == 0 || unsure {
 		return nil
 	}
-	return fmt.Errorf("none of the flows, and no function that they call, reads %s", withSources(l.values, open))
+	return fmt.Errorf("none of the flows, and no function that they call, reads %s", unreadNames(l.values, open))
 }
 
 // run runs one flow without a record. It returns false for a flow that is to be
@@ -232,10 +251,15 @@ func (l *localRun) launch(
 		execution, err := target.launch(ctx, values.Names())
 		unread, refused := errors.AsType[*unreadInputsError](err)
 		if !refused {
-			if err == nil {
-				l.announce(target.flowID, values)
+			if err != nil {
+				return values, nil, err
 			}
-			return values, execution, err
+			if err = errors.Join(l.checkRecord(values.Names()), values.CheckSecrets()); err != nil {
+				target.giveUp(ctx, execution)
+				return values, nil, err
+			}
+			l.announce(target.flowID, values)
+			return values, execution, nil
 		}
 		names := both(values.Names(), unread.names)
 		if len(names) == 0 {
@@ -243,9 +267,9 @@ func (l *localRun) launch(
 		}
 		if flags := both(names, values.FlagNames()); len(flags) > 0 && !l.several {
 			return values, nil, fmt.Errorf("neither the flow nor a function that it calls reads %s",
-				withSources(values, flags))
+				unreadNames(values, flags))
 		}
-		fmt.Fprintf(os.Stderr, "Warning: flow %s does not read %s\n", target.flowID, withSources(values, names))
+		fmt.Fprintf(os.Stderr, "Warning: flow %s does not read %s\n", target.flowID, unreadNames(values, names))
 		values = values.Without(names)
 	}
 	if l.artifacts != "" {

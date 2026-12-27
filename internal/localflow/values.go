@@ -1,7 +1,9 @@
 package localflow
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"maps"
 	"os"
 	"regexp"
@@ -42,6 +44,8 @@ type Values struct {
 	Inputs map[string]any
 	// Secrets names the inputs that the engine masks, sorted.
 	Secrets []string
+	// Warnings are for the person who runs the flow.
+	Warnings []string
 
 	given level
 }
@@ -51,7 +55,11 @@ type given struct {
 	value    any
 	secret   bool
 	fromFlag bool
-	source   string
+	// asked is set for a value that a flag gives, itself or in its file.
+	asked bool
+	// empty is set for a variable that has to hold a secret and holds nothing.
+	empty  bool
+	source string
 }
 
 // level holds the values of sources that do not win over each other.
@@ -65,9 +73,10 @@ func (l level) add(name string, one given) error {
 	return nil
 }
 
-func (l level) addAll(values map[string]any, secret bool, source string) error {
+func (l level) addAll(values map[string]any, like given) error {
 	for name, value := range values {
-		if err := l.add(name, given{value: value, secret: secret, source: source}); err != nil {
+		like.value = value
+		if err := l.add(name, like); err != nil {
 			return err
 		}
 	}
@@ -97,6 +106,22 @@ func (v Values) FlagNames() []string {
 	return slices.DeleteFunc(v.Names(), func(name string) bool { return !v.given[name].fromFlag })
 }
 
+// AskedNames lists the names that a flag gives, itself or in its file.
+func (v Values) AskedNames() []string {
+	return slices.DeleteFunc(v.Names(), func(name string) bool { return !v.given[name].asked })
+}
+
+// CheckSecrets refuses a variable that holds nothing for a secret. Ask it when the
+// flow reads all the values: the variable can be for another flow.
+func (v Values) CheckSecrets() error {
+	for _, name := range v.Names() {
+		if v.given[name].empty {
+			return emptySecret(v.given[name].source, name)
+		}
+	}
+	return nil
+}
+
 // Without returns the values without those of names.
 func (v Values) Without(names []string) Values {
 	left := maps.Clone(v.given)
@@ -104,33 +129,48 @@ func (v Values) Without(names []string) Values {
 	return valuesOf(left)
 }
 
+// valueName has what the name of a value can have. Somebody who forgets the name writes
+// the value in its place, and most addresses and passwords do not look like this.
+var valueName = regexp.MustCompile(`^[\pL\pN_.-]+$`)
+
+const nameRule = "a name has only letters, digits, dots, _ and -"
+
 var envName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
 // ReadValues reads all sources. No error holds a value that can be secret. A name
 // that one level calls secret stays secret when another level gives its value.
 func ReadValues(sources ValueSources) (Values, error) {
-	merged := level{}
-	for _, read := range []func(ValueSources) (level, error){localLevel, fileLevel, environmentLevel, flagLevel} {
+	merged, warning, err := localLevel(sources)
+	if err != nil {
+		return Values{}, err
+	}
+	for _, read := range []func(ValueSources) (level, error){fileLevel, environmentLevel, flagLevel} {
 		higher, err := read(sources)
 		if err != nil {
 			return Values{}, err
 		}
 		for name, one := range higher {
 			one.secret = one.secret || merged[name].secret
+			one.asked = one.asked || merged[name].asked
 			merged[name] = one
 		}
 	}
-	return valuesOf(merged), nil
+	values := valuesOf(merged)
+	if warning != "" {
+		values.Warnings = append(values.Warnings, warning)
+	}
+	return values, nil
 }
 
 func flagLevel(sources ValueSources) (level, error) {
 	values := level{}
 	for _, argument := range sources.Values {
 		name, value, found := strings.Cut(argument, "=")
-		if name = strings.TrimSpace(name); !found || name == "" {
-			return nil, fmt.Errorf("--value %q: write it as name=value", argument)
+		// The argument can be a secret whose name was forgotten, so no error repeats it.
+		if name = strings.TrimSpace(name); !found || !valueName.MatchString(name) {
+			return nil, errors.New("--value takes name=value, and " + nameRule)
 		}
-		if err := values.add(name, given{value: value, fromFlag: true, source: "--value"}); err != nil {
+		if err := values.add(name, given{value: value, fromFlag: true, asked: true, source: "--value"}); err != nil {
 			return nil, err
 		}
 	}
@@ -141,7 +181,7 @@ func flagLevel(sources ValueSources) (level, error) {
 		}
 		if err = values.add(
 			name,
-			given{value: value, secret: true, fromFlag: true, source: "--secret-env"},
+			given{value: value, secret: true, fromFlag: true, asked: true, source: "--secret-env"},
 		); err != nil {
 			return nil, err
 		}
@@ -158,15 +198,18 @@ func environmentLevel(sources ValueSources) (level, error) {
 		if !plain {
 			name, secret = strings.CutPrefix(key, secretPrefix)
 		}
+		prefix := strings.TrimSuffix(key, name)
 		switch {
 		case !plain && !secret:
 			continue
 		case name == "":
 			return nil, fmt.Errorf("the environment variable %s needs the name of a value at its end", key)
-		case secret && value == "":
-			return nil, emptySecret(key, name)
+		case !valueName.MatchString(name):
+			return nil, fmt.Errorf("an environment variable that starts with %s has no name of a value at its end: %s",
+				prefix, nameRule)
 		}
-		if err := values.add(name, given{value: value, secret: secret, source: key}); err != nil {
+		one := given{value: value, secret: secret, empty: secret && value == "", source: key}
+		if err := values.add(name, one); err != nil {
 			return nil, err
 		}
 	}
@@ -175,18 +218,18 @@ func environmentLevel(sources ValueSources) (level, error) {
 
 func fileLevel(sources ValueSources) (level, error) {
 	values := level{}
-	plain, err := readMap(sources.ValuesFile, plainValue)
+	plain, err := readMap("--values-file", sources.ValuesFile, plainValue)
 	if err != nil {
 		return nil, err
 	}
-	if err = values.addAll(plain, false, sources.ValuesFile); err != nil {
+	if err = values.addAll(plain, given{asked: true, source: sources.ValuesFile}); err != nil {
 		return nil, err
 	}
-	secret, err := readMap(sources.SecretsFile, secretValue)
+	secret, err := readMap("--secrets-file", sources.SecretsFile, secretValue)
 	if err != nil {
 		return nil, err
 	}
-	return values, values.addAll(secret, true, sources.SecretsFile)
+	return values, values.addAll(secret, given{secret: true, asked: true, source: sources.SecretsFile})
 }
 
 func emptySecret(variable, name string) error {
@@ -198,8 +241,9 @@ func emptySecret(variable, name string) error {
 func secretFromEnv(argument string, lookup func(string) (string, bool)) (string, string, error) {
 	name, variable, _ := strings.Cut(argument, "=")
 	name = strings.TrimSpace(name)
-	if name == "" || !envName.MatchString(variable) {
-		return "", "", fmt.Errorf("--secret-env takes name=ENV_VAR, with the name of an environment variable")
+	if !valueName.MatchString(name) || !envName.MatchString(variable) {
+		return "", "", errors.New("--secret-env takes name=ENV_VAR, with the name of an environment variable, and " +
+			nameRule)
 	}
 	value, found := lookup(variable)
 	if !found {
@@ -211,26 +255,35 @@ func secretFromEnv(argument string, lookup func(string) (string, bool)) (string,
 	return name, value, nil
 }
 
-// readMap reads a file that is a flat map of names and values.
-func readMap(file string, read func(*yaml.Node) (any, string)) (map[string]any, error) {
+// readMap reads the file of a flag, which is a flat map of names and values. Somebody
+// can have given the content in place of the path, so an error about a file that is not
+// there names the flag only.
+func readMap(flag, file string, read func(*yaml.Node) (any, string)) (map[string]any, error) {
 	if file == "" {
 		return map[string]any{}, nil
 	}
-	body, err := readBody(file)
+	content, err := os.ReadFile(file)
+	if err != nil {
+		return nil, fmt.Errorf("%s: the file cannot be read: %w", flag, withoutPath(err))
+	}
+	body, err := parseBody(content, file)
 	if err != nil {
 		return nil, err
 	}
 	return readPairs(file, body, read)
 }
 
-// readBody reads a YAML file, which JSON is too, or returns nil for one without
-// content. The reader of YAML quotes the text it does not understand, so its own
-// error stays out.
-func readBody(file string) (*yaml.Node, error) {
-	content, err := os.ReadFile(file)
-	if err != nil {
-		return nil, err
+// withoutPath is why a file cannot be used, without its path.
+func withoutPath(err error) error {
+	if failed, ok := errors.AsType[*fs.PathError](err); ok {
+		return failed.Err
 	}
+	return err
+}
+
+// parseBody reads YAML, which JSON is too, or returns nil for a file without content.
+// The reader of YAML quotes the text it does not understand, so its own error stays out.
+func parseBody(content []byte, file string) (*yaml.Node, error) {
 	var document yaml.Node
 	if yaml.Unmarshal(content, &document) != nil {
 		return nil, fmt.Errorf("%s is not valid YAML or JSON", file)
@@ -255,6 +308,9 @@ func readPairs(file string, body *yaml.Node, read func(*yaml.Node) (any, string)
 		name := strings.TrimSpace(key.Value)
 		if key.Kind != yaml.ScalarNode || name == "" {
 			return nil, fmt.Errorf("%s:%d: a value needs a name", file, key.Line)
+		}
+		if !valueName.MatchString(name) {
+			return nil, fmt.Errorf("%s:%d: %s", file, key.Line, nameRule)
 		}
 		if _, twice := values[name]; twice {
 			return nil, fmt.Errorf("%s:%d: %q is there twice", file, key.Line, name)

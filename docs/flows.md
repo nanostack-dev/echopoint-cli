@@ -349,7 +349,7 @@ The run gets everything that a launch gives: the secrets of the environment, dat
 | 4 | `.echopoint/local.yaml` | Plain values below `values:` |
 | 5 | the environment of `-e`, and the variables of the flow | As in Echopoint |
 
-The local file is optional. The CLI looks for it in the working directory and above it, up to the root of the git repository, and takes the nearest one. Outside a repository it looks in the working directory only. The file is for one computer, so put `.echopoint/local.yaml` in `.gitignore`: a file that somebody else commits would send your runs, with the secrets of the environment, to an address of their choice. It takes no secrets.
+The local file is optional. The CLI looks for it in the working directory and above it, up to the root of the git repository, and takes the nearest one. It takes no secrets.
 
 ```yaml
 # .echopoint/local.yaml
@@ -357,10 +357,15 @@ values:
   appUrl: http://localhost:3000
 ```
 
-- **A replaced value is never recorded.** Such a result says nothing about the environment, so any value of 1 to 4 implies `--no-record`, and `--record` with one is an error. Without a value and without `--no-record`, `flow run` records the run as ever.
+The file is for one computer, so put `.echopoint/local.yaml` in `.gitignore`. A file that comes with a repository would send your runs, with the secrets of the environment, to an address that its author chose. So `flow run` stops, before anything runs, when git tracks the file or its folder, when one of them is a symbolic link, or when git is missing or fails. To repair a tracked one, run `git rm --cached .echopoint/local.yaml`. Outside a git repository the file is not read, and a warning says so. Values that a team shares go in a file that you name with `--values-file`, as a flat map without `values:`.
+
+- **A replaced value is never recorded.** Such a result says nothing about the environment, so any value of 1 to 4 implies `--no-record`. `--record` and `--idempotency-key` are for a stored run: with `--no-record` or a value of 1 or 3 they are an error at once, and with a value of 2 or 4 for a flow that reads it. Without a value and without `--no-record`, `flow run` records the run as ever.
 - **It reaches functions too**, also one that has a flow variable of that name.
-- **A secret stays one.** A name that is secret in the environment, or in any of the sources, shows `***` in every output. Echopoint gets the names of the replaced values and never a value.
+- **A secret stays one.** A name that is secret in the environment, or in any of the sources, shows `***` in every output. Echopoint gets the names of the replaced values and never a value. A secret of the environment that you replace stays hidden too.
+- **A name has only letters, digits, dots, `_` and `-`.** Any other text stops the run before a request, and the error does not repeat it: it can be a value whose name was forgotten.
 - **A name that the flow does not read** is an error for 1, because it is often a typing error, and a warning for 2 to 4, because one file serves many tests. When no value is left and no flag asks for a run without a record, the run is recorded as usual, and a warning says so. With several flows, a flag that only some of them read is a warning for the others. The CLI finds a flag that none of them reads before one runs; for that it can launch one flow and give it up at once.
+- **A step reads a name as a whole**, as `{{appUrl}}` or as an input of a function. `{{input.appUrl}}` is the output of the step `input`, so replace `appUrl` and not `input.appUrl`.
+- **An empty `ECHOPOINT_SECRET_<name>`** stops a flow that reads the name. For another flow it is the usual warning.
 - **A name that the environment does not define** is fine when you give it.
 
 On stderr the CLI names each replaced value with its source before the run, and says at the end `Ran on this computer. Not stored in Echopoint.` It also warns about what keeps a run on the environment although a value is replaced:
@@ -371,7 +376,7 @@ On stderr the CLI names each replaced value with its source before the run, and 
 
 `--artifacts DIR` keeps `DIR/<flow-id>/`, with the same files as [below](#artifacts), and `--video` records each browser step that does not ask for a video itself. In a stored flow `video: false` looks like no setting, so `--video` records such a step too. Both need a run without a record. JSON, YAML and the exit codes are those of a recorded run; Echopoint does not know the `execution_id` any more.
 
-Ctrl-C, SIGTERM and the end of `--poll-timeout` stop the flow and delete the run in Echopoint. As in a recorded run, steps with `run_when: always` get no more time then. A second Ctrl-C ends the CLI at once, and Echopoint then deletes the run by itself. `--idempotency-key` is refused, and a key or a git trigger of a CI job is not sent. The limit on HTTP calls and the ceiling on launches count as for every run. An Echopoint that is too old for such a run refuses the launch; the CLI says so, and nothing runs.
+Ctrl-C, SIGTERM and the end of `--poll-timeout` stop the flow and delete the run in Echopoint. As in a recorded run, steps with `run_when: always` get no more time then. A second Ctrl-C ends the CLI at once, and Echopoint then deletes the run by itself. A key or a git trigger of a CI job is not sent. The limit on HTTP calls and the ceiling on launches count as for every run. An Echopoint that is too old for such a run refuses the launch; the CLI says so, and nothing runs.
 
 ### Run a Flow File
 
@@ -398,7 +403,7 @@ echopoint flow run -f e2e/open-shop.flow.yaml -f e2e/pay.flow.yaml --root e2e --
 
 `--parallel`, `--poll-timeout`, `--verbose` and `-o` work as for stored flows. The flags that select or launch stored flows (`--tag` and its companions, `-e`, `--idempotency-key`, `--record`, `--no-record`) are refused with `-f`. For the values of an environment, [run the stored flow](#run-a-stored-flow-without-storing-the-run).
 
-**Values.** The file has no variables of an Echopoint environment, so give each `{{name}}` that it reads. The variables `ECHOPOINT_VALUE_<name>` and `ECHOPOINT_SECRET_<name>` and the file `.echopoint/local.yaml` count here too, in the [same order](#run-a-stored-flow-without-storing-the-run). A flag whose name no file reads is an error, and any other source a warning. A value that the file itself reads and nobody gave stops the run before it starts. One that only a function, or the body of a loop or a poll, reads is found when that step runs. A name cannot be plain and secret in one level of that order; across levels the higher one gives the value, and it stays secret. There is no flag that takes a secret itself, because the list of processes would show it. Every output has `***` in place of a secret, so a very short one also hides the same text elsewhere.
+**Values.** The file has no variables of an Echopoint environment, so give each `{{name}}` that it reads. The variables `ECHOPOINT_VALUE_<name>` and `ECHOPOINT_SECRET_<name>` and the file `.echopoint/local.yaml` count here too, in the [same order](#run-a-stored-flow-without-storing-the-run). A flag whose name no file reads is an error, and any other source a warning; an empty `ECHOPOINT_SECRET_<name>` is an error when a file reads the name. A value that the file itself reads and nobody gave stops the run before it starts. One that only a function, or the body of a loop or a poll, reads is found when that step runs. A name cannot be plain and secret in one level of that order; across levels the higher one gives the value, and it stays secret. There is no flag that takes a secret itself, because the list of processes would show it. Every output has `***` in place of a secret, so a very short one also hides the same text elsewhere.
 
 **Functions.** A module step runs the file below `--root` with that path, or the file whose `id:` is the flow id that the step calls. A function needs an `id:` also when it is called by path; one that is not stored in Echopoint can have any new UUID. An error in a file that the test does not reach does not matter. Two files with one id are an error when the test reaches them. A file with `role: function` cannot be run itself.
 

@@ -106,13 +106,17 @@ func (r *fileRun) checkValuesAreRead() error {
 		return slices.ContainsFunc(r.tests, func(test localflow.Test) bool { return test.Reads(name) })
 	})
 	if flags := both(unread, r.values.FlagNames()); len(flags) > 0 {
-		return fmt.Errorf("no file, and no function that it calls, reads %s", withSources(r.values, flags))
+		return fmt.Errorf("no file, and no function that it calls, reads %s", unreadNames(r.values, flags))
 	}
 	if len(unread) > 0 {
 		fmt.Fprintf(os.Stderr, "Warning: no file, and no function that it calls, reads %s\n",
-			withSources(r.values, unread))
+			unreadNames(r.values, unread))
 	}
-	for _, name := range r.values.Without(unread).Names() {
+	read := r.values.Without(unread)
+	if err := read.CheckSecrets(); err != nil {
+		return err
+	}
+	for _, name := range read.Names() {
 		sayValue(os.Stderr, r.values, name)
 	}
 	return nil
