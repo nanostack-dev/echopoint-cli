@@ -108,6 +108,14 @@ echopoint org env set -e dev --secret --var "API_TOKEN=$API_TOKEN"
 echopoint flow run <flow-id> -e dev -o json
 ```
 
+To test an app that runs on this computer with a stored flow, replace the address and keep every other value of the environment:
+
+```bash
+echopoint flow run <flow-id> -e dev --value BASE_URL=http://localhost:3000 -o json
+```
+
+Such a run is not stored in Echopoint; `--no-record` does that without a replaced value, and `--artifacts DIR` keeps the result and the pictures. Give a secret with `--secret-env name=ENV_VAR`. The run still uses the databases and integrations of the environment, and writes to them for real.
+
 A secret is encrypted, a read never returns it, and results show `***`. Take its value from a variable the user set in the shell, as `$API_TOKEN` above, so the value appears in no file and no message.
 
 ### Edit a flow
