@@ -78,7 +78,14 @@ func TestBadValuesAreRefusedWithoutShowingASecret(t *testing.T) {
 		return localflow.ValueSources{ValuesFile: file(t, "values.yaml", content)}
 	}
 	both := secrets("password: " + secret + "\n")
-	both.Values = []string{"password=x"}
+	both.ValuesFile = file(t, "values.yaml", "password: x\n")
+	bothFlags := localflow.ValueSources{
+		Values: []string{"password=x"}, SecretEnv: []string{"password=SHOP"},
+		LookupEnv: environment(map[string]string{"SHOP": secret}),
+	}
+	environ := func(variables ...string) localflow.ValueSources {
+		return localflow.ValueSources{Environ: variables}
+	}
 	env := func(argument, value string) localflow.ValueSources {
 		return localflow.ValueSources{
 			SecretEnv: []string{argument}, LookupEnv: environment(map[string]string{"EMPTY": value}),
@@ -88,7 +95,14 @@ func TestBadValuesAreRefusedWithoutShowingASecret(t *testing.T) {
 		sources localflow.ValueSources
 		want    []string
 	}{
-		"plain and secret":  {both, []string{`"password"`, "plain and as a secret"}},
+		"plain and secret": {both, []string{`"password"`, "plain and as a secret"}},
+		"both by flags":    {bothFlags, []string{`"password"`, "plain and as a secret"}},
+		"both by variables": {
+			environ("ECHOPOINT_VALUE_password=x", "ECHOPOINT_SECRET_password="+secret),
+			[]string{`"password"`, "plain and as a secret"},
+		},
+		"empty own secret":  {environ("ECHOPOINT_SECRET_key="), []string{"ECHOPOINT_SECRET_key", `"key"`, "empty"}},
+		"own without name":  {environ("ECHOPOINT_SECRET_=" + secret), []string{"ECHOPOINT_SECRET_", "name"}},
 		"unset variable":    {env("key=SHOP_KEY", ""), []string{"SHOP_KEY", `"key"`, "not set"}},
 		"empty variable":    {env("key=EMPTY", ""), []string{"EMPTY", "empty"}},
 		"no variable":       {env("key", ""), []string{"--secret-env", "name=ENV_VAR"}},
@@ -120,5 +134,53 @@ func TestAnEmptyFileHasNoValues(t *testing.T) {
 	values, err := localflow.ReadValues(localflow.ValueSources{ValuesFile: file(t, "values.yaml", "# nothing\n")})
 	if err != nil || len(values.Inputs) != 0 {
 		t.Errorf("values %v, err %v", values, err)
+	}
+}
+
+func TestTheFirstLevelWinsAndASecretStaysOne(t *testing.T) {
+	root := t.TempDir()
+	write(t, filepath.Join(root, ".git", "HEAD"), "")
+	write(t, filepath.Join(root, ".echopoint", "local.yaml"),
+		"values:\n  a: local\n  b: local\n  c: local\n  d: 4\n  token: local\n")
+	folder := filepath.Join(root, "apps", "shop")
+	if err := os.MkdirAll(folder, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	valuesFile := file(t, "values.yaml", "a: file\nb: file\nc: file\n")
+
+	values, err := localflow.ReadValues(localflow.ValueSources{
+		Values:      []string{"a=flag", "token=flag"},
+		Environ:     []string{"HOME=/", "ECHOPOINT_VALUE_a=own", "ECHOPOINT_VALUE_b=own=1", "ECHOPOINT_VALUE_empty="},
+		ValuesFile:  valuesFile,
+		SecretsFile: file(t, "secrets.yaml", "token: file\n"),
+		Folder:      folder,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := map[string]any{
+		"a": "flag", "b": "own=1", "c": "file", "d": int64(4), "token": "flag", "empty": "",
+	}
+	if !reflect.DeepEqual(values.Inputs, want) {
+		t.Errorf("inputs %#v", values.Inputs)
+	}
+	if !slices.Equal(values.Secrets, []string{"token"}) {
+		t.Errorf("secrets %v", values.Secrets)
+	}
+	for name, source := range map[string]string{
+		"a": "--value", "b": "ECHOPOINT_VALUE_b", "c": valuesFile,
+		"d": filepath.Join("..", "..", ".echopoint", "local.yaml"),
+	} {
+		if got := values.Source(name); got != source {
+			t.Errorf("%s is from %q, want %q", name, got, source)
+		}
+	}
+	if got := values.FlagNames(); !slices.Equal(got, []string{"a", "token"}) {
+		t.Errorf("flags give %v", got)
+	}
+	left := values.Without([]string{"token", "a"})
+	if !slices.Equal(left.Names(), []string{"b", "c", "d", "empty"}) || len(left.Secrets) != 0 {
+		t.Errorf("left %v, secrets %v", left.Names(), left.Secrets)
 	}
 }
