@@ -7,6 +7,11 @@ flags, its JSON on stdout and its exit codes do not change.
 To ask EchoPoint to run a flow on Cloud or a Self-hosted runner and return without waiting,
 use `echopoint flow launch` instead; `flow run` is for the **Ephemeral** runner this page is about.
 
+The Action still runs stored flows. To run a flow file of the repository without an account, such as a
+browser test of a pull request, call `echopoint flow run -f` yourself
+([Run a flow file](flows.md#run-a-flow-file)). A stored flow with a browser step runs in the Chrome or
+Chromium of the CI worker, which the Ubuntu images of GitHub have.
+
 Run Echopoint flows from any CI/CD system as **ephemeral runner** executions. The flow runs
 on your CI worker. Echopoint creates a one-shot Job for the execution and delivers its resolved
 inputs only when the CLI claims that Job. The CLI reports progress, renews the Job lease, and

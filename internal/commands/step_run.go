@@ -235,7 +235,7 @@ func runStep(
 	}
 
 	bootID := uuid.Must(uuid.NewV7())
-	job, token, err := claimEphemeralJob(ctx, state, executionID, bootID, outputFormat)
+	job, token, err := claimEphemeralJob(ctx, state, executionID, bootID, runnerCapabilities(), outputFormat)
 	if err != nil {
 		return failure(executionID.String(), exitCodeForError(err), err.Error())
 	}

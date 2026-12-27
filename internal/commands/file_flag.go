@@ -45,3 +45,20 @@ func addFileFlag(cmd *cobra.Command, file *string, usage string, extensions ...s
 		return other(cmd, args)
 	}
 }
+
+// addFilesFlag is addFileFlag for a command that takes several files: -f repeats.
+// The command calls checkFiles before it reads them, and reports an empty path the
+// way it reports its other mistakes.
+func addFilesFlag(cmd *cobra.Command, files *[]string, usage string, extensions ...string) {
+	cmd.Flags().StringArrayVarP(files, "file", "f", nil, usage)
+	_ = cmd.MarkFlagFilename("file", extensions...)
+}
+
+func checkFiles(files []string) error {
+	for _, file := range files {
+		if strings.TrimSpace(file) == "" {
+			return errEmptyFile
+		}
+	}
+	return nil
+}

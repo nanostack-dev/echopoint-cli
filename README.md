@@ -71,6 +71,7 @@ latest release.
 
 - Browser-based OAuth authentication via Clerk
 - Manage flows with granular node, edge, and assertion control
+- Run a flow file from disk without an account, browser steps included (`flow run -f`)
 - Run a flow from the CLI as an Ephemeral runner (`flow run`), or ask EchoPoint to run it on Cloud or a Self-hosted runner (`flow launch`)
 - Organize flows into folders, and bulk-move them by id, search, or tag
 - Keep [OpenAPI specs](docs/specs.md) in EchoPoint: create, push, pull, check, lint, diff, and edit them by slug
@@ -353,6 +354,11 @@ echopoint flow run --tag smoke
 echopoint flow run --tag smoke --ignore-modules   # skip module flows
 echopoint flow run --tag smoke --max-flows 200    # a suite past the default cap of 50
 
+# Run a flow file from disk on this machine: no account, nothing stored in EchoPoint.
+echopoint flow run -f e2e/open-shop.flow.yaml --value appUrl=http://localhost:3000
+echopoint flow run -f e2e/a.flow.yaml -f e2e/b.flow.yaml --root e2e --parallel 2 \
+  --values-file values.yaml --secret-env password=SHOP_PASSWORD --artifacts out --video
+
 # Ask EchoPoint to run it on Cloud or a Self-hosted runner: prints the execution id and returns.
 echopoint flow launch <flow-id>
 echopoint flow launch <flow-id> --runner self_hosted -e prd
@@ -364,6 +370,8 @@ echopoint flow execution view <flow-id> <execution-id>
 
 `-e/--environment` overlays a named environment on both. `echopoint flows run ... -o json` is
 what the [GitHub Action](docs/github-action.md) runs; it is the same command as `flow run`.
+A browser step runs in Chromium of this machine. See [Run a flow file](docs/flows.md#run-a-flow-file)
+for the values, the steps that need EchoPoint, the artifacts and the browser.
 
 ### Running One Step
 

@@ -222,6 +222,9 @@ func requiresToken(cmd *cobra.Command) bool {
 		cmd.Annotations[anonymousAnnotation] == annotationEnabled {
 		return false
 	}
+	if cmd.Annotations[offlineWithFileAnnotation] == annotationEnabled && cmd.Flags().Changed("file") {
+		return false
+	}
 	for c := cmd; c != nil; c = c.Parent() {
 		switch c.Name() {
 		case authCommandName, profileCommandName, configCommandName:

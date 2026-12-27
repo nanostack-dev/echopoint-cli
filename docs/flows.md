@@ -324,6 +324,75 @@ A run that no runner took in time fails, and both commands print the API's messa
 
 `-e/--environment` overlays a named organization environment (`dev`, `prd`) on the flow's variables, on both commands.
 
+A stored flow with a `browser` step runs with `flow run` too, in Chromium of this machine ([which one](#chromium)). The CLI starts the browser before it claims the Job, and uploads the videos that the flow asks for. Without a browser it exits 3 with the command that installs one. The run then stays unclaimed: a retry with the same `--idempotency-key` within 10 minutes can still run it, and after that Echopoint fails it.
+
+### Run a Flow File
+
+`flow run -f` runs a flow file from disk on this machine: the same engine, no account, no request to Echopoint, and nothing stored there. Use it to try a flow before you store it, and to test the app of a branch on a pull request.
+
+```bash
+echopoint flow run -f e2e/open-shop.flow.yaml --value appUrl=http://localhost:3000
+
+echopoint flow run -f e2e/open-shop.flow.yaml -f e2e/pay.flow.yaml --root e2e --parallel 2 \
+  --values-file values.yaml --secret-env password=SHOP_PASSWORD \
+  --artifacts out --video --poll-timeout 10m -o json
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `-f, --file` | A `*.flow.yaml` file. Repeat it for each file. |
+| `--root` | The folder that holds the functions, as for `flow compile`. The default is the folder of the file. |
+| `--values-file` | A flat YAML or JSON map. A number and `true` keep their type. |
+| `--value name=value` | One value, always text. It wins over the file. |
+| `--secrets-file` | A flat YAML or JSON map. Every value is text and secret. |
+| `--secret-env name=ENV_VAR` | One secret from an environment variable. It wins over the file. A variable that is not set or empty is an error. |
+| `--artifacts DIR` | Keeps the files of the run, see [Artifacts](#artifacts). Without it nothing is written. |
+| `--video` | Records each browser step. Needs `--artifacts`. |
+
+`--parallel`, `--poll-timeout`, `--verbose` and `-o` work as for stored flows. The flags that select or launch stored flows (`--tag` and its companions, `-e`, `--idempotency-key`) are refused with `-f`, and the flags of the table are refused without it.
+
+**Values.** The file has no variables of an Echopoint environment, so give each `{{name}}` that it reads. A value that the file itself reads and nobody gave stops the run before it starts. One that only a function, or the body of a loop or a poll, reads is found when that step runs. A name cannot be plain and secret. There is no flag that takes a secret itself, because the list of processes would show it. Every output has `***` in place of a secret, so a very short one also hides the same text elsewhere.
+
+**Functions.** A module step runs the file below `--root` with that path, or the file whose `id:` is the flow id that the step calls. An error in a file that the test does not reach does not matter. Two files with one id are an error when the test reaches them. A file with `role: function` cannot be run itself.
+
+**Steps that are refused.** These need something that only Echopoint gives. The run stops before anything starts, exits 3, and names the file and the step, also when the step is in a function or in the body of a loop or a poll:
+
+| Step | What it needs |
+| --- | --- |
+| `webhook_wait`, or a reference to `{{webhook.url}}` | The address that Echopoint makes for a run |
+| `email_wait`, or a reference to `{{inbox.address}}` | The inbox of the run |
+| `integration`, an operation or an event | The integration of the workspace, which a launch fills in |
+| `postgres`, `redis` | The database connection of the workspace |
+| `bash` | A self-hosted runner that allows it |
+
+All other steps work, also requests to the mock API of Echopoint and the `mocks` of a browser step. There is no limit on the number of HTTP calls.
+
+**Exit codes** are those of `flow run`. 3 also stands for a file, a value or a browser that cannot run. All files are checked before the first one starts. When `--poll-timeout` is over the exit code is 4, and the steps with `run_when: always` still get 2 minutes to clean up. Ctrl-C exits 2 at once and stops the cleanup too, so what the test made can stay.
+
+**JSON** has the shape of a stored run, one object for one file and `results` for several, with three more fields: `file`, `name` and `artifacts`, the paths of the saved files. `flow_id` is the `id:` of the file, or empty. `execution_id` is made on this machine; Echopoint does not know it.
+
+#### Artifacts
+
+```text
+out/open-shop/result.json          the masked result of every step
+out/open-shop/page-3-failure.jpg   <step>-<number of the browser step>-<name of the picture>
+out/open-shop/page.mp4             or .gif
+```
+
+The folder is the path of the file below `--root`. Only you can read the files. A run first removes the `result.json`, pictures and videos that an earlier run of the same file left in its folder, and touches nothing else. A picture or a video that was left out is named in the summary with the reason.
+
+A picture covers the secrets that the page shows. **A video covers nothing**: with `--video` it shows everything that the page shows, secrets too. Think of that before a CI job uploads the folder. A browser step that sets `video` itself keeps its own setting, and `video: false` keeps it out. Pictures and videos come only from browser steps at the top of the file, not from those in a loop, a poll or a function.
+
+#### Chromium
+
+The CLI starts a browser only when a flow has a browser step, and takes the first of these: the program in `SALTIMBANQUE_CHROMIUM`, the build that saltimbanque installed, a Chromium or Chrome of the machine. `--verbose` prints its version. When there is none, the error has the exact command that installs the tested build, which needs Go:
+
+```bash
+go run github.com/nanostack-dev/saltimbanque/cmd/saltimbanque@v0.3.0 install
+```
+
+A page can reach `localhost` and private addresses, as a request step can. The code is [flow_run_file.go](../internal/commands/flow_run_file.go) and [internal/localflow](../internal/localflow/doc.go).
+
 ### Run One Step
 
 `step run` runs one `postgres` or `redis` step of a saved flow on its own, with this CLI as the Ephemeral runner. It posts the step run (`runFlowStep`, `runner_type=ephemeral`), claims the Job like `flow run`, waits, and prints the step's result. The flow's environment, variables and database connection apply, and the database is reached from this machine. A step run is not in the flow's run list, analytics or monitors.
