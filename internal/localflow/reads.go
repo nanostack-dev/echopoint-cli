@@ -12,8 +12,11 @@ import (
 	"github.com/nanostack-dev/echopoint-runner/pkg/spi"
 )
 
-// Reads tells whether the file, or a function that it reaches, reads the value. In
-// doubt it says yes: a no stops a run or warns about it.
+// Reads tells whether the file, or a function that it reaches, reads the one value of
+// this name, by the rule that Echopoint has for a stored flow (RunScope.Reads there):
+// {{name}} as a whole, a property of an input step, or a key that an assert without a
+// target checks. {{input.appUrl}} is the output of the step input, so it reads neither
+// input.appUrl nor input.
 func (t *Test) Reads(name string) bool {
 	return readsValue(t.Definition, name) || slices.ContainsFunc(slices.Collect(maps.Keys(t.Functions)),
 		func(id string) bool { return readsValue(t.Functions[id].FlowDefinition, name) })
@@ -25,33 +28,76 @@ func readsValue(definition json.RawMessage, name string) bool {
 }
 
 func (s step) reads(name string) bool {
-	data := object(s.node["data"])
-	switch s.kind {
-	case string(spi.KindInput):
-		// The input of a function has the names themselves.
-		if _, declared := object(data["properties"])[name]; declared {
-			return true
-		}
-	case string(spi.KindAssert):
-		// Without a target it checks the values of the run, by path.
-		if text(data["target"]) == "" && slices.ContainsFunc(textsIn(s.node), func(found string) bool {
-			return strings.Contains(found, name)
-		}) {
-			return true
-		}
+	if strings.Contains(name, ".") {
+		return false
 	}
-	return refersTo(s.node, name)
+	if s.declares(name) || s.checks(name) {
+		return true
+	}
+	if slices.Contains(s.filled, name) {
+		return false
+	}
+	node := s.node
+	if body, _ := s.body(); body != nil {
+		// The steps in the body of a loop or a poll are looked at on their own.
+		data := maps.Clone(object(node["data"]))
+		delete(data, "body")
+		node = maps.Clone(node)
+		node["data"] = data
+	}
+	return refersTo(node, name)
+}
+
+// declares tells whether an input step has the property.
+func (s step) declares(name string) bool {
+	_, declared := object(object(s.node["data"])["properties"])[name]
+	return s.kind == string(spi.KindInput) && declared
+}
+
+// checks tells whether an assert without a target, which checks the values of the run,
+// takes the name by path or as a header.
+func (s step) checks(name string) bool {
+	target := object(s.node["data"])["target"]
+	written, isText := target.(string)
+	if s.kind != string(spi.KindAssert) || target != nil && (!isText || strings.TrimSpace(written) != "") {
+		return false
+	}
+	return slices.ContainsFunc(slices.Concat(textsIn(s.node["assertions"]), textsIn(s.node["outputs"])),
+		func(found string) bool { return found == name || rootKey(found) == name })
+}
+
+var pathRoot = regexp.MustCompile(`^\s*\$(?:\.([^\[\]*?(), \t\r\n]+)|\[(?:'([^']*)'|"([^"]*)")\])`)
+
+// rootKey is the first key of a JSON path. $.account.id gives account.id, because no
+// single value of a run has the name account and an id.
+func rootKey(path string) string {
+	found := pathRoot.FindStringSubmatch(path)
+	if found == nil {
+		return ""
+	}
+	return strings.TrimRight(found[1]+found[2]+found[3], ".")
 }
 
 var reference = regexp.MustCompile(`\{\{\s*([^{}]+?)\s*\}\}`)
 
-// refersTo finds {{name}}, and {{name.path}} into it, in any text of the value.
+// refersTo finds {{name}} in any text of the value.
 func refersTo(value any, name string) bool {
 	return slices.ContainsFunc(textsIn(value), func(found string) bool {
 		return slices.ContainsFunc(reference.FindAllStringSubmatch(found, -1), func(match []string) bool {
-			return match[1] == name || strings.HasPrefix(match[1], name+".")
+			return match[1] == name
 		})
 	})
+}
+
+// UnreadHint says what to replace in place of a name with a dot, or nothing.
+func UnreadHint(names []string) string {
+	for _, name := range names {
+		if dot := strings.LastIndex(name, "."); dot >= 0 && dot < len(name)-1 {
+			return fmt.Sprintf(". A name with a dot is the output of a step or a part of a value: "+
+				"replace %q instead of %q", name[dot+1:], name)
+		}
+	}
+	return ""
 }
 
 func textsIn(value any) []string {
@@ -142,6 +188,15 @@ func startsWithAddress(value, address string) bool {
 	return found && (rest == "" || strings.ContainsRune("/?#:", rune(rest[0])))
 }
 
+// passesInputOn tells whether the binding reads the name from an input step, which has
+// the value of the run. When a caller gives the function another one, the step that
+// calls it has the warning.
+func passesInputOn(steps []step, binding any, name string) bool {
+	return slices.ContainsFunc(steps, func(s step) bool {
+		return s.declares(name) && refersTo(binding, text(s.node["id"])+"."+name)
+	})
+}
+
 func boundElsewhere(owner string, definition json.RawMessage, name string) []string {
 	steps, err := stepsOf(definition)
 	if err != nil {
@@ -150,7 +205,7 @@ func boundElsewhere(owner string, definition json.RawMessage, name string) []str
 	var found []string
 	for _, s := range steps {
 		binding, bound := object(object(s.node["data"])["input_bindings"])[name]
-		if s.kind == kindModule && bound && !refersTo(binding, name) {
+		if s.kind == kindModule && bound && !refersTo(binding, name) && !passesInputOn(steps, binding, name) {
 			found = append(found, fmt.Sprintf(
 				"step %q of %s gives its function another %s, so the value of this computer does not get there",
 				s.name, owner, name))
