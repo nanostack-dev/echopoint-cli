@@ -738,6 +738,8 @@ defaults:
 | `ECHOPOINT_ORGANIZATION_ID` | Organization ID (same as `--org`) |
 | `ECHOPOINT_PROFILE` | Profile to use |
 | `ECHOPOINT_CONFIG` | Config file path |
+| `ECHOPOINT_VALUE_<name>` | A value that `flow run` uses in place of the one of the environment. A flow that reads it runs [without a record](docs/flows.md#run-a-stored-flow-without-storing-the-run) |
+| `ECHOPOINT_SECRET_<name>` | The same for a secret; every output shows `***` |
 
 ### Using with Local Development
 
