@@ -10,8 +10,8 @@ require (
 	github.com/mattn/go-isatty v0.0.24
 	github.com/minio/selfupdate v0.6.0
 	github.com/nanostack-dev/echopoint-kit v0.3.0
-	github.com/nanostack-dev/echopoint-runner v0.171.1-0.20261227172629-b285693a4b17
-	github.com/nanostack-dev/echopoint-runner/pkg/flowdsl v0.16.1-0.20261227172629-b285693a4b17
+	github.com/nanostack-dev/echopoint-runner v0.172.0
+	github.com/nanostack-dev/echopoint-runner/pkg/flowdsl v0.17.0
 	github.com/oapi-codegen/oapi-codegen/v2 v2.8.0
 	github.com/oapi-codegen/runtime v1.6.0
 	github.com/rs/zerolog v1.35.1
