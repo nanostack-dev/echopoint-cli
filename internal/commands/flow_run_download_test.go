@@ -84,7 +84,10 @@ func TestTheFilesThatAPageDownloadsAreKeptBesideTheResult(t *testing.T) {
 		}
 	}
 	if len(names) != 5 || !slices.Contains(names, "page-download-1-receipt.pdf") ||
-		!slices.Contains(names, "page-download-2-receipt.pdf") || strings.Contains(strings.Join(names, " "), appSecret) {
+		!slices.Contains(
+			names,
+			"page-download-2-receipt.pdf",
+		) || strings.Contains(strings.Join(names, " "), appSecret) {
 		t.Fatalf("files = %q", names)
 	}
 	if got := decodeRun[FlowRunResult](t, stdout).Artifacts; !slices.Equal(got, paths) {
@@ -95,7 +98,8 @@ func TestTheFilesThatAPageDownloadsAreKeptBesideTheResult(t *testing.T) {
 		t.Errorf("content = %q, %v", content, err)
 	}
 	saved, err := os.ReadFile(filepath.Join(folder, "result.json"))
-	if err != nil || !strings.Contains(string(saved), `"saved_as": "page-download-2-receipt.pdf"`) || strings.Contains(string(saved), appSecret) {
+	if err != nil || !strings.Contains(string(saved), `"saved_as": "page-download-2-receipt.pdf"`) ||
+		strings.Contains(string(saved), appSecret) {
 		t.Errorf("result.json = %s, %v", saved, err)
 	}
 

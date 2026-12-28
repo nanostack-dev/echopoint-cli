@@ -145,13 +145,29 @@ func (f *Folder) SaveResult(result map[string]any) error {
 		strings.NewReader(string(encoded)+"\n")))
 }
 
+// taken tells whether a file of this run has the name. A disk can take two names for
+// one, such as "ß" for "SS", so it has the last word.
+func (f *Folder) taken(name string) bool {
+	there, err := f.root.Lstat(name)
+	return slices.ContainsFunc(f.saved, func(shown string) bool {
+		saved := filepath.Base(shown)
+		if strings.EqualFold(saved, name) {
+			return true
+		}
+		if err != nil {
+			return false
+		}
+		other, otherErr := f.root.Lstat(saved)
+		return otherErr == nil && os.SameFile(there, other)
+	})
+}
+
 // write saves one file under a name that no other file of this run has.
 func (f *Folder) write(name, extension string, content io.Reader) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	free := name + extension
-	taken := func(saved string) bool { return strings.EqualFold(saved, filepath.Join(f.shown, free)) }
-	for n := 2; slices.ContainsFunc(f.saved, taken); n++ {
+	for n := 2; f.taken(free); n++ {
 		free = fmt.Sprintf("%s-%d%s", name, n, extension)
 	}
 	file, err := f.root.OpenFile(free, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, fileMode)

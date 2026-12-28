@@ -29,8 +29,8 @@ const (
 type download struct {
 	node string
 	step int
-	name string // in the folder
-	err  error
+	name string // in the folder, empty without a file
+	err  error  // why there is no file
 }
 
 // SaveBrowserDownload keeps a file that a step downloads.
@@ -45,6 +45,9 @@ func (f *Folder) SaveBrowserDownload(_ context.Context, nodeID string, step int,
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	kept.err = err
+	if err != nil {
+		kept.name = ""
+	}
 	return err
 }
 
@@ -58,28 +61,41 @@ func (f *Folder) openDownload(nodeID string, step int) (*os.File, *download, err
 		if earlier.node != nodeID {
 			continue
 		}
-		if earlier.step == step && earlier.err == nil {
-			file, err := f.root.OpenFile(earlier.name, os.O_WRONLY|os.O_TRUNC, fileMode)
-			return file, earlier, err
+		if earlier.step == step {
+			if earlier.name != "" {
+				file, err := f.root.OpenFile(earlier.name, os.O_WRONLY|os.O_TRUNC, fileMode)
+				return file, earlier, err
+			}
+			return f.newDownload(earlier, number)
 		}
 		number++
 	}
 	kept := &download{node: nodeID, step: step}
 	f.downloads = append(f.downloads, kept)
-	file, name, err := f.create(fmt.Sprintf("%s%s%d", fileName(nodeID), downloadMark, number), "")
+	return f.newDownload(kept, number)
+}
+
+func (f *Folder) newDownload(kept *download, number int) (*os.File, *download, error) {
+	file, name, err := f.create(fmt.Sprintf("%s%s%d", fileName(kept.node), downloadMark, number), "")
 	kept.name = name
 	return file, kept, err
 }
 
-// create makes a new file for a download and puts it on the list. It never opens a
-// file that is there already, whoever made it.
-func (f *Folder) create(name, extension string) (*os.File, string, error) {
+// exclusive makes a new file. It never opens one that is there already, whoever made
+// it, and takes the next free name instead.
+func (f *Folder) exclusive(name, extension string) (*os.File, string, error) {
 	free := name + extension
 	file, err := f.root.OpenFile(free, os.O_CREATE|os.O_EXCL|os.O_WRONLY, fileMode)
 	for n := 2; errors.Is(err, fs.ErrExist); n++ {
 		free = fmt.Sprintf("%s-%d%s", name, n, extension)
 		file, err = f.root.OpenFile(free, os.O_CREATE|os.O_EXCL|os.O_WRONLY, fileMode)
 	}
+	return file, free, err
+}
+
+// create makes a new file for a download and puts it on the list.
+func (f *Folder) create(name, extension string) (*os.File, string, error) {
+	file, free, err := f.exclusive(name, extension)
 	if err != nil {
 		return nil, "", err
 	}
@@ -95,7 +111,8 @@ func (f *Folder) list(name string) error {
 	if err != nil {
 		return err
 	}
-	_, err = list.WriteString(name + "\n")
+	// The line before can be cut, when the disk was full.
+	_, err = list.WriteString("\n" + name + "\n")
 	return errors.Join(err, list.Close())
 }
 
@@ -132,35 +149,44 @@ func (f *Folder) clearDownloads() error {
 }
 
 // nameDownloads gives each download the name that the page proposed, as the masked
-// result has it, and writes the name of the file into the result. A result that hides
-// the name leaves the plain one.
+// result has it, and writes the name of the file into the result. The plain name
+// stays when the result has none, and when the disk refuses the other one.
 func (f *Folder) nameDownloads(result map[string]any) error {
+	if len(f.downloads) == 0 {
+		return nil
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	var failed error
+	var names strings.Builder
 	for _, kept := range f.downloads {
 		entry := downloadOf(result, kept)
-		err := kept.err
-		if err == nil {
-			err = f.rename(kept, text(entry["file"]))
-			f.saved = append(f.saved, filepath.Join(f.shown, kept.name))
-			if entry != nil {
-				entry["saved_as"] = kept.name
+		stem, extension := downloadName(text(entry["file"]))
+		if kept.err != nil {
+			about := fmt.Sprintf("the download of browser step %d in step %q", kept.step+1, kept.node)
+			if name := stem + extension; name != "" {
+				about += " (" + name + ")"
 			}
-		} else if entry != nil {
-			entry["omitted"] = "unavailable"
+			failed = errors.Join(failed, fmt.Errorf("%s: %w", about, kept.err))
+			if entry != nil {
+				entry["omitted"] = "unavailable"
+			}
+			continue
 		}
-		if err != nil {
-			failed = errors.Join(failed, fmt.Errorf("a download of step %q: %w", kept.node, err))
+		f.rename(kept, stem, extension)
+		names.WriteString(kept.name + "\n")
+		f.saved = append(f.saved, filepath.Join(f.shown, kept.name))
+		if entry != nil {
+			entry["saved_as"] = kept.name
 		}
 	}
+	f.replaceList(names.String())
 	return failed
 }
 
-func (f *Folder) rename(kept *download, proposed string) error {
-	stem, extension := downloadName(proposed)
+func (f *Folder) rename(kept *download, stem, extension string) {
 	if stem == "" && extension == "" {
-		return nil
+		return
 	}
 	if stem != "" {
 		stem = "-" + stem
@@ -168,13 +194,30 @@ func (f *Folder) rename(kept *download, proposed string) error {
 	// The new name is ours before the file moves there, so it replaces nobody's file.
 	file, name, err := f.create(kept.name+stem, extension)
 	if err != nil {
-		return err
+		return
 	}
-	if err = errors.Join(file.Close(), f.root.Rename(kept.name, name)); err != nil {
-		return errors.Join(err, f.root.Remove(name))
+	if errors.Join(file.Close(), f.root.Rename(kept.name, name)) != nil {
+		_ = f.root.Remove(name)
+		return
 	}
 	kept.name = name
-	return nil
+}
+
+// replaceList takes the names off the list that no file has any more: a file of the
+// user can have one of them later. When that fails, the longer list stays.
+func (f *Folder) replaceList(names string) {
+	if names == "" {
+		_ = f.root.Remove(downloadList)
+		return
+	}
+	file, name, err := f.exclusive(downloadList, ".new")
+	if err != nil {
+		return
+	}
+	_, err = file.WriteString(names)
+	if errors.Join(err, file.Close()) != nil || f.root.Rename(name, downloadList) != nil {
+		_ = f.root.Remove(name)
+	}
 }
 
 func downloadOf(result map[string]any, kept *download) map[string]any {
@@ -189,6 +232,8 @@ func downloadOf(result map[string]any, kept *download) map[string]any {
 var (
 	plainExtension = regexp.MustCompile(`^\.[A-Za-z0-9]{1,10}$`)
 	repeated       = regexp.MustCompile(`_{2,}|\.{2,}`)
+	// Signs above and below a letter. No language needs more, and a disk can refuse a pile.
+	markPile = regexp.MustCompile(`(\pM{4})\pM+`)
 )
 
 // downloadName makes a part of a file name and an ending from the name that a page
@@ -196,11 +241,15 @@ var (
 // terminal could take for something else does not.
 func downloadName(proposed string) (string, string) {
 	safe := strings.Map(func(r rune) rune {
+		if unicode.In(r, unicode.Other_Default_Ignorable_Code_Point, unicode.Variation_Selector) {
+			return '_' // nobody can see it
+		}
 		if unicode.IsLetter(r) || unicode.IsNumber(r) || unicode.IsMark(r) || strings.ContainsRune("-_.", r) {
 			return r
 		}
 		return '_'
 	}, proposed)
+	safe = markPile.ReplaceAllString(safe, "$1")
 	safe = repeated.ReplaceAllStringFunc(safe, func(run string) string { return run[:1] })
 	safe = strings.TrimRight(safe, "._")
 	extension := path.Ext(safe)

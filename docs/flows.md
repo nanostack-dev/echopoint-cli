@@ -433,7 +433,7 @@ out/open-shop/page-download-1-receipt.pdf
                                    <step>-download-<number>-<name that the page gave>
 ```
 
-The folder is the path of the file below `--root`. Only you can read the files. When the folder has the `result.json` of an earlier run, a run first removes that file and every `.jpg`, `.mp4` and `.gif` beside it. It touches nothing else. A picture or a video that was left out is named in the summary with the reason. The summary also names the folder.
+The folder is the path of the file below `--root`. Only you can read the files. When the folder has the `result.json` of an earlier run, a run first removes that file and every `.jpg`, `.mp4` and `.gif` beside it. It always removes the downloads that an earlier run listed. It touches nothing else. A picture or a video that was left out is named in the summary with the reason. The summary also names the folder.
 
 **Downloads.** A browser step keeps each file that a click with `downloads:` starts. `saved_as` in `result.json` and `artifacts` in the JSON of the run name it:
 
@@ -442,7 +442,8 @@ The folder is the path of the file below `--root`. Only you can read the files. 
   downloads: receipt
 ```
 
-- The page chooses the name, so only its letters, numbers, `-`, `_` and dots stay, at most 80 bytes and the ending. A secret in it becomes `_`. A name that is taken gets a number: no file is replaced. No file is executable, but its ending and its content are those of the page: open it with the care of any download.
+- The page chooses the name, so only its letters, numbers, `-`, `_` and dots stay, at most 80 bytes and the ending. A name that is taken gets a number: no file is replaced. No file is executable, but its ending and its content are those of the page: open it with the care of any download.
+- A secret in the name is left out, or the whole name is. The file is then `page-download-1`, and so it is when the step uses a secret too short to mask, when the disk refuses the name, and from the 51st download of one browser step on. `artifacts` names each of them; `result.json` has no entry for the 51st and later, nor for a step with such a short secret.
 - `.echopoint-downloads` lists the downloads of the run. The next run into the folder removes the files on that list, whatever their ending, and then the list.
 - A file over 64 MiB fails the step, and so do more than 256 MiB in one browser step. The error of the step says so.
 - A file that could not be saved, such as on a full disk, does not fail the step. The summary names it with the reason.

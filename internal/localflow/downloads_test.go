@@ -35,7 +35,12 @@ func saveDownloads(t *testing.T, dir string, files ...loaded) (*localflow.Folder
 	defer folder.Close()
 	nodes := map[string]any{}
 	for _, file := range files {
-		if err = folder.SaveBrowserDownload(context.Background(), file.node, file.step, strings.NewReader(file.content)); err != nil {
+		if err = folder.SaveBrowserDownload(
+			context.Background(),
+			file.node,
+			file.step,
+			strings.NewReader(file.content),
+		); err != nil {
 			t.Fatal(err)
 		}
 		found, _ := nodes[file.node].(map[string]any)
@@ -74,8 +79,18 @@ func putFile(t *testing.T, path, content string) {
 
 func TestDownloadsAreSavedUnderTheNameOfThePage(t *testing.T) {
 	dir := t.TempDir()
-	folder, result := saveDownloads(t, dir,
-		loaded{"page", 1, "receipt.pdf", "one"}, loaded{"page", 4, "receipt.pdf", "two"}, loaded{"other", 1, "receipt.pdf", "three"})
+	folder, result := saveDownloads(
+		t,
+		dir,
+		loaded{
+			"page",
+			1,
+			"receipt.pdf",
+			"one",
+		},
+		loaded{"page", 4, "receipt.pdf", "two"},
+		loaded{"other", 1, "receipt.pdf", "three"},
+	)
 	want := []string{
 		folderList, "shop/other-download-1-receipt.pdf", "shop/page-download-1-receipt.pdf",
 		"shop/page-download-2-receipt.pdf", "shop/result.json",
@@ -86,10 +101,17 @@ func TestDownloadsAreSavedUnderTheNameOfThePage(t *testing.T) {
 	if got := contentOf(t, filepath.Join(dir, "shop", "page-download-2-receipt.pdf")); got != "two" {
 		t.Errorf("content = %q", got)
 	}
-	if paths := folder.Paths(); len(paths) != 4 || !slices.Contains(paths, filepath.Join(dir, "shop", "page-download-1-receipt.pdf")) {
+	if paths := folder.Paths(); len(paths) != 4 ||
+		!slices.Contains(paths, filepath.Join(dir, "shop", "page-download-1-receipt.pdf")) {
 		t.Errorf("paths = %q", paths)
 	}
-	if written := contentOf(t, filepath.Join(dir, "shop", "result.json")); !strings.Contains(written, `"saved_as": "page-download-2-receipt.pdf"`) {
+	if written := contentOf(
+		t,
+		filepath.Join(dir, "shop", "result.json"),
+	); !strings.Contains(
+		written,
+		`"saved_as": "page-download-2-receipt.pdf"`,
+	) {
 		t.Errorf("result = %s, %v", written, result)
 	}
 	if runtime.GOOS != "windows" {
@@ -147,7 +169,13 @@ func long(text string, times int) string { return strings.Repeat(text, times) }
 
 func TestTheNextRunRemovesTheListedDownloadsAndNoOthers(t *testing.T) {
 	dir := t.TempDir()
-	saveDownloads(t, dir, loaded{"page", 1, "a.pdf", "old"}, loaded{"page", 2, "b.weird", "old"}, loaded{"page", 3, "", "old"})
+	saveDownloads(
+		t,
+		dir,
+		loaded{"page", 1, "a.pdf", "old"},
+		loaded{"page", 2, "b.weird", "old"},
+		loaded{"page", 3, "", "old"},
+	)
 	for _, mine := range []string{"notes.pdf", "page-download-9-mine.pdf", "page-download-1-new.pdf"} {
 		putFile(t, filepath.Join(dir, "shop", mine), "mine")
 	}
@@ -163,7 +191,11 @@ func TestTheNextRunRemovesTheListedDownloadsAndNoOthers(t *testing.T) {
 		t.Errorf("the file of the user has %q", got)
 	}
 	saveDownloads(t, dir)
-	if got := filesBelow(t, dir); slices.Contains(got, folderList) || slices.Contains(got, "shop/page-download-1-new-2.pdf") {
+	if got := filesBelow(
+		t,
+		dir,
+	); slices.Contains(got, folderList) ||
+		slices.Contains(got, "shop/page-download-1-new-2.pdf") {
 		t.Errorf("files after a run without downloads = %q", got)
 	}
 }
@@ -195,8 +227,12 @@ func TestAListOfSomebodyElseRemovesOnlyDownloadsOfTheFolder(t *testing.T) {
 		putFile(t, filepath.Join(dir, filepath.FromSlash(path)), "x")
 	}
 	putFile(t, filepath.Join(dir, "shop", "page-download-1.txt"), "x")
-	putFile(t, filepath.Join(dir, filepath.FromSlash(folderList)), "../up-download-1.txt\n"+filepath.Join(dir, "up-download-1.txt")+
-		"\nsub/x-download-1.txt\nnotes.txt\na-download-1\n\n.\nmissing-download-1\npage-download-1.txt\n")
+	putFile(
+		t,
+		filepath.Join(dir, filepath.FromSlash(folderList)),
+		"../up-download-1.txt\n"+filepath.Join(dir, "up-download-1.txt")+
+			"\nsub/x-download-1.txt\nnotes.txt\na-download-1\n\n.\nmissing-download-1\npage-download-1.txt\n",
+	)
 	saveDownloads(t, dir)
 	slices.Sort(stay)
 	want := slices.Sorted(slices.Values(append(stay, "shop/result.json")))
@@ -221,7 +257,10 @@ func TestLinksDoNotLeadADownloadOutOfTheFolder(t *testing.T) {
 	if got := contentOf(t, outside); got != "safe" {
 		t.Errorf("the file outside has %q", got)
 	}
-	if err := errors.Join(os.Remove(filepath.Join(dir, folderList)), os.Symlink(outside, filepath.Join(dir, folderList))); err != nil {
+	if err := errors.Join(
+		os.Remove(filepath.Join(dir, folderList)),
+		os.Symlink(outside, filepath.Join(dir, folderList)),
+	); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := localflow.OpenFolder(dir, "shop"); err == nil || !strings.Contains(err.Error(), "is not a file") {
@@ -242,13 +281,14 @@ func TestADownloadThatEndsEarlyIsNotKept(t *testing.T) {
 	}
 	entry := map[string]any{"step": float64(1), "file": "a.pdf"}
 	err = folder.SaveResult(resultOf(map[string]any{"page": map[string]any{"downloads": []any{entry}}}))
-	if err == nil || !strings.Contains(err.Error(), `a download of step "page": no space left`) {
+	if err == nil ||
+		!strings.Contains(err.Error(), `the download of browser step 2 in step "page" (a.pdf): no space left`) {
 		t.Errorf("err = %v", err)
 	}
 	if entry["saved_as"] != nil || entry["omitted"] != "unavailable" {
 		t.Errorf("entry = %v", entry)
 	}
-	if got := filesBelow(t, dir); !slices.Equal(got, []string{folderList, "shop/result.json"}) {
+	if got := filesBelow(t, dir); !slices.Equal(got, []string{"shop/result.json"}) {
 		t.Errorf("files = %q", got)
 	}
 }
@@ -269,10 +309,86 @@ func TestADownloadWithoutANameInTheResultHasAPlainName(t *testing.T) {
 	if err = folder.SaveResult(resultOf(map[string]any{"page": map[string]any{}})); err != nil {
 		t.Fatal(err)
 	}
-	if paths := folder.Paths(); !slices.Contains(paths, filepath.Join(dir, "shop", "page-download-1")) || len(paths) != 2 {
+	if paths := folder.Paths(); !slices.Contains(paths, filepath.Join(dir, "shop", "page-download-1")) ||
+		len(paths) != 2 {
 		t.Errorf("paths = %q", paths)
 	}
 	if got := contentOf(t, filepath.Join(dir, "shop", "page-download-1")); got != "again" {
 		t.Errorf("content = %q", got)
+	}
+}
+
+// The plain name is on the list while the run lasts. Later a file of the user can have it.
+func TestAFileOfTheUserWithAnEarlierNameOfADownloadStays(t *testing.T) {
+	dir := t.TempDir()
+	saveDownloads(t, dir, loaded{"page", 1, "a.pdf", "x"})
+	putFile(t, filepath.Join(dir, "shop", "page-download-1"), "mine")
+	saveDownloads(t, dir)
+	if got := filesBelow(t, dir); !slices.Equal(got, []string{"shop/page-download-1", "shop/result.json"}) {
+		t.Errorf("files = %q", got)
+	}
+}
+
+func TestACutLineOfTheListHidesNoOtherDownload(t *testing.T) {
+	dir := t.TempDir()
+	folder, err := localflow.OpenFolder(dir, "shop")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer folder.Close()
+	putFile(t, filepath.Join(dir, filepath.FromSlash(folderList)), "page-downl")
+	if err = folder.SaveBrowserDownload(context.Background(), "page", 1, strings.NewReader("x")); err != nil {
+		t.Fatal(err)
+	}
+	saveDownloads(t, dir)
+	if got := filesBelow(t, dir); !slices.Equal(got, []string{"shop/result.json"}) {
+		t.Errorf("files = %q", got)
+	}
+}
+
+func TestAStepThatRunsAgainAfterAFailedSaveHasItsFile(t *testing.T) {
+	dir := t.TempDir()
+	folder, err := localflow.OpenFolder(dir, "shop")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer folder.Close()
+	_ = folder.SaveBrowserDownload(context.Background(), "page", 1, iotest.ErrReader(errors.New("cut")))
+	if err = folder.SaveBrowserDownload(context.Background(), "page", 1, strings.NewReader("x")); err != nil {
+		t.Fatal(err)
+	}
+	entry := map[string]any{"step": float64(1), "file": "a.pdf"}
+	if err = folder.SaveResult(
+		resultOf(map[string]any{"page": map[string]any{"downloads": []any{entry}}}),
+	); err != nil {
+		t.Fatal(err)
+	}
+	if entry["saved_as"] != "page-download-1-a.pdf" || entry["omitted"] != nil {
+		t.Errorf("entry = %v", entry)
+	}
+}
+
+// Many disks take "ß" and "SS" for one name.
+func TestAPictureDoesNotReplaceADownload(t *testing.T) {
+	dir := t.TempDir()
+	folder, err := localflow.OpenFolder(dir, "shop")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer folder.Close()
+	if err = folder.SaveBrowserDownload(context.Background(), "page", 1, strings.NewReader("download")); err != nil {
+		t.Fatal(err)
+	}
+	if err = folder.SaveResult(resultOf(map[string]any{
+		"page":          map[string]any{"downloads": []any{map[string]any{"step": float64(1), "file": "ß.jpg"}}},
+		"page-download": map[string]any{"screenshots": []any{picture(0, "SS", "picture")}},
+	})); err != nil {
+		t.Fatal(err)
+	}
+	if got := contentOf(t, filepath.Join(dir, "shop", "page-download-1-ß.jpg")); got != "download" {
+		t.Errorf("the download has %q", got)
+	}
+	if paths := folder.Paths(); len(paths) != 3 {
+		t.Errorf("paths = %q", paths)
 	}
 }
