@@ -2,6 +2,7 @@ package commands
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -120,7 +121,7 @@ func newBrowserAPI(t *testing.T, definition api.FlowDefinition) *browserAPI {
 func browserCapabilities() []string {
 	return []string{
 		jobrunner.CapabilityBrowserNode, jobrunner.CapabilityBrowserPageSettings, jobrunner.CapabilityBrowserVideo,
-		jobrunner.CapabilityBrowserPageErrors,
+		jobrunner.CapabilityBrowserPageErrors, jobrunner.CapabilityBrowserSession,
 	}
 }
 
@@ -230,5 +231,74 @@ func TestAFileWithABrowserStepKeepsItsPictureAndHidesTheSecret(t *testing.T) {
 	}
 	if files, _ := os.ReadDir(filepath.Join(artifacts, "page")); len(files) != 1 {
 		t.Errorf("the files of the red run are still there: %v", files)
+	}
+}
+
+// A function signs in once, and two browser steps of the file start with its session at the
+// same time.
+func TestAFunctionSignsInForTheBrowserStepsOfAFile(t *testing.T) {
+	needsBrowser(t)
+	const cookie, token = "cookie-0123456789abcdef", "token-0123456789abcdef"
+	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		if r.URL.Path == "/sign-in" {
+			http.SetCookie(w, &http.Cookie{Name: "sid", Value: cookie, Path: "/", HttpOnly: true})
+			_, _ = fmt.Fprintf(w, `<h1>Welcome</h1><script>localStorage.auth = '{"token":"%s"}'</script>`, token)
+			return
+		}
+		who := "stranger"
+		if sent, err := r.Cookie("sid"); err == nil && sent.Value == cookie {
+			who = "Ada"
+		}
+		_, _ = fmt.Fprintf(w, `<h1>Hello %s</h1><p></p><script>
+			document.querySelector("p").textContent = localStorage.auth</script>`, who)
+	}))
+	t.Cleanup(app.Close)
+	withoutAccount(t)
+	visit := `
+    browser:
+      base_url: "{{appUrl}}"
+      session: "{{in.session}}"
+      steps:
+        - goto: /home
+        - expect: heading "Hello Ada"
+        - read: {css: p}
+          save_as: shown
+        - screenshot: home
+`
+	root := flowFiles(t, map[string]string{
+		"home.flow.yaml": "name: Home\nnodes:\n  in:\n    module: " + fileFunctionID +
+			"\n    outputs: {session: out.session}\n    next: [one, two]\n  one:" + visit + "  two:" + visit,
+		"function.flow.yaml": "name: Sign in\nrole: function\nid: " + fileFunctionID + `
+nodes:
+  sign-in:
+    browser:
+      base_url: "{{appUrl}}"
+      keep_session: true
+      steps: [{goto: /sign-in}, {expect: heading "Welcome"}]
+    next: out
+  out:
+    output: {properties: {session: {type: string, value: "{{sign-in.session}}", secret: true}}}
+`,
+	})
+	artifacts := filepath.Join(t.TempDir(), "out")
+
+	stdout, stderr, code := runCLIWithLogs(t, "flow", "run", "-f", filepath.Join(root, "home.flow.yaml"),
+		"--value", "appUrl="+app.URL, "--artifacts", artifacts, "--verbose", "-o", "json")
+
+	if code != exitSuccess {
+		t.Fatalf("exit %d\n%s%s", code, stdout, stderr)
+	}
+	saved, err := os.ReadFile(filepath.Join(artifacts, "home", "result.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for where, content := range map[string]string{"stdout": stdout, "stderr": stderr, "result.json": string(saved)} {
+		if strings.Contains(content, cookie) || strings.Contains(content, token) {
+			t.Errorf("%s shows a part of the session", where)
+		}
+	}
+	if result := decodeRun[FlowRunResult](t, stdout); len(result.Artifacts) != 3 {
+		t.Errorf("artifacts = %v, want the result and the picture of each step", result.Artifacts)
 	}
 }

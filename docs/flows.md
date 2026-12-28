@@ -515,6 +515,41 @@ The summary shows the first 3 errors with 5 callers each. `-o json` has them all
 
 A step that fails for a reason of its own, such as an `expect`, has both in its message and the same list: the error of the page is often the cause. In a loop, a poll or a function there is only the message.
 
+#### Sign In Once
+
+Each browser step starts with an empty browser. A step with `keep_session: true` hands what makes its browser signed in, the cookies and the local storage, to other browser steps as the secret output `session`:
+
+```yaml
+nodes:
+  sign-in:
+    browser:
+      base_url: "{{appUrl}}"
+      keep_session: true
+      steps:
+        - goto: /sign-in
+        - fill: textbox "Password"
+          value: "{{password}}"
+        - click: button "Sign in"
+        - expect: heading "Orders"     # only a signed-in person sees it
+    next: [orders, profile]
+  orders:
+    browser:
+      base_url: "{{appUrl}}"
+      session: "{{sign-in.session}}"
+      steps:
+        - goto: /orders
+        - expect: heading "Orders"
+  profile:
+    browser:
+      base_url: "{{appUrl}}"
+      session: "{{sign-in.session}}"
+      steps:
+        - goto: /profile
+        - expect: heading "Ada"
+```
+
+The sign-in can be a function that several files call, which returns `session` with `secret: true`. The tokens of a session are `***` in every output, and the pictures cover them. The step that keeps the session leaves no pictures, so let it only sign in.
+
 The steps `go: back` and `go: forward` move in the history of the page, like the buttons of a browser.
 
 #### Chromium
