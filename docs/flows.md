@@ -138,6 +138,8 @@ nodes:
 
 A `request` node sends a string `body` as it is and any other body as JSON. `body_encoding: form` sends a mapping body as `application/x-www-form-urlencoded` with bracket nesting (`metadata[plan]=pro`), encoded after templates resolve, for example an OAuth token request; `form` is the only value. A form body needs a runner that declares `form_body`, as the CLI's embedded runner does. A flow file the API decompiles carries `body_encoding` for such a node; a CLI built on flowdsl older than v0.6.0 (echopoint-runner v0.114.0) refuses that file.
 
+A `request` or `sse` node takes `follow_redirects: true` to follow a redirect. Without it the redirect is the result ([Redirects](#redirects)).
+
 `tags` follow the API's rule: each tag is trimmed and lowercased, then must be 1 to 20 characters matching `[a-z0-9][a-z0-9._:/-]*`, and a flow has at most 32 distinct tags. Compile refuses a tag that a save would refuse, and a `next` or `on_failure` chain that leads back to a node it started from (a cycle).
 
 `expect: "status: 200"` and a `status` mapping are the same check. A list holds several checks: `["status: 200", "$.id not_empty"]`. The other checks are `$.path <operator> [value]`, `header:<name>`, `query:<name>`, `html:<selector>[@attribute]`, `regex:<pattern>`, `body`, and `status <operator> [value]`. `between` takes two values, `$.n between 1 5` or `status between 200 299`, and compiles to `operator_data.value` as a `[low, high]` pair. That is the pair the runner reads.
@@ -266,6 +268,25 @@ A JSONPath that contains a space is quoted, so a filter survives: `"$.items[?(@.
 
 A poll or loop body does not see the parent flow's node outputs: it sees its own nodes, the flow's initial inputs, and, for a loop, the current item and index (`item` and `index` unless `item_var` / `index_var` set others). The poll's own check reads the body outputs, for example `$["probe.state"] equals ready`. An `on_failure` target needs `run_when: always`, or it does not run after the failure. `flow compile` and `compile --check` only warn, because they compile on your machine, but the API refuses to save it: `flow create -f` and `flow update -f` answer 400 `FAILURE_EDGE_TARGET_NEVER_RUNS`, at the top level or in a loop or poll body. Add `run_when: always` to the target, or replace `on_failure` with `next`.
 
+#### Redirects
+
+A `request` or `sse` step follows a redirect only with `follow_redirects: true`. With `false`, or without the field, the redirect is the result of a `request` step, with its status (such as 302) and its `Location` header; an `sse` step fails on it, because it holds no stream. An `integration` step with an `operation` takes the field too.
+
+```yaml
+nodes:
+  download:
+    request:
+      method: GET
+      url: "{{appUrl}}/files/1"
+      headers: {X-Api-Key: "{{apiKey}}"}
+      follow_redirects: true
+    expect: "status: 200"
+```
+
+A step that follows sends its headers only to the same scheme, host and port. Any other address gets `Accept`, `Accept-Language` and `User-Agent`, never a body, and no `Referer`. A step follows at most 10 redirects and then fails with `TOO_MANY_REDIRECTS`.
+
+> **Changed after v7.13.0.** `flow run`, `flow run -f` and the GitHub Action no longer follow a redirect by default. Set `follow_redirects: true` on each step that relied on it. The error of a check that fails on the redirect says so. CLI v7.13.0 and older keep following redirects, and send the custom headers of the step along. They also refuse a flow file with the field (`unknown field "follow_redirects"`) and a stored flow with it (`RUNNER_UPGRADE_REQUIRED`), so update the CLI before you set it. Cloud never followed; there the field needs the Cloud runner of the same release.
+
 ### Update a Flow
 Pass a file, or flags; exactly one of the two.
 ```bash
@@ -309,6 +330,8 @@ echopoint flow launch <flow-id> --input email=alice@example.com --input-json ret
 ```
 
 `flow run` exits 0 when every flow passed, 1 when a flow failed, 2 when cancelled, 3 on an API or runner error and 4 on timeout. `-o json` prints one JSON object on stdout (the GitHub Action reads it); `-o yaml` prints the same object as YAML; the default `table` prints a summary on stderr. See [Running flows in CI](github-action.md).
+
+`flow run` does not follow a redirect unless the step sets `follow_redirects: true`. Up to v7.13.0 it always followed ([Redirects](#redirects)).
 
 `flow launch` accepts `--input key=value` (string) and `--input-json key=<json>` (typed JSON) for a function flow's declared `input` parameters, plus `--wait <seconds>` (1–45) to send `Prefer: wait=N`. When the run finishes within the wait window, the API answers `200 OK` and the CLI prints the redacted `output` node values (or the full response with `-o json`/`-o yaml`); if it is still running, the API answers `202 Accepted` with the execution id.
 
@@ -417,7 +440,7 @@ echopoint flow run -f e2e/open-shop.flow.yaml -f e2e/pay.flow.yaml --root e2e --
 | `postgres`, `redis` | The database connection of the workspace |
 | `bash` | A self-hosted runner that allows it |
 
-All other steps work, also requests to the mock API of Echopoint and the `mocks` of a browser step. There is no limit on the number of HTTP calls.
+All other steps work, also requests to the mock API of Echopoint and the `mocks` of a browser step. There is no limit on the number of HTTP calls. A redirect is followed only with `follow_redirects: true` on the step, as in a stored run ([Redirects](#redirects)).
 
 **Exit codes** are those of `flow run`. 3 also stands for a file, a value or a browser that cannot run. All files are checked before the first one starts. When `--poll-timeout` is over the exit code is 4, and the steps with `run_when: always` still get 2 minutes to clean up. Ctrl-C exits 2 at once and stops the cleanup too, so what the test made can stay.
 

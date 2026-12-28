@@ -149,3 +149,28 @@ func TestNodeAddRefusesHeadersThatAreNotAJSONObject(t *testing.T) {
 		t.Errorf("err = %v, %d updates", err, len(stub.requestsTo(http.MethodPut, path)))
 	}
 }
+
+// The node goes through the generated type, which drops a field it does not know.
+// A step that loses follow_redirects stops following without a word.
+func TestNodeUpdateKeepsFollowRedirects(t *testing.T) {
+	for name, want := range map[string]any{"true": true, "false": false, "absent": nil} {
+		t.Run(name, func(t *testing.T) {
+			field := ""
+			if want != nil {
+				field = `,"follow_redirects":` + name
+			}
+			stub, path := flowWithNode(t, `{"id":"n","display_name":"N","type":"request",
+				"data":{"method":"GET","url":"https://api.example.com"`+field+`}}`)
+
+			_, stderr, err := execute(t, newFlowCmd(stub.tableState(t)), "",
+				"node", "update", idFor("1").String(), "n", "--url", "https://api.example.com/v2")
+			if err != nil {
+				t.Fatalf("err %v stderr %s", err, stderr)
+			}
+			data, _ := savedNode(t, stub, path)["data"].(map[string]any)
+			if data["url"] != "https://api.example.com/v2" || data["follow_redirects"] != want {
+				t.Errorf("saved %v, want follow_redirects %v", data, want)
+			}
+		})
+	}
+}

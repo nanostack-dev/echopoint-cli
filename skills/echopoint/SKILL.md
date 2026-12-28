@@ -141,6 +141,8 @@ echopoint flow run -f e2e/checkout.flow.yaml --root e2e --value appUrl=http://lo
 - `webhook_wait`, `email_wait`, `integration`, `postgres`, `redis` and `bash` steps are refused with exit code 3: they need a stored run.
 - A browser step needs Chromium. When there is none, the error has the command that installs it.
 
+A `request` or `sse` step gives a redirect as its result (302 with `Location`; an `sse` step fails). To follow it, set `follow_redirects: true` on the step. CLI v7.13.0 and older always follow and refuse the field.
+
 ## 4. Validate and run
 
 1. `echopoint flow validate <flow-id>` checks the graph without running it: an edge to a missing node, a `{{node.output}}` with no path from that node, a cycle. It exits non-zero on a problem.

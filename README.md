@@ -375,6 +375,8 @@ echopoint flow execution view <flow-id> <execution-id>
 
 `-e/--environment` overlays a named environment on both. `echopoint flows run ... -o json` is
 what the [GitHub Action](docs/github-action.md) runs; it is the same command as `flow run`.
+A step follows a redirect only with `follow_redirects: true`; CLI v7.13.0 and older always
+followed ([Redirects](docs/flows.md#redirects)).
 A browser step runs in Chromium of this machine. See [Run a flow file](docs/flows.md#run-a-flow-file)
 for the values, the steps that need EchoPoint, the artifacts and the browser.
 

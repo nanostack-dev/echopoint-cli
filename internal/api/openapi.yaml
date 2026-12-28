@@ -2046,7 +2046,7 @@ paths:
         Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
         `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
         self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-        declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+        declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way; with `true`, a launch on Cloud answers 409 `RUNNER_UPGRADE_REQUIRED` while the Cloud runner does not apply the field. A `postgres` or `redis` step that
         names no matching database package answers 400 `DATABASE_STEP_INVALID`.
       operationId: launchFlow
       parameters:
@@ -3151,7 +3151,7 @@ paths:
             - workspace.flows:read
         - ApiKeys:
             - flows:read
-      x-ai-description: Get a single flow's full definition by id (nodes, edges, configuration).
+      x-ai-description: Get a single flow's full definition by id (nodes, edges, configuration). Keep its definition_hash, which update_flow needs to save changed steps.
       x-ai-tool: true
       x-ai-title: Get flow
       x-ai-read-only: true
@@ -3161,6 +3161,7 @@ paths:
       summary: Update Flow
       description: |
         Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+        Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a save over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the last save wins. A save that sends no steps, such as a rename, does not need it.
         A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
         Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
       operationId: updateFlow
@@ -3198,6 +3199,11 @@ paths:
       x-ai-tool: true
       x-ai-title: Update flow
       x-ai-read-only: false
+      x-ai-required-body-fields:
+        - field: expected_definition_hash
+          with:
+            - flow_definition
+            - source
     delete:
       tags:
         - Flows
@@ -5319,7 +5325,7 @@ paths:
       tags:
         - Collections
       summary: Execute Request
-      description: "Executes the current request draft server-side so upstream responses remain visible even when the target API does not expose browser CORS headers. Variables resolve with the collection's workspace: org base < org environment < workspace base < workspace environment. Resolving organization variables additionally requires organization-level `environment:read`. Callers without it resolve the workspace layers only. An `environment_key` that the collection's workspace does not see answers 400 ENVIRONMENT_KEY_NOT_FOUND, and a shared environment for which the organization holds values answers 403, because those values would be dropped silently. Any other visible name resolves the workspace layers."
+      description: "Executes the current request draft server-side so upstream responses remain visible even when the target API does not expose browser CORS headers. Variables resolve with the collection's workspace: org base < org environment < workspace base < workspace environment. Resolving organization variables additionally requires organization-level `environment:read`. Callers without it resolve the workspace layers only. An `environment_key` that the collection's workspace does not see answers 400 ENVIRONMENT_KEY_NOT_FOUND, and a shared environment for which the organization holds values answers 403, because those values would be dropped silently. Any other visible name resolves the workspace layers. A redirect is not followed: it is the result, with its status and `Location`."
       operationId: executeCollectionRequest
       parameters:
         - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
@@ -5334,7 +5340,7 @@ paths:
         "403":
           $ref: '#/components/responses/Forbidden'
         "200":
-          description: Request executed successfully, including upstream 4xx and 5xx responses.
+          description: Request executed successfully, including upstream 3xx, 4xx and 5xx responses.
           content:
             application/json:
               schema:
@@ -5766,10 +5772,18 @@ paths:
       description: |
         Copies a saved version's definition and metadata back into the flow.
         The original version is preserved. Execution history of steps the restored definition no longer holds is deleted, as on an update.
+        Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a restore over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the restore replaces whatever the flow holds.
         A concurrent write to the flow returns 409 `FLOW_VERSION_CONFLICT`; read the flow again and retry.
       operationId: restoreFlowVersion
       parameters:
         - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        description: Optional. Says which copy of the flow the restore may replace.
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestoreFlowVersionRequest'
       responses:
         "403":
           $ref: '#/components/responses/Forbidden'
@@ -5795,6 +5809,8 @@ paths:
       x-ai-tool: true
       x-ai-title: Restore flow version
       x-ai-read-only: false
+      x-ai-required-body-fields:
+        - field: expected_definition_hash
   /operations:
     parameters:
       - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
@@ -14550,6 +14566,19 @@ components:
           type: string
           enum:
             - form
+        follow_redirects:
+          description: |
+            Whether the step follows a redirect. `true`: it follows, on every runner. `false` or
+            absent: the redirect is the result, with its status and `Location`. There is no schema
+            default, so a stored step does not gain the field.
+
+            A redirect to another scheme, host or port gets only `Accept`, `Accept-Language` and
+            `User-Agent` of the step, and never a body: a redirect that keeps the body is then the
+            result. A step follows at most 10 redirects, and each one counts as an HTTP call.
+
+            A step with the field needs a runner that declares `follow_redirects`. An older
+            self-hosted runner or CLI follows redirects when the field is absent.
+          type: boolean
         internal_network:
           description: The URL is on a private network. The flow then runs only on a self-hosted runner or the CLI, and a launch on a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Absent means false; there is no schema default, so a stored request step does not gain the field.
           type: boolean
@@ -14781,6 +14810,12 @@ components:
             Let a node with assertions pass when the stream sends no event. Use it when
             silence is a valid answer, such as "no error event in this window". An event
             that does arrive is still checked. False when omitted.
+          type: boolean
+        follow_redirects:
+          description: |
+            Whether the step follows a redirect to its stream, by the rules of `follow_redirects`
+            of a request step. `false` or absent: a redirect fails the step, because it holds no
+            stream. The runner that a request step with the field needs is needed here too.
           type: boolean
     InlineFlowDefinition:
       description: |
@@ -15057,6 +15092,12 @@ components:
             - "1.0"
         flow_definition:
           $ref: '#/components/schemas/FlowDefinition'
+        definition_hash:
+          description: Identifies the steps of this copy of the flow, its nodes with all their data and its edges. Send it back as `expected_definition_hash` when you save a change of the steps, so a change made since is not lost. A rename, a tag, a moved node or another key order keeps the same hash. Always present on a flow; never sent.
+          type: string
+          readOnly: true
+          examples:
+            - 3f9a1c0e5b7d2468a1b2c3d4e5f60718
         metadata:
           $ref: '#/components/schemas/FlowMetadata'
         tags:
@@ -15202,6 +15243,10 @@ components:
             - "1.0"
         flow_definition:
           $ref: '#/components/schemas/FlowDefinition'
+        expected_definition_hash:
+          description: The `definition_hash` that came with the copy you changed, from Get Flow (`get_flow` over MCP) or the answer of your last save; with a hash read later, your old copy removes the steps added since. When the steps changed since, the call returns 409 `FLOW_CHANGED_SINCE_READ` and saves nothing; read the flow again, make your change in the new copy, and save that. REST takes a save without it, and then the last save wins.
+          type: string
+          minLength: 1
         auto_layout:
           description: Discard the saved node positions and clear every edge's pinned borders. The editor lays the flow out from the size each node renders at the next time it is opened, and saves those positions.
           type: boolean
@@ -15237,6 +15282,13 @@ components:
           description: |
             A flow file. When set, the server compiles it and stores that document. The file replaces the whole flow: name, version, flow_definition and auto_layout come from the file. For description, tags, role and metadata a value the file sets wins, a value sent beside the file applies when the file leaves it out, and with neither the stored value is kept. An empty tags list or an empty description, in the file or sent beside it, clears them. A folder in the file does not move the flow. Compile errors, including an invalid tag, more than 32 tags or a cycle, return 400 INVALID_FLOW_DEFINITION and change nothing.
           type: string
+    RestoreFlowVersionRequest:
+      type: object
+      properties:
+        expected_definition_hash:
+          description: The `definition_hash` of the flow you decided to restore, from Get Flow (`get_flow` over MCP) or from the answer of your last save. When the steps changed since, the call returns 409 `FLOW_CHANGED_SINCE_READ` and restores nothing; read the flow again and decide again whether to restore. REST takes a restore without it, and then it replaces whatever the flow holds.
+          type: string
+          minLength: 1
     CompileFlowSourceRequest:
       type: object
       required:
@@ -15607,6 +15659,10 @@ components:
           type: integer
         last_run_status:
           $ref: '#/components/schemas/FlowRunStatus'
+        definition_hash:
+          description: Identifies the steps of flow_definition, as on a flow. Present only with flow_definition.
+          type: string
+          readOnly: true
         flow_definition:
           $ref: '#/components/schemas/FlowDefinition'
         created_at:
@@ -16256,6 +16312,9 @@ components:
         throws an error that `fail_on_page_errors` does not allow. A runner without it ignores
         `fail_on_page_errors` and the step passes, so only a claim that declares it is handed a
         job with a `browser` step that turns it on.
+        `follow_redirects`: the runner applies `follow_redirects` of a `request` or `sse` node,
+        and does not follow a redirect when the field is absent. A runner without it ignores the
+        field, so only a claim that declares it is handed a job with a step that has it.
       type: string
       enum:
         - secret_outputs
@@ -16270,6 +16329,7 @@ components:
         - browser_page_settings
         - browser_video
         - browser_page_errors
+        - follow_redirects
     EphemeralJobClaimResponse:
       description: One-time delivery of the Job credential and runnable payload.
       type: object
