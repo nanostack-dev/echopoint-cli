@@ -15,7 +15,6 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/nanostack-dev/echopoint-runner/pkg/jobrunner"
-	"github.com/nanostack-dev/echopoint-runner/pkg/node"
 
 	"echopoint-cli/internal/api"
 	"echopoint-cli/internal/localflow"
@@ -202,12 +201,12 @@ func (l *localRun) run(ctx context.Context, target localTarget, browser *localBr
 		target.giveUp(ctx, execution)
 		return failed(exitCodeForBrowser(ctx), err)
 	}
-	var videos node.BrowserVideos
+	config := jobrunner.Config{Browsers: browsers}
 	folder := l.folders[target.flowID]
 	if folder != nil {
-		videos = folder
+		config.Videos, config.Downloads = folder, folder
 	}
-	job, client, err := target.claim(ctx, execution, capabilities, jobrunner.Config{Browsers: browsers, Videos: videos})
+	job, client, err := target.claim(ctx, execution, capabilities, config)
 	if err != nil {
 		return failed(exitCodeForError(err), err)
 	}

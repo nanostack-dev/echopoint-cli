@@ -280,7 +280,8 @@ func (r *fileRun) runOne(ctx context.Context, index int) FlowRunResult {
 		runner.WithBrowsers(r.host),
 	}
 	if r.folders != nil {
-		options = append(options, runner.WithBrowserVideos(r.folders[index]))
+		options = append(options, runner.WithBrowserVideos(r.folders[index]),
+			runner.WithBrowserDownloads(r.folders[index]))
 	}
 	execution, runErr := runner.Run(*definition, maps.Clone(r.values.Inputs), options...)
 	result := buildRunResultFromJob(test.ID, executionID, jobResult(execution, runErr))
@@ -322,7 +323,7 @@ func (r *fileRun) exitCode(
 	}
 }
 
-// saveArtifacts writes the masked result and its pictures. A disk that is full
+// saveArtifacts writes the masked result and its pictures, and names the downloads. A disk that is full
 // does not change what the test found.
 func saveArtifacts(folder *localflow.Folder, execution *spi.FlowExecutionResult, result *FlowRunResult) {
 	payload, err := resultPayload(execution, result.ErrorMessage)
@@ -333,7 +334,7 @@ func saveArtifacts(folder *localflow.Folder, execution *spi.FlowExecutionResult,
 	if err != nil {
 		result.notes = append(result.notes, "an artifact was not saved: "+err.Error())
 	}
-	result.Artifacts = folder.Paths()
+	result.folder, result.Artifacts = folder.Path(), folder.Paths()
 }
 
 // resultPayload is the result of the engine as JSON. Marshalling it is what masks
