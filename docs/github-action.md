@@ -19,6 +19,12 @@ address, and nothing is stored. The log says `Not stored in Echopoint`, and the 
 a run cannot be opened in Echopoint. A `.echopoint/local.yaml` that is committed stops the Action before
 a flow runs. See [Run a stored flow without storing the run](flows.md#run-a-stored-flow-without-storing-the-run).
 
+**Redirects.** With a CLI newer than v7.13.0, a step does not follow a redirect unless it sets
+`follow_redirects: true`: the 3xx is its result, and a check for `status: 200` fails on it. The Action
+downloads the latest CLI by default, so this reaches a workflow without a change to it. Set the field on
+the steps that must follow ([Redirects](flows.md#redirects)), or pin `cli-version: v7.13.0` until you have:
+that version and older ones follow redirects, and refuse a flow that has the field.
+
 Run Echopoint flows from any CI/CD system as **ephemeral runner** executions. The flow runs
 on your CI worker. Echopoint creates a one-shot Job for the execution and delivers its resolved
 inputs only when the CLI claims that Job. The CLI reports progress, renews the Job lease, and

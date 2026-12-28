@@ -2299,6 +2299,7 @@ const (
 	RunnerCapabilityBrowserVideo        RunnerCapability = "browser_video"
 	RunnerCapabilityContractNodes       RunnerCapability = "contract_nodes"
 	RunnerCapabilityEmailWait           RunnerCapability = "email_wait"
+	RunnerCapabilityFollowRedirects     RunnerCapability = "follow_redirects"
 	RunnerCapabilityFormBody            RunnerCapability = "form_body"
 	RunnerCapabilityPostgresNode        RunnerCapability = "postgres_node"
 	RunnerCapabilityPostgresRollback    RunnerCapability = "postgres_rollback"
@@ -2322,6 +2323,8 @@ func (e RunnerCapability) Valid() bool {
 	case RunnerCapabilityContractNodes:
 		return true
 	case RunnerCapabilityEmailWait:
+		return true
+	case RunnerCapabilityFollowRedirects:
 		return true
 	case RunnerCapabilityFormBody:
 		return true
@@ -5761,6 +5764,11 @@ type Flow struct {
 	// CreatedAt Timestamp when the flow was created.
 	CreatedAt time.Time `json:"created_at"`
 
+	// DefinitionHash Identifies the steps of this copy of the flow, its nodes with all their data and its edges. Send it back as `expected_definition_hash` when you save a change of the steps, so a change made since is not lost. A rename, a tag, a moved node or another key order keeps the same hash. Always present on a flow; never sent.
+	//
+	// Examples: 3f9a1c0e5b7d2468a1b2c3d4e5f60718
+	DefinitionHash *string `json:"definition_hash,omitempty"`
+
 	// Description Optional description of what the flow does.
 	//
 	// Examples: Test user endpoints with branching logic
@@ -6239,8 +6247,11 @@ type FlowRunStatus string
 
 // FlowSearchItem Lightweight flow returned by flow search. flow_definition is present only when requested via include_definition, keeping search payloads small.
 type FlowSearchItem struct {
-	CreatedAt   time.Time `json:"created_at"`
-	Description *string   `json:"description,omitempty"`
+	CreatedAt time.Time `json:"created_at"`
+
+	// DefinitionHash Identifies the steps of flow_definition, as on a flow. Present only with flow_definition.
+	DefinitionHash *string `json:"definition_hash,omitempty"`
+	Description    *string `json:"description,omitempty"`
 
 	// ExposeOnMcp Whether this Function flow is registered as a callable tool on the remote /mcp endpoint. Always false for `test` flows.
 	ExposeOnMcp    bool            `json:"expose_on_mcp"`
@@ -9671,6 +9682,18 @@ type RequestNodeData struct {
 	// declares `form_body`.
 	BodyEncoding *RequestNodeDataBodyEncoding `json:"body_encoding,omitempty"`
 
+	// FollowRedirects Whether the step follows a redirect. `true`: it follows, on every runner. `false` or
+	// absent: the redirect is the result, with its status and `Location`. There is no schema
+	// default, so a stored step does not gain the field.
+	//
+	// A redirect to another scheme, host or port gets only `Accept`, `Accept-Language` and
+	// `User-Agent` of the step, and never a body: a redirect that keeps the body is then the
+	// result. A step follows at most 10 redirects, and each one counts as an HTTP call.
+	//
+	// A step with the field needs a runner that declares `follow_redirects`. An older
+	// self-hosted runner or CLI follows redirects when the field is absent.
+	FollowRedirects *bool `json:"follow_redirects,omitempty"`
+
 	// Headers HTTP headers. Supports the same variable substitution as URL.
 	// Headers can reference both initial inputs and previous node outputs.
 	//
@@ -9899,6 +9922,12 @@ type ResourceSearchScope struct {
 // ResourceSearchType Concrete resource type represented by a search result item.
 type ResourceSearchType string
 
+// RestoreFlowVersionRequest defines model for RestoreFlowVersionRequest.
+type RestoreFlowVersionRequest struct {
+	// ExpectedDefinitionHash The `definition_hash` of the flow you decided to restore, from Get Flow (`get_flow` over MCP) or from the answer of your last save. When the steps changed since, the call returns 409 `FLOW_CHANGED_SINCE_READ` and restores nothing; read the flow again and decide again whether to restore. REST takes a restore without it, and then it replaces whatever the flow holds.
+	ExpectedDefinitionHash *string `json:"expected_definition_hash,omitempty"`
+}
+
 // RollingExecutionUsage Cloud executions launched in the 24 hours before `generated_at`, every
 // trigger counted. Self-hosted and ephemeral runs never count; execution
 // analytics show them. A Cloud launch is refused once `used` reaches
@@ -9952,6 +9981,9 @@ type RunOpenAPISyncNowRequest struct {
 // throws an error that `fail_on_page_errors` does not allow. A runner without it ignores
 // `fail_on_page_errors` and the step passes, so only a claim that declares it is handed a
 // job with a `browser` step that turns it on.
+// `follow_redirects`: the runner applies `follow_redirects` of a `request` or `sse` node,
+// and does not follow a redirect when the field is absent. A runner without it ignores the
+// field, so only a claim that declares it is handed a job with a step that has it.
 type RunnerCapability string
 
 // RunnerInputs Effective root inputs snapshot resolved for a runner execution.
@@ -10732,6 +10764,11 @@ type SseNodeData struct {
 	// Examples: execution.completed
 	CompletionEvent *string `json:"completion_event,omitempty"`
 
+	// FollowRedirects Whether the step follows a redirect to its stream, by the rules of `follow_redirects`
+	// of a request step. `false` or absent: a redirect fails the step, because it holds no
+	// stream. The runner that a request step with the field needs is needed here too.
+	FollowRedirects *bool `json:"follow_redirects,omitempty"`
+
 	// Headers Request headers. Values support variable substitution.
 	//
 	// Examples: {"Authorization":"Bearer {{auth.token}}"}
@@ -10995,6 +11032,9 @@ type UpdateFlowRequest struct {
 	//
 	// Examples: Test user endpoints with branching logic
 	Description *string `json:"description,omitempty"`
+
+	// ExpectedDefinitionHash The `definition_hash` that came with the copy you changed, from Get Flow (`get_flow` over MCP) or the answer of your last save; with a hash read later, your old copy removes the steps added since. When the steps changed since, the call returns 409 `FLOW_CHANGED_SINCE_READ` and saves nothing; read the flow again, make your change in the new copy, and save that. REST takes a save without it, and then the last save wins.
+	ExpectedDefinitionHash *string `json:"expected_definition_hash,omitempty"`
 
 	// ExposeOnMcp Expose this Function flow as a callable tool on `/mcp`. Omit to preserve the current setting; demoting a flow to `test` without setting this field automatically resets it to `false`. Setting `true` on a `test` flow returns 400 `EXPOSE_ON_MCP_REQUIRES_FUNCTION`.
 	ExposeOnMcp    *bool           `json:"expose_on_mcp,omitempty"`
@@ -13854,6 +13894,9 @@ type SetFlowVariableJSONRequestBody = SetVariableRequest
 // SearchFlowVersionsJSONRequestBody defines body for SearchFlowVersions for application/json ContentType.
 type SearchFlowVersionsJSONRequestBody = FlowVersionSearchRequest
 
+// RestoreFlowVersionJSONRequestBody defines body for RestoreFlowVersion for application/json ContentType.
+type RestoreFlowVersionJSONRequestBody = RestoreFlowVersionRequest
+
 // InitUserJSONRequestBody defines body for InitUser for application/json ContentType.
 type InitUserJSONRequestBody = InitRequest
 
@@ -16528,7 +16571,7 @@ type ClientInterface interface {
 
 	// ExecuteCollectionRequestWithBody Execute Request
 	//
-	// Executes the current request draft server-side so upstream responses remain visible even when the target API does not expose browser CORS headers. Variables resolve with the collection's workspace: org base < org environment < workspace base < workspace environment. Resolving organization variables additionally requires organization-level `environment:read`. Callers without it resolve the workspace layers only. An `environment_key` that the collection's workspace does not see answers 400 ENVIRONMENT_KEY_NOT_FOUND, and a shared environment for which the organization holds values answers 403, because those values would be dropped silently. Any other visible name resolves the workspace layers.
+	// Executes the current request draft server-side so upstream responses remain visible even when the target API does not expose browser CORS headers. Variables resolve with the collection's workspace: org base < org environment < workspace base < workspace environment. Resolving organization variables additionally requires organization-level `environment:read`. Callers without it resolve the workspace layers only. An `environment_key` that the collection's workspace does not see answers 400 ENVIRONMENT_KEY_NOT_FOUND, and a shared environment for which the organization holds values answers 403, because those values would be dropped silently. Any other visible name resolves the workspace layers. A redirect is not followed: it is the result, with its status and `Location`.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -16537,7 +16580,7 @@ type ClientInterface interface {
 
 	// ExecuteCollectionRequest Execute Request
 	//
-	// Executes the current request draft server-side so upstream responses remain visible even when the target API does not expose browser CORS headers. Variables resolve with the collection's workspace: org base < org environment < workspace base < workspace environment. Resolving organization variables additionally requires organization-level `environment:read`. Callers without it resolve the workspace layers only. An `environment_key` that the collection's workspace does not see answers 400 ENVIRONMENT_KEY_NOT_FOUND, and a shared environment for which the organization holds values answers 403, because those values would be dropped silently. Any other visible name resolves the workspace layers.
+	// Executes the current request draft server-side so upstream responses remain visible even when the target API does not expose browser CORS headers. Variables resolve with the collection's workspace: org base < org environment < workspace base < workspace environment. Resolving organization variables additionally requires organization-level `environment:read`. Callers without it resolve the workspace layers only. An `environment_key` that the collection's workspace does not see answers 400 ENVIRONMENT_KEY_NOT_FOUND, and a shared environment for which the organization holds values answers 403, because those values would be dropped silently. Any other visible name resolves the workspace layers. A redirect is not followed: it is the result, with its status and `Location`.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -17367,6 +17410,7 @@ type ClientInterface interface {
 	// UpdateFlowWithBody Update Flow
 	//
 	// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+	// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a save over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the last save wins. A save that sends no steps, such as a rename, does not need it.
 	// A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 	// Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
 	//
@@ -17378,6 +17422,7 @@ type ClientInterface interface {
 	// UpdateFlow Update Flow
 	//
 	// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+	// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a save over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the last save wins. A save that sends no steps, such as a rename, does not need it.
 	// A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 	// Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
 	//
@@ -17438,7 +17483,7 @@ type ClientInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way; with `true`, a launch on Cloud answers 409 `RUNNER_UPGRADE_REQUIRED` while the Cloud runner does not apply the field. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes any type of body and a specified content type.
@@ -17482,7 +17527,7 @@ type ClientInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way; with `true`, a launch on Cloud answers 409 `RUNNER_UPGRADE_REQUIRED` while the Cloud runner does not apply the field. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes a body of the `application/json` content type.
@@ -17554,14 +17599,29 @@ type ClientInterface interface {
 	// Corresponds with GET /flows/{id}/versions/{versionId} (the `GetFlowVersion` operationId).
 	GetFlowVersion(ctx context.Context, id openapi_types.UUID, versionId openapi_types.UUID, params *GetFlowVersionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// RestoreFlowVersionWithBody Restore Flow Version
+	//
+	// Copies a saved version's definition and metadata back into the flow.
+	// The original version is preserved. Execution history of steps the restored definition no longer holds is deleted, as on an update.
+	// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a restore over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the restore replaces whatever the flow holds.
+	// A concurrent write to the flow returns 409 `FLOW_VERSION_CONFLICT`; read the flow again and retry.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /flows/{id}/versions/{versionId}/restore (the `RestoreFlowVersion` operationId).
+	RestoreFlowVersionWithBody(ctx context.Context, id openapi_types.UUID, versionId openapi_types.UUID, params *RestoreFlowVersionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// RestoreFlowVersion Restore Flow Version
 	//
 	// Copies a saved version's definition and metadata back into the flow.
 	// The original version is preserved. Execution history of steps the restored definition no longer holds is deleted, as on an update.
+	// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a restore over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the restore replaces whatever the flow holds.
 	// A concurrent write to the flow returns 409 `FLOW_VERSION_CONFLICT`; read the flow again and retry.
 	//
+	// Takes a body of the `application/json` content type.
+	//
 	// Corresponds with POST /flows/{id}/versions/{versionId}/restore (the `RestoreFlowVersion` operationId).
-	RestoreFlowVersion(ctx context.Context, id openapi_types.UUID, versionId openapi_types.UUID, params *RestoreFlowVersionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+	RestoreFlowVersion(ctx context.Context, id openapi_types.UUID, versionId openapi_types.UUID, params *RestoreFlowVersionParams, body RestoreFlowVersionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ReceiveGithubAppDeliveryWithBody Receive a GitHub App Delivery
 	//
@@ -20558,7 +20618,7 @@ func (c *Client) UpdateRequest(ctx context.Context, collectionId openapi_types.U
 
 // ExecuteCollectionRequestWithBody Execute Request
 //
-// Executes the current request draft server-side so upstream responses remain visible even when the target API does not expose browser CORS headers. Variables resolve with the collection's workspace: org base < org environment < workspace base < workspace environment. Resolving organization variables additionally requires organization-level `environment:read`. Callers without it resolve the workspace layers only. An `environment_key` that the collection's workspace does not see answers 400 ENVIRONMENT_KEY_NOT_FOUND, and a shared environment for which the organization holds values answers 403, because those values would be dropped silently. Any other visible name resolves the workspace layers.
+// Executes the current request draft server-side so upstream responses remain visible even when the target API does not expose browser CORS headers. Variables resolve with the collection's workspace: org base < org environment < workspace base < workspace environment. Resolving organization variables additionally requires organization-level `environment:read`. Callers without it resolve the workspace layers only. An `environment_key` that the collection's workspace does not see answers 400 ENVIRONMENT_KEY_NOT_FOUND, and a shared environment for which the organization holds values answers 403, because those values would be dropped silently. Any other visible name resolves the workspace layers. A redirect is not followed: it is the result, with its status and `Location`.
 //
 // Takes any type of body and a specified content type.
 //
@@ -20577,7 +20637,7 @@ func (c *Client) ExecuteCollectionRequestWithBody(ctx context.Context, collectio
 
 // ExecuteCollectionRequest Execute Request
 //
-// Executes the current request draft server-side so upstream responses remain visible even when the target API does not expose browser CORS headers. Variables resolve with the collection's workspace: org base < org environment < workspace base < workspace environment. Resolving organization variables additionally requires organization-level `environment:read`. Callers without it resolve the workspace layers only. An `environment_key` that the collection's workspace does not see answers 400 ENVIRONMENT_KEY_NOT_FOUND, and a shared environment for which the organization holds values answers 403, because those values would be dropped silently. Any other visible name resolves the workspace layers.
+// Executes the current request draft server-side so upstream responses remain visible even when the target API does not expose browser CORS headers. Variables resolve with the collection's workspace: org base < org environment < workspace base < workspace environment. Resolving organization variables additionally requires organization-level `environment:read`. Callers without it resolve the workspace layers only. An `environment_key` that the collection's workspace does not see answers 400 ENVIRONMENT_KEY_NOT_FOUND, and a shared environment for which the organization holds values answers 403, because those values would be dropped silently. Any other visible name resolves the workspace layers. A redirect is not followed: it is the result, with its status and `Location`.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -22219,6 +22279,7 @@ func (c *Client) GetFlow(ctx context.Context, id openapi_types.UUID, params *Get
 // UpdateFlowWithBody Update Flow
 //
 // Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a save over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the last save wins. A save that sends no steps, such as a rename, does not need it.
 // A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 // Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
 //
@@ -22240,6 +22301,7 @@ func (c *Client) UpdateFlowWithBody(ctx context.Context, id openapi_types.UUID, 
 // UpdateFlow Update Flow
 //
 // Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a save over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the last save wins. A save that sends no steps, such as a rename, does not need it.
 // A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 // Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
 //
@@ -22329,7 +22391,7 @@ func (c *Client) ExportFlow(ctx context.Context, id openapi_types.UUID, params *
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way; with `true`, a launch on Cloud answers 409 `RUNNER_UPGRADE_REQUIRED` while the Cloud runner does not apply the field. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes any type of body and a specified content type.
@@ -22383,7 +22445,7 @@ func (c *Client) LaunchFlowWithBody(ctx context.Context, id openapi_types.UUID, 
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way; with `true`, a launch on Cloud answers 409 `RUNNER_UPGRADE_REQUIRED` while the Cloud runner does not apply the field. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes a body of the `application/json` content type.
@@ -22545,15 +22607,40 @@ func (c *Client) GetFlowVersion(ctx context.Context, id openapi_types.UUID, vers
 	return c.Client.Do(req)
 }
 
+// RestoreFlowVersionWithBody Restore Flow Version
+//
+// Copies a saved version's definition and metadata back into the flow.
+// The original version is preserved. Execution history of steps the restored definition no longer holds is deleted, as on an update.
+// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a restore over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the restore replaces whatever the flow holds.
+// A concurrent write to the flow returns 409 `FLOW_VERSION_CONFLICT`; read the flow again and retry.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /flows/{id}/versions/{versionId}/restore (the `RestoreFlowVersion` operationId).
+func (c *Client) RestoreFlowVersionWithBody(ctx context.Context, id openapi_types.UUID, versionId openapi_types.UUID, params *RestoreFlowVersionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRestoreFlowVersionRequestWithBody(c.Server, id, versionId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // RestoreFlowVersion Restore Flow Version
 //
 // Copies a saved version's definition and metadata back into the flow.
 // The original version is preserved. Execution history of steps the restored definition no longer holds is deleted, as on an update.
+// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a restore over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the restore replaces whatever the flow holds.
 // A concurrent write to the flow returns 409 `FLOW_VERSION_CONFLICT`; read the flow again and retry.
 //
+// Takes a body of the `application/json` content type.
+//
 // Corresponds with POST /flows/{id}/versions/{versionId}/restore (the `RestoreFlowVersion` operationId).
-func (c *Client) RestoreFlowVersion(ctx context.Context, id openapi_types.UUID, versionId openapi_types.UUID, params *RestoreFlowVersionParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewRestoreFlowVersionRequest(c.Server, id, versionId, params)
+func (c *Client) RestoreFlowVersion(ctx context.Context, id openapi_types.UUID, versionId openapi_types.UUID, params *RestoreFlowVersionParams, body RestoreFlowVersionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRestoreFlowVersionRequest(c.Server, id, versionId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -33217,8 +33304,19 @@ func NewGetFlowVersionRequest(server string, id openapi_types.UUID, versionId op
 	return req, nil
 }
 
-// NewRestoreFlowVersionRequest constructs an http.Request for the RestoreFlowVersion method
-func NewRestoreFlowVersionRequest(server string, id openapi_types.UUID, versionId openapi_types.UUID, params *RestoreFlowVersionParams) (*http.Request, error) {
+// NewRestoreFlowVersionRequest calls the generic RestoreFlowVersion builder with application/json body
+func NewRestoreFlowVersionRequest(server string, id openapi_types.UUID, versionId openapi_types.UUID, params *RestoreFlowVersionParams, body RestoreFlowVersionJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRestoreFlowVersionRequestWithBody(server, id, versionId, params, "application/json", bodyReader)
+}
+
+// NewRestoreFlowVersionRequestWithBody constructs an http.Request for the RestoreFlowVersion method, with any body, and a specified content type
+func NewRestoreFlowVersionRequestWithBody(server string, id openapi_types.UUID, versionId openapi_types.UUID, params *RestoreFlowVersionParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -33250,10 +33348,12 @@ func NewRestoreFlowVersionRequest(server string, id openapi_types.UUID, versionI
 		return nil, err
 	}
 
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	if params != nil {
 
@@ -42104,7 +42204,7 @@ type ClientWithResponsesInterface interface {
 
 	// ExecuteCollectionRequestWithBodyWithResponse Execute Request
 	//
-	// Executes the current request draft server-side so upstream responses remain visible even when the target API does not expose browser CORS headers. Variables resolve with the collection's workspace: org base < org environment < workspace base < workspace environment. Resolving organization variables additionally requires organization-level `environment:read`. Callers without it resolve the workspace layers only. An `environment_key` that the collection's workspace does not see answers 400 ENVIRONMENT_KEY_NOT_FOUND, and a shared environment for which the organization holds values answers 403, because those values would be dropped silently. Any other visible name resolves the workspace layers.
+	// Executes the current request draft server-side so upstream responses remain visible even when the target API does not expose browser CORS headers. Variables resolve with the collection's workspace: org base < org environment < workspace base < workspace environment. Resolving organization variables additionally requires organization-level `environment:read`. Callers without it resolve the workspace layers only. An `environment_key` that the collection's workspace does not see answers 400 ENVIRONMENT_KEY_NOT_FOUND, and a shared environment for which the organization holds values answers 403, because those values would be dropped silently. Any other visible name resolves the workspace layers. A redirect is not followed: it is the result, with its status and `Location`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -42113,7 +42213,7 @@ type ClientWithResponsesInterface interface {
 
 	// ExecuteCollectionRequestWithResponse Execute Request
 	//
-	// Executes the current request draft server-side so upstream responses remain visible even when the target API does not expose browser CORS headers. Variables resolve with the collection's workspace: org base < org environment < workspace base < workspace environment. Resolving organization variables additionally requires organization-level `environment:read`. Callers without it resolve the workspace layers only. An `environment_key` that the collection's workspace does not see answers 400 ENVIRONMENT_KEY_NOT_FOUND, and a shared environment for which the organization holds values answers 403, because those values would be dropped silently. Any other visible name resolves the workspace layers.
+	// Executes the current request draft server-side so upstream responses remain visible even when the target API does not expose browser CORS headers. Variables resolve with the collection's workspace: org base < org environment < workspace base < workspace environment. Resolving organization variables additionally requires organization-level `environment:read`. Callers without it resolve the workspace layers only. An `environment_key` that the collection's workspace does not see answers 400 ENVIRONMENT_KEY_NOT_FOUND, and a shared environment for which the organization holds values answers 403, because those values would be dropped silently. Any other visible name resolves the workspace layers. A redirect is not followed: it is the result, with its status and `Location`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -42993,6 +43093,7 @@ type ClientWithResponsesInterface interface {
 	// UpdateFlowWithBodyWithResponse Update Flow
 	//
 	// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+	// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a save over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the last save wins. A save that sends no steps, such as a rename, does not need it.
 	// A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 	// Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
 	//
@@ -43004,6 +43105,7 @@ type ClientWithResponsesInterface interface {
 	// UpdateFlowWithResponse Update Flow
 	//
 	// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+	// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a save over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the last save wins. A save that sends no steps, such as a rename, does not need it.
 	// A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 	// Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
 	//
@@ -43068,7 +43170,7 @@ type ClientWithResponsesInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way; with `true`, a launch on Cloud answers 409 `RUNNER_UPGRADE_REQUIRED` while the Cloud runner does not apply the field. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -43112,7 +43214,7 @@ type ClientWithResponsesInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way; with `true`, a launch on Cloud answers 409 `RUNNER_UPGRADE_REQUIRED` while the Cloud runner does not apply the field. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
@@ -43192,16 +43294,29 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /flows/{id}/versions/{versionId} (the `GetFlowVersion` operationId).
 	GetFlowVersionWithResponse(ctx context.Context, id openapi_types.UUID, versionId openapi_types.UUID, params *GetFlowVersionParams, reqEditors ...RequestEditorFn) (*GetFlowVersionResponse, error)
 
+	// RestoreFlowVersionWithBodyWithResponse Restore Flow Version
+	//
+	// Copies a saved version's definition and metadata back into the flow.
+	// The original version is preserved. Execution history of steps the restored definition no longer holds is deleted, as on an update.
+	// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a restore over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the restore replaces whatever the flow holds.
+	// A concurrent write to the flow returns 409 `FLOW_VERSION_CONFLICT`; read the flow again and retry.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /flows/{id}/versions/{versionId}/restore (the `RestoreFlowVersion` operationId).
+	RestoreFlowVersionWithBodyWithResponse(ctx context.Context, id openapi_types.UUID, versionId openapi_types.UUID, params *RestoreFlowVersionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RestoreFlowVersionResponse, error)
+
 	// RestoreFlowVersionWithResponse Restore Flow Version
 	//
 	// Copies a saved version's definition and metadata back into the flow.
 	// The original version is preserved. Execution history of steps the restored definition no longer holds is deleted, as on an update.
+	// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a restore over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the restore replaces whatever the flow holds.
 	// A concurrent write to the flow returns 409 `FLOW_VERSION_CONFLICT`; read the flow again and retry.
 	//
-	// Returns a wrapper object for the known response body format(s).
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /flows/{id}/versions/{versionId}/restore (the `RestoreFlowVersion` operationId).
-	RestoreFlowVersionWithResponse(ctx context.Context, id openapi_types.UUID, versionId openapi_types.UUID, params *RestoreFlowVersionParams, reqEditors ...RequestEditorFn) (*RestoreFlowVersionResponse, error)
+	RestoreFlowVersionWithResponse(ctx context.Context, id openapi_types.UUID, versionId openapi_types.UUID, params *RestoreFlowVersionParams, body RestoreFlowVersionJSONRequestBody, reqEditors ...RequestEditorFn) (*RestoreFlowVersionResponse, error)
 
 	// ReceiveGithubAppDeliveryWithBodyWithResponse Receive a GitHub App Delivery
 	//
@@ -62342,7 +62457,7 @@ func (c *ClientWithResponses) UpdateRequestWithResponse(ctx context.Context, col
 
 // ExecuteCollectionRequestWithBodyWithResponse Execute Request
 //
-// Executes the current request draft server-side so upstream responses remain visible even when the target API does not expose browser CORS headers. Variables resolve with the collection's workspace: org base < org environment < workspace base < workspace environment. Resolving organization variables additionally requires organization-level `environment:read`. Callers without it resolve the workspace layers only. An `environment_key` that the collection's workspace does not see answers 400 ENVIRONMENT_KEY_NOT_FOUND, and a shared environment for which the organization holds values answers 403, because those values would be dropped silently. Any other visible name resolves the workspace layers.
+// Executes the current request draft server-side so upstream responses remain visible even when the target API does not expose browser CORS headers. Variables resolve with the collection's workspace: org base < org environment < workspace base < workspace environment. Resolving organization variables additionally requires organization-level `environment:read`. Callers without it resolve the workspace layers only. An `environment_key` that the collection's workspace does not see answers 400 ENVIRONMENT_KEY_NOT_FOUND, and a shared environment for which the organization holds values answers 403, because those values would be dropped silently. Any other visible name resolves the workspace layers. A redirect is not followed: it is the result, with its status and `Location`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -62357,7 +62472,7 @@ func (c *ClientWithResponses) ExecuteCollectionRequestWithBodyWithResponse(ctx c
 
 // ExecuteCollectionRequestWithResponse Execute Request
 //
-// Executes the current request draft server-side so upstream responses remain visible even when the target API does not expose browser CORS headers. Variables resolve with the collection's workspace: org base < org environment < workspace base < workspace environment. Resolving organization variables additionally requires organization-level `environment:read`. Callers without it resolve the workspace layers only. An `environment_key` that the collection's workspace does not see answers 400 ENVIRONMENT_KEY_NOT_FOUND, and a shared environment for which the organization holds values answers 403, because those values would be dropped silently. Any other visible name resolves the workspace layers.
+// Executes the current request draft server-side so upstream responses remain visible even when the target API does not expose browser CORS headers. Variables resolve with the collection's workspace: org base < org environment < workspace base < workspace environment. Resolving organization variables additionally requires organization-level `environment:read`. Callers without it resolve the workspace layers only. An `environment_key` that the collection's workspace does not see answers 400 ENVIRONMENT_KEY_NOT_FOUND, and a shared environment for which the organization holds values answers 403, because those values would be dropped silently. Any other visible name resolves the workspace layers. A redirect is not followed: it is the result, with its status and `Location`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -63729,6 +63844,7 @@ func (c *ClientWithResponses) GetFlowWithResponse(ctx context.Context, id openap
 // UpdateFlowWithBodyWithResponse Update Flow
 //
 // Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a save over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the last save wins. A save that sends no steps, such as a rename, does not need it.
 // A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 // Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
 //
@@ -63746,6 +63862,7 @@ func (c *ClientWithResponses) UpdateFlowWithBodyWithResponse(ctx context.Context
 // UpdateFlowWithResponse Update Flow
 //
 // Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a save over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the last save wins. A save that sends no steps, such as a rename, does not need it.
 // A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 // Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
 //
@@ -63828,7 +63945,7 @@ func (c *ClientWithResponses) ExportFlowWithResponse(ctx context.Context, id ope
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way; with `true`, a launch on Cloud answers 409 `RUNNER_UPGRADE_REQUIRED` while the Cloud runner does not apply the field. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -63878,7 +63995,7 @@ func (c *ClientWithResponses) LaunchFlowWithBodyWithResponse(ctx context.Context
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way; with `true`, a launch on Cloud answers 409 `RUNNER_UPGRADE_REQUIRED` while the Cloud runner does not apply the field. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
@@ -64012,17 +64129,36 @@ func (c *ClientWithResponses) GetFlowVersionWithResponse(ctx context.Context, id
 	return ParseGetFlowVersionResponse(rsp)
 }
 
+// RestoreFlowVersionWithBodyWithResponse Restore Flow Version
+//
+// Copies a saved version's definition and metadata back into the flow.
+// The original version is preserved. Execution history of steps the restored definition no longer holds is deleted, as on an update.
+// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a restore over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the restore replaces whatever the flow holds.
+// A concurrent write to the flow returns 409 `FLOW_VERSION_CONFLICT`; read the flow again and retry.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /flows/{id}/versions/{versionId}/restore (the `RestoreFlowVersion` operationId).
+func (c *ClientWithResponses) RestoreFlowVersionWithBodyWithResponse(ctx context.Context, id openapi_types.UUID, versionId openapi_types.UUID, params *RestoreFlowVersionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RestoreFlowVersionResponse, error) {
+	rsp, err := c.RestoreFlowVersionWithBody(ctx, id, versionId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRestoreFlowVersionResponse(rsp)
+}
+
 // RestoreFlowVersionWithResponse Restore Flow Version
 //
 // Copies a saved version's definition and metadata back into the flow.
 // The original version is preserved. Execution history of steps the restored definition no longer holds is deleted, as on an update.
+// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a restore over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the restore replaces whatever the flow holds.
 // A concurrent write to the flow returns 409 `FLOW_VERSION_CONFLICT`; read the flow again and retry.
 //
-// Returns a wrapper object for the known response body format(s).
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /flows/{id}/versions/{versionId}/restore (the `RestoreFlowVersion` operationId).
-func (c *ClientWithResponses) RestoreFlowVersionWithResponse(ctx context.Context, id openapi_types.UUID, versionId openapi_types.UUID, params *RestoreFlowVersionParams, reqEditors ...RequestEditorFn) (*RestoreFlowVersionResponse, error) {
-	rsp, err := c.RestoreFlowVersion(ctx, id, versionId, params, reqEditors...)
+func (c *ClientWithResponses) RestoreFlowVersionWithResponse(ctx context.Context, id openapi_types.UUID, versionId openapi_types.UUID, params *RestoreFlowVersionParams, body RestoreFlowVersionJSONRequestBody, reqEditors ...RequestEditorFn) (*RestoreFlowVersionResponse, error) {
+	rsp, err := c.RestoreFlowVersion(ctx, id, versionId, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
