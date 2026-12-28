@@ -429,11 +429,26 @@ All other steps work, also requests to the mock API of Echopoint and the `mocks`
 out/open-shop/result.json          the masked result of every step
 out/open-shop/page-3-failure.jpg   <step>-<number of the browser step>-<name of the picture>
 out/open-shop/page.mp4             or .gif
+out/open-shop/page-download-1-receipt.pdf
+                                   <step>-download-<number>-<name that the page gave>
 ```
 
-The folder is the path of the file below `--root`. Only you can read the files. When the folder has the `result.json` of an earlier run, a run first removes that file and every `.jpg`, `.mp4` and `.gif` beside it. It touches nothing else. A picture or a video that was left out is named in the summary with the reason.
+The folder is the path of the file below `--root`. Only you can read the files. When the folder has the `result.json` of an earlier run, a run first removes that file and every `.jpg`, `.mp4` and `.gif` beside it. It touches nothing else. A picture or a video that was left out is named in the summary with the reason. The summary also names the folder.
 
-A picture covers the secrets that the page shows. **A video covers nothing**: with `--video` it shows everything that the page shows, secrets too. Think of that before a CI job uploads the folder. A browser step that sets `video` itself keeps its own setting, and `video: false` keeps it out. Pictures and videos come only from browser steps at the top of the file, not from those in a loop, a poll or a function.
+**Downloads.** A browser step keeps each file that a click with `downloads:` starts. `saved_as` in `result.json` and `artifacts` in the JSON of the run name it:
+
+```yaml
+- click: button "Receipt"
+  downloads: receipt
+```
+
+- The page chooses the name, so only its letters, numbers, `-`, `_` and dots stay, at most 80 bytes and the ending. A secret in it becomes `_`. A name that is taken gets a number: no file is replaced. No file is executable, but its ending and its content are those of the page: open it with the care of any download.
+- `.echopoint-downloads` lists the downloads of the run. The next run into the folder removes the files on that list, whatever their ending, and then the list.
+- A file over 64 MiB fails the step, and so do more than 256 MiB in one browser step. The error of the step says so.
+- A file that could not be saved, such as on a full disk, does not fail the step. The summary names it with the reason.
+- This is only for a run whose files stay on this computer. A recorded run has the name and the size of a download, never its content.
+
+A picture covers the secrets that the page shows. **A video covers nothing**: with `--video` it shows everything that the page shows, secrets too. **A download is kept as it is**: a secret that stands in the file is not masked. Think of both before a CI job uploads the folder. A browser step that sets `video` itself keeps its own setting, and `video: false` keeps it out. Pictures, videos and downloads come only from browser steps at the top of the file, not from those in a loop, a poll or a function.
 
 #### Errors of the Page
 

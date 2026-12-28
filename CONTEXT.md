@@ -20,7 +20,7 @@
 | File run | `flow run -f`: the embedded runner runs a flow file from disk on this machine, without an account, a launch or a stored execution. It is not an Ephemeral run, because Echopoint never knows about it. |
 | Unrecorded run | `flow run` of a stored flow with `--no-record` or a replaced value: an Ephemeral run whose result stays on this machine and that Echopoint deletes when it ends. |
 | Replaced value | A value of this machine that a run uses in place of the one of the environment, from a flag, a variable, a file or `.echopoint/local.yaml`. |
-| Artifacts | Files that a file run or an unrecorded run keeps on disk with `--artifacts`: the masked result, the pictures and the videos of its browser steps. |
+| Artifacts | Files that a file run or an unrecorded run keeps on disk with `--artifacts`: the masked result, and the pictures, the videos and the downloads of its browser steps. |
 | Launch | `flow launch` asks the API to execute; it is distinct from local `flow run`. |
 | Step run | One `postgres` or `redis` step of a saved flow run on its own (`step run`): a flow execution with a one-step snapshot, outside the flow's run list, analytics and monitors. Its writes mode is `none`, `rollback` (run, then roll back; the result shows `rolled_back`) or `commit` (kept). |
 | Analytics window | `24h`, `7d` or `30d` lookback of execution analytics; a run counts in the window its completion time falls in. |

@@ -32,18 +32,19 @@ const (
 )
 
 // Folder keeps the files of one test below the folder of all artifacts. It is a
-// node.BrowserVideos. Every write goes through an os.Root, so neither a name of
+// node.BrowserVideos and a node.BrowserDownloads. Every write goes through an os.Root, so neither a name of
 // the flow nor a link leads out of it.
 type Folder struct {
 	shown string // the path to print
 	root  *os.Root
 
-	mu    sync.Mutex
-	saved []string
+	mu        sync.Mutex
+	saved     []string
+	downloads []*download
 }
 
-// OpenFolder makes DIR/<test> and removes the result, the pictures and the videos
-// that an earlier run of the test left there. DIR belongs to the caller.
+// OpenFolder makes DIR/<test> and removes the result, the pictures, the videos and
+// the downloads that an earlier run of the test left there. DIR belongs to the caller.
 func OpenFolder(dir, test string) (*Folder, error) {
 	local := filepath.FromSlash(test)
 	if !filepath.IsLocal(local) || filepath.Clean(local) == "." {
@@ -71,9 +72,12 @@ func OpenFolder(dir, test string) (*Folder, error) {
 	return folder, nil
 }
 
-// clear does nothing without the result of an earlier run: then the pictures are
-// not from a run.
+// clear removes the downloads that an earlier run listed. Without the result of an
+// earlier run it leaves the pictures: then they are not from a run.
 func (f *Folder) clear() error {
+	if err := f.clearDownloads(); err != nil {
+		return err
+	}
 	if _, err := f.root.Lstat(resultFile); errors.Is(err, fs.ErrNotExist) {
 		return nil
 	}
@@ -94,6 +98,9 @@ func (f *Folder) clear() error {
 	return nil
 }
 
+// Path is the folder as the user named it.
+func (f *Folder) Path() string { return f.shown }
+
 // Close releases the folder. The files stay.
 func (f *Folder) Close() error { return f.root.Close() }
 
@@ -113,10 +120,11 @@ func (f *Folder) SaveBrowserVideo(_ context.Context, nodeID string, video node.B
 	return f.write(fileName(nodeID), extension, io.NewSectionReader(video.Content, 0, video.Size))
 }
 
-// SaveResult writes the pictures of the browser steps and result.json, which has
-// the masked result of the engine without the bytes of the pictures.
+// SaveResult names the downloads, and writes the pictures of the browser steps and
+// result.json, which has the masked result of the engine without the bytes of the
+// pictures.
 func (f *Folder) SaveResult(result map[string]any) error {
-	var failed error
+	failed := f.nameDownloads(result)
 	for _, nodeID := range slices.Sorted(maps.Keys(object(result["execution_results"]))) {
 		for _, picture := range picturesOf(result, nodeID) {
 			encoded := text(picture["data"])
@@ -166,9 +174,10 @@ func fileName(name string) string {
 	return safe[:min(len(safe), longestName)]
 }
 
-// stepNumber counts from 1, as the messages of a browser step do.
-func stepNumber(picture map[string]any) string {
-	switch step := picture["step"].(type) {
+// stepNumber counts from 1, as the messages of a browser step do. The entry is a
+// picture or a download.
+func stepNumber(entry map[string]any) string {
+	switch step := entry["step"].(type) {
 	case float64:
 		return fmt.Sprint(int(step) + 1)
 	case json.Number:

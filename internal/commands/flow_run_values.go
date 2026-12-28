@@ -51,7 +51,7 @@ func (f *localRunFlags) bind(cmd *cobra.Command) {
 	cmd.Flags().BoolVar(&f.record, "record", false,
 		"Record the run of a stored flow, and stop when a replaced value prevents that")
 	cmd.Flags().StringVar(&f.artifacts, "artifacts", "",
-		"With -f or an unrecorded run, the folder for the result, the pictures and the videos of each flow")
+		"With -f or an unrecorded run, the folder for the result, the pictures, the downloads and the videos of each flow")
 	cmd.Flags().BoolVar(&f.video, "video", false,
 		"With --artifacts, record each browser step. A video shows everything that the page shows, secrets too")
 	_ = cmd.MarkFlagDirname("root")

@@ -93,6 +93,8 @@ type FlowRunResult struct {
 	Name      string   `json:"name,omitempty"`
 	Artifacts []string `json:"artifacts,omitempty"`
 
+	// folder is where the artifacts are.
+	folder string
 	// notes are lines of the summary, such as a picture that was left out.
 	notes []string
 	// unrecorded is for a stored flow that ran and that EchoPoint keeps nothing of.
@@ -203,8 +205,8 @@ checked before the first one starts.
 
   Functions  a module step runs the file below --root with that path or id
   Values     1 to 4 above; every output shows *** for a secret
-  Artifacts  --artifacts DIR keeps DIR/<file>/result.json and the pictures of
-             browser steps; --video adds a video of each browser step. A video
+  Artifacts  --artifacts DIR keeps DIR/<file>/result.json and the pictures and
+             the downloads of browser steps; --video adds a video of each browser step. A video
              shows everything that the page shows, secrets too
   Refused    webhook_wait, email_wait, integration, postgres, redis and bash
              steps, which need a stored run in EchoPoint
@@ -1248,6 +1250,9 @@ func writeSummary(results []FlowRunResult, exitCode int, verbose bool) {
 				fmt.Fprintf(os.Stderr, "  Node %s (%s) failed%s\n", n.DisplayName, n.NodeID, nodeMsg)
 				writePageErrors(os.Stderr, n.PageErrors)
 			}
+		}
+		if r.folder != "" {
+			fmt.Fprintf(os.Stderr, "  Files of this run: %s\n", r.folder)
 		}
 		for _, path := range r.Artifacts {
 			fmt.Fprintf(os.Stderr, "  Saved %s\n", path)

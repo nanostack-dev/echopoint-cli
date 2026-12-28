@@ -700,14 +700,15 @@ func TestCtrlCDiscardsTheRun(t *testing.T) {
 	}
 }
 
-func TestTheVideoOfAStoredFlowStaysOnThisComputer(t *testing.T) {
+func TestTheVideoAndTheDownloadOfAStoredFlowStayOnThisComputer(t *testing.T) {
 	needsBrowser(t)
-	app := newShopApp(t)
+	app := newReceipts(t)
 	fake := newRecorder(t, nil)
 	fake.change = func(_ string, job *api.RunnerJobPayload) {
 		if err := json.Unmarshal(
 			[]byte(`{"name":"Shop","version":"1.0","edges":[],"nodes":[{"id":"page","type":"browser",`+
-				`"display_name":"Open","data":{"steps":[{"goto":"`+app.URL+`/page"},{"screenshot":"shop"}]}}]}`),
+				`"display_name":"Open","data":{"steps":[{"goto":"`+app.URL+`"},{"screenshot":"shop"},`+
+				`{"click":{"text":"First"},"downloads":"first"}]}}]}`),
 			&job.FlowDefinition,
 		); err != nil {
 			t.Error(err)
@@ -736,6 +737,7 @@ func TestTheVideoOfAStoredFlowStaysOnThisComputer(t *testing.T) {
 			folder,
 			"page-2-shop.jpg",
 		),
+		filepath.Join(folder, "page-download-1-receipt.pdf"),
 		filepath.Join(folder, "page.mp4"),
 		filepath.Join(folder, "result.json"),
 	}
