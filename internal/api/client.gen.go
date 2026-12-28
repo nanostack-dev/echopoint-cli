@@ -226,6 +226,27 @@ func (e BrowserNodeDataColorScheme) Valid() bool {
 	}
 }
 
+// Defines values for BrowserNodeDataKeepDownloads.
+const (
+	KeepDownloadsAll            BrowserNodeDataKeepDownloads = "all"
+	KeepDownloadsNone           BrowserNodeDataKeepDownloads = "none"
+	KeepDownloadsWithoutSecrets BrowserNodeDataKeepDownloads = "without_secrets"
+)
+
+// Valid indicates whether the value is a known member of the BrowserNodeDataKeepDownloads enum.
+func (e BrowserNodeDataKeepDownloads) Valid() bool {
+	switch e {
+	case KeepDownloadsAll:
+		return true
+	case KeepDownloadsNone:
+		return true
+	case KeepDownloadsWithoutSecrets:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CloudFleetSettingsSource.
 const (
 	AdminOverride      CloudFleetSettingsSource = "admin_override"
@@ -2296,6 +2317,7 @@ const (
 	RunnerCapabilityBrowserNode         RunnerCapability = "browser_node"
 	RunnerCapabilityBrowserPageErrors   RunnerCapability = "browser_page_errors"
 	RunnerCapabilityBrowserPageSettings RunnerCapability = "browser_page_settings"
+	RunnerCapabilityBrowserSession      RunnerCapability = "browser_session"
 	RunnerCapabilityBrowserVideo        RunnerCapability = "browser_video"
 	RunnerCapabilityContractNodes       RunnerCapability = "contract_nodes"
 	RunnerCapabilityEmailWait           RunnerCapability = "email_wait"
@@ -2317,6 +2339,8 @@ func (e RunnerCapability) Valid() bool {
 	case RunnerCapabilityBrowserPageErrors:
 		return true
 	case RunnerCapabilityBrowserPageSettings:
+		return true
+	case RunnerCapabilityBrowserSession:
 		return true
 	case RunnerCapabilityBrowserVideo:
 		return true
@@ -3693,8 +3717,9 @@ type BrowserFlowNode struct {
 	// Data Runs steps in Chromium on a self-hosted runner: open a page, fill a form, click, check
 	// what a person sees, read a value. The result body is `values` (what `read` steps saved,
 	// by `save_as`), `final_url`, `title` and `duration_ms`; the result also reports each step
-	// and its screenshots, `video` when the step records one, and `page_errors` when
-	// `fail_on_page_errors` failed it. It runs only on a self-hosted runner whose operator enabled browser
+	// and its screenshots, the files in `downloads`, `video` when the step records one, and
+	// `page_errors` when `fail_on_page_errors` failed it. With `keep_session` it also has the
+	// secret output `session`. It runs only on a self-hosted runner whose operator enabled browser
 	// steps (the runner declares the capability `browser_node`) or in the echopoint CLI on a machine
 	// with Chromium, never on Echopoint Cloud. A launch with no runner type goes to a self-hosted runner, and a launch
 	// on a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Each node starts its own
@@ -3771,8 +3796,9 @@ type BrowserMock map[string]interface{}
 // BrowserNodeData Runs steps in Chromium on a self-hosted runner: open a page, fill a form, click, check
 // what a person sees, read a value. The result body is `values` (what `read` steps saved,
 // by `save_as`), `final_url`, `title` and `duration_ms`; the result also reports each step
-// and its screenshots, `video` when the step records one, and `page_errors` when
-// `fail_on_page_errors` failed it. It runs only on a self-hosted runner whose operator enabled browser
+// and its screenshots, the files in `downloads`, `video` when the step records one, and
+// `page_errors` when `fail_on_page_errors` failed it. With `keep_session` it also has the
+// secret output `session`. It runs only on a self-hosted runner whose operator enabled browser
 // steps (the runner declares the capability `browser_node`) or in the echopoint CLI on a machine
 // with Chromium, never on Echopoint Cloud. A launch with no runner type goes to a self-hosted runner, and a launch
 // on a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Each node starts its own
@@ -3830,6 +3856,23 @@ type BrowserNodeData struct {
 	// password is a secret of the run.
 	HttpCredentials *BrowserHttpCredentials `json:"http_credentials,omitempty"`
 
+	// KeepDownloads Which of the files that the pages download stay with the run, for everybody who can open
+	// it. `without_secrets` (default): in a run that uses secrets, only a plain text file in
+	// which none of them is found. `all`: those of a run with secrets too, which can hold them.
+	// `none`: no file, only its name and size. A node keeps at most 8 files, each up to the
+	// license limit `max_download_size_mib`. In the result, an entry of `downloads` has `kept:
+	// true`, or `omitted` with the reason why the content is not kept. Inside a loop, a poll or
+	// a module flow nothing is kept.
+	KeepDownloads *BrowserNodeDataKeepDownloads `json:"keep_downloads,omitempty"`
+
+	// KeepSession `true` publishes the secret output `session` when all steps have passed: the cookies
+	// of the browser and the local storage of every site that a page opened. Another browser
+	// step starts with it. End the steps with an `expect` of something that only a signed-in
+	// person sees. The step keeps no pictures, which could show a token. Session storage and
+	// IndexedDB are not in the session. Only a runner that declares
+	// `browser_session` runs a node with `keep_session` or `session`.
+	KeepSession *bool `json:"keep_session,omitempty"`
+
 	// Locale Language of the browser.
 	//
 	// Examples: fr-CA
@@ -3853,6 +3896,15 @@ type BrowserNodeData struct {
 	//
 	// Examples: ["clipboard-write"]
 	Permissions *[]string `json:"permissions,omitempty"`
+
+	// Session The `session` of an earlier browser step, as one reference such as
+	// `{{sign-in.session}}`. The browser starts with it, signed in as the same person.
+	// Several steps can start with one session, also at the same time. A session itself is
+	// refused here, because everyone who can read the flow could use it.
+	//
+	//
+	// Examples: {{sign-in.session}}
+	Session *string `json:"session,omitempty"`
 
 	// Steps The steps, in order. The format is that of saltimbanque
 	// (https://github.com/nanostack-dev/saltimbanque/blob/main/docs/steps.md): each step has
@@ -3915,6 +3967,15 @@ type BrowserNodeDataFailOnPageErrors0 = bool
 type BrowserNodeData_FailOnPageErrors struct {
 	union json.RawMessage
 }
+
+// BrowserNodeDataKeepDownloads Which of the files that the pages download stay with the run, for everybody who can open
+// it. `without_secrets` (default): in a run that uses secrets, only a plain text file in
+// which none of them is found. `all`: those of a run with secrets too, which can hold them.
+// `none`: no file, only its name and size. A node keeps at most 8 files, each up to the
+// license limit `max_download_size_mib`. In the result, an entry of `downloads` has `kept:
+// true`, or `omitted` with the reason why the content is not kept. Inside a loop, a poll or
+// a module flow nothing is kept.
+type BrowserNodeDataKeepDownloads string
 
 // BrowserNodeDataVideo0 defines model for BrowserNodeData.Video.0.
 type BrowserNodeDataVideo0 = bool
@@ -7631,6 +7692,9 @@ type LicenseRules struct {
 	// MaxCloudExecutionDurationSeconds A Cloud run is stopped at this wall-clock time.
 	MaxCloudExecutionDurationSeconds int64 `json:"max_cloud_execution_duration_seconds"`
 
+	// MaxDownloadSizeMib The largest file that a page of a browser step downloads and that is kept for a run, in MiB. The content of a larger one is left out and the run does not fail.
+	MaxDownloadSizeMib int64 `json:"max_download_size_mib"`
+
 	// MaxFileSizeMib The largest file, such as a picture of a browser step, that is kept for a run, in MiB. A larger one is left out and the run does not fail.
 	MaxFileSizeMib int64 `json:"max_file_size_mib"`
 
@@ -9981,6 +10045,9 @@ type RunOpenAPISyncNowRequest struct {
 // throws an error that `fail_on_page_errors` does not allow. A runner without it ignores
 // `fail_on_page_errors` and the step passes, so only a claim that declares it is handed a
 // job with a `browser` step that turns it on.
+// `browser_session`: the runner applies `keep_session` and `session` of a `browser` node. A
+// runner without it ignores both and opens the pages signed out, so only a claim that
+// declares it is handed a job with a `browser` step that has one of them.
 // `follow_redirects`: the runner applies `follow_redirects` of a `request` or `sse` node,
 // and does not follow a redirect when the field is absent. A runner without it ignores the
 // field, so only a claim that declares it is handed a job with a step that has it.
@@ -12509,6 +12576,15 @@ type GetNodeExecutionResultParams struct {
 	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
 }
 
+// GetNodeExecutionDownloadParams defines parameters for GetNodeExecutionDownload.
+type GetNodeExecutionDownloadParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
 // GetNodeExecutionVideoParams defines parameters for GetNodeExecutionVideo.
 type GetNodeExecutionVideoParams struct {
 	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
@@ -13341,6 +13417,15 @@ type ListRunnerJobInboxMessagesParams struct {
 	// 500 at most. Without it, or with an id the inbox does not hold, the response is not limited to newer
 	// messages: without it the newest 500, with an unknown id the oldest 500.
 	After *string `form:"after,omitempty" json:"after,omitempty"`
+}
+
+// SaveRunnerNodeDownloadParams defines parameters for SaveRunnerNodeDownload.
+type SaveRunnerNodeDownloadParams struct {
+	// RunnerId The runner that claimed the job. Not read with X-Job-Token.
+	RunnerId string `form:"runner_id" json:"runner_id"`
+
+	// BootId The boot of the runner that claimed the job. Not read with X-Job-Token.
+	BootId openapi_types.UUID `form:"boot_id" json:"boot_id"`
 }
 
 // SaveRunnerNodeVideoParams defines parameters for SaveRunnerNodeVideo.
@@ -17251,6 +17336,18 @@ type ClientInterface interface {
 	// Corresponds with GET /flows/{flowId}/executions/{executionId}/nodes/{nodeId} (the `GetNodeExecutionResult` operationId).
 	GetNodeExecutionResult(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, nodeId string, params *GetNodeExecutionResultParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetNodeExecutionDownload Get a file that a page downloaded
+	//
+	// The file that a step of a `browser` node downloaded in this execution, byte for byte. The
+	// result of the node says whether there is one: its entry in `downloads` has `kept: true`, or
+	// `omitted` with the reason why the content is not kept. Nobody has checked the file, so the
+	// answer is always `application/octet-stream` to save, never to show. Without a file this
+	// answers 404 `NODE_DOWNLOAD_NOT_FOUND`, and while the store of the files does not answer 503
+	// `NODE_DOWNLOAD_UNAVAILABLE`.
+	//
+	// Corresponds with GET /flows/{flowId}/executions/{executionId}/nodes/{nodeId}/downloads/{step} (the `GetNodeExecutionDownload` operationId).
+	GetNodeExecutionDownload(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, nodeId string, step int, params *GetNodeExecutionDownloadParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetNodeExecutionVideo Get the video of a browser node
 	//
 	// The video that a `browser` node with `video` recorded in this execution. The result of the
@@ -17483,7 +17580,7 @@ type ClientInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way; with `true`, a launch on Cloud answers 409 `RUNNER_UPGRADE_REQUIRED` while the Cloud runner does not apply the field. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, `browser_page_errors` when the step fails on errors of the page, and `browser_session` when the step keeps a session or starts with one: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes any type of body and a specified content type.
@@ -17527,7 +17624,7 @@ type ClientInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way; with `true`, a launch on Cloud answers 409 `RUNNER_UPGRADE_REQUIRED` while the Cloud runner does not apply the field. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, `browser_page_errors` when the step fails on errors of the page, and `browser_session` when the step keeps a session or starts with one: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes a body of the `application/json` content type.
@@ -19106,6 +19203,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /runner/jobs/{jobId}/inbox-messages (the `ListRunnerJobInboxMessages` operationId).
 	ListRunnerJobInboxMessages(ctx context.Context, jobId RunnerJobIDParameter, params *ListRunnerJobInboxMessagesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SaveRunnerNodeDownloadWithBody Save a file that a page downloaded
+	//
+	// Keeps the file that one step of a `browser` node downloaded, in place of an earlier one of
+	// that step. The runner sends it before the event of the node, with a `Content-Length`. These
+	// refusals come before the body is read: 404 `NODE_DOWNLOAD_NOT_EXPECTED` when the run has no
+	// such step or its node keeps no files, 409 `RUNNER_JOB_DOWNLOAD_REJECTED` when the job is over
+	// or another runner has it, 409 `NODE_DOWNLOADS_TOO_MANY` after 8 files of the node, 413
+	// `NODE_DOWNLOAD_TOO_LARGE` over the license limit `max_download_size_mib`, and 503
+	// `NODE_DOWNLOAD_STORE_OFF` when this Echopoint keeps no files. A refused file leaves the
+	// earlier one as it is.
+	// Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
+	// Do not send both headers.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /runner/jobs/{jobId}/nodes/{nodeId}/downloads/{step} (the `SaveRunnerNodeDownload` operationId).
+	SaveRunnerNodeDownloadWithBody(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, step int, params *SaveRunnerNodeDownloadParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SaveRunnerNodeVideoWithBody Save the video of a browser node
 	//
@@ -22021,6 +22136,28 @@ func (c *Client) GetNodeExecutionResult(ctx context.Context, flowId openapi_type
 	return c.Client.Do(req)
 }
 
+// GetNodeExecutionDownload Get a file that a page downloaded
+//
+// The file that a step of a `browser` node downloaded in this execution, byte for byte. The
+// result of the node says whether there is one: its entry in `downloads` has `kept: true`, or
+// `omitted` with the reason why the content is not kept. Nobody has checked the file, so the
+// answer is always `application/octet-stream` to save, never to show. Without a file this
+// answers 404 `NODE_DOWNLOAD_NOT_FOUND`, and while the store of the files does not answer 503
+// `NODE_DOWNLOAD_UNAVAILABLE`.
+//
+// Corresponds with GET /flows/{flowId}/executions/{executionId}/nodes/{nodeId}/downloads/{step} (the `GetNodeExecutionDownload` operationId).
+func (c *Client) GetNodeExecutionDownload(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, nodeId string, step int, params *GetNodeExecutionDownloadParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetNodeExecutionDownloadRequest(c.Server, flowId, executionId, nodeId, step, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetNodeExecutionVideo Get the video of a browser node
 //
 // The video that a `browser` node with `video` recorded in this execution. The result of the
@@ -22391,7 +22528,7 @@ func (c *Client) ExportFlow(ctx context.Context, id openapi_types.UUID, params *
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way; with `true`, a launch on Cloud answers 409 `RUNNER_UPGRADE_REQUIRED` while the Cloud runner does not apply the field. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, `browser_page_errors` when the step fails on errors of the page, and `browser_session` when the step keeps a session or starts with one: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes any type of body and a specified content type.
@@ -22445,7 +22582,7 @@ func (c *Client) LaunchFlowWithBody(ctx context.Context, id openapi_types.UUID, 
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way; with `true`, a launch on Cloud answers 409 `RUNNER_UPGRADE_REQUIRED` while the Cloud runner does not apply the field. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, `browser_page_errors` when the step fails on errors of the page, and `browser_session` when the step keeps a session or starts with one: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes a body of the `application/json` content type.
@@ -25449,6 +25586,34 @@ func (c *Client) SendRunnerJobEvents(ctx context.Context, jobId RunnerJobIDParam
 // Corresponds with GET /runner/jobs/{jobId}/inbox-messages (the `ListRunnerJobInboxMessages` operationId).
 func (c *Client) ListRunnerJobInboxMessages(ctx context.Context, jobId RunnerJobIDParameter, params *ListRunnerJobInboxMessagesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListRunnerJobInboxMessagesRequest(c.Server, jobId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SaveRunnerNodeDownloadWithBody Save a file that a page downloaded
+//
+// Keeps the file that one step of a `browser` node downloaded, in place of an earlier one of
+// that step. The runner sends it before the event of the node, with a `Content-Length`. These
+// refusals come before the body is read: 404 `NODE_DOWNLOAD_NOT_EXPECTED` when the run has no
+// such step or its node keeps no files, 409 `RUNNER_JOB_DOWNLOAD_REJECTED` when the job is over
+// or another runner has it, 409 `NODE_DOWNLOADS_TOO_MANY` after 8 files of the node, 413
+// `NODE_DOWNLOAD_TOO_LARGE` over the license limit `max_download_size_mib`, and 503
+// `NODE_DOWNLOAD_STORE_OFF` when this Echopoint keeps no files. A refused file leaves the
+// earlier one as it is.
+// Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
+// Do not send both headers.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /runner/jobs/{jobId}/nodes/{nodeId}/downloads/{step} (the `SaveRunnerNodeDownload` operationId).
+func (c *Client) SaveRunnerNodeDownloadWithBody(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, step int, params *SaveRunnerNodeDownloadParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSaveRunnerNodeDownloadRequestWithBody(c.Server, jobId, nodeId, step, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -32021,6 +32186,85 @@ func NewGetNodeExecutionResultRequest(server string, flowId openapi_types.UUID, 
 	return req, nil
 }
 
+// NewGetNodeExecutionDownloadRequest constructs an http.Request for the GetNodeExecutionDownload method
+func NewGetNodeExecutionDownloadRequest(server string, flowId openapi_types.UUID, executionId openapi_types.UUID, nodeId string, step int, params *GetNodeExecutionDownloadParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "flowId", flowId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "executionId", executionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "nodeId", nodeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam3 string
+
+	pathParam3, err = runtime.StyleParamWithOptions("simple", false, "step", step, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/flows/%s/executions/%s/nodes/%s/downloads/%s", pathParam0, pathParam1, pathParam2, pathParam3)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
 // NewGetNodeExecutionVideoRequest constructs an http.Request for the GetNodeExecutionVideo method
 func NewGetNodeExecutionVideoRequest(server string, flowId openapi_types.UUID, executionId openapi_types.UUID, nodeId string, params *GetNodeExecutionVideoParams) (*http.Request, error) {
 	var err error
@@ -38442,6 +38686,87 @@ func NewListRunnerJobInboxMessagesRequest(server string, jobId RunnerJobIDParame
 	return req, nil
 }
 
+// NewSaveRunnerNodeDownloadRequestWithBody constructs an http.Request for the SaveRunnerNodeDownload method, with any body, and a specified content type
+func NewSaveRunnerNodeDownloadRequestWithBody(server string, jobId RunnerJobIDParameter, nodeId string, step int, params *SaveRunnerNodeDownloadParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "jobId", jobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "nodeId", nodeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "step", step, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/runner/jobs/%s/nodes/%s/downloads/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "runner_id", params.RunnerId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "boot_id", params.BootId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "uuid"}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewSaveRunnerNodeVideoRequestWithBody constructs an http.Request for the SaveRunnerNodeVideo method, with any body, and a specified content type
 func NewSaveRunnerNodeVideoRequestWithBody(server string, jobId RunnerJobIDParameter, nodeId string, params *SaveRunnerNodeVideoParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
@@ -42922,6 +43247,20 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /flows/{flowId}/executions/{executionId}/nodes/{nodeId} (the `GetNodeExecutionResult` operationId).
 	GetNodeExecutionResultWithResponse(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, nodeId string, params *GetNodeExecutionResultParams, reqEditors ...RequestEditorFn) (*GetNodeExecutionResultResponse, error)
 
+	// GetNodeExecutionDownloadWithResponse Get a file that a page downloaded
+	//
+	// The file that a step of a `browser` node downloaded in this execution, byte for byte. The
+	// result of the node says whether there is one: its entry in `downloads` has `kept: true`, or
+	// `omitted` with the reason why the content is not kept. Nobody has checked the file, so the
+	// answer is always `application/octet-stream` to save, never to show. Without a file this
+	// answers 404 `NODE_DOWNLOAD_NOT_FOUND`, and while the store of the files does not answer 503
+	// `NODE_DOWNLOAD_UNAVAILABLE`.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /flows/{flowId}/executions/{executionId}/nodes/{nodeId}/downloads/{step} (the `GetNodeExecutionDownload` operationId).
+	GetNodeExecutionDownloadWithResponse(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, nodeId string, step int, params *GetNodeExecutionDownloadParams, reqEditors ...RequestEditorFn) (*GetNodeExecutionDownloadResponse, error)
+
 	// GetNodeExecutionVideoWithResponse Get the video of a browser node
 	//
 	// The video that a `browser` node with `video` recorded in this execution. The result of the
@@ -43170,7 +43509,7 @@ type ClientWithResponsesInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way; with `true`, a launch on Cloud answers 409 `RUNNER_UPGRADE_REQUIRED` while the Cloud runner does not apply the field. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, `browser_page_errors` when the step fails on errors of the page, and `browser_session` when the step keeps a session or starts with one: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -43214,7 +43553,7 @@ type ClientWithResponsesInterface interface {
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way; with `true`, a launch on Cloud answers 409 `RUNNER_UPGRADE_REQUIRED` while the Cloud runner does not apply the field. A `postgres` or `redis` step that
+	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, `browser_page_errors` when the step fails on errors of the page, and `browser_session` when the step keeps a session or starts with one: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
@@ -44899,6 +45238,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /runner/jobs/{jobId}/inbox-messages (the `ListRunnerJobInboxMessages` operationId).
 	ListRunnerJobInboxMessagesWithResponse(ctx context.Context, jobId RunnerJobIDParameter, params *ListRunnerJobInboxMessagesParams, reqEditors ...RequestEditorFn) (*ListRunnerJobInboxMessagesResponse, error)
+
+	// SaveRunnerNodeDownloadWithBodyWithResponse Save a file that a page downloaded
+	//
+	// Keeps the file that one step of a `browser` node downloaded, in place of an earlier one of
+	// that step. The runner sends it before the event of the node, with a `Content-Length`. These
+	// refusals come before the body is read: 404 `NODE_DOWNLOAD_NOT_EXPECTED` when the run has no
+	// such step or its node keeps no files, 409 `RUNNER_JOB_DOWNLOAD_REJECTED` when the job is over
+	// or another runner has it, 409 `NODE_DOWNLOADS_TOO_MANY` after 8 files of the node, 413
+	// `NODE_DOWNLOAD_TOO_LARGE` over the license limit `max_download_size_mib`, and 503
+	// `NODE_DOWNLOAD_STORE_OFF` when this Echopoint keeps no files. A refused file leaves the
+	// earlier one as it is.
+	// Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
+	// Do not send both headers.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /runner/jobs/{jobId}/nodes/{nodeId}/downloads/{step} (the `SaveRunnerNodeDownload` operationId).
+	SaveRunnerNodeDownloadWithBodyWithResponse(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, step int, params *SaveRunnerNodeDownloadParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SaveRunnerNodeDownloadResponse, error)
 
 	// SaveRunnerNodeVideoWithBodyWithResponse Save the video of a browser node
 	//
@@ -50662,6 +51019,90 @@ func (r GetNodeExecutionResultResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetNodeExecutionResultResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetNodeExecutionDownloadResponse200Headers the declared response headers of an HTTP 200 response for GetNodeExecutionDownload
+type GetNodeExecutionDownloadResponse200Headers struct {
+	CacheControl       *string
+	ContentDisposition *string
+}
+
+type GetNodeExecutionDownloadResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ServiceUnavailable
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetNodeExecutionDownloadResponse200Headers
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetNodeExecutionDownloadResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetNodeExecutionDownloadResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetNodeExecutionDownloadResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetNodeExecutionDownloadResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetNodeExecutionDownloadResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetNodeExecutionDownloadResponse) GetJSON503() *ServiceUnavailable {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetNodeExecutionDownloadResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetNodeExecutionDownloadResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetNodeExecutionDownloadResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetNodeExecutionDownloadResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -58008,6 +58449,96 @@ func (r ListRunnerJobInboxMessagesResponse) ContentType() string {
 	return ""
 }
 
+type SaveRunnerNodeDownloadResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON413 the response for an HTTP 413 `application/json` response
+	JSON413 *ContentTooLarge
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ServiceUnavailable
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SaveRunnerNodeDownloadResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r SaveRunnerNodeDownloadResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r SaveRunnerNodeDownloadResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r SaveRunnerNodeDownloadResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r SaveRunnerNodeDownloadResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON413 returns the response for an HTTP 413 `application/json` response
+func (r SaveRunnerNodeDownloadResponse) GetJSON413() *ContentTooLarge {
+	return r.JSON413
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r SaveRunnerNodeDownloadResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r SaveRunnerNodeDownloadResponse) GetJSON503() *ServiceUnavailable {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r SaveRunnerNodeDownloadResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SaveRunnerNodeDownloadResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SaveRunnerNodeDownloadResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SaveRunnerNodeDownloadResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type SaveRunnerNodeVideoResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -63613,6 +64144,26 @@ func (c *ClientWithResponses) GetNodeExecutionResultWithResponse(ctx context.Con
 	return ParseGetNodeExecutionResultResponse(rsp)
 }
 
+// GetNodeExecutionDownloadWithResponse Get a file that a page downloaded
+//
+// The file that a step of a `browser` node downloaded in this execution, byte for byte. The
+// result of the node says whether there is one: its entry in `downloads` has `kept: true`, or
+// `omitted` with the reason why the content is not kept. Nobody has checked the file, so the
+// answer is always `application/octet-stream` to save, never to show. Without a file this
+// answers 404 `NODE_DOWNLOAD_NOT_FOUND`, and while the store of the files does not answer 503
+// `NODE_DOWNLOAD_UNAVAILABLE`.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /flows/{flowId}/executions/{executionId}/nodes/{nodeId}/downloads/{step} (the `GetNodeExecutionDownload` operationId).
+func (c *ClientWithResponses) GetNodeExecutionDownloadWithResponse(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, nodeId string, step int, params *GetNodeExecutionDownloadParams, reqEditors ...RequestEditorFn) (*GetNodeExecutionDownloadResponse, error) {
+	rsp, err := c.GetNodeExecutionDownload(ctx, flowId, executionId, nodeId, step, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetNodeExecutionDownloadResponse(rsp)
+}
+
 // GetNodeExecutionVideoWithResponse Get the video of a browser node
 //
 // The video that a `browser` node with `video` recorded in this execution. The result of the
@@ -63945,7 +64496,7 @@ func (c *ClientWithResponses) ExportFlowWithResponse(ctx context.Context, id ope
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way; with `true`, a launch on Cloud answers 409 `RUNNER_UPGRADE_REQUIRED` while the Cloud runner does not apply the field. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, `browser_page_errors` when the step fails on errors of the page, and `browser_session` when the step keeps a session or starts with one: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -63995,7 +64546,7 @@ func (c *ClientWithResponses) LaunchFlowWithBodyWithResponse(ctx context.Context
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
 // `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
-// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, and `browser_page_errors` when the step fails on errors of the page: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way; with `true`, a launch on Cloud answers 409 `RUNNER_UPGRADE_REQUIRED` while the Cloud runner does not apply the field. A `postgres` or `redis` step that
+// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, `browser_page_errors` when the step fails on errors of the page, and `browser_session` when the step keeps a session or starts with one: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
@@ -66543,6 +67094,30 @@ func (c *ClientWithResponses) ListRunnerJobInboxMessagesWithResponse(ctx context
 		return nil, err
 	}
 	return ParseListRunnerJobInboxMessagesResponse(rsp)
+}
+
+// SaveRunnerNodeDownloadWithBodyWithResponse Save a file that a page downloaded
+//
+// Keeps the file that one step of a `browser` node downloaded, in place of an earlier one of
+// that step. The runner sends it before the event of the node, with a `Content-Length`. These
+// refusals come before the body is read: 404 `NODE_DOWNLOAD_NOT_EXPECTED` when the run has no
+// such step or its node keeps no files, 409 `RUNNER_JOB_DOWNLOAD_REJECTED` when the job is over
+// or another runner has it, 409 `NODE_DOWNLOADS_TOO_MANY` after 8 files of the node, 413
+// `NODE_DOWNLOAD_TOO_LARGE` over the license limit `max_download_size_mib`, and 503
+// `NODE_DOWNLOAD_STORE_OFF` when this Echopoint keeps no files. A refused file leaves the
+// earlier one as it is.
+// Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
+// Do not send both headers.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /runner/jobs/{jobId}/nodes/{nodeId}/downloads/{step} (the `SaveRunnerNodeDownload` operationId).
+func (c *ClientWithResponses) SaveRunnerNodeDownloadWithBodyWithResponse(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, step int, params *SaveRunnerNodeDownloadParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SaveRunnerNodeDownloadResponse, error) {
+	rsp, err := c.SaveRunnerNodeDownloadWithBody(ctx, jobId, nodeId, step, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSaveRunnerNodeDownloadResponse(rsp)
 }
 
 // SaveRunnerNodeVideoWithBodyWithResponse Save the video of a browser node
@@ -71752,6 +72327,87 @@ func ParseGetNodeExecutionResultResponse(rsp *http.Response) (*GetNodeExecutionR
 		}
 		response.JSON404 = &dest
 
+	}
+
+	return response, nil
+}
+
+// ParseGetNodeExecutionDownloadResponse parses an HTTP response from a GetNodeExecutionDownloadWithResponse call
+func ParseGetNodeExecutionDownloadResponse(rsp *http.Response) (*GetNodeExecutionDownloadResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetNodeExecutionDownloadResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ServiceUnavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetNodeExecutionDownloadResponse200Headers
+		if values := rsp.Header.Values("Cache-Control"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Cache-Control", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.CacheControl = &value
+		}
+		if values := rsp.Header.Values("Content-Disposition"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Disposition", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentDisposition = &value
+		}
+		response.Headers200 = &headers
 	}
 
 	return response, nil
@@ -77528,6 +78184,84 @@ func ParseListRunnerJobInboxMessagesResponse(rsp *http.Response) (*ListRunnerJob
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSaveRunnerNodeDownloadResponse parses an HTTP response from a SaveRunnerNodeDownloadWithResponse call
+func ParseSaveRunnerNodeDownloadResponse(rsp *http.Response) (*SaveRunnerNodeDownloadResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SaveRunnerNodeDownloadResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
+		var dest ContentTooLarge
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON413 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ServiceUnavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 

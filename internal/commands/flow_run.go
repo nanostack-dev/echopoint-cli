@@ -833,7 +833,7 @@ func capabilitiesFor(
 func browserClaimCapabilities() []api.RunnerCapability {
 	return []api.RunnerCapability{
 		api.RunnerCapabilityBrowserNode, api.RunnerCapabilityBrowserPageSettings,
-		api.RunnerCapabilityBrowserVideo, api.RunnerCapabilityBrowserPageErrors,
+		api.RunnerCapabilityBrowserVideo, api.RunnerCapabilityBrowserPageErrors, api.RunnerCapabilityBrowserSession,
 	}
 }
 
