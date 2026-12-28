@@ -95,6 +95,8 @@ type FlowRunResult struct {
 
 	// notes are lines of the summary, such as a picture that was left out.
 	notes []string
+	// unrecorded is for a stored flow that ran and that EchoPoint keeps nothing of.
+	unrecorded bool
 }
 
 // label is how the summaries name the flow.
@@ -163,7 +165,7 @@ func newFlowRunCmd(state *AppState) *cobra.Command {
 		flagMatchMode      string
 		flagIgnoreModules  bool
 		flagMaxFlows       int
-		fileFlags          flowFileFlags
+		localFlags         localRunFlags
 	)
 
 	cmd := &cobra.Command{
@@ -178,14 +180,29 @@ command ends with the result, as an exit code (below) and with -o json.
 To ask EchoPoint to run a flow on Cloud or a Self-hosted runner and return
 without waiting, use 'echopoint flow launch'.
 
+With --no-record the same run leaves nothing in EchoPoint: it uses the values of
+the environment, secrets, database connections and integrations included, webhook
+and email steps work, and the result stays on this computer. Database steps write
+for real. A replaced value implies --no-record. The first of these wins:
+
+  1  --value name=value, --secret-env name=ENV_VAR
+  2  the variables ECHOPOINT_VALUE_<name> and ECHOPOINT_SECRET_<name>
+  3  --values-file, --secrets-file
+  4  the map values: in .echopoint/local.yaml, in this folder or above it up to
+     the root of the git repository; plain values only. Git must not track it
+  5  the environment (-e)
+
+A replaced value also replaces the one that a function has of its own. A name that
+the flow does not read is an error for 1 and a warning for the others. With several
+flows, a flag that no flow reads is found before one runs.
+
 With -f the CLI runs a flow file from disk instead, with the same engine and with
 Chromium of this machine for browser steps. It needs no account, makes no request
 to EchoPoint and stores nothing there. Repeat -f for more files. All files are
 checked before the first one starts.
 
   Functions  a module step runs the file below --root with that path or id
-  Values     --values-file and --value, --secrets-file and --secret-env; a flag
-             wins over a file, and every output shows *** for a secret
+  Values     1 to 4 above; every output shows *** for a secret
   Artifacts  --artifacts DIR keeps DIR/<file>/result.json and the pictures of
              browser steps; --video adds a video of each browser step. A video
              shows everything that the page shows, secrets too
@@ -212,6 +229,8 @@ Exit codes:
   echopoint flow run <flow-id> <flow-id> --parallel 2 -e dev
   echopoint flow run --tag smoke --match-mode all -o json
   echopoint flow run --tag smoke --ignore-modules
+  echopoint flow run <flow-id> -e dev --no-record
+  echopoint flow run <flow-id> -e dev --value appUrl=http://localhost:3000 --artifacts out
   echopoint flow run -f e2e/open-shop.flow.yaml --value appUrl=http://localhost:3000
   echopoint flow run -f e2e/a.flow.yaml -f e2e/b.flow.yaml --root e2e --parallel 2 \
     --values-file values.yaml --secret-env password=SHOP_PASSWORD --artifacts out --video`,
@@ -225,12 +244,12 @@ Exit codes:
 			if flagPollTimeout == 0 {
 				flagPollTimeout = 30 * time.Minute
 			}
-			if err := errors.Join(checkFiles(fileFlags.files), refuseMixedModes(cmd, args)); err != nil {
+			if err := errors.Join(checkFiles(localFlags.files), refuseMixedModes(cmd, args)); err != nil {
 				return runError(format, err.Error())
 			}
 			if cmd.Flags().Changed("file") {
 				zerolog.SetGlobalLevel(runnerLogLevel(flagVerbose, state.Debug))
-				return runFlowFiles(format, fileFlags, flagParallel, flagPollTimeout, flagVerbose)
+				return runFlowFiles(format, localFlags, flagParallel, flagPollTimeout, flagVerbose)
 			}
 
 			// Launch and one-time claim use flows:execute. Reporting uses the
@@ -284,6 +303,11 @@ Exit codes:
 				)
 			}
 
+			local, err := newLocalRun(localFlags, cmd.Flags().Changed("idempotency-key"), flagPollTimeout)
+			if err != nil {
+				return runError(format, err.Error())
+			}
+
 			ctx, cancel := context.WithTimeout(context.Background(), flagPollTimeout)
 			defer cancel()
 
@@ -301,9 +325,18 @@ Exit codes:
 			baseKey := resolveIdempotencyKey(flagIdempotencyKey, flowIDs)
 
 			zerolog.SetGlobalLevel(runnerLogLevel(flagVerbose, state.Debug))
+			if local != nil {
+				var stop context.CancelFunc
+				ctx, stop = endOnSignal(ctx)
+				defer stop()
+				defer local.close()
+				if err = local.prepare(ctx, state, flowIDs, flagEnvironment, string(format)); err != nil {
+					return runStopped(format, exitCodeForError(err), err.Error())
+				}
+			}
 			results, exitCode := executeFlows(
 				ctx, state, flowIDs, baseKey,
-				flagEnvironment, flagParallel, string(format),
+				flagEnvironment, flagParallel, string(format), local,
 			)
 
 			return emitOutput(format, flagVerbose, results, exitCode, len(flowIDs))
@@ -312,7 +345,8 @@ Exit codes:
 
 	cmd.Flags().BoolVar(&flagVerbose, "verbose", false,
 		"Print each node's status (name, status, duration) and the runner's logs as the flow runs")
-	cmd.Flags().StringVarP(&flagEnvironment, "environment", "e", "", "Environment to overlay on flow inputs (e.g. dev)")
+	cmd.Flags().
+		StringVarP(&flagEnvironment, environmentFlag, "e", "", "Environment to overlay on flow inputs (e.g. dev)")
 	cmd.Flags().StringVar(&flagIdempotencyKey, "idempotency-key", "",
 		"Stable key for idempotent CI retries (auto-derived from GitHub env when GITHUB_ACTIONS=true)")
 	cmd.Flags().DurationVar(&flagPollTimeout, "poll-timeout", 30*time.Minute,
@@ -328,7 +362,7 @@ Exit codes:
 	cmd.Flags().IntVar(&flagMaxFlows, "max-flows", maxTagResolvedFlows,
 		fmt.Sprintf("With --tag, refuse to launch when the tags match more than this many flows (1-%d)",
 			maxTagScannedFlows))
-	fileFlags.bind(cmd)
+	localFlags.bind(cmd)
 	cmd.ValidArgsFunction = completeFlowArgs(state, -1)
 	registerEnvironmentFlagCompletion(state, cmd)
 	_ = cmd.RegisterFlagCompletionFunc(
@@ -564,6 +598,7 @@ func executeFlows(
 	environment string,
 	parallel int,
 	outputFormat string,
+	local *localRun,
 ) ([]FlowRunResult, int) {
 	browser := &localBrowser{parallel: parallel}
 	results := make([]FlowRunResult, len(flowIDs))
@@ -577,7 +612,7 @@ func executeFlows(
 			if len(flowIDs) == 1 && baseKey != "" {
 				key = baseKey
 			}
-			results[i] = runSingleFlow(ctx, state, browser, flowID, key, environment, outputFormat)
+			results[i] = runSingleFlow(ctx, state, browser, flowID, key, environment, outputFormat, local)
 		}
 	} else {
 		sem := make(chan struct{}, parallel)
@@ -592,7 +627,7 @@ func executeFlows(
 				defer func() { <-sem }()
 
 				key := derivePerFlowKey(baseKey, fid)
-				result := runSingleFlow(ctx, state, browser, fid, key, environment, outputFormat)
+				result := runSingleFlow(ctx, state, browser, fid, key, environment, outputFormat, local)
 				mu.Lock()
 				results[idx] = result
 				mu.Unlock()
@@ -628,10 +663,18 @@ func runSingleFlow(
 	idempotencyKey string,
 	environment string,
 	outputFormat string,
+	local *localRun,
 ) FlowRunResult {
 	flowUUID, err := resolveFlowID(flowID)
 	if err != nil {
 		return errorResult(flowID, "", exitError, invalidFlowIDMessage(flowID, err))
+	}
+	if local != nil {
+		target := localTarget{state: state, flowID: flowUUID, environment: environment, outputFormat: outputFormat}
+		if result, done := local.run(ctx, target, browser); done {
+			result.FlowID = flowID
+			return result
+		}
 	}
 
 	execution, launchErr := launchEphemeral(
@@ -649,19 +692,12 @@ func runSingleFlow(
 		return buildRunResultFromExecution(execution.FlowId.String(), executionID.String(), execution)
 	}
 
-	capabilities := runnerCapabilities()
-	var browsers *node.BrowserHost
-	if hasBrowserStep(execution) {
-		// Echopoint fails a Job for good when a claim lacks a capability it needs, so the
-		// browser starts before the claim. Without one the Job stays unclaimed, and a retry with
-		// the same idempotency key can still run it.
-		if browsers, err = browser.start(ctx); err != nil {
-			return errorResult(flowID, executionID.String(), exitCodeForBrowser(ctx),
-				fmt.Sprintf("the flow has a browser step, and %v", err))
-		}
-		capabilities = append(capabilities, api.RunnerCapabilityBrowserNode,
-			api.RunnerCapabilityBrowserPageSettings, api.RunnerCapabilityBrowserVideo,
-			api.RunnerCapabilityBrowserPageErrors)
+	// Echopoint fails a Job for good when a claim lacks a capability it needs, so the
+	// browser starts before the claim. Without one the Job stays unclaimed, and a retry with
+	// the same idempotency key can still run it.
+	capabilities, browsers, err := capabilitiesFor(ctx, browser, execution)
+	if err != nil {
+		return errorResult(flowID, executionID.String(), exitCodeForBrowser(ctx), err.Error())
 	}
 
 	bootID := uuid.Must(uuid.NewV7())
@@ -777,6 +813,28 @@ func hasBrowserStep(execution api.FlowExecution) bool {
 	return localflow.HasBrowserStep(definitions...)
 }
 
+// capabilitiesFor starts the browser of this machine when the flow has a browser
+// step, and lists what a claim of the flow can declare then.
+func capabilitiesFor(
+	ctx context.Context, browser *localBrowser, execution api.FlowExecution,
+) ([]api.RunnerCapability, *node.BrowserHost, error) {
+	if !hasBrowserStep(execution) {
+		return runnerCapabilities(), nil, nil
+	}
+	browsers, err := browser.start(ctx)
+	if err != nil {
+		return nil, nil, fmt.Errorf("the flow has a browser step, and %w", err)
+	}
+	return append(runnerCapabilities(), browserClaimCapabilities()...), browsers, nil
+}
+
+func browserClaimCapabilities() []api.RunnerCapability {
+	return []api.RunnerCapability{
+		api.RunnerCapabilityBrowserNode, api.RunnerCapabilityBrowserPageSettings,
+		api.RunnerCapabilityBrowserVideo, api.RunnerCapabilityBrowserPageErrors,
+	}
+}
+
 // exitCodeForBrowser tells a browser that cannot start from a run that ended while
 // it started.
 func exitCodeForBrowser(ctx context.Context) int {
@@ -790,9 +848,26 @@ func isTerminalStatus(status string) bool {
 	return status == statusCompleted || status == statusFailed || status == statusCancelled
 }
 
-// claimEphemeralJob fetches the Job payload and token once. A lost claim response
-// is deliberately not retried: the Job may already be running or claimed.
+// claimEphemeralJob is claimJob for a run that stays in Echopoint, where a person
+// can look for it.
 func claimEphemeralJob(
+	ctx context.Context,
+	state *AppState,
+	executionID uuid.UUID,
+	bootID uuid.UUID,
+	capabilities []api.RunnerCapability,
+	outputFormat string,
+) (jobrunner.Job, string, error) {
+	job, token, err := claimJob(ctx, state, executionID, bootID, capabilities, outputFormat)
+	if err != nil {
+		err = fmt.Errorf("%w; inspect execution %s before retrying", err, executionID)
+	}
+	return job, token, err
+}
+
+// claimJob fetches the Job payload and token once. A lost claim response is
+// deliberately not retried: the Job may already be running or claimed.
+func claimJob(
 	ctx context.Context,
 	state *AppState,
 	executionID uuid.UUID,
@@ -807,14 +882,11 @@ func claimEphemeralJob(
 		api.EphemeralJobClaimRequest{RunnerId: cliRunnerID, BootId: bootID, Capabilities: &capabilities},
 	)
 	if err != nil {
-		return jobrunner.Job{}, "", fmt.Errorf(
-			"claim ephemeral Job: %w; inspect execution %s before retrying", err, executionID,
-		)
+		return jobrunner.Job{}, "", fmt.Errorf("claim ephemeral Job: %w", err)
 	}
 	if response.JSON200 == nil {
 		return jobrunner.Job{}, "", fmt.Errorf(
-			"claim ephemeral Job: status %d: %s; inspect execution %s before retrying",
-			response.StatusCode(), string(response.Body), executionID,
+			"claim ephemeral Job: status %d: %s", response.StatusCode(), string(response.Body),
 		)
 	}
 	// The generated API and embedded runner share the same JSON Job contract.
@@ -832,7 +904,7 @@ func claimEphemeralJob(
 // runnerCapabilities declares what the embedded runner supports, so Echopoint
 // can refuse a Job this build cannot run safely, such as a flow with a secret
 // output on a runner that would report it in clear. The browser capabilities are
-// not here: runSingleFlow adds them once a browser has started.
+// not here: capabilitiesFor adds them once a browser has started.
 func runnerCapabilities() []api.RunnerCapability {
 	declared := jobrunner.Capabilities()
 	capabilities := make([]api.RunnerCapability, 0, len(declared))
@@ -989,6 +1061,7 @@ func emitOutput(
 	results []FlowRunResult, exitCode int, numFlows int,
 ) error {
 	writeSummary(results, exitCode, verbose)
+	writeNotStored(os.Stderr, results)
 
 	if summaryPath := os.Getenv("GITHUB_STEP_SUMMARY"); summaryPath != "" {
 		_ = writeGitHubStepSummary(summaryPath, results)

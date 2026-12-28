@@ -8,11 +8,10 @@ import (
 	"fmt"
 	"maps"
 	"os"
-	"os/signal"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	"github.com/google/uuid"
@@ -22,7 +21,6 @@ import (
 	"github.com/nanostack-dev/echopoint-runner/pkg/node"
 	"github.com/nanostack-dev/echopoint-runner/pkg/runner"
 	"github.com/nanostack-dev/echopoint-runner/pkg/spi"
-	"github.com/spf13/cobra"
 
 	"echopoint-cli/internal/localflow"
 	"echopoint-cli/internal/output"
@@ -38,72 +36,9 @@ const (
 	flowValidationFailed = "FLOW_VALIDATION_FAILED"
 )
 
-// flowFileFlags are the flags of `flow run -f`.
-type flowFileFlags struct {
-	files       []string
-	root        string
-	values      []string
-	valuesFile  string
-	secretsFile string
-	secretEnv   []string
-	artifacts   string
-	video       bool
-}
-
-func (f *flowFileFlags) bind(cmd *cobra.Command) {
-	addFilesFlag(cmd, &f.files, "Flow file to run on this machine, without an account (repeatable)", "yaml", "yml")
-	cmd.Flags().StringVar(&f.root, "root", "",
-		"With -f, the folder that holds the functions the file calls (default: the folder of the file)")
-	cmd.Flags().StringVar(&f.valuesFile, "values-file", "",
-		"With -f, a YAML or JSON map of values; each value keeps its type")
-	cmd.Flags().StringArrayVar(&f.values, "value", nil,
-		"With -f, a value as name=value, always text (repeatable; wins over --values-file)")
-	cmd.Flags().StringVar(&f.secretsFile, "secrets-file", "",
-		"With -f, a YAML or JSON map of secret values; every output shows *** in their place")
-	cmd.Flags().StringArrayVar(&f.secretEnv, "secret-env", nil,
-		"With -f, a secret value from an environment variable, as name=ENV_VAR (repeatable; wins over --secrets-file)")
-	cmd.Flags().StringVar(&f.artifacts, "artifacts", "",
-		"With -f, the folder for the result, the pictures and the videos of each file")
-	cmd.Flags().BoolVar(&f.video, "video", false,
-		"With -f and --artifacts, record each browser step. A video shows everything that the page shows, secrets too")
-	_ = cmd.MarkFlagDirname("root")
-	_ = cmd.MarkFlagDirname("artifacts")
-	_ = cmd.MarkFlagFilename("values-file", "yaml", "yml", "json")
-	_ = cmd.MarkFlagFilename("secrets-file", "yaml", "yml", "json")
-}
-
-// refuseMixedModes keeps the flags of a run of files and of a run of stored flows
-// apart. A flag that does nothing would hide a mistake.
-func refuseMixedModes(cmd *cobra.Command, args []string) error {
-	storedOnly := []string{
-		"tag", "match-mode", "ignore-modules", "max-flows", "environment", "idempotency-key",
-	}
-	fileOnly := []string{"root", "values-file", "value", "secrets-file", "secret-env", "artifacts", "video"}
-	if !cmd.Flags().Changed("file") {
-		for _, name := range fileOnly {
-			if cmd.Flags().Changed(name) {
-				return fmt.Errorf("--%s only applies with -f, which runs a flow file", name)
-			}
-		}
-		return nil
-	}
-	for _, arg := range args {
-		if _, err := resolveFlowID(arg); err != nil {
-			return fmt.Errorf("%q is not a flag: repeat -f for each file", arg)
-		}
-		return errors.New("flow ids cannot be combined with -f; use one or the other")
-	}
-	for _, name := range storedOnly {
-		if cmd.Flags().Changed(name) {
-			return fmt.Errorf("--%s only applies to stored flows; a run of -f does not use Echopoint", name)
-		}
-	}
-	return nil
-}
-
 // fileRun is one `flow run -f`, ready to start.
 type fileRun struct {
-	flags    flowFileFlags
+	flags    localRunFlags
 	tests    []localflow.Test
 	folders  []*localflow.Folder
 	values   localflow.Values
@@ -119,12 +54,10 @@ type fileRun struct {
 // runFlowFiles runs flow files with the embedded engine. It never uses the
 // Client of the state: the run needs no account and makes no request to the API.
 func runFlowFiles(
-	format output.Format, flags flowFileFlags, parallel int, limit time.Duration, verbose bool,
+	format output.Format, flags localRunFlags, parallel int, limit time.Duration, verbose bool,
 ) error {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	ctx, stop := endOnSignal(context.Background())
 	defer stop()
-	// The first Ctrl-C ends the run in order, a second one at once.
-	context.AfterFunc(ctx, stop)
 
 	run := &fileRun{
 		flags: flags, parallel: parallel, limit: limit, deadline: time.Now().Add(limit), verbose: verbose,
@@ -147,23 +80,46 @@ func (r *fileRun) prepare(ctx context.Context) error {
 	if r.parallel < 1 {
 		return errParallelTooLow
 	}
-	if r.flags.video && r.flags.artifacts == "" {
-		return errors.New("--video needs --artifacts, the folder for the videos")
+	err := r.flags.checkVideo()
+	if err != nil {
+		return err
 	}
-	var err error
-	if r.values, err = localflow.ReadValues(localflow.ValueSources{
-		Values: r.flags.values, ValuesFile: r.flags.valuesFile,
-		SecretsFile: r.flags.secretsFile, SecretEnv: r.flags.secretEnv, LookupEnv: os.LookupEnv,
-	}); err != nil {
+	if r.values, err = r.flags.read(); err != nil {
 		return err
 	}
 	if err = r.load(); err != nil {
+		return err
+	}
+	if err = r.checkValuesAreRead(); err != nil {
 		return err
 	}
 	if err = r.startBrowser(ctx); err != nil {
 		return err
 	}
 	return r.openFolders()
+}
+
+// checkValuesAreRead refuses a flag that no file reads, which is often a typing
+// error. The other sources serve many flows, so there it is only a warning.
+func (r *fileRun) checkValuesAreRead() error {
+	unread := slices.DeleteFunc(r.values.Names(), func(name string) bool {
+		return slices.ContainsFunc(r.tests, func(test localflow.Test) bool { return test.Reads(name) })
+	})
+	if flags := both(unread, r.values.FlagNames()); len(flags) > 0 {
+		return fmt.Errorf("no file, and no function that it calls, reads %s", unreadNames(r.values, flags))
+	}
+	if len(unread) > 0 {
+		fmt.Fprintf(os.Stderr, "Warning: no file, and no function that it calls, reads %s\n",
+			unreadNames(r.values, unread))
+	}
+	read := r.values.Without(unread)
+	if err := read.CheckSecrets(); err != nil {
+		return err
+	}
+	for _, name := range read.Names() {
+		sayValue(os.Stderr, r.values, name)
+	}
+	return nil
 }
 
 // load compiles and checks all files, and reports what is wrong with any of them
@@ -329,8 +285,7 @@ func (r *fileRun) runOne(ctx context.Context, index int) FlowRunResult {
 	execution, runErr := runner.Run(*definition, maps.Clone(r.values.Inputs), options...)
 	result := buildRunResultFromJob(test.ID, executionID, jobResult(execution, runErr))
 	if code := r.exitCode(ctx, result, execution, failures); code != result.ExitCode {
-		result.ExitCode, result.Status = code, statusForExit(code)
-		result.ErrorMessage = new(r.stoppedMessage(code, result.ErrorMessage))
+		result.stop(code, stoppedMessage(code, r.limit, result.ErrorMessage))
 	}
 	if r.folders != nil {
 		saveArtifacts(r.folders[index], execution, &result)
@@ -364,21 +319,6 @@ func (r *fileRun) exitCode(
 		return exitError
 	default:
 		return exitFlowFailed
-	}
-}
-
-func (r *fileRun) stoppedMessage(code int, engine *string) string {
-	said := ""
-	if engine != nil {
-		said = *engine
-	}
-	switch code {
-	case exitCancelled:
-		return statusCancelled
-	case exitTimeout:
-		return fmt.Sprintf("--poll-timeout %s is over: %s", r.limit, said)
-	default:
-		return said
 	}
 }
 

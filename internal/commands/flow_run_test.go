@@ -301,7 +301,7 @@ func TestIntegration_ClaimConflictNeverRunsFlow(t *testing.T) {
 
 	state := makeState(t, "test-api-key", "", srv.URL)
 	results, code := executeFlows(
-		context.Background(), state, []string{flowUUID().String()}, "", "", 1, "",
+		context.Background(), state, []string{flowUUID().String()}, "", "", 1, "", nil,
 	)
 	if code != exitError || len(results) != 1 || reports != 0 {
 		t.Fatalf(
@@ -328,7 +328,7 @@ func TestIntegration_SuccessfulEphemeralExecution(t *testing.T) {
 		"",
 		"",
 		1,
-		"",
+		"", nil,
 	)
 
 	if exitCode != exitSuccess {
@@ -369,7 +369,7 @@ func TestIntegration_TerminalIdempotentReplay(t *testing.T) {
 		"",
 		"",
 		1,
-		"",
+		"", nil,
 	)
 
 	if len(results) != 1 {
@@ -415,7 +415,7 @@ func TestIntegration_MultipleFlowsSequential(t *testing.T) {
 		"base-key",
 		"",
 		1,
-		"",
+		"", nil,
 	)
 
 	if exitCode != exitSuccess {
@@ -487,7 +487,7 @@ func TestIntegration_ParallelBounding(t *testing.T) {
 		"",
 		"",
 		maxParallel,
-		"",
+		"", nil,
 	)
 
 	if len(results) != len(flowIDs) {
@@ -534,7 +534,7 @@ func TestIntegration_JSONOutputOnAPIError(t *testing.T) {
 		"",
 		"",
 		1,
-		"json",
+		"json", nil,
 	)
 
 	if exitCode != exitError {
@@ -572,7 +572,7 @@ func TestIntegration_EphemeralClaimDeclaresEveryGatedCapability(t *testing.T) {
 	defer srv.Close()
 
 	state := makeState(t, "test-api-key", "", srv.URL)
-	executeFlows(context.Background(), state, []string{flowUUID().String()}, "", "", 1, "")
+	executeFlows(context.Background(), state, []string{flowUUID().String()}, "", "", 1, "", nil)
 
 	for _, want := range []string{"secret_outputs", "form_body", "email_wait", "contract_nodes", "postgres_node", "redis_node", "postgres_rollback"} {
 		if !slices.Contains(capabilities, want) {

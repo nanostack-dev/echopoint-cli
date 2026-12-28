@@ -2,6 +2,7 @@ package localflow
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"regexp"
 	"slices"
@@ -21,6 +22,8 @@ type step struct {
 	node       map[string]any
 	// own are the ids of the nodes that the step can read.
 	own []string
+	// filled are the names that the loops and polls around the step give it.
+	filled []string
 }
 
 // stepsOf lists the nodes of a definition, those of its loop and poll bodies
@@ -30,23 +33,40 @@ func stepsOf(definition []byte) ([]step, error) {
 	if err != nil {
 		return nil, err
 	}
-	return appendSteps(nil, decoded, ""), nil
+	return appendSteps(nil, decoded, "", nil), nil
 }
 
-func appendSteps(steps []step, definition map[string]any, prefix string) []step {
+func appendSteps(steps []step, definition map[string]any, prefix string, filled []string) []step {
 	nodes := objects(definition["nodes"])
 	own := make([]string, 0, len(nodes))
 	for _, node := range nodes {
 		own = append(own, text(node["id"]))
 	}
 	for _, node := range nodes {
-		current := step{name: prefix + text(node["id"]), kind: text(node["type"]), node: node, own: own}
+		current := step{
+			name: prefix + text(node["id"]), kind: text(node["type"]), node: node, own: own, filled: filled,
+		}
 		steps = append(steps, current)
-		if current.kind == string(spi.KindLoop) || current.kind == string(spi.KindPoll) {
-			steps = appendSteps(steps, object(object(node["data"])["body"]), current.name+"/")
+		if body, inside := current.body(); inside != nil {
+			steps = appendSteps(steps, body, current.name+"/", slices.Concat(filled, inside))
 		}
 	}
 	return steps
+}
+
+// body is what a loop or a poll repeats, with the names that it gives the steps there.
+func (s step) body() (map[string]any, []string) {
+	data := object(s.node["data"])
+	switch s.kind {
+	case string(spi.KindLoop):
+		return object(data["body"]), []string{
+			cmp.Or(text(data["item_var"]), "item"), cmp.Or(text(data["index_var"]), "index"),
+		}
+	case string(spi.KindPoll):
+		return object(data["body"]), []string{"attempt"}
+	default:
+		return nil, nil
+	}
 }
 
 func (s step) flowID() string { return text(object(s.node["data"])["flow_id"]) }

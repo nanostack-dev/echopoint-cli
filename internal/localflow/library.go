@@ -344,21 +344,39 @@ func (t *Test) parse(given []string) (*flow.Flow, error) {
 }
 
 // RecordVideos asks for a video of each browser step at the top of the file that
-// says nothing about one. A run with a secret has no video without with_secrets.
+// says nothing about one.
 func (t *Test) RecordVideos() error {
-	definition, err := decodeObject(t.Definition)
+	definition, err := recordVideos(
+		t.Definition,
+		func(id string, _ map[string]any) bool { return t.source.setsVideo(id) },
+	)
+	if err == nil {
+		t.Definition = definition
+	}
+	return err
+}
+
+// RecordVideos does that for a stored flow, where a step that wants no video looks
+// like one that says nothing.
+func RecordVideos(definition json.RawMessage) (json.RawMessage, error) {
+	return recordVideos(definition, func(_ string, data map[string]any) bool { return data["video"] != nil })
+}
+
+// recordVideos leaves the steps alone that decided. A run with a secret has no video
+// without with_secrets.
+func recordVideos(encoded json.RawMessage, decided func(id string, data map[string]any) bool) (json.RawMessage, error) {
+	definition, err := decodeObject(encoded)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, node := range objects(definition["nodes"]) {
 		data := object(node["data"])
-		if text(node["type"]) != kindBrowser || data == nil || t.source.setsVideo(text(node["id"])) {
+		if text(node["type"]) != kindBrowser || data == nil || decided(text(node["id"]), data) {
 			continue
 		}
 		data["video"] = map[string]any{"with_secrets": true}
 	}
-	t.Definition, err = json.Marshal(definition)
-	return err
+	return json.Marshal(definition)
 }
 
 // sourceFile is what the compiler drops from a flow file.

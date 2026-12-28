@@ -1387,12 +1387,15 @@ func (e InvitationOrganizationRole) Valid() bool {
 // Defines values for LaunchFlowRequestEphemeralJobVersion.
 const (
 	LaunchFlowRequestEphemeralJobVersionN1 LaunchFlowRequestEphemeralJobVersion = 1
+	LaunchFlowRequestEphemeralJobVersionN2 LaunchFlowRequestEphemeralJobVersion = 2
 )
 
 // Valid indicates whether the value is a known member of the LaunchFlowRequestEphemeralJobVersion enum.
 func (e LaunchFlowRequestEphemeralJobVersion) Valid() bool {
 	switch e {
 	case LaunchFlowRequestEphemeralJobVersionN1:
+		return true
+	case LaunchFlowRequestEphemeralJobVersionN2:
 		return true
 	default:
 		return false
@@ -3633,6 +3636,30 @@ type BranchNodeData struct {
 	Target interface{} `json:"target,omitempty"`
 }
 
+// BrowserAllowedPageError A text is the whole error with its kind in front, such as `TypeError: x is null`. An object
+// has either `contains`, a part of the error, or `matches`, a pattern as in JavaScript. All
+// three support template variables, and several spaces or lines count as one space.
+type BrowserAllowedPageError struct {
+	union json.RawMessage
+}
+
+// BrowserAllowedPageError0 defines model for BrowserAllowedPageError.0.
+type BrowserAllowedPageError0 = string
+
+// BrowserAllowedPageError1 defines model for BrowserAllowedPageError.1.
+type BrowserAllowedPageError1 struct {
+	// Contains A part of the error.
+	//
+	// Examples: was not hydrated
+	Contains *string `json:"contains,omitempty"`
+
+	// Matches A pattern as in JavaScript.
+	//
+	// Examples: ^ChunkLoadError: Loading chunk \d+ failed
+	Matches              *string                `json:"matches,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
 // BrowserFile A file that an `upload` step sends.
 type BrowserFile struct {
 	// Content The content, at most 1 MiB.
@@ -3663,13 +3690,14 @@ type BrowserFlowNode struct {
 	// Data Runs steps in Chromium on a self-hosted runner: open a page, fill a form, click, check
 	// what a person sees, read a value. The result body is `values` (what `read` steps saved,
 	// by `save_as`), `final_url`, `title` and `duration_ms`; the result also reports each step
-	// and its screenshots, and `video` when the step records one. It runs only on a self-hosted runner whose operator enabled browser
+	// and its screenshots, `video` when the step records one, and `page_errors` when
+	// `fail_on_page_errors` failed it. It runs only on a self-hosted runner whose operator enabled browser
 	// steps (the runner declares the capability `browser_node`) or in the echopoint CLI on a machine
 	// with Chromium, never on Echopoint Cloud. A launch with no runner type goes to a self-hosted runner, and a launch
 	// on a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Each node starts its own
 	// browser with a new profile, and all its steps share it. The first step that fails ends
 	// the node, and no step is retried. Inside a loop, a poll or a module flow the result
-	// keeps no list of steps and no screenshots.
+	// keeps no list of steps, no screenshots and no `page_errors`.
 	Data BrowserNodeData `json:"data"`
 
 	// DisplayName Human-readable name for the node
@@ -3740,13 +3768,14 @@ type BrowserMock map[string]interface{}
 // BrowserNodeData Runs steps in Chromium on a self-hosted runner: open a page, fill a form, click, check
 // what a person sees, read a value. The result body is `values` (what `read` steps saved,
 // by `save_as`), `final_url`, `title` and `duration_ms`; the result also reports each step
-// and its screenshots, and `video` when the step records one. It runs only on a self-hosted runner whose operator enabled browser
+// and its screenshots, `video` when the step records one, and `page_errors` when
+// `fail_on_page_errors` failed it. It runs only on a self-hosted runner whose operator enabled browser
 // steps (the runner declares the capability `browser_node`) or in the echopoint CLI on a machine
 // with Chromium, never on Echopoint Cloud. A launch with no runner type goes to a self-hosted runner, and a launch
 // on a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Each node starts its own
 // browser with a new profile, and all its steps share it. The first step that fails ends
 // the node, and no step is retried. Inside a loop, a poll or a module flow the result
-// keeps no list of steps and no screenshots.
+// keeps no list of steps, no screenshots and no `page_errors`.
 type BrowserNodeData struct {
 	// BaseUrl Address that relative addresses in the steps start from. Supports template variables.
 	//
@@ -3769,6 +3798,22 @@ type BrowserNodeData struct {
 	//
 	// Examples: Pixel 7
 	Device *string `json:"device,omitempty"`
+
+	// FailOnPageErrors Fails a step when a page has an error during it that no script has caught, or a promise
+	// that is rejected and that nobody handles: `true` for every error, or an object with the
+	// errors to allow. Off without it and with `false`. A message in the console, a request
+	// that fails and an error that the page handles itself do not count. The node fails with
+	// `BROWSER_PAGE_ERROR`. When the step also fails for a reason of its own, its message has
+	// both, and a check that fails, an address that is refused, a crash and the time limit
+	// keep their own code. The result has `page_errors`, at most 50 of
+	// `{step, page, message, times, url, line, column, stack}`: `step` counts from 0, `page`
+	// is only there for a page that opened during the run, `times` says how often the error
+	// came from the same place, and only the first 10 have a `stack`. It needs a runner that
+	// declares the capability `browser_page_errors`.
+	//
+	//
+	// Examples: true, {"allow":["TypeError: x is null",{"contains":"was not hydrated"}]}
+	FailOnPageErrors *BrowserNodeData_FailOnPageErrors `json:"fail_on_page_errors,omitempty"`
 
 	// Files Files that `upload` steps send, by the name the steps use. A step never reads a file
 	// of the runner's host.
@@ -3808,9 +3853,9 @@ type BrowserNodeData struct {
 
 	// Steps The steps, in order. The format is that of saltimbanque
 	// (https://github.com/nanostack-dev/saltimbanque/blob/main/docs/steps.md): each step has
-	// one verb (`goto`, `click`, `fill`, `press`, `select`, `check`, `uncheck`, `hover`,
+	// one verb (`goto`, `go`, `click`, `fill`, `press`, `select`, `check`, `uncheck`, `hover`,
 	// `upload`, `drag`, `expect`, `read`, `screenshot`, `clock` or `mock`) and the options of
-	// that verb. A target is
+	// that verb. `go` is `back` or `forward`, the buttons of the browser. A target is
 	// an object (`{"role": "button", "name": "Sign in"}`) or its short form
 	// (`button "Sign in"`). Texts support template variables; `{{steps.name}}` is a value
 	// that an earlier `read` step saved. The runner checks every step when the flow is
@@ -3848,6 +3893,26 @@ type BrowserNodeData struct {
 // BrowserNodeDataColorScheme Colors that the page is asked to use, `light` when it is not set.
 type BrowserNodeDataColorScheme string
 
+// BrowserNodeDataFailOnPageErrors0 defines model for BrowserNodeData.FailOnPageErrors.0.
+type BrowserNodeDataFailOnPageErrors0 = bool
+
+// BrowserNodeData_FailOnPageErrors Fails a step when a page has an error during it that no script has caught, or a promise
+// that is rejected and that nobody handles: `true` for every error, or an object with the
+// errors to allow. Off without it and with `false`. A message in the console, a request
+// that fails and an error that the page handles itself do not count. The node fails with
+// `BROWSER_PAGE_ERROR`. When the step also fails for a reason of its own, its message has
+// both, and a check that fails, an address that is refused, a crash and the time limit
+// keep their own code. The result has `page_errors`, at most 50 of
+// `{step, page, message, times, url, line, column, stack}`: `step` counts from 0, `page`
+// is only there for a page that opened during the run, `times` says how often the error
+// came from the same place, and only the first 10 have a `stack`. It needs a runner that
+// declares the capability `browser_page_errors`.
+//
+// Examples: true, {"allow":["TypeError: x is null",{"contains":"was not hydrated"}]}
+type BrowserNodeData_FailOnPageErrors struct {
+	union json.RawMessage
+}
+
 // BrowserNodeDataVideo0 defines model for BrowserNodeData.Video.0.
 type BrowserNodeDataVideo0 = bool
 
@@ -3869,6 +3934,15 @@ type BrowserNodeData_Video struct {
 //
 // Examples: {"click":"button \"Reject all\"","when":"dialog \"Cookies\""}
 type BrowserOverlay map[string]interface{}
+
+// BrowserPageErrorSettings Which errors of the pages do not fail a browser step. An empty object allows none, like
+// `true`. The runner checks the values when the flow is saved, and a key that the setting does
+// not have is refused.
+type BrowserPageErrorSettings struct {
+	// Allow Errors that are expected. Left out when there are none.
+	Allow                *[]BrowserAllowedPageError `json:"allow,omitempty"`
+	AdditionalProperties map[string]interface{}     `json:"-"`
+}
 
 // BrowserStep One step in the browser, such as `{"goto":"/login"}`.
 //
@@ -7448,6 +7522,10 @@ type JSONPathExtractorConfig struct {
 // the execution ID; runnable inputs are delivered only in that one-time claim response.
 type LaunchFlowAcceptedResponse struct {
 	Execution FlowExecution `json:"execution"`
+
+	// Recorded False when the launch asked for an unrecorded run and got one. A caller that sent `record` false
+	// and does not read false here must not run the job: the run is stored.
+	Recorded *bool `json:"recorded,omitempty"`
 }
 
 // LaunchFlowCompletedResponse Synchronous launch response returned with 200 OK when a flow finishes within the
@@ -7468,6 +7546,8 @@ type LaunchFlowRequest struct {
 	EnvironmentKey *string `json:"environment_key,omitempty"`
 
 	// EphemeralJobVersion Required when runner_type is ephemeral. Prevents older clients from executing masked launch data.
+	// Send 2 with `record` false: an Echopoint that cannot launch such a run knows only 1, so it
+	// refuses 2 with a 400 `BAD_REQUEST` that names `ephemeral_job_version`, and stores nothing.
 	EphemeralJobVersion *LaunchFlowRequestEphemeralJobVersion `json:"ephemeral_job_version,omitempty"`
 
 	// Inputs Optional call-time inputs for a function flow. Every key must be declared on an
@@ -7477,6 +7557,23 @@ type LaunchFlowRequest struct {
 	// node defaults (ADR-0037). Rejected with 400 `FLOW_INPUTS_NOT_ALLOWED` when sent to a
 	// `test` flow.
 	Inputs *map[string]interface{} `json:"inputs,omitempty"`
+
+	// Record False launches an unrecorded run: Echopoint keeps a row only while the run is live and deletes it,
+	// with its job, webhook, inbox and inputs, when the runner discards the job or its lease ends. The run
+	// is in no list, search, summary or analytics, and its results stay with the runner. It needs
+	// `runner_type` ephemeral, `ephemeral_job_version` 2 and a manual trigger, and takes no
+	// `Idempotency-Key`: anything else answers 400 `UNRECORDED_LAUNCH_INVALID`.
+	Record *bool `json:"record,omitempty"`
+
+	// ReplacedInputs Names of the inputs that the caller replaces with its own values after the claim; never send the
+	// values. The environment does not have to define them. Only with `record` false. A name that neither
+	// the flow nor a function it calls reads answers 400 `REPLACED_INPUT_NOT_READ` with the `names`, and
+	// a name that Echopoint fills itself, such as `webhook.url`, answers 400 `REPLACED_INPUT_RESERVED`
+	// with the `names`. Nothing is launched then.
+	//
+	//
+	// Examples: ["appUrl"]
+	ReplacedInputs *[]string `json:"replaced_inputs,omitempty"`
 
 	// RunnerType Execution backend used to run a flow.
 	// `cloud` runs on Echopoint infrastructure, `self_hosted` is claimed by a long-lived
@@ -7499,6 +7596,8 @@ type LaunchFlowRequest struct {
 }
 
 // LaunchFlowRequestEphemeralJobVersion Required when runner_type is ephemeral. Prevents older clients from executing masked launch data.
+// Send 2 with `record` false: an Echopoint that cannot launch such a run knows only 1, so it
+// refuses 2 with a 400 `BAD_REQUEST` that names `ephemeral_job_version`, and stores nothing.
 type LaunchFlowRequestEphemeralJobVersion int
 
 // LicenseGauge A count the license caps. A create past `limit` is refused, except
@@ -13953,6 +14052,157 @@ type SearchWorkspaceMembersJSONRequestBody = WorkspaceMemberSearchRequest
 // SetWorkspaceMemberRoleJSONRequestBody defines body for SetWorkspaceMemberRole for application/json ContentType.
 type SetWorkspaceMemberRoleJSONRequestBody = WorkspaceMemberRoleRequest
 
+// Getter for additional properties for BrowserAllowedPageError1. Returns the specified
+// element and whether it was found
+func (a BrowserAllowedPageError1) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BrowserAllowedPageError1
+func (a *BrowserAllowedPageError1) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BrowserAllowedPageError1 to handle AdditionalProperties
+func (a *BrowserAllowedPageError1) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["contains"]; found {
+		err = json.Unmarshal(raw, &a.Contains)
+		if err != nil {
+			return fmt.Errorf("error reading 'contains': %w", err)
+		}
+		delete(object, "contains")
+	}
+
+	if raw, found := object["matches"]; found {
+		err = json.Unmarshal(raw, &a.Matches)
+		if err != nil {
+			return fmt.Errorf("error reading 'matches': %w", err)
+		}
+		delete(object, "matches")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BrowserAllowedPageError1 to handle AdditionalProperties
+func (a BrowserAllowedPageError1) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Contains != nil {
+		object["contains"], err = json.Marshal(a.Contains)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'contains': %w", err)
+		}
+	}
+
+	if a.Matches != nil {
+		object["matches"], err = json.Marshal(a.Matches)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'matches': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BrowserPageErrorSettings. Returns the specified
+// element and whether it was found
+func (a BrowserPageErrorSettings) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BrowserPageErrorSettings
+func (a *BrowserPageErrorSettings) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BrowserPageErrorSettings to handle AdditionalProperties
+func (a *BrowserPageErrorSettings) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["allow"]; found {
+		err = json.Unmarshal(raw, &a.Allow)
+		if err != nil {
+			return fmt.Errorf("error reading 'allow': %w", err)
+		}
+		delete(object, "allow")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BrowserPageErrorSettings to handle AdditionalProperties
+func (a BrowserPageErrorSettings) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Allow != nil {
+		object["allow"], err = json.Marshal(a.Allow)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'allow': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for BrowserVideoSettings. Returns the specified
 // element and whether it was found
 func (a BrowserVideoSettings) Get(fieldName string) (value interface{}, found bool) {
@@ -14443,6 +14693,130 @@ func (a OperationDefinition_Metadata) MarshalJSON() ([]byte, error) {
 		}
 	}
 	return json.Marshal(object)
+}
+
+// AsBrowserAllowedPageError0 returns the union data inside the BrowserAllowedPageError as a BrowserAllowedPageError0
+func (t BrowserAllowedPageError) AsBrowserAllowedPageError0() (BrowserAllowedPageError0, error) {
+	var body BrowserAllowedPageError0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBrowserAllowedPageError0 overwrites any union data inside the BrowserAllowedPageError as the provided BrowserAllowedPageError0
+func (t *BrowserAllowedPageError) FromBrowserAllowedPageError0(v BrowserAllowedPageError0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBrowserAllowedPageError0 performs a merge with any union data inside the BrowserAllowedPageError, using the provided BrowserAllowedPageError0
+func (t *BrowserAllowedPageError) MergeBrowserAllowedPageError0(v BrowserAllowedPageError0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsBrowserAllowedPageError1 returns the union data inside the BrowserAllowedPageError as a BrowserAllowedPageError1
+func (t BrowserAllowedPageError) AsBrowserAllowedPageError1() (BrowserAllowedPageError1, error) {
+	var body BrowserAllowedPageError1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBrowserAllowedPageError1 overwrites any union data inside the BrowserAllowedPageError as the provided BrowserAllowedPageError1
+func (t *BrowserAllowedPageError) FromBrowserAllowedPageError1(v BrowserAllowedPageError1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBrowserAllowedPageError1 performs a merge with any union data inside the BrowserAllowedPageError, using the provided BrowserAllowedPageError1
+func (t *BrowserAllowedPageError) MergeBrowserAllowedPageError1(v BrowserAllowedPageError1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t BrowserAllowedPageError) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *BrowserAllowedPageError) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsBrowserNodeDataFailOnPageErrors0 returns the union data inside the BrowserNodeData_FailOnPageErrors as a BrowserNodeDataFailOnPageErrors0
+func (t BrowserNodeData_FailOnPageErrors) AsBrowserNodeDataFailOnPageErrors0() (BrowserNodeDataFailOnPageErrors0, error) {
+	var body BrowserNodeDataFailOnPageErrors0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBrowserNodeDataFailOnPageErrors0 overwrites any union data inside the BrowserNodeData_FailOnPageErrors as the provided BrowserNodeDataFailOnPageErrors0
+func (t *BrowserNodeData_FailOnPageErrors) FromBrowserNodeDataFailOnPageErrors0(v BrowserNodeDataFailOnPageErrors0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBrowserNodeDataFailOnPageErrors0 performs a merge with any union data inside the BrowserNodeData_FailOnPageErrors, using the provided BrowserNodeDataFailOnPageErrors0
+func (t *BrowserNodeData_FailOnPageErrors) MergeBrowserNodeDataFailOnPageErrors0(v BrowserNodeDataFailOnPageErrors0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsBrowserPageErrorSettings returns the union data inside the BrowserNodeData_FailOnPageErrors as a BrowserPageErrorSettings
+func (t BrowserNodeData_FailOnPageErrors) AsBrowserPageErrorSettings() (BrowserPageErrorSettings, error) {
+	var body BrowserPageErrorSettings
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBrowserPageErrorSettings overwrites any union data inside the BrowserNodeData_FailOnPageErrors as the provided BrowserPageErrorSettings
+func (t *BrowserNodeData_FailOnPageErrors) FromBrowserPageErrorSettings(v BrowserPageErrorSettings) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBrowserPageErrorSettings performs a merge with any union data inside the BrowserNodeData_FailOnPageErrors, using the provided BrowserPageErrorSettings
+func (t *BrowserNodeData_FailOnPageErrors) MergeBrowserPageErrorSettings(v BrowserPageErrorSettings) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t BrowserNodeData_FailOnPageErrors) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *BrowserNodeData_FailOnPageErrors) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
 }
 
 // AsBrowserNodeDataVideo0 returns the union data inside the BrowserNodeData_Video as a BrowserNodeDataVideo0
@@ -18608,6 +18982,7 @@ type ClientInterface interface {
 	// CompleteRunnerJobWithBody Complete a claimed runner job
 	//
 	// Accepts a one-shot terminal runner completion report for a previously claimed runner job.
+	// A job of an unrecorded run is refused with 409 `RUN_NOT_RECORDED`.
 	// Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
 	// Do not send both headers.
 	//
@@ -18619,6 +18994,7 @@ type ClientInterface interface {
 	// CompleteRunnerJob Complete a claimed runner job
 	//
 	// Accepts a one-shot terminal runner completion report for a previously claimed runner job.
+	// A job of an unrecorded run is refused with 409 `RUN_NOT_RECORDED`.
 	// Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
 	// Do not send both headers.
 	//
@@ -18627,9 +19003,19 @@ type ClientInterface interface {
 	// Corresponds with POST /runner/jobs/{jobId}/complete (the `CompleteRunnerJob` operationId).
 	CompleteRunnerJob(ctx context.Context, jobId RunnerJobIDParameter, body CompleteRunnerJobJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// DiscardRunnerJob End an unrecorded run
+	//
+	// Ends the run of an ephemeral job launched with `record` false, and deletes its row, job, webhook,
+	// inbox and inputs. The runner calls it instead of `complete`. The run and its job no longer exist
+	// afterwards, so the same call answers 404. A job of a recorded run answers 409 `RUN_IS_RECORDED`.
+	//
+	// Corresponds with POST /runner/jobs/{jobId}/discard (the `DiscardRunnerJob` operationId).
+	DiscardRunnerJob(ctx context.Context, jobId RunnerJobIDParameter, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// SendRunnerJobEventsWithBody Append progress events for a claimed runner job
 	//
 	// Accepts an ordered batch of runner execution progress events for a previously claimed runner job.
+	// A job of an unrecorded run is refused with 409 `RUN_NOT_RECORDED`.
 	// Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
 	// Do not send both headers.
 	//
@@ -18641,6 +19027,7 @@ type ClientInterface interface {
 	// SendRunnerJobEvents Append progress events for a claimed runner job
 	//
 	// Accepts an ordered batch of runner execution progress events for a previously claimed runner job.
+	// A job of an unrecorded run is refused with 409 `RUN_NOT_RECORDED`.
 	// Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
 	// Do not send both headers.
 	//
@@ -24860,6 +25247,7 @@ func (c *Client) NextRunnerJob(ctx context.Context, body NextRunnerJobJSONReques
 // CompleteRunnerJobWithBody Complete a claimed runner job
 //
 // Accepts a one-shot terminal runner completion report for a previously claimed runner job.
+// A job of an unrecorded run is refused with 409 `RUN_NOT_RECORDED`.
 // Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
 // Do not send both headers.
 //
@@ -24881,6 +25269,7 @@ func (c *Client) CompleteRunnerJobWithBody(ctx context.Context, jobId RunnerJobI
 // CompleteRunnerJob Complete a claimed runner job
 //
 // Accepts a one-shot terminal runner completion report for a previously claimed runner job.
+// A job of an unrecorded run is refused with 409 `RUN_NOT_RECORDED`.
 // Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
 // Do not send both headers.
 //
@@ -24899,9 +25288,29 @@ func (c *Client) CompleteRunnerJob(ctx context.Context, jobId RunnerJobIDParamet
 	return c.Client.Do(req)
 }
 
+// DiscardRunnerJob End an unrecorded run
+//
+// Ends the run of an ephemeral job launched with `record` false, and deletes its row, job, webhook,
+// inbox and inputs. The runner calls it instead of `complete`. The run and its job no longer exist
+// afterwards, so the same call answers 404. A job of a recorded run answers 409 `RUN_IS_RECORDED`.
+//
+// Corresponds with POST /runner/jobs/{jobId}/discard (the `DiscardRunnerJob` operationId).
+func (c *Client) DiscardRunnerJob(ctx context.Context, jobId RunnerJobIDParameter, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDiscardRunnerJobRequest(c.Server, jobId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // SendRunnerJobEventsWithBody Append progress events for a claimed runner job
 //
 // Accepts an ordered batch of runner execution progress events for a previously claimed runner job.
+// A job of an unrecorded run is refused with 409 `RUN_NOT_RECORDED`.
 // Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
 // Do not send both headers.
 //
@@ -24923,6 +25332,7 @@ func (c *Client) SendRunnerJobEventsWithBody(ctx context.Context, jobId RunnerJo
 // SendRunnerJobEvents Append progress events for a claimed runner job
 //
 // Accepts an ordered batch of runner execution progress events for a previously claimed runner job.
+// A job of an unrecorded run is refused with 409 `RUN_NOT_RECORDED`.
 // Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
 // Do not send both headers.
 //
@@ -37790,6 +38200,40 @@ func NewCompleteRunnerJobRequestWithBody(server string, jobId RunnerJobIDParamet
 	return req, nil
 }
 
+// NewDiscardRunnerJobRequest constructs an http.Request for the DiscardRunnerJob method
+func NewDiscardRunnerJobRequest(server string, jobId RunnerJobIDParameter) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "jobId", jobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/runner/jobs/%s/discard", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewSendRunnerJobEventsRequest calls the generic SendRunnerJobEvents builder with application/json body
 func NewSendRunnerJobEventsRequest(server string, jobId RunnerJobIDParameter, body SendRunnerJobEventsJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -44272,6 +44716,7 @@ type ClientWithResponsesInterface interface {
 	// CompleteRunnerJobWithBodyWithResponse Complete a claimed runner job
 	//
 	// Accepts a one-shot terminal runner completion report for a previously claimed runner job.
+	// A job of an unrecorded run is refused with 409 `RUN_NOT_RECORDED`.
 	// Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
 	// Do not send both headers.
 	//
@@ -44283,6 +44728,7 @@ type ClientWithResponsesInterface interface {
 	// CompleteRunnerJobWithResponse Complete a claimed runner job
 	//
 	// Accepts a one-shot terminal runner completion report for a previously claimed runner job.
+	// A job of an unrecorded run is refused with 409 `RUN_NOT_RECORDED`.
 	// Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
 	// Do not send both headers.
 	//
@@ -44291,9 +44737,21 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /runner/jobs/{jobId}/complete (the `CompleteRunnerJob` operationId).
 	CompleteRunnerJobWithResponse(ctx context.Context, jobId RunnerJobIDParameter, body CompleteRunnerJobJSONRequestBody, reqEditors ...RequestEditorFn) (*CompleteRunnerJobResponse, error)
 
+	// DiscardRunnerJobWithResponse End an unrecorded run
+	//
+	// Ends the run of an ephemeral job launched with `record` false, and deletes its row, job, webhook,
+	// inbox and inputs. The runner calls it instead of `complete`. The run and its job no longer exist
+	// afterwards, so the same call answers 404. A job of a recorded run answers 409 `RUN_IS_RECORDED`.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /runner/jobs/{jobId}/discard (the `DiscardRunnerJob` operationId).
+	DiscardRunnerJobWithResponse(ctx context.Context, jobId RunnerJobIDParameter, reqEditors ...RequestEditorFn) (*DiscardRunnerJobResponse, error)
+
 	// SendRunnerJobEventsWithBodyWithResponse Append progress events for a claimed runner job
 	//
 	// Accepts an ordered batch of runner execution progress events for a previously claimed runner job.
+	// A job of an unrecorded run is refused with 409 `RUN_NOT_RECORDED`.
 	// Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
 	// Do not send both headers.
 	//
@@ -44305,6 +44763,7 @@ type ClientWithResponsesInterface interface {
 	// SendRunnerJobEventsWithResponse Append progress events for a claimed runner job
 	//
 	// Accepts an ordered batch of runner execution progress events for a previously claimed runner job.
+	// A job of an unrecorded run is refused with 409 `RUN_NOT_RECORDED`.
 	// Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
 	// Do not send both headers.
 	//
@@ -57234,6 +57693,68 @@ func (r CompleteRunnerJobResponse) ContentType() string {
 	return ""
 }
 
+type DiscardRunnerJobResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DiscardRunnerJobResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DiscardRunnerJobResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r DiscardRunnerJobResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r DiscardRunnerJobResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r DiscardRunnerJobResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DiscardRunnerJobResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DiscardRunnerJobResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DiscardRunnerJobResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type SendRunnerJobEventsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -65783,6 +66304,7 @@ func (c *ClientWithResponses) NextRunnerJobWithResponse(ctx context.Context, bod
 // CompleteRunnerJobWithBodyWithResponse Complete a claimed runner job
 //
 // Accepts a one-shot terminal runner completion report for a previously claimed runner job.
+// A job of an unrecorded run is refused with 409 `RUN_NOT_RECORDED`.
 // Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
 // Do not send both headers.
 //
@@ -65800,6 +66322,7 @@ func (c *ClientWithResponses) CompleteRunnerJobWithBodyWithResponse(ctx context.
 // CompleteRunnerJobWithResponse Complete a claimed runner job
 //
 // Accepts a one-shot terminal runner completion report for a previously claimed runner job.
+// A job of an unrecorded run is refused with 409 `RUN_NOT_RECORDED`.
 // Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
 // Do not send both headers.
 //
@@ -65814,9 +66337,27 @@ func (c *ClientWithResponses) CompleteRunnerJobWithResponse(ctx context.Context,
 	return ParseCompleteRunnerJobResponse(rsp)
 }
 
+// DiscardRunnerJobWithResponse End an unrecorded run
+//
+// Ends the run of an ephemeral job launched with `record` false, and deletes its row, job, webhook,
+// inbox and inputs. The runner calls it instead of `complete`. The run and its job no longer exist
+// afterwards, so the same call answers 404. A job of a recorded run answers 409 `RUN_IS_RECORDED`.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /runner/jobs/{jobId}/discard (the `DiscardRunnerJob` operationId).
+func (c *ClientWithResponses) DiscardRunnerJobWithResponse(ctx context.Context, jobId RunnerJobIDParameter, reqEditors ...RequestEditorFn) (*DiscardRunnerJobResponse, error) {
+	rsp, err := c.DiscardRunnerJob(ctx, jobId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDiscardRunnerJobResponse(rsp)
+}
+
 // SendRunnerJobEventsWithBodyWithResponse Append progress events for a claimed runner job
 //
 // Accepts an ordered batch of runner execution progress events for a previously claimed runner job.
+// A job of an unrecorded run is refused with 409 `RUN_NOT_RECORDED`.
 // Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
 // Do not send both headers.
 //
@@ -65834,6 +66375,7 @@ func (c *ClientWithResponses) SendRunnerJobEventsWithBodyWithResponse(ctx contex
 // SendRunnerJobEventsWithResponse Append progress events for a claimed runner job
 //
 // Accepts an ordered batch of runner execution progress events for a previously claimed runner job.
+// A job of an unrecorded run is refused with 409 `RUN_NOT_RECORDED`.
 // Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
 // Do not send both headers.
 //
@@ -76671,6 +77213,56 @@ func ParseCompleteRunnerJobResponse(rsp *http.Response) (*CompleteRunnerJobRespo
 			return nil, err
 		}
 		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDiscardRunnerJobResponse parses an HTTP response from a DiscardRunnerJobWithResponse call
+func ParseDiscardRunnerJobResponse(rsp *http.Response) (*DiscardRunnerJobResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DiscardRunnerJobResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound

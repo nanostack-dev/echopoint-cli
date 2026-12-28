@@ -12,6 +12,13 @@ browser test of a pull request, call `echopoint flow run -f` yourself
 ([Run a flow file](flows.md#run-a-flow-file)). A stored flow with a browser step runs in the Chrome or
 Chromium of the CI worker, which the Ubuntu images of GitHub have.
 
+The Action records its runs in Echopoint. That changes when the workflow sets a variable
+`ECHOPOINT_VALUE_<name>` or `ECHOPOINT_SECRET_<name>` for a value that the flow reads, or when an
+earlier step writes `.echopoint/local.yaml`: the run then tests with that value, for example another
+address, and nothing is stored. The log says `Not stored in Echopoint`, and the `execution-id` of such
+a run cannot be opened in Echopoint. A `.echopoint/local.yaml` that is committed stops the Action before
+a flow runs. See [Run a stored flow without storing the run](flows.md#run-a-stored-flow-without-storing-the-run).
+
 Run Echopoint flows from any CI/CD system as **ephemeral runner** executions. The flow runs
 on your CI worker. Echopoint creates a one-shot Job for the execution and delivers its resolved
 inputs only when the CLI claims that Job. The CLI reports progress, renews the Job lease, and

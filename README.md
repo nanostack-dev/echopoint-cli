@@ -72,6 +72,7 @@ latest release.
 - Browser-based OAuth authentication via Clerk
 - Manage flows with granular node, edge, and assertion control
 - Run a flow file from disk without an account, browser steps included (`flow run -f`)
+- Test the app on your computer with a stored flow and the values of an environment, without storing the run (`flow run --value`, `--no-record`)
 - Run a flow from the CLI as an Ephemeral runner (`flow run`), or ask EchoPoint to run it on Cloud or a Self-hosted runner (`flow launch`)
 - Organize flows into folders, and bulk-move them by id, search, or tag
 - Keep [OpenAPI specs](docs/specs.md) in EchoPoint: create, push, pull, check, lint, diff, and edit them by slug
@@ -353,6 +354,10 @@ echopoint flow run <flow-id> <flow-id> --parallel 2 -e dev -o json
 echopoint flow run --tag smoke
 echopoint flow run --tag smoke --ignore-modules   # skip module flows
 echopoint flow run --tag smoke --max-flows 200    # a suite past the default cap of 50
+
+# The same, with your own app in place of the one of dev, and nothing stored in EchoPoint.
+echopoint flow run <flow-id> -e dev --value appUrl=http://localhost:3000
+echopoint flow run <flow-id> -e dev --no-record
 
 # Run a flow file from disk on this machine: no account, nothing stored in EchoPoint.
 echopoint flow run -f e2e/open-shop.flow.yaml --value appUrl=http://localhost:3000
@@ -733,6 +738,8 @@ defaults:
 | `ECHOPOINT_ORGANIZATION_ID` | Organization ID (same as `--org`) |
 | `ECHOPOINT_PROFILE` | Profile to use |
 | `ECHOPOINT_CONFIG` | Config file path |
+| `ECHOPOINT_VALUE_<name>` | A value that `flow run` uses in place of the one of the environment. A flow that reads it runs [without a record](docs/flows.md#run-a-stored-flow-without-storing-the-run) |
+| `ECHOPOINT_SECRET_<name>` | The same for a secret; every output shows `***` |
 
 ### Using with Local Development
 

@@ -2368,6 +2368,7 @@ paths:
       summary: Complete a claimed runner job
       description: |
         Accepts a one-shot terminal runner completion report for a previously claimed runner job.
+        A job of an unrecorded run is refused with 409 `RUN_NOT_RECORDED`.
         Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
         Do not send both headers.
       operationId: completeRunnerJob
@@ -2397,6 +2398,32 @@ paths:
             - runner:complete
         - JobToken: []
       x-ai-danger: 'Not a person action: runner protocol, machine-to-machine and authenticated by a job token.'
+  /runner/jobs/{jobId}/discard:
+    parameters:
+      - $ref: '#/components/parameters/RunnerJobIDParameter'
+    post:
+      tags:
+        - Runner
+      summary: End an unrecorded run
+      description: |
+        Ends the run of an ephemeral job launched with `record` false, and deletes its row, job, webhook,
+        inbox and inputs. The runner calls it instead of `complete`. The run and its job no longer exist
+        afterwards, so the same call answers 404. A job of a recorded run answers 409 `RUN_IS_RECORDED`.
+      operationId: discardRunnerJob
+      responses:
+        "204":
+          description: The run ended and is deleted.
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security:
+        - JobToken: []
+      x-ai-danger: 'Not a person action: runner protocol, machine-to-machine and authenticated by a job token.'
   /runner/jobs/{jobId}/events:
     parameters:
       - $ref: '#/components/parameters/RunnerJobIDParameter'
@@ -2406,6 +2433,7 @@ paths:
       summary: Append progress events for a claimed runner job
       description: |
         Accepts an ordered batch of runner execution progress events for a previously claimed runner job.
+        A job of an unrecorded run is refused with 409 `RUN_NOT_RECORDED`.
         Cloud and Ephemeral jobs authenticate with X-Job-Token. Self-hosted jobs keep X-Api-Key.
         Do not send both headers.
       operationId: sendRunnerJobEvents
@@ -13759,13 +13787,14 @@ components:
         Runs steps in Chromium on a self-hosted runner: open a page, fill a form, click, check
         what a person sees, read a value. The result body is `values` (what `read` steps saved,
         by `save_as`), `final_url`, `title` and `duration_ms`; the result also reports each step
-        and its screenshots, and `video` when the step records one. It runs only on a self-hosted runner whose operator enabled browser
+        and its screenshots, `video` when the step records one, and `page_errors` when
+        `fail_on_page_errors` failed it. It runs only on a self-hosted runner whose operator enabled browser
         steps (the runner declares the capability `browser_node`) or in the echopoint CLI on a machine
         with Chromium, never on Echopoint Cloud. A launch with no runner type goes to a self-hosted runner, and a launch
         on a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Each node starts its own
         browser with a new profile, and all its steps share it. The first step that fails ends
         the node, and no step is retried. Inside a loop, a poll or a module flow the result
-        keeps no list of steps and no screenshots.
+        keeps no list of steps, no screenshots and no `page_errors`.
       type: object
       required:
         - steps
@@ -13862,13 +13891,34 @@ components:
             - true
             - format: gif
               size: 960x540
+        fail_on_page_errors:
+          description: |
+            Fails a step when a page has an error during it that no script has caught, or a promise
+            that is rejected and that nobody handles: `true` for every error, or an object with the
+            errors to allow. Off without it and with `false`. A message in the console, a request
+            that fails and an error that the page handles itself do not count. The node fails with
+            `BROWSER_PAGE_ERROR`. When the step also fails for a reason of its own, its message has
+            both, and a check that fails, an address that is refused, a crash and the time limit
+            keep their own code. The result has `page_errors`, at most 50 of
+            `{step, page, message, times, url, line, column, stack}`: `step` counts from 0, `page`
+            is only there for a page that opened during the run, `times` says how often the error
+            came from the same place, and only the first 10 have a `stack`. It needs a runner that
+            declares the capability `browser_page_errors`.
+          oneOf:
+            - type: boolean
+            - $ref: '#/components/schemas/BrowserPageErrorSettings'
+          examples:
+            - true
+            - allow:
+                - 'TypeError: x is null'
+                - contains: was not hydrated
         steps:
           description: |
             The steps, in order. The format is that of saltimbanque
             (https://github.com/nanostack-dev/saltimbanque/blob/main/docs/steps.md): each step has
-            one verb (`goto`, `click`, `fill`, `press`, `select`, `check`, `uncheck`, `hover`,
+            one verb (`goto`, `go`, `click`, `fill`, `press`, `select`, `check`, `uncheck`, `hover`,
             `upload`, `drag`, `expect`, `read`, `screenshot`, `clock` or `mock`) and the options of
-            that verb. A target is
+            that verb. `go` is `back` or `forward`, the buttons of the browser. A target is
             an object (`{"role": "button", "name": "Sign in"}`) or its short form
             (`button "Sign in"`). Texts support template variables; `{{steps.name}}` is a value
             that an earlier `read` step saved. The runner checks every step when the flow is
@@ -13945,6 +13995,45 @@ components:
             Records a run that uses secrets too. Nothing covers a secret in a video, so everybody
             who can open the run sees what the page shows.
           type: boolean
+    BrowserPageErrorSettings:
+      description: |
+        Which errors of the pages do not fail a browser step. An empty object allows none, like
+        `true`. The runner checks the values when the flow is saved, and a key that the setting does
+        not have is refused.
+      type: object
+      additionalProperties: true
+      properties:
+        allow:
+          description: Errors that are expected. Left out when there are none.
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/BrowserAllowedPageError'
+    BrowserAllowedPageError:
+      description: |
+        A text is the whole error with its kind in front, such as `TypeError: x is null`. An object
+        has either `contains`, a part of the error, or `matches`, a pattern as in JavaScript. All
+        three support template variables, and several spaces or lines count as one space.
+      oneOf:
+        - type: string
+          minLength: 1
+        - type: object
+          minProperties: 1
+          additionalProperties: true
+          properties:
+            contains:
+              description: A part of the error.
+              type: string
+              minLength: 1
+              examples:
+                - was not hydrated
+            matches:
+              description: A pattern as in JavaScript.
+              type: string
+              minLength: 1
+              examples:
+                - '^ChunkLoadError: Loading chunk \d+ failed'
     BrowserGeolocation:
       description: Where the device is, in degrees. Pages may read it without asking.
       type: object
@@ -15883,10 +15972,38 @@ components:
         runner_type:
           $ref: '#/components/schemas/RunnerType'
         ephemeral_job_version:
-          description: Required when runner_type is ephemeral. Prevents older clients from executing masked launch data.
+          description: |
+            Required when runner_type is ephemeral. Prevents older clients from executing masked launch data.
+            Send 2 with `record` false: an Echopoint that cannot launch such a run knows only 1, so it
+            refuses 2 with a 400 `BAD_REQUEST` that names `ephemeral_job_version`, and stores nothing.
           type: integer
           enum:
             - 1
+            - 2
+        record:
+          description: |
+            False launches an unrecorded run: Echopoint keeps a row only while the run is live and deletes it,
+            with its job, webhook, inbox and inputs, when the runner discards the job or its lease ends. The run
+            is in no list, search, summary or analytics, and its results stay with the runner. It needs
+            `runner_type` ephemeral, `ephemeral_job_version` 2 and a manual trigger, and takes no
+            `Idempotency-Key`: anything else answers 400 `UNRECORDED_LAUNCH_INVALID`.
+          type: boolean
+          default: true
+        replaced_inputs:
+          description: |
+            Names of the inputs that the caller replaces with its own values after the claim; never send the
+            values. The environment does not have to define them. Only with `record` false. A name that neither
+            the flow nor a function it calls reads answers 400 `REPLACED_INPUT_NOT_READ` with the `names`, and
+            a name that Echopoint fills itself, such as `webhook.url`, answers 400 `REPLACED_INPUT_RESERVED`
+            with the `names`. Nothing is launched then.
+          type: array
+          maxItems: 200
+          items:
+            type: string
+            minLength: 1
+            maxLength: 255
+          examples:
+            - - appUrl
         environment_key:
           description: Optional named environment to overlay before flow variables. It names an environment of the organization or of the flow's workspace.
           type: string
@@ -17228,6 +17345,11 @@ components:
       properties:
         execution:
           $ref: '#/components/schemas/FlowExecution'
+        recorded:
+          description: |
+            False when the launch asked for an unrecorded run and got one. A caller that sent `record` false
+            and does not read false here must not run the job: the run is stored.
+          type: boolean
     LaunchFlowCompletedResponse:
       description: |
         Synchronous launch response returned with 200 OK when a flow finishes within the

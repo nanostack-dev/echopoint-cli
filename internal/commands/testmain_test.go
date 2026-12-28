@@ -63,6 +63,14 @@ func echopointBinary(t *testing.T) string {
 	return binaryPath
 }
 
+// workIn makes folder the working directory of the test. The binary is built before,
+// because that needs the folder of this package.
+func workIn(t *testing.T, folder string) {
+	t.Helper()
+	echopointBinary(t)
+	t.Chdir(folder)
+}
+
 // runCLI runs the built binary with the environment of the test and no stdin, and
 // reports what it wrote to stdout and stderr, without the runner's log lines, and
 // its exit code.
