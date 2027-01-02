@@ -124,6 +124,7 @@ func TestFlowListShowsNameIDRoleAndUpdatedOnEveryPath(t *testing.T) {
 		{[]string{"flow", "list"}, map[string]any{}},
 		{[]string{"flow", "list", "--folder", "Anchor"}, map[string]any{"folder_id": folder.String()}},
 		{[]string{"flow", "list", "--uncategorized"}, map[string]any{"uncategorized": true}},
+		{[]string{"flow", "list", "--role", "automation"}, map[string]any{"role": "automation"}},
 	} {
 		before := len(stub.requestsTo(http.MethodPost, flowSearchPath))
 		stdout, stderr, code := runCLI(t, tc.args...)

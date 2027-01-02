@@ -53,6 +53,7 @@ operates). Two commands start one:
 		newFlowRunCmd(state),
 		newFlowLaunchCmd(state),
 		newFlowExecutionCmd(state),
+		newFlowPreviewTestsCmd(state),
 		newFlowTagCmd(state),
 		newFlowRoleCmd(state),
 		newFlowMoveCmd(state),
@@ -268,6 +269,7 @@ func newFlowExecutionCmd(state *AppState) *cobra.Command {
 	cmd.AddCommand(
 		newFlowExecutionViewCmd(state),
 		newFlowExecutionListCmd(state),
+		newFlowExecutionTestsCmd(state),
 	)
 
 	return cmd
@@ -407,6 +409,9 @@ func launchFlowRequestBody(runnerType, environmentKey string, inputs map[string]
 	}
 
 	payload := api.LaunchFlowRequest{RunnerType: new(api.RunnerType(normalized))}
+	if normalized == string(api.Ephemeral) {
+		payload.AcceptsAutomation = acceptsAutomation(true)
+	}
 	if env := strings.TrimSpace(environmentKey); env != "" {
 		payload.EnvironmentKey = &env
 	}
@@ -494,7 +499,7 @@ func flowListRow(name string, id uuid.UUID, role api.FlowRole, updatedAt time.Ti
 
 func newFlowListCmd(state *AppState) *cobra.Command {
 	var pages pageFlags
-	var folderRef string
+	var folderRef, role string
 	var uncategorized bool
 
 	cmd := &cobra.Command{
@@ -505,7 +510,8 @@ func newFlowListCmd(state *AppState) *cobra.Command {
 The ID column is what a <flow-id> argument takes.
 
 With --folder or --uncategorized the listing is scoped to one branch of the flow
-folder tree; --folder includes the folder's descendants.
+folder tree; --folder includes the folder's descendants. --role keeps the tests, the
+functions or the automations.
 
 A page ends with the cursor that continues the listing: -o json carries it as
 next_cursor, and the table says how to pass it with --cursor. --all follows it to
@@ -514,6 +520,7 @@ continue a listing: it stays correct while flows are created.`,
 		Example: `  echopoint flow list
   echopoint flow list --folder "Anchor/Identity" -o json
   echopoint flow list --uncategorized
+  echopoint flow list --role automation
   echopoint flow list --limit 50 --cursor <next_cursor> -o json
   echopoint flow list --all -o json`,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -528,6 +535,13 @@ continue a listing: it stays correct while flows are created.`,
 			}
 
 			request := api.FlowSearchRequest{}
+			if cmd.Flags().Changed("role") {
+				parsed, err := parseFlowRole(role)
+				if err != nil {
+					return err
+				}
+				request.Role = &parsed
+			}
 			if uncategorized {
 				request.Uncategorized = &uncategorized
 			} else if folderRef != "" {
@@ -560,6 +574,8 @@ continue a listing: it stays correct while flows are created.`,
 	pages.bind(cmd, defaultListLimit)
 	cmd.Flags().StringVar(&folderRef, "folder", "", "Only list flows in this folder and its descendants (id or path)")
 	cmd.Flags().BoolVar(&uncategorized, "uncategorized", false, "Only list flows that are in no folder")
+	cmd.Flags().StringVar(&role, "role", "", "Only list flows with this role: test, function or automation")
+	_ = cmd.RegisterFlagCompletionFunc("role", completeFlowRole())
 	cmd.ValidArgsFunction = cobra.NoFileCompletions
 	registerFolderFlagCompletion(state, cmd, "folder")
 
@@ -738,7 +754,7 @@ func buildCreateFlowRequest(
 
 func newFlowUpdateCmd(state *AppState) *cobra.Command {
 	var file, name, description, root string
-	var asJSON bool
+	var asJSON, leaveMonitors bool
 
 	cmd := &cobra.Command{
 		Use:   "update <flow-id> [-f <file>]",
@@ -747,7 +763,11 @@ func newFlowUpdateCmd(state *AppState) *cobra.Command {
   -f <file>                    a flow file (*.flow.yaml). The CLI compiles it and sends the JSON.
                                A folder in the file is ignored: flow update does not move the flow.
                                --json means the file is already an UpdateFlowRequest.
-  --name and --description     the fields to change; the others stay`,
+  --name and --description     the fields to change; the others stay
+
+A file whose role makes a test something else is refused while monitors run the
+test, and the error names them. Add --confirm-leave-monitors to save it: the
+monitors stop running the flow.`,
 		Example: `  echopoint flow update <flow-id> -f flows/anchor/login.flow.yaml --root flows
   echopoint flow update <flow-id> -f flow.json --json
   echopoint flow update <flow-id> --name "Checkout smoke test"
@@ -768,12 +788,16 @@ func newFlowUpdateCmd(state *AppState) *cobra.Command {
 				return err
 			}
 
+			if leaveMonitors && req.Role == nil {
+				return errors.New("--" + confirmLeaveMonitorsFlag + " only applies with a -f file that has a role")
+			}
+			confirmLeaveMonitors(&req, leaveMonitors)
 			resp, err := state.Client.API().UpdateFlowWithResponse(cmd.Context(), id, nil, req)
 			if err != nil {
 				return err
 			}
 			if resp.JSON200 == nil {
-				return formatAPIError(resp.HTTPResponse, resp.Body)
+				return formatFlowUpdateError(resp.HTTPResponse, resp.Body)
 			}
 			return printSavedFlow(cmd, state, resp.JSON200)
 		},
@@ -791,6 +815,7 @@ func newFlowUpdateCmd(state *AppState) *cobra.Command {
 	cmd.Flags().StringVar(&description, "description", "", "New description of the flow")
 	cmd.Flags().StringVar(&root, "root", "", "Library root used to resolve module: references")
 	cmd.Flags().BoolVar(&asJSON, "json", false, "Read -f as UpdateFlowRequest JSON and send it unchanged")
+	addConfirmLeaveMonitorsFlag(cmd, &leaveMonitors)
 	return quietOnError(cmd)
 }
 

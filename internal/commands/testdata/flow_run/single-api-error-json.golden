@@ -17,5 +17,5 @@ exit: 3
 
 exit code 3
 --- launches ---
-POST /flows/550e8400-e29b-41d4-a716-4466554400a3/launch idempotency-key="" {"ephemeral_job_version":1,"runner_type":"ephemeral"}
+POST /flows/550e8400-e29b-41d4-a716-4466554400a3/launch idempotency-key="" {"accepts_automation":true,"ephemeral_job_version":1,"runner_type":"ephemeral"}
 --- step summary ---

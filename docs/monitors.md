@@ -82,7 +82,15 @@ runner_type: self_hosted
 cron_expression: "0 3 * * *"
 ```
 
-Choose either `flow_ids` or `tags`. `update` replaces the whole mutable configuration,
+Choose either `flow_ids` or `tags`. A monitor runs only tests: a tag skips functions and
+automations, and the id of one is refused ([roles](flows.md#flow-role)).
+
+> **Changed after v8.1.0.** `ignore_modules` is gone from the request, and
+> `--ignore-modules` from `monitor preview-tags`. Both are refused with `monitors run only
+> tests now: remove ignore_modules`. The output of the monitor commands no longer has
+> `ignore_modules` either.
+
+`update` replaces the whole mutable configuration,
 and a request without `health_policy` removes the policy, so edit the current one:
 
 ```bash

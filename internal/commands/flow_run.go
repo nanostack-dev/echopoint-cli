@@ -7,7 +7,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -51,13 +53,12 @@ const (
 // CI. --max-flows raises it for a suite known to be larger, up to maxTagScannedFlows.
 const maxTagResolvedFlows = 50
 
-// Flow search returns at most tagSearchPageSize items per page. With --ignore-modules the CLI
-// walks next_cursor through every match to drop function flows client-side, and refuses to scan more than
-// maxTagScannedFlows matches so an over-broad tag cannot turn into an unbounded crawl.
+// Flow search returns at most tagSearchPageSize items per page. --tag walks next_cursor
+// through every match to keep the tests, and refuses to scan more than maxTagScannedFlows
+// matches so an over-broad tag cannot turn into an unbounded crawl.
 const (
-	tagSearchPageSize   = 100
-	maxTagScannedFlows  = 1000
-	ignoreModulesNotice = "Skipped %d function flow(s) matched by the tags.\n"
+	tagSearchPageSize  = 100
+	maxTagScannedFlows = 1000
 )
 
 // statusForExit maps a CLI exit code to the stable status string surfaced in JSON output and
@@ -165,7 +166,6 @@ func newFlowRunCmd(state *AppState) *cobra.Command {
 		flagVerbose        bool
 		flagTags           []string
 		flagMatchMode      string
-		flagIgnoreModules  bool
 		flagMaxFlows       int
 		localFlags         localRunFlags
 	)
@@ -178,6 +178,10 @@ func newFlowRunCmd(state *AppState) *cobra.Command {
 The CLI launches each flow on the server with runner_type=ephemeral, claims its
 one-shot Job, and runs it with live progress and completion reporting. The
 command ends with the result, as an exit code (below) and with -o json.
+
+Flows given by id run whatever their role is: test, function or automation. --tag
+runs only the tests among the flows with the tags, and says how many others it
+skipped.
 
 To ask EchoPoint to run a flow on Cloud or a Self-hosted runner and return
 without waiting, use 'echopoint flow launch'.
@@ -208,8 +212,8 @@ checked before the first one starts.
   Artifacts  --artifacts DIR keeps DIR/<file>/result.json and the pictures and
              the downloads of browser steps; --video adds a video of each browser step. A video
              shows everything that the page shows, secrets too
-  Refused    webhook_wait, email_wait, integration, postgres, redis and bash
-             steps, which need a stored run in EchoPoint
+  Refused    webhook_wait, email_wait, integration, postgres, redis, bash and
+             run_tests steps, which need a stored run in EchoPoint
 
 A browser step, of a stored flow too, uses Chromium of this machine. When there is
 none, the error has the command that installs it.
@@ -230,7 +234,6 @@ Exit codes:
 		Example: `  echopoint flow run <flow-id>
   echopoint flow run <flow-id> <flow-id> --parallel 2 -e dev
   echopoint flow run --tag smoke --match-mode all -o json
-  echopoint flow run --tag smoke --ignore-modules
   echopoint flow run <flow-id> -e dev --no-record
   echopoint flow run <flow-id> -e dev --value appUrl=http://localhost:3000 --artifacts out
   echopoint flow run -f e2e/open-shop.flow.yaml --value appUrl=http://localhost:3000
@@ -289,10 +292,6 @@ Exit codes:
 				return runError(format,
 					"provide at least one flow ID, or use --tag to select flows by tag")
 			}
-			if flagIgnoreModules && len(flagTags) == 0 {
-				return runError(format,
-					"--ignore-modules only applies with --tag; flows given by ID always run")
-			}
 			if flagMatchMode != string(api.TagMatchModeAny) && flagMatchMode != string(api.TagMatchModeAll) {
 				return runError(
 					format,
@@ -316,13 +315,17 @@ Exit codes:
 			flowIDs := args
 			if len(flagTags) > 0 {
 				resolved, resolveErr := resolveTagSelection(
-					ctx, state, cmd.ErrOrStderr(), flagTags, flagMatchMode, flagIgnoreModules, flagMaxFlows,
+					ctx, state, cmd.ErrOrStderr(), flagTags, flagMatchMode, flagMaxFlows,
 				)
 				if resolveErr != nil {
 					return runError(format, resolveErr.Error())
 				}
 				flowIDs = resolved
 			}
+
+			// The caller named these flows one by one, so an automation among them is meant.
+			// A tag never starts one.
+			named := len(flagTags) == 0
 
 			baseKey := resolveIdempotencyKey(flagIdempotencyKey, flowIDs)
 
@@ -332,13 +335,14 @@ Exit codes:
 				ctx, stop = endOnSignal(ctx)
 				defer stop()
 				defer local.close()
+				local.named = named
 				if err = local.prepare(ctx, state, flowIDs, flagEnvironment, string(format)); err != nil {
 					return runStopped(format, exitCodeForError(err), err.Error())
 				}
 			}
 			results, exitCode := executeFlows(
 				ctx, state, flowIDs, baseKey,
-				flagEnvironment, flagParallel, string(format), local,
+				flagEnvironment, flagParallel, string(format), named, local,
 			)
 
 			return emitOutput(format, flagVerbose, results, exitCode, len(flowIDs))
@@ -355,14 +359,15 @@ Exit codes:
 		"Maximum total time for the whole run (all flows)")
 	cmd.Flags().IntVar(&flagParallel, "parallel", 1, "Maximum number of flows to run concurrently (>= 1)")
 	cmd.Flags().StringArrayVar(&flagTags, "tag", nil,
-		"Select flows by tag instead of by ID (repeatable). Mutually exclusive with positional flow IDs.")
+		"Run the tests with this tag, never a function or an automation (repeatable). "+
+			"Mutually exclusive with positional flow IDs.")
 	cmd.Flags().StringVar(&flagMatchMode, "match-mode", string(api.TagMatchModeAny),
 		`Tag match mode when using --tag: "any" (default, OR) or "all" (AND)`)
-	cmd.Flags().BoolVar(&flagIgnoreModules, "ignore-modules", false,
-		"With --tag, skip function flows (reusable building blocks other flows call) among the matches. "+
-			"Mutually exclusive with positional flow IDs.")
+	// Released workflows pass it. It did what --tag always does now.
+	cmd.Flags().Bool(ignoreModulesFlag, false, "Has no effect: --tag runs only tests")
+	_ = cmd.Flags().MarkHidden(ignoreModulesFlag)
 	cmd.Flags().IntVar(&flagMaxFlows, "max-flows", maxTagResolvedFlows,
-		fmt.Sprintf("With --tag, refuse to launch when the tags match more than this many flows (1-%d)",
+		fmt.Sprintf("With --tag, refuse to launch when the tags match more than this many tests (1-%d)",
 			maxTagScannedFlows))
 	localFlags.bind(cmd)
 	cmd.ValidArgsFunction = completeFlowArgs(state, -1)
@@ -375,92 +380,53 @@ Exit codes:
 	return cmd
 }
 
-// resolveFlowIDsByTags resolves flows matching the given tags into flow IDs via
-// POST /flows/search, enforcing the CLI safety cap. The resolved IDs feed the same
-// execution path used for positional flow IDs.
-func resolveFlowIDsByTags(
-	ctx context.Context,
-	state *AppState,
-	tags []string,
-	matchMode string,
-	maxFlows int,
-) ([]string, error) {
-	limit := int32(min(maxFlows, tagSearchPageSize))
-	mode := api.TagMatchMode(matchMode)
-	params := &api.SearchFlowsParams{XOrganizationID: state.OrganizationID}
-	fetch := func(ctx context.Context, pagination *api.PaginationRequest) (searchPage[api.FlowSearchItem], error) {
-		body := api.FlowSearchRequest{Tags: &tags, TagMatchMode: &mode, Pagination: pagination}
-		resp, err := state.Client.API().SearchFlowsWithResponse(ctx, params, body)
-		if err != nil {
-			return searchPage[api.FlowSearchItem]{}, fmt.Errorf("search flows by tag: %w", err)
-		}
-		if resp.JSON200 == nil {
-			return searchPage[api.FlowSearchItem]{}, fmt.Errorf(
-				"search flows by tag: unexpected status %d: %s", resp.StatusCode(), string(resp.Body),
-			)
-		}
-		page := newSearchPage(resp.JSON200.Items, resp.JSON200.Total, resp.JSON200.NextCursor)
-		// The total is independent of the cursor, so the first page decides.
-		if page.Total > int64(maxFlows) {
-			return page, fmt.Errorf(
-				"tag search matched %d flows, exceeding the CLI safety cap of %d; "+
-					"narrow the tags (or use --match-mode all), or raise --max-flows, before launching",
-				page.Total, maxFlows,
-			)
-		}
-		return page, nil
-	}
-
-	result, _, err := walkSearch(ctx, &api.PaginationRequest{Limit: &limit}, 0, fetch)
-	if err != nil {
-		return nil, err
-	}
-	if len(result.Items) == 0 {
-		return nil, fmt.Errorf("no flows matched the given tags")
-	}
-
-	ids := make([]string, 0, len(result.Items))
-	for _, item := range result.Items {
-		ids = append(ids, item.Id.String())
-	}
-	return ids, nil
-}
-
-// resolveTagSelection resolves --tag into flow IDs, dropping module flows when ignoreModules
-// is set and reporting how many were skipped on notices (stderr).
+// resolveTagSelection resolves --tag into the ids of the tests it selects, and tells on
+// notices (stderr) how many other flows have the tags.
 func resolveTagSelection(
 	ctx context.Context,
 	state *AppState,
 	notices io.Writer,
 	tags []string,
 	matchMode string,
-	ignoreModules bool,
 	maxFlows int,
 ) ([]string, error) {
-	if !ignoreModules {
-		return resolveFlowIDsByTags(ctx, state, tags, matchMode, maxFlows)
-	}
-	ids, skipped, err := resolveStandaloneFlowIDsByTags(ctx, state, tags, matchMode, maxFlows)
+	ids, others, err := resolveTestIDsByTags(ctx, state, tags, matchMode, maxFlows)
 	if err != nil {
 		return nil, err
 	}
-	if skipped > 0 {
-		fmt.Fprintf(notices, ignoreModulesNotice, skipped)
+	if len(others) > 0 {
+		fmt.Fprintf(notices, "Skipped %s with the given tags: --tag runs only tests.\n", others)
 	}
 	return ids, nil
 }
 
-// resolveStandaloneFlowIDsByTags is resolveFlowIDsByTags for --ignore-modules. The search
-// endpoint does not filter by role, so it walks next_cursor through every match, drops module
-// flows client-side and applies the safety cap to the flows that remain. It returns the number
-// of module flows skipped.
-func resolveStandaloneFlowIDsByTags(
+// flowsByRole counts flows that --tag leaves out.
+type flowsByRole map[api.FlowRole]int
+
+// String names the counts, such as "1 automation and 2 functions".
+func (f flowsByRole) String() string {
+	parts := make([]string, 0, len(f))
+	for _, role := range slices.Sorted(maps.Keys(f)) {
+		part := fmt.Sprintf("%d %s", f[role], role)
+		if f[role] != 1 {
+			part += "s"
+		}
+		parts = append(parts, part)
+	}
+	return strings.Join(parts, " and ")
+}
+
+// resolveTestIDsByTags is the one place that turns tags into flows to run: the tests with
+// the tags, and a count of the other flows with them, by role. It reads the role of every
+// match here, because an Echopoint that does not know a role filter would ignore it. The
+// safety cap is for the tests.
+func resolveTestIDsByTags(
 	ctx context.Context,
 	state *AppState,
 	tags []string,
 	matchMode string,
 	maxFlows int,
-) ([]string, int, error) {
+) ([]string, flowsByRole, error) {
 	mode := api.TagMatchMode(matchMode)
 	searchPageOfFlows := searchFlows(state, api.FlowSearchRequest{Tags: &tags, TagMatchMode: &mode})
 	limit := int32(tagSearchPageSize)
@@ -474,7 +440,7 @@ func resolveStandaloneFlowIDsByTags(
 		}
 		if page.Total > int64(maxTagScannedFlows) {
 			return page, fmt.Errorf(
-				"tag search matched %d flows, too many to filter out modules (limit %d); "+
+				"tag search matched %d flows, too many to find the tests among them (limit %d); "+
 					"narrow the tags (or use --match-mode all) before launching",
 				page.Total, maxTagScannedFlows,
 			)
@@ -483,34 +449,31 @@ func resolveStandaloneFlowIDsByTags(
 	}
 	matches, _, err := walkSearch(ctx, &api.PaginationRequest{Limit: &limit}, 0, scanBounded)
 	if err != nil {
-		return nil, 0, err
+		return nil, nil, err
 	}
 
-	var (
-		ids     []string
-		skipped int
-	)
+	ids := make([]string, 0, len(matches.Items))
+	others := flowsByRole{}
 	for _, item := range matches.Items {
-		if item.Role == api.Function {
-			skipped++
-			continue
+		if item.Role == api.Test {
+			ids = append(ids, item.Id.String())
+		} else {
+			others[item.Role]++
 		}
-		ids = append(ids, item.Id.String())
 	}
-	if len(ids) > maxFlows {
-		return nil, 0, fmt.Errorf(
-			"tag search matched more than %d test flows, exceeding the CLI safety cap of %d; "+
+	switch {
+	case len(matches.Items) == 0:
+		return nil, nil, errors.New("no flows matched the given tags")
+	case len(ids) == 0:
+		return nil, others, fmt.Errorf("no test matched the given tags, only %s: --tag runs only tests", others)
+	case len(ids) > maxFlows:
+		return nil, others, fmt.Errorf(
+			"tag search matched %d tests, exceeding the CLI safety cap of %d; "+
 				"narrow the tags (or use --match-mode all), or raise --max-flows, before launching",
-			maxFlows, maxFlows,
+			len(ids), maxFlows,
 		)
 	}
-	if len(ids) == 0 {
-		if skipped > 0 {
-			return nil, 0, fmt.Errorf("no flows matched the given tags (%d function flows skipped)", skipped)
-		}
-		return nil, 0, fmt.Errorf("no flows matched the given tags")
-	}
-	return ids, skipped, nil
+	return ids, others, nil
 }
 
 func resolveIdempotencyKey(flagValue string, flowIDs []string) string {
@@ -600,6 +563,7 @@ func executeFlows(
 	environment string,
 	parallel int,
 	outputFormat string,
+	named bool,
 	local *localRun,
 ) ([]FlowRunResult, int) {
 	browser := &localBrowser{parallel: parallel}
@@ -614,7 +578,7 @@ func executeFlows(
 			if len(flowIDs) == 1 && baseKey != "" {
 				key = baseKey
 			}
-			results[i] = runSingleFlow(ctx, state, browser, flowID, key, environment, outputFormat, local)
+			results[i] = runSingleFlow(ctx, state, browser, flowID, key, environment, outputFormat, named, local)
 		}
 	} else {
 		sem := make(chan struct{}, parallel)
@@ -629,7 +593,7 @@ func executeFlows(
 				defer func() { <-sem }()
 
 				key := derivePerFlowKey(baseKey, fid)
-				result := runSingleFlow(ctx, state, browser, fid, key, environment, outputFormat, local)
+				result := runSingleFlow(ctx, state, browser, fid, key, environment, outputFormat, named, local)
 				mu.Lock()
 				results[idx] = result
 				mu.Unlock()
@@ -665,6 +629,7 @@ func runSingleFlow(
 	idempotencyKey string,
 	environment string,
 	outputFormat string,
+	named bool,
 	local *localRun,
 ) FlowRunResult {
 	flowUUID, err := resolveFlowID(flowID)
@@ -672,7 +637,9 @@ func runSingleFlow(
 		return errorResult(flowID, "", exitError, invalidFlowIDMessage(flowID, err))
 	}
 	if local != nil {
-		target := localTarget{state: state, flowID: flowUUID, environment: environment, outputFormat: outputFormat}
+		target := localTarget{
+			state: state, flowID: flowUUID, environment: environment, outputFormat: outputFormat, named: named,
+		}
 		if result, done := local.run(ctx, target, browser); done {
 			result.FlowID = flowID
 			return result
@@ -680,7 +647,7 @@ func runSingleFlow(
 	}
 
 	execution, launchErr := launchEphemeral(
-		ctx, state, flowUUID, idempotencyKey, environment, outputFormat,
+		ctx, state, flowUUID, idempotencyKey, environment, outputFormat, named,
 	)
 	if launchErr != nil {
 		return errorResult(flowID, "", exitCodeForError(launchErr), launchErr.Error())
@@ -752,6 +719,16 @@ func exitCodeForError(err error) int {
 	}
 }
 
+// acceptsAutomation lets a flow that the caller named run also when it is an automation.
+// Without it Echopoint refuses an Ephemeral launch of one, so a flow that a tag selected,
+// and that became an automation since, starts nothing.
+func acceptsAutomation(named bool) *bool {
+	if !named {
+		return nil
+	}
+	return &named
+}
+
 func launchEphemeral(
 	ctx context.Context,
 	state *AppState,
@@ -759,12 +736,14 @@ func launchEphemeral(
 	idempotencyKey string,
 	environment string,
 	outputFormat string,
+	named bool,
 ) (api.FlowExecution, error) {
 	runnerTypEphemeral := api.Ephemeral
 	jobVersion := api.LaunchFlowRequestEphemeralJobVersion(1)
 	req := api.LaunchFlowRequest{
 		RunnerType:          &runnerTypEphemeral,
 		EphemeralJobVersion: &jobVersion,
+		AcceptsAutomation:   acceptsAutomation(named),
 	}
 	if environment != "" {
 		req.EnvironmentKey = new(environment)
@@ -800,8 +779,8 @@ func launchEphemeral(
 	return resp.JSON202.Execution, nil
 }
 
-// hasBrowserStep looks at the launched flow and at the functions it calls.
-func hasBrowserStep(execution api.FlowExecution) bool {
+// launchedDefinitions are those of the launched flow and of the functions it calls.
+func launchedDefinitions(execution api.FlowExecution) []json.RawMessage {
 	definitions := make([]json.RawMessage, 0, len(execution.ReferencedFlows)+1)
 	add := func(definition api.FlowDefinition) {
 		if encoded, err := json.Marshal(definition); err == nil {
@@ -812,7 +791,7 @@ func hasBrowserStep(execution api.FlowExecution) bool {
 	for _, function := range execution.ReferencedFlows {
 		add(function.FlowDefinition)
 	}
-	return localflow.HasBrowserStep(definitions...)
+	return definitions
 }
 
 // capabilitiesFor starts the browser of this machine when the flow has a browser
@@ -820,14 +799,27 @@ func hasBrowserStep(execution api.FlowExecution) bool {
 func capabilitiesFor(
 	ctx context.Context, browser *localBrowser, execution api.FlowExecution,
 ) ([]api.RunnerCapability, *node.BrowserHost, error) {
-	if !hasBrowserStep(execution) {
-		return runnerCapabilities(), nil, nil
+	definitions := launchedDefinitions(execution)
+	capabilities := claimCapabilities(definitions)
+	if !localflow.HasBrowserStep(definitions...) {
+		return capabilities, nil, nil
 	}
 	browsers, err := browser.start(ctx)
 	if err != nil {
 		return nil, nil, fmt.Errorf("the flow has a browser step, and %w", err)
 	}
-	return append(runnerCapabilities(), browserClaimCapabilities()...), browsers, nil
+	return append(capabilities, browserClaimCapabilities()...), browsers, nil
+}
+
+// claimCapabilities adds run_tests_node to runnerCapabilities for a flow that needs it.
+// An Echopoint that does not know the step refuses every claim that names it, and can
+// hold no such flow.
+func claimCapabilities(definitions []json.RawMessage) []api.RunnerCapability {
+	capabilities := runnerCapabilities()
+	if localflow.HasRunTestsStep(definitions...) {
+		capabilities = append(capabilities, api.RunnerCapabilityRunTestsNode)
+	}
+	return capabilities
 }
 
 func browserClaimCapabilities() []api.RunnerCapability {
@@ -906,12 +898,15 @@ func claimJob(
 // runnerCapabilities declares what the embedded runner supports, so Echopoint
 // can refuse a Job this build cannot run safely, such as a flow with a secret
 // output on a runner that would report it in clear. The browser capabilities are
-// not here: capabilitiesFor adds them once a browser has started.
+// not here: capabilitiesFor adds them once a browser has started. Nor is
+// run_tests_node, which claimCapabilities adds.
 func runnerCapabilities() []api.RunnerCapability {
 	declared := jobrunner.Capabilities()
 	capabilities := make([]api.RunnerCapability, 0, len(declared))
-	for _, capability := range declared {
-		capabilities = append(capabilities, api.RunnerCapability(capability))
+	for _, name := range declared {
+		if capability := api.RunnerCapability(name); capability != api.RunnerCapabilityRunTestsNode {
+			capabilities = append(capabilities, capability)
+		}
 	}
 	return capabilities
 }

@@ -3,7 +3,6 @@
   "description": "Checkout flows every five minutes",
   "tags": ["checkout"],
   "tag_match_mode": "any",
-  "ignore_modules": true,
   "runner_type": "cloud",
   "environment_key": "production",
   "enabled": true,

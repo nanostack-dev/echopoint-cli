@@ -365,7 +365,6 @@ func TestFlagsOfOneModeAreRefusedInTheOther(t *testing.T) {
 		{[]string{"-f", file, "other.flow.yaml"}, "repeat -f for each file"},
 		{[]string{"-f", file, "--tag", "smoke"}, "--tag"},
 		{[]string{"-f", file, "--match-mode", "all"}, "--match-mode"},
-		{[]string{"-f", file, "--ignore-modules"}, "--ignore-modules"},
 		{[]string{"-f", file, "--max-flows", "3"}, "--max-flows"},
 		{[]string{"-f", file, "-e", "dev"}, "echopoint flow run <flow-id> -e dev --no-record"},
 		{[]string{"-f", file, "--no-record"}, "--no-record"},

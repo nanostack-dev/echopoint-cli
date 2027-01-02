@@ -26,7 +26,7 @@ func sampleMonitor(id uuid.UUID, name string, healthy bool) api.Monitor {
 	monitor := api.Monitor{
 		Id: id, Name: name, Enabled: true, RunnerType: api.Cloud, EnvironmentKey: "production",
 		FlowIds: []uuid.UUID{}, Tags: []string{"checkout"}, TagMatchMode: api.TagMatchModeAny,
-		RecipientEmails: []string{}, IgnoreModules: true, Revision: 4, TimeoutSeconds: 30,
+		RecipientEmails: []string{}, Revision: 4, TimeoutSeconds: 30,
 		StartsAt: monitorBase, CreatedAt: monitorBase, UpdatedAt: monitorBase, NextRunAt: &monitorBase,
 	}
 	if healthy {
@@ -150,7 +150,7 @@ func TestEachMonitorCommandSendsItsRequestUnderTheSelectedOrganization(t *testin
 		},
 		{
 			"preview-tags", http.MethodPost, "/monitors/preview-tags", "",
-			[]string{"preview-tags", "--tag", "checkout", "--tag", "smoke", "--match-mode", "all", "--ignore-modules=false"},
+			[]string{"preview-tags", "--tag", "checkout", "--tag", "smoke", "--match-mode", "all"},
 		},
 	} {
 		for _, format := range []output.Format{output.FormatTable, output.FormatJSON, output.FormatYAML} {
@@ -179,7 +179,6 @@ func TestEachMonitorCommandSendsItsRequestUnderTheSelectedOrganization(t *testin
 					want := map[string]any{
 						"tags":           []any{"checkout", "smoke"},
 						"tag_match_mode": "all",
-						"ignore_modules": false,
 					}
 					if !reflect.DeepEqual(got, want) {
 						t.Errorf("preview body = %v", got)
@@ -330,6 +329,7 @@ func TestMonitorCreateAndUpdateReadYAMLAndJSONFiles(t *testing.T) {
 }
 
 func TestMonitorWritesRefuseBadInputWithoutARequest(t *testing.T) {
+	const removeIgnoreModules = "monitors run only tests now: remove ignore_modules"
 	valid := monitorFixture(t, "monitor.json")
 	id := testMonitorID.String()
 	for name, tc := range map[string]struct {
@@ -348,6 +348,10 @@ func TestMonitorWritesRefuseBadInputWithoutARequest(t *testing.T) {
 		"missing -f":           {[]string{"create"}, "", `required flag(s) "file" not set`},
 		"empty -f":             {[]string{"create", "-f", ""}, "", "-f needs a file path"},
 		"bad id":               {[]string{"update", "checkout", "-f", "-"}, valid, `"checkout" is not a monitor id; list the monitors with: echopoint monitor list`},
+		"old field, create":    {[]string{"create", "-f", "-"}, strings.Replace(valid, `"name"`, `"ignore_modules": true, "name"`, 1), removeIgnoreModules},
+		"old field, update":    {[]string{"update", id, "-f", "-"}, strings.Replace(valid, `"name"`, `"ignore_modules": false, "name"`, 1), removeIgnoreModules},
+		"old field, estimate":  {[]string{"estimate", "-f", "-"}, "tags: [a]\nignore_modules: true\n", removeIgnoreModules},
+		"old flag, preview":    {[]string{"preview-tags", "--tag", "a", "--ignore-modules"}, "", removeIgnoreModules},
 		"estimate no runner":   {[]string{"estimate", "-f", "-"}, `{"tags":["a"]}`, "runner_type"},
 	} {
 		t.Run(name, func(t *testing.T) {

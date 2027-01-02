@@ -925,6 +925,21 @@ func (e ExtractorType) Valid() bool {
 	}
 }
 
+// Defines values for FlowAnalyticsInclude.
+const (
+	FlowAnalyticsIncludeSeries FlowAnalyticsInclude = "series"
+)
+
+// Valid indicates whether the value is a known member of the FlowAnalyticsInclude enum.
+func (e FlowAnalyticsInclude) Valid() bool {
+	switch e {
+	case FlowAnalyticsIncludeSeries:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for FlowEdgeType.
 const (
 	Failure FlowEdgeType = "failure"
@@ -979,15 +994,36 @@ func (e FlowNodeRunWhen) Valid() bool {
 	}
 }
 
+// Defines values for FlowNoteKind.
+const (
+	FlowNoteKindNote    FlowNoteKind = "note"
+	FlowNoteKindSection FlowNoteKind = "section"
+)
+
+// Valid indicates whether the value is a known member of the FlowNoteKind enum.
+func (e FlowNoteKind) Valid() bool {
+	switch e {
+	case FlowNoteKindNote:
+		return true
+	case FlowNoteKindSection:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for FlowRole.
 const (
-	Function FlowRole = "function"
-	Test     FlowRole = "test"
+	Automation FlowRole = "automation"
+	Function   FlowRole = "function"
+	Test       FlowRole = "test"
 )
 
 // Valid indicates whether the value is a known member of the FlowRole enum.
 func (e FlowRole) Valid() bool {
 	switch e {
+	case Automation:
+		return true
 	case Function:
 		return true
 	case Test:
@@ -1721,6 +1757,7 @@ const (
 	NodeExecutionResultNodeTypePostgres    NodeExecutionResultNodeType = "postgres"
 	NodeExecutionResultNodeTypeRedis       NodeExecutionResultNodeType = "redis"
 	NodeExecutionResultNodeTypeRequest     NodeExecutionResultNodeType = "request"
+	NodeExecutionResultNodeTypeRunTests    NodeExecutionResultNodeType = "run_tests"
 	NodeExecutionResultNodeTypeSetVariable NodeExecutionResultNodeType = "set_variable"
 	NodeExecutionResultNodeTypeSse         NodeExecutionResultNodeType = "sse"
 	NodeExecutionResultNodeTypeWebhookWait NodeExecutionResultNodeType = "webhook_wait"
@@ -1756,6 +1793,8 @@ func (e NodeExecutionResultNodeType) Valid() bool {
 	case NodeExecutionResultNodeTypeRedis:
 		return true
 	case NodeExecutionResultNodeTypeRequest:
+		return true
+	case NodeExecutionResultNodeTypeRunTests:
 		return true
 	case NodeExecutionResultNodeTypeSetVariable:
 		return true
@@ -2311,6 +2350,39 @@ func (e ResourceSearchType) Valid() bool {
 	}
 }
 
+// Defines values for RunTestsFlowNodeType.
+const (
+	RunTestsFlowNodeTypeRunTests RunTestsFlowNodeType = "run_tests"
+)
+
+// Valid indicates whether the value is a known member of the RunTestsFlowNodeType enum.
+func (e RunTestsFlowNodeType) Valid() bool {
+	switch e {
+	case RunTestsFlowNodeTypeRunTests:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunTestsOnFailure.
+const (
+	RunAll RunTestsOnFailure = "run_all"
+	Stop   RunTestsOnFailure = "stop"
+)
+
+// Valid indicates whether the value is a known member of the RunTestsOnFailure enum.
+func (e RunTestsOnFailure) Valid() bool {
+	switch e {
+	case RunAll:
+		return true
+	case Stop:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RunnerCapability.
 const (
 	RunnerCapabilityBashNode            RunnerCapability = "bash_node"
@@ -2326,6 +2398,7 @@ const (
 	RunnerCapabilityPostgresNode        RunnerCapability = "postgres_node"
 	RunnerCapabilityPostgresRollback    RunnerCapability = "postgres_rollback"
 	RunnerCapabilityRedisNode           RunnerCapability = "redis_node"
+	RunnerCapabilityRunTestsNode        RunnerCapability = "run_tests_node"
 	RunnerCapabilitySecretOutputs       RunnerCapability = "secret_outputs"
 )
 
@@ -2357,6 +2430,8 @@ func (e RunnerCapability) Valid() bool {
 	case RunnerCapabilityPostgresRollback:
 		return true
 	case RunnerCapabilityRedisNode:
+		return true
+	case RunnerCapabilityRunTestsNode:
 		return true
 	case RunnerCapabilitySecretOutputs:
 		return true
@@ -2992,11 +3067,69 @@ func (e TagMatchMode) Valid() bool {
 	}
 }
 
+// Defines values for TestBatchStatus.
+const (
+	TestBatchStatusCancelled TestBatchStatus = "cancelled"
+	TestBatchStatusFailed    TestBatchStatus = "failed"
+	TestBatchStatusPassed    TestBatchStatus = "passed"
+	TestBatchStatusRunning   TestBatchStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the TestBatchStatus enum.
+func (e TestBatchStatus) Valid() bool {
+	switch e {
+	case TestBatchStatusCancelled:
+		return true
+	case TestBatchStatusFailed:
+		return true
+	case TestBatchStatusPassed:
+		return true
+	case TestBatchStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TestRunStatus.
+const (
+	TestRunStatusCancelled  TestRunStatus = "cancelled"
+	TestRunStatusFailed     TestRunStatus = "failed"
+	TestRunStatusNotStarted TestRunStatus = "not_started"
+	TestRunStatusPassed     TestRunStatus = "passed"
+	TestRunStatusQueued     TestRunStatus = "queued"
+	TestRunStatusRunning    TestRunStatus = "running"
+	TestRunStatusWaiting    TestRunStatus = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the TestRunStatus enum.
+func (e TestRunStatus) Valid() bool {
+	switch e {
+	case TestRunStatusCancelled:
+		return true
+	case TestRunStatusFailed:
+		return true
+	case TestRunStatusNotStarted:
+		return true
+	case TestRunStatusPassed:
+		return true
+	case TestRunStatusQueued:
+		return true
+	case TestRunStatusRunning:
+		return true
+	case TestRunStatusWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for TriggerType.
 const (
 	TriggerTypeEvent     TriggerType = "event"
 	TriggerTypeGit       TriggerType = "git"
 	TriggerTypeManual    TriggerType = "manual"
+	TriggerTypeRunTests  TriggerType = "run_tests"
 	TriggerTypeScheduled TriggerType = "scheduled"
 )
 
@@ -3008,6 +3141,8 @@ func (e TriggerType) Valid() bool {
 	case TriggerTypeGit:
 		return true
 	case TriggerTypeManual:
+		return true
+	case TriggerTypeRunTests:
 		return true
 	case TriggerTypeScheduled:
 		return true
@@ -3160,6 +3295,93 @@ func (e WorkspaceInvitationStatus) Valid() bool {
 	case WorkspaceInvitationStatusExpired:
 		return true
 	case WorkspaceInvitationStatusPending:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WorkspaceWarningKind.
+const (
+	ApiKeyExpired       WorkspaceWarningKind = "api_key_expired"
+	ApiKeyExpires       WorkspaceWarningKind = "api_key_expires"
+	CloudPlanOverLimit  WorkspaceWarningKind = "cloud_plan_over_limit"
+	MonitorAlertsNobody WorkspaceWarningKind = "monitor_alerts_nobody"
+	MonitorFailing      WorkspaceWarningKind = "monitor_failing"
+	MonitorLaunchFailed WorkspaceWarningKind = "monitor_launch_failed"
+	MonitorRunsNothing  WorkspaceWarningKind = "monitor_runs_nothing"
+)
+
+// Valid indicates whether the value is a known member of the WorkspaceWarningKind enum.
+func (e WorkspaceWarningKind) Valid() bool {
+	switch e {
+	case ApiKeyExpired:
+		return true
+	case ApiKeyExpires:
+		return true
+	case CloudPlanOverLimit:
+		return true
+	case MonitorAlertsNobody:
+		return true
+	case MonitorFailing:
+		return true
+	case MonitorLaunchFailed:
+		return true
+	case MonitorRunsNothing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WorkspaceWarningLevel.
+const (
+	Broken WorkspaceWarningLevel = "broken"
+	Setup  WorkspaceWarningLevel = "setup"
+	Soon   WorkspaceWarningLevel = "soon"
+)
+
+// Valid indicates whether the value is a known member of the WorkspaceWarningLevel enum.
+func (e WorkspaceWarningLevel) Valid() bool {
+	switch e {
+	case Broken:
+		return true
+	case Setup:
+		return true
+	case Soon:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WorkspaceWarningReason.
+const (
+	AllFlowsFailed  WorkspaceWarningReason = "all_flows_failed"
+	DailyCloudLimit WorkspaceWarningReason = "daily_cloud_limit"
+	FlowMissing     WorkspaceWarningReason = "flow_missing"
+	LaunchRefused   WorkspaceWarningReason = "launch_refused"
+	NoMatchingFlow  WorkspaceWarningReason = "no_matching_flow"
+	SomeFlowsFailed WorkspaceWarningReason = "some_flows_failed"
+	TooManyFlows    WorkspaceWarningReason = "too_many_flows"
+)
+
+// Valid indicates whether the value is a known member of the WorkspaceWarningReason enum.
+func (e WorkspaceWarningReason) Valid() bool {
+	switch e {
+	case AllFlowsFailed:
+		return true
+	case DailyCloudLimit:
+		return true
+	case FlowMissing:
+		return true
+	case LaunchRefused:
+		return true
+	case NoMatchingFlow:
+		return true
+	case SomeFlowsFailed:
+		return true
+	case TooManyFlows:
 		return true
 	default:
 		return false
@@ -3714,15 +3936,18 @@ type BrowserFlowNode struct {
 	// Assertions Validation assertions for the node
 	Assertions *[]CompositeAssertion `json:"assertions,omitempty"`
 
-	// Data Runs steps in Chromium on a self-hosted runner: open a page, fill a form, click, check
+	// Data Runs steps in Chromium: open a page, fill a form, click, check
 	// what a person sees, read a value. The result body is `values` (what `read` steps saved,
 	// by `save_as`), `final_url`, `title` and `duration_ms`; the result also reports each step
 	// and its screenshots, the files in `downloads`, `video` when the step records one, and
 	// `page_errors` when `fail_on_page_errors` failed it. With `keep_session` it also has the
-	// secret output `session`. It runs only on a self-hosted runner whose operator enabled browser
-	// steps (the runner declares the capability `browser_node`) or in the echopoint CLI on a machine
-	// with Chromium, never on Echopoint Cloud. A launch with no runner type goes to a self-hosted runner, and a launch
-	// on a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Each node starts its own
+	// secret output `session`. It runs on a self-hosted runner whose operator enabled browser
+	// steps (the runner declares the capability `browser_node`), in the echopoint CLI on a machine
+	// with Chromium, and on Echopoint Cloud for an organization whose license usage answers
+	// `rules.browser_steps_on_cloud` true. On Cloud the pages must be on public addresses and the
+	// run lasts at most 300 seconds. For any other organization a launch with no runner type goes
+	// to a self-hosted runner, and a launch on a Cloud runner is refused with
+	// `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Each node starts its own
 	// browser with a new profile, and all its steps share it. The first step that fails ends
 	// the node, and no step is retried. Inside a loop, a poll or a module flow the result
 	// keeps no list of steps, no screenshots and no `page_errors`.
@@ -3793,15 +4018,18 @@ type BrowserHttpCredentials struct {
 // Examples: {"json":{"available":false},"url":"**/api/stock/*"}
 type BrowserMock map[string]interface{}
 
-// BrowserNodeData Runs steps in Chromium on a self-hosted runner: open a page, fill a form, click, check
+// BrowserNodeData Runs steps in Chromium: open a page, fill a form, click, check
 // what a person sees, read a value. The result body is `values` (what `read` steps saved,
 // by `save_as`), `final_url`, `title` and `duration_ms`; the result also reports each step
 // and its screenshots, the files in `downloads`, `video` when the step records one, and
 // `page_errors` when `fail_on_page_errors` failed it. With `keep_session` it also has the
-// secret output `session`. It runs only on a self-hosted runner whose operator enabled browser
-// steps (the runner declares the capability `browser_node`) or in the echopoint CLI on a machine
-// with Chromium, never on Echopoint Cloud. A launch with no runner type goes to a self-hosted runner, and a launch
-// on a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Each node starts its own
+// secret output `session`. It runs on a self-hosted runner whose operator enabled browser
+// steps (the runner declares the capability `browser_node`), in the echopoint CLI on a machine
+// with Chromium, and on Echopoint Cloud for an organization whose license usage answers
+// `rules.browser_steps_on_cloud` true. On Cloud the pages must be on public addresses and the
+// run lasts at most 300 seconds. For any other organization a launch with no runner type goes
+// to a self-hosted runner, and a launch on a Cloud runner is refused with
+// `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Each node starts its own
 // browser with a new profile, and all its steps share it. The first step that fails ends
 // the node, and no step is retried. Inside a loop, a poll or a module flow the result
 // keeps no list of steps, no screenshots and no `page_errors`.
@@ -4607,7 +4835,9 @@ type CreateFlowRequest struct {
 	// Examples: User API Test Flow
 	Name string `json:"name"`
 
-	// Role How the flow may be run. Omitted defaults to `test`.
+	// Role What the flow is for. Omitted defaults to `test`. A definition with an `event` or `run_tests`
+	// step needs `automation`: any other role, and an omitted one, answers 400
+	// `STEP_NEEDS_AUTOMATION` with `node_id`, `node_type` and `role`.
 	Role *FlowRole `json:"role,omitempty"`
 
 	// RunnerLabels Labels a self-hosted runner must declare to run this flow, such as `dev-network`. Omitted or empty means no requirement. Cloud and ephemeral runs ignore them.
@@ -4645,7 +4875,7 @@ type CreateFolderRequest struct {
 	ParentId *openapi_types.UUID `json:"parent_id,omitempty"`
 }
 
-// CreateMonitorRequest Create a monitor. Choose either flow_ids or tags. Use cron_expression for a monitor without a health policy (at most every 15 minutes) or interval_seconds (60-86400) with a health policy.
+// CreateMonitorRequest Create a monitor. Choose either flow_ids or tags. A monitor runs tests only. An id of a flow that is not a test answers 400 `MONITOR_TAKES_TESTS_ONLY`, and a tag picks only the tests that have it. Use cron_expression for a monitor without a health policy (at most every 15 minutes) or interval_seconds (60-86400) with a health policy.
 type CreateMonitorRequest struct {
 	// CronExpression Standard 5-field cron expression; rejected if it would run more often than every 15 minutes. Required without a health policy.
 	CronExpression *string               `json:"cron_expression,omitempty"`
@@ -4656,9 +4886,6 @@ type CreateMonitorRequest struct {
 
 	// HealthPolicy Turns a monitor into a health measurement. Requires interval_seconds; freshness_seconds must cover interval_seconds + timeout_seconds.
 	HealthPolicy *MonitorHealthPolicy `json:"health_policy,omitempty"`
-
-	// IgnoreModules Skip flows whose role is `function` when resolving the tag selector. Omitted defaults to true.
-	IgnoreModules *bool `json:"ignore_modules,omitempty"`
 
 	// IntervalSeconds Interval cadence in seconds; only with a health policy.
 	IntervalSeconds *int   `json:"interval_seconds,omitempty"`
@@ -4671,7 +4898,7 @@ type CreateMonitorRequest struct {
 	// `cloud` runs on Echopoint infrastructure, `self_hosted` is claimed by a long-lived
 	// customer runner, and `ephemeral` creates a one-shot Job for a caller-owned runner.
 	// A launch with no runner type runs on `cloud`, or on `self_hosted` when the flow has a
-	// step on a private network.
+	// step that Echopoint Cloud cannot run (see `launchFlow`).
 	RunnerType RunnerType `json:"runner_type"`
 
 	// StartsAt Optional UTC anchor; defaults to creation time when omitted.
@@ -5466,13 +5693,12 @@ type EphemeralJobClaimResponse struct {
 	JobToken string `json:"job_token"`
 }
 
-// EventFlowNode A control-plane node that starts a run when an outside event arrives (ADR-0059). A flow
-// with at least one event node is an automation (`Flow.is_automation`); when several event
+// EventFlowNode A control-plane node that starts a run when an outside event arrives (ADR-0059). Only a
+// flow with `role: automation` may hold one (400 `STEP_NEEDS_AUTOMATION`); when several event
 // nodes exist, whichever fires starts the run. An event node has no incoming edges, its
 // outgoing edges are `success`, and it carries no `assertions`, `outputs` or `run_when`;
 // a definition that breaks one of these rules is refused with 400 `INVALID_FLOW_DEFINITION`.
-// A function flow (`role: function`) with an event node is refused with 400
-// `EVENT_NODE_IN_FUNCTION_FLOW`. An event node id that equals a flow variable key is
+// An event node id that equals a flow variable key is
 // refused with 400 `EVENT_NODE_ID_CONFLICT`. Launch removes event nodes and their edges
 // before it parses the flow or builds the runner payload, and passes the event as one
 // object input named after the node id, so a later node reads `{{<event node id>.ref}}`.
@@ -5763,6 +5989,15 @@ type ExecutionSummary struct {
 // ExecutionSummaryWindow Lookback window for runs and failed counts. Running and pending are current.
 type ExecutionSummaryWindow string
 
+// ExecutionTests The tests that a run started, and the run that started it.
+type ExecutionTests struct {
+	// Batches One entry per `run_tests` step that started, in the order they started.
+	Batches []TestBatch `json:"batches"`
+
+	// StartedBy The run whose `run_tests` step started a test.
+	StartedBy *TestParentRun `json:"started_by,omitempty"`
+}
+
 // ExecutionWaitingReason Why a pending self-hosted run waits, and the runner labels it waits for.
 type ExecutionWaitingReason struct {
 	// Code Why a run waits. `NO_RUNNER_ONLINE`: no live self-hosted runner of the organization holds
@@ -5841,7 +6076,7 @@ type Flow struct {
 	// launch clears it, and so does a save that changes the node's trigger. Never sent.
 	EventNodeFailures *[]EventNodeFailure `json:"event_node_failures,omitempty"`
 
-	// ExposeOnMcp Whether this Function flow is registered as a callable tool on the remote /mcp endpoint. Always false for `test` flows.
+	// ExposeOnMcp Whether this Function flow is registered as a callable tool on the remote /mcp endpoint. Always false for a flow that is not a function.
 	ExposeOnMcp    bool           `json:"expose_on_mcp"`
 	FlowDefinition FlowDefinition `json:"flow_definition"`
 
@@ -5852,9 +6087,6 @@ type Flow struct {
 	//
 	// Examples: 550e8400-e29b-41d4-a716-446655440000
 	Id openapi_types.UUID `json:"id"`
-
-	// IsAutomation Whether the flow has at least one `event` node, so an outside event starts its runs (ADR-0059). Derived from the definition; never sent.
-	IsAutomation *bool `json:"is_automation,omitempty"`
 
 	// Metadata Frontend-specific metadata including UI layout information and execution defaults.
 	Metadata FlowMetadata `json:"metadata"`
@@ -5869,11 +6101,14 @@ type Flow struct {
 	// Examples: org_123
 	OrganizationId string `json:"organization_id"`
 
-	// Role How a flow may be run (ADR-0037). A `test` flow verifies a scenario and produces a
-	// pass/fail verdict. A `function` flow is a reusable parameterized building block
-	// with `input`/`output` contract nodes that other flows call through a module
-	// (`Function call`) step: you can still launch it directly to test it, but schedules
-	// skip it when their tags match it unless the schedule sets `ignore_modules` to false.
+	// Role What a flow is for. Its author chooses it; Echopoint never changes it.
+	//
+	// - `test` checks a scenario and passes or fails. Only tests are picked by a tag: by a
+	//   monitor, by the CLI and by a `run_tests` step.
+	// - `function` is a building block with `input`/`output` contract nodes. Only a function
+	//   can be called by a module (`Function call`) step.
+	// - `automation` does work, such as a deploy. Only an automation may hold an `event` or a
+	//   `run_tests` step, and no tag ever picks it.
 	Role FlowRole `json:"role"`
 
 	// RunnerLabels Labels a self-hosted runner must declare to run this flow. Empty means no requirement, so a runner that declares `default` (or nothing) runs it. A launch copies them onto its job, so a change does not move a run already queued.
@@ -5906,7 +6141,7 @@ type FlowAnalytics struct {
 	// FlowName The flow's current name.
 	FlowName string `json:"flow_name"`
 
-	// FlowRole The flow's current role (`test` or `function`).
+	// FlowRole The flow's current role.
 	FlowRole FlowRole `json:"flow_role"`
 
 	// HttpCallPeak The most HTTP calls one run sent. Absent when no run was measured.
@@ -5924,9 +6159,17 @@ type FlowAnalytics struct {
 	RunMsTotal   int64 `json:"run_ms_total"`
 	Runs         int64 `json:"runs"`
 
+	// Series The buckets in which the flow finished a run, oldest first: an hour
+	// each for `24h`, a UTC day each for `7d` and `30d`. A bucket without
+	// a run is left out. Present only with `include=series`.
+	Series *[]FlowAnalyticsPoint `json:"series,omitempty"`
+
 	// TopErrorCode The error code its failed runs reported most. Absent when none failed with a code.
 	TopErrorCode *string `json:"top_error_code,omitempty"`
 }
+
+// FlowAnalyticsInclude Data that the flow analytics add to each flow on request.
+type FlowAnalyticsInclude string
 
 // FlowAnalyticsList Per-flow analytics over the window.
 type FlowAnalyticsList struct {
@@ -5938,6 +6181,16 @@ type FlowAnalyticsList struct {
 	Window      AnalyticsWindow `json:"window"`
 	WindowEnd   time.Time       `json:"window_end"`
 	WindowStart time.Time       `json:"window_start"`
+}
+
+// FlowAnalyticsPoint One flow's runs that finished in one bucket.
+type FlowAnalyticsPoint struct {
+	BucketStart time.Time `json:"bucket_start"`
+	FailedRuns  int64     `json:"failed_runs"`
+
+	// LastFailedExecutionId The bucket's newest failed run. Absent when none failed.
+	LastFailedExecutionId *openapi_types.UUID `json:"last_failed_execution_id,omitempty"`
+	Runs                  int64               `json:"runs"`
 }
 
 // FlowDefinition defines model for FlowDefinition.
@@ -6075,7 +6328,7 @@ type FlowExecution struct {
 	// StepNodeId The step a step run ran (`runFlowStep`); null for a flow run.
 	StepNodeId *string `json:"step_node_id,omitempty"`
 
-	// TimeoutSeconds Per-execution wall-clock bound enforced by the execution layer.
+	// TimeoutSeconds Time limit of the run in seconds, counted from when a runner starts it. A run that no runner takes counts from its creation.
 	TimeoutSeconds *int `json:"timeout_seconds,omitempty"`
 
 	// TriggerMetadata Trigger provenance; shape determined by trigger_type.
@@ -6084,8 +6337,9 @@ type FlowExecution struct {
 	// TriggerType How a flow execution was triggered. `manual` is a UI/API launch; `git` is a CI/CD launch
 	// (e.g. GitHub Actions) carrying source-control provenance; `scheduled` is an app-owned flow
 	// schedule launching the flow on its cadence; `event` is an automation started by an outside
-	// event that matched one of its `event` nodes (ADR-0059). The shape of `trigger_metadata` is
-	// determined by this value. Only Echopoint sets `scheduled` and `event`: a launch request
+	// event that matched one of its `event` nodes (ADR-0059); `run_tests` is a test started by a
+	// `run_tests` step of another run. The shape of `trigger_metadata` is determined by this
+	// value. Only Echopoint sets `scheduled`, `event` and `run_tests`: a launch request
 	// that sends any value other than `git` is recorded as `manual`. The list can grow, so
 	// clients must accept a value they do not know.
 	TriggerType *TriggerType `json:"trigger_type,omitempty"`
@@ -6117,7 +6371,7 @@ type FlowExecutionActivity struct {
 	// `cloud` runs on Echopoint infrastructure, `self_hosted` is claimed by a long-lived
 	// customer runner, and `ephemeral` creates a one-shot Job for a caller-owned runner.
 	// A launch with no runner type runs on `cloud`, or on `self_hosted` when the flow has a
-	// step on a private network.
+	// step that Echopoint Cloud cannot run (see `launchFlow`).
 	RunnerType    RunnerType          `json:"runner_type"`
 	ScheduleRunId *openapi_types.UUID `json:"schedule_run_id,omitempty"`
 	StartedAt     time.Time           `json:"started_at"`
@@ -6128,8 +6382,9 @@ type FlowExecutionActivity struct {
 	// TriggerType How a flow execution was triggered. `manual` is a UI/API launch; `git` is a CI/CD launch
 	// (e.g. GitHub Actions) carrying source-control provenance; `scheduled` is an app-owned flow
 	// schedule launching the flow on its cadence; `event` is an automation started by an outside
-	// event that matched one of its `event` nodes (ADR-0059). The shape of `trigger_metadata` is
-	// determined by this value. Only Echopoint sets `scheduled` and `event`: a launch request
+	// event that matched one of its `event` nodes (ADR-0059); `run_tests` is a test started by a
+	// `run_tests` step of another run. The shape of `trigger_metadata` is determined by this
+	// value. Only Echopoint sets `scheduled`, `event` and `run_tests`: a launch request
 	// that sends any value other than `git` is recorded as `manual`. The list can grow, so
 	// clients must accept a value they do not know.
 	TriggerType *TriggerType `json:"trigger_type,omitempty"`
@@ -6172,11 +6427,14 @@ type FlowFileDocument struct {
 	Id   *openapi_types.UUID `json:"id,omitempty"`
 	Name string              `json:"name"`
 
-	// Role How a flow may be run (ADR-0037). A `test` flow verifies a scenario and produces a
-	// pass/fail verdict. A `function` flow is a reusable parameterized building block
-	// with `input`/`output` contract nodes that other flows call through a module
-	// (`Function call`) step: you can still launch it directly to test it, but schedules
-	// skip it when their tags match it unless the schedule sets `ignore_modules` to false.
+	// Role What a flow is for. Its author chooses it; Echopoint never changes it.
+	//
+	// - `test` checks a scenario and passes or fails. Only tests are picked by a tag: by a
+	//   monitor, by the CLI and by a `run_tests` step.
+	// - `function` is a building block with `input`/`output` contract nodes. Only a function
+	//   can be called by a module (`Function call`) step.
+	// - `automation` does work, such as a deploy. Only an automation may hold an `event` or a
+	//   `run_tests` step, and no tag ever picks it.
 	Role    *FlowRole `json:"role,omitempty"`
 	Tags    *[]string `json:"tags,omitempty"`
 	Version *string   `json:"version,omitempty"`
@@ -6276,6 +6534,9 @@ type FlowMetadata struct {
 		Y *float32 `json:"y,omitempty"`
 	} `json:"node_positions,omitempty"`
 
+	// Notes What people write on the canvas to explain the flow. Notes never run.
+	Notes *[]FlowNote `json:"notes,omitempty"`
+
 	// TargetEnvironmentKey Optional default environment key to use when launching this flow. It names an environment of the organization or of the flow's workspace.
 	//
 	// Examples: staging
@@ -6296,11 +6557,42 @@ type FlowNode struct {
 // FlowNodeRunWhen Controls whether a node runs only in the normal success path or also after the main flow has already failed.
 type FlowNodeRunWhen string
 
-// FlowRole How a flow may be run (ADR-0037). A `test` flow verifies a scenario and produces a
-// pass/fail verdict. A `function` flow is a reusable parameterized building block
-// with `input`/`output` contract nodes that other flows call through a module
-// (`Function call`) step: you can still launch it directly to test it, but schedules
-// skip it when their tags match it unless the schedule sets `ignore_modules` to false.
+// FlowNote A `note` is a sticky note, free or linked to steps; a `section` is a titled area drawn around its steps.
+type FlowNote struct {
+	// Id Unique in the flow; the author chooses it.
+	Id   string       `json:"id"`
+	Kind FlowNoteKind `json:"kind"`
+
+	// NodeIds Steps the note is about. A step belongs to one section at most.
+	NodeIds *[]string `json:"node_ids,omitempty"`
+
+	// Position Top-left corner of a `note`, from the corner of its first step, or from the canvas origin when free. Omit it and the editor picks a spot.
+	Position *struct {
+		X float32 `json:"x"`
+		Y float32 `json:"y"`
+	} `json:"position,omitempty"`
+
+	// Text Markdown: headings, `-` lists, bold, code and links.
+	Text string `json:"text"`
+
+	// Title Heading of a section.
+	Title *string `json:"title,omitempty"`
+
+	// Width Width of a `note`.
+	Width *float32 `json:"width,omitempty"`
+}
+
+// FlowNoteKind defines model for FlowNote.Kind.
+type FlowNoteKind string
+
+// FlowRole What a flow is for. Its author chooses it; Echopoint never changes it.
+//
+//   - `test` checks a scenario and passes or fails. Only tests are picked by a tag: by a
+//     monitor, by the CLI and by a `run_tests` step.
+//   - `function` is a building block with `input`/`output` contract nodes. Only a function
+//     can be called by a module (`Function call`) step.
+//   - `automation` does work, such as a deploy. Only an automation may hold an `event` or a
+//     `run_tests` step, and no tag ever picks it.
 type FlowRole string
 
 // FlowRunStatus Outcome of a flow's most recent terminal execution, folded to the states the Flow Library list renders: passed (completed), failed (failed), or none (no terminal run yet). In-flight and cancelled runs are ignored: they never erase the last real pass/fail badge.
@@ -6314,16 +6606,13 @@ type FlowSearchItem struct {
 	DefinitionHash *string `json:"definition_hash,omitempty"`
 	Description    *string `json:"description,omitempty"`
 
-	// ExposeOnMcp Whether this Function flow is registered as a callable tool on the remote /mcp endpoint. Always false for `test` flows.
+	// ExposeOnMcp Whether this Function flow is registered as a callable tool on the remote /mcp endpoint. Always false for a flow that is not a function.
 	ExposeOnMcp    bool            `json:"expose_on_mcp"`
 	FlowDefinition *FlowDefinition `json:"flow_definition,omitempty"`
 
 	// FolderId The flow's folder, or null when it is uncategorized.
 	FolderId *openapi_types.UUID `json:"folder_id,omitempty"`
 	Id       openapi_types.UUID  `json:"id"`
-
-	// IsAutomation Whether the flow has at least one `event` node, so an outside event starts its runs (ADR-0059). Derived from the definition; never sent.
-	IsAutomation *bool `json:"is_automation,omitempty"`
 
 	// LastRunStatus Outcome of a flow's most recent terminal execution, folded to the states the Flow Library list renders: passed (completed), failed (failed), or none (no terminal run yet). In-flight and cancelled runs are ignored: they never erase the last real pass/fail badge.
 	LastRunStatus FlowRunStatus `json:"last_run_status"`
@@ -6333,21 +6622,30 @@ type FlowSearchItem struct {
 	NodeCount      int    `json:"node_count"`
 	OrganizationId string `json:"organization_id"`
 
-	// Role How a flow may be run (ADR-0037). A `test` flow verifies a scenario and produces a
-	// pass/fail verdict. A `function` flow is a reusable parameterized building block
-	// with `input`/`output` contract nodes that other flows call through a module
-	// (`Function call`) step: you can still launch it directly to test it, but schedules
-	// skip it when their tags match it unless the schedule sets `ignore_modules` to false.
+	// Role What a flow is for. Its author chooses it; Echopoint never changes it.
+	//
+	// - `test` checks a scenario and passes or fails. Only tests are picked by a tag: by a
+	//   monitor, by the CLI and by a `run_tests` step.
+	// - `function` is a building block with `input`/`output` contract nodes. Only a function
+	//   can be called by a module (`Function call`) step.
+	// - `automation` does work, such as a deploy. Only an automation may hold an `event` or a
+	//   `run_tests` step, and no tag ever picks it.
 	Role      FlowRole  `json:"role"`
 	Tags      []string  `json:"tags"`
 	UpdatedAt time.Time `json:"updated_at"`
-	Version   string    `json:"version"`
+
+	// UsedByCount Number of other flows in the workspace with a step that runs this flow. List them with `calls_flow_id`.
+	UsedByCount int    `json:"used_by_count"`
+	Version     string `json:"version"`
 }
 
 // FlowSearchRequest defines model for FlowSearchRequest.
 type FlowSearchRequest struct {
-	// Automation `true` returns only automations (flows with an `event` node, ADR-0059); `false` leaves them out. Omit to include both.
-	Automation *bool `json:"automation,omitempty"`
+	// CallsFlowId Return only the flows with a step that runs this flow, at any depth (loop and poll bodies included). A flow that nothing runs, or that was deleted and is not referenced any more, gives an empty page.
+	CallsFlowId *openapi_types.UUID `json:"calls_flow_id,omitempty"`
+
+	// CallsFlowInFolderId Return only the flows outside this folder with a step that runs a flow inside it (its descendants count as inside). These are the flows that stop working when the folder is deleted with its flows. A folder unknown to the organization yields 400 INVALID_FOLDER_ID.
+	CallsFlowInFolderId *openapi_types.UUID `json:"calls_flow_in_folder_id,omitempty"`
 
 	// ExposeOnMcp Filter results by whether the flow is exposed as a callable tool on `/mcp`. Omit to include both.
 	ExposeOnMcp *bool `json:"expose_on_mcp,omitempty"`
@@ -6362,8 +6660,11 @@ type FlowSearchRequest struct {
 	IncludeDefinition *bool              `json:"include_definition,omitempty"`
 	Pagination        *PaginationRequest `json:"pagination,omitempty"`
 
-	// Role Filter results to flows with this role (`test` or `function`). Omit to return both roles.
+	// Role Keep the flows with this role. Omit to keep every role. Sent with `roles`, a flow must match both.
 	Role *FlowRole `json:"role,omitempty"`
+
+	// Roles Keep the flows with one of these roles. Omitted or empty keeps every role.
+	Roles *[]FlowRole `json:"roles,omitempty"`
 
 	// SortDirection Sort direction. When omitted, a search keeps the direction of its documented default order, and sorts DESC when only sort_by is sent. The default is deliberately not declared in the schema: a schema default is filled in before the server reads the request, which would make an omitted direction look like DESC.
 	SortDirection *SortDirection `json:"sort_direction,omitempty"`
@@ -6612,8 +6913,7 @@ type GithubAppOwnerType string
 // read; with it, from that workspace GitHub App's trigger webhook. A push that deletes its
 // branch or tag starts nothing. The run receives the event as the object input
 // `{{<node id>}}`, with the fields of `GithubEventInput`; that input wins over a workspace or
-// flow variable of the same name. A module step cannot call a flow that holds an event node
-// (400 `MODULE_TARGET_IS_AUTOMATION`).
+// flow variable of the same name.
 type GithubEventNodeData struct {
 	// Branches Glob patterns (`*` matches within a path segment, `**` across segments) for the
 	// branch: the branch of `$.ref` for `push`, the base branch for `pull_request`. Absent
@@ -7612,6 +7912,11 @@ type LaunchFlowCompletedResponse struct {
 
 // LaunchFlowRequest Optional launch settings for selecting the execution backend and version.
 type LaunchFlowRequest struct {
+	// AcceptsAutomation Says that the caller knows the flow may be an automation. An `ephemeral` launch of an
+	// automation without it answers 409 `AUTOMATION_LAUNCH_NOT_ACCEPTED` and stores nothing, so a
+	// client that picks flows by tag cannot start a deploy by mistake. Other launches ignore it.
+	AcceptsAutomation *bool `json:"accepts_automation,omitempty"`
+
 	// EnvironmentKey Optional named environment to overlay before flow variables. It names an environment of the organization or of the flow's workspace.
 	//
 	// Examples: dev
@@ -7627,7 +7932,7 @@ type LaunchFlowRequest struct {
 	// and keys marked `secret: true` must be strings so they are encrypted before storage.
 	// Overrides flow variables, environment overlays, organization base variables, and input
 	// node defaults (ADR-0037). Rejected with 400 `FLOW_INPUTS_NOT_ALLOWED` when sent to a
-	// `test` flow.
+	// flow that is not a function.
 	Inputs *map[string]interface{} `json:"inputs,omitempty"`
 
 	// Record False launches an unrecorded run: Echopoint keeps a row only while the run is live and deletes it,
@@ -7651,7 +7956,7 @@ type LaunchFlowRequest struct {
 	// `cloud` runs on Echopoint infrastructure, `self_hosted` is claimed by a long-lived
 	// customer runner, and `ephemeral` creates a one-shot Job for a caller-owned runner.
 	// A launch with no runner type runs on `cloud`, or on `self_hosted` when the flow has a
-	// step on a private network.
+	// step that Echopoint Cloud cannot run (see `launchFlow`).
 	RunnerType *RunnerType `json:"runner_type,omitempty"`
 
 	// TriggerMetadata Trigger provenance; shape determined by trigger_type.
@@ -7660,8 +7965,9 @@ type LaunchFlowRequest struct {
 	// TriggerType How a flow execution was triggered. `manual` is a UI/API launch; `git` is a CI/CD launch
 	// (e.g. GitHub Actions) carrying source-control provenance; `scheduled` is an app-owned flow
 	// schedule launching the flow on its cadence; `event` is an automation started by an outside
-	// event that matched one of its `event` nodes (ADR-0059). The shape of `trigger_metadata` is
-	// determined by this value. Only Echopoint sets `scheduled` and `event`: a launch request
+	// event that matched one of its `event` nodes (ADR-0059); `run_tests` is a test started by a
+	// `run_tests` step of another run. The shape of `trigger_metadata` is determined by this
+	// value. Only Echopoint sets `scheduled`, `event` and `run_tests`: a launch request
 	// that sends any value other than `git` is recorded as `manual`. The list can grow, so
 	// clients must accept a value they do not know.
 	TriggerType *TriggerType `json:"trigger_type,omitempty"`
@@ -7687,8 +7993,13 @@ type LicenseMemberUsage struct {
 	PendingInvitations int64 `json:"pending_invitations"`
 }
 
-// LicenseRules License limits that shape a single run or schedule rather than a count.
+// LicenseRules Limits that shape a single run or schedule rather than a count.
 type LicenseRules struct {
+	// BrowserStepsOnCloud Whether the organization may run a flow with browser steps on Echopoint Cloud. False means that such
+	// a flow runs only on a self-hosted runner or in the CLI. Echopoint sets it for the deployment; no
+	// license value changes it.
+	BrowserStepsOnCloud bool `json:"browser_steps_on_cloud"`
+
 	// MaxCloudExecutionDurationSeconds A Cloud run is stopped at this wall-clock time.
 	MaxCloudExecutionDurationSeconds int64 `json:"max_cloud_execution_duration_seconds"`
 
@@ -7704,7 +8015,7 @@ type LicenseRules struct {
 	// MaxFilesSizePerStepMib What the files of one step of a run may have together, in MiB. The last ones are kept and the run does not fail.
 	MaxFilesSizePerStepMib int64 `json:"max_files_size_per_step_mib"`
 
-	// MaxFlowsPerScheduledRun A tag suite matching more flows runs the first ones only.
+	// MaxFlowsPerScheduledRun A monitor or a `run_tests` step that picks more tests starts none of them.
 	MaxFlowsPerScheduledRun int64 `json:"max_flows_per_scheduled_run"`
 
 	// MaxHttpCallsPerExecution Outbound HTTP calls one execution may send across every node, nested body, retry and followed redirect. The next call is refused and the sending node fails.
@@ -7775,7 +8086,7 @@ type LicenseUsage struct {
 	// `pending_invitations` would pass `limit`.
 	Members LicenseMemberUsage `json:"members"`
 
-	// Rules License limits that shape a single run or schedule rather than a count.
+	// Rules Limits that shape a single run or schedule rather than a count.
 	Rules LicenseRules `json:"rules"`
 
 	// Schedules A count the license caps. A create past `limit` is refused, except
@@ -8326,9 +8637,6 @@ type Monitor struct {
 	HealthPolicy *MonitorHealthPolicy `json:"health_policy,omitempty"`
 	Id           openapi_types.UUID   `json:"id"`
 
-	// IgnoreModules Whether the tag selector skips flows whose role is `function`.
-	IgnoreModules bool `json:"ignore_modules"`
-
 	// IntervalSeconds Interval cadence of a monitor with a health policy; 0 for a cron monitor.
 	IntervalSeconds int    `json:"interval_seconds"`
 	Name            string `json:"name"`
@@ -8347,7 +8655,7 @@ type Monitor struct {
 	// `cloud` runs on Echopoint infrastructure, `self_hosted` is claimed by a long-lived
 	// customer runner, and `ephemeral` creates a one-shot Job for a caller-owned runner.
 	// A launch with no runner type runs on `cloud`, or on `self_hosted` when the flow has a
-	// step on a private network.
+	// step that Echopoint Cloud cannot run (see `launchFlow`).
 	RunnerType RunnerType `json:"runner_type"`
 
 	// StartsAt UTC anchor for the recurrence.
@@ -8359,7 +8667,7 @@ type Monitor struct {
 	// Tags Tag selector resolved to matching flows at each occurrence; empty when flow_ids are used.
 	Tags []string `json:"tags"`
 
-	// TimeoutSeconds Per-run-item timeout in seconds.
+	// TimeoutSeconds Time limit of each flow run in seconds, counted from when a runner starts it. A run that no runner takes counts from its creation.
 	TimeoutSeconds int32 `json:"timeout_seconds"`
 
 	// Timezone IANA timezone name stored for display and anchoring; due times remain UTC.
@@ -8425,9 +8733,8 @@ type MonitorEstimateRequest struct {
 	EnvironmentKey *string               `json:"environment_key,omitempty"`
 	FlowIds        *[]openapi_types.UUID `json:"flow_ids,omitempty"`
 
-	// HealthPolicy Whether the monitor will have a health policy (a health monitor over the flows-per-run limit never launches).
+	// HealthPolicy Whether the monitor will have a health policy.
 	HealthPolicy    *bool `json:"health_policy,omitempty"`
-	IgnoreModules   *bool `json:"ignore_modules,omitempty"`
 	IntervalSeconds *int  `json:"interval_seconds,omitempty"`
 
 	// MonitorId The monitor being edited; it is left out of other_cloud_executions_per_day.
@@ -8437,7 +8744,7 @@ type MonitorEstimateRequest struct {
 	// `cloud` runs on Echopoint infrastructure, `self_hosted` is claimed by a long-lived
 	// customer runner, and `ephemeral` creates a one-shot Job for a caller-owned runner.
 	// A launch with no runner type runs on `cloud`, or on `self_hosted` when the flow has a
-	// step on a private network.
+	// step that Echopoint Cloud cannot run (see `launchFlow`).
 	RunnerType RunnerType `json:"runner_type"`
 
 	// TagMatchMode Whether any or all of the provided tags must match.
@@ -9525,6 +9832,31 @@ type PreviewSpecCommandsRequest struct {
 	Commands []SpecCommand `json:"commands"`
 }
 
+// PreviewTestsRequest defines model for PreviewTestsRequest.
+type PreviewTestsRequest struct {
+	// Data Which tests a `run_tests` step runs, and how. Echopoint chooses the tests when the step starts,
+	// and the list does not change after that. When the step cannot run what it names, it starts
+	// nothing and fails with one of these codes:
+	//
+	// - `TESTS_NOT_FOUND`: no test matches, fewer than `min_tests` match, or a flow chosen by id is gone
+	//   or is not a test.
+	// - `TESTS_LIMIT`: more tests than the flows-per-run limit of the plan.
+	// - `TESTS_WORKSPACE_NOT_ALLOWED`: the workspace of the tests does not let this one run them.
+	// - `TESTS_CANNOT_RUN_TESTS`: a `run_tests` step started this run.
+	// - `TESTS_NO_RUNNER`: no runner would be left for the tests. The only self-hosted runner that could
+	//   take them is the one that waits for them, and it runs one flow at a time. Or every
+	//   place on Echopoint Cloud that a test needs would be held by a run that waits for tests.
+	//
+	// A test that is no test any more when its turn comes fails, and the others still run.
+	Data RunTestsNodeData `json:"data"`
+}
+
+// PreviewedTest defines model for PreviewedTest.
+type PreviewedTest struct {
+	FlowId   openapi_types.UUID `json:"flow_id"`
+	FlowName string             `json:"flow_name"`
+}
+
 // PublicStatusService defines model for PublicStatusService.
 type PublicStatusService struct {
 	Detail string           `json:"detail"`
@@ -10020,6 +10352,113 @@ type RunOpenAPISyncNowRequest struct {
 	ForceReset *bool `json:"force_reset,omitempty"`
 }
 
+// RunTestsFlowNode Runs test flows, each as a run of its own, and waits for them. The step passes when every test
+// passes. Only a flow with `role: automation` may hold one (400 `STEP_NEEDS_AUTOMATION`), at the top
+// level, not in a loop or a poll. Its outputs are `total`, `passed`, `failed` and `tests`.
+type RunTestsFlowNode struct {
+	// Assertions Validation assertions for the node
+	Assertions *[]CompositeAssertion `json:"assertions,omitempty"`
+
+	// Data Which tests a `run_tests` step runs, and how. Echopoint chooses the tests when the step starts,
+	// and the list does not change after that. When the step cannot run what it names, it starts
+	// nothing and fails with one of these codes:
+	//
+	// - `TESTS_NOT_FOUND`: no test matches, fewer than `min_tests` match, or a flow chosen by id is gone
+	//   or is not a test.
+	// - `TESTS_LIMIT`: more tests than the flows-per-run limit of the plan.
+	// - `TESTS_WORKSPACE_NOT_ALLOWED`: the workspace of the tests does not let this one run them.
+	// - `TESTS_CANNOT_RUN_TESTS`: a `run_tests` step started this run.
+	// - `TESTS_NO_RUNNER`: no runner would be left for the tests. The only self-hosted runner that could
+	//   take them is the one that waits for them, and it runs one flow at a time. Or every
+	//   place on Echopoint Cloud that a test needs would be held by a run that waits for tests.
+	//
+	// A test that is no test any more when its turn comes fails, and the others still run.
+	Data RunTestsNodeData `json:"data"`
+
+	// DisplayName Human-readable name for the node
+	//
+	// Examples: My Node
+	DisplayName string `json:"display_name"`
+
+	// Id Unique identifier for the node
+	//
+	// Examples: node-1
+	Id string `json:"id"`
+
+	// Outputs Named outputs extracted from the response/data
+	Outputs *[]Output `json:"outputs,omitempty"`
+
+	// RunWhen Controls whether a node runs only in the normal success path or also after the main flow has already failed.
+	RunWhen *FlowNodeRunWhen     `json:"run_when,omitempty"`
+	Type    RunTestsFlowNodeType `json:"type"`
+}
+
+// RunTestsFlowNodeType defines model for RunTestsFlowNode.Type.
+type RunTestsFlowNodeType string
+
+// RunTestsNodeData Which tests a `run_tests` step runs, and how. Echopoint chooses the tests when the step starts,
+// and the list does not change after that. When the step cannot run what it names, it starts
+// nothing and fails with one of these codes:
+//
+//   - `TESTS_NOT_FOUND`: no test matches, fewer than `min_tests` match, or a flow chosen by id is gone
+//     or is not a test.
+//   - `TESTS_LIMIT`: more tests than the flows-per-run limit of the plan.
+//   - `TESTS_WORKSPACE_NOT_ALLOWED`: the workspace of the tests does not let this one run them.
+//   - `TESTS_CANNOT_RUN_TESTS`: a `run_tests` step started this run.
+//   - `TESTS_NO_RUNNER`: no runner would be left for the tests. The only self-hosted runner that could
+//     take them is the one that waits for them, and it runs one flow at a time. Or every
+//     place on Echopoint Cloud that a test needs would be held by a run that waits for tests.
+//
+// A test that is no test any more when its turn comes fails, and the others still run.
+type RunTestsNodeData struct {
+	// EnvironmentKey The environment the tests run in, read in the workspace of the tests. Omitted means the environment of this run.
+	//
+	// Examples: dev
+	EnvironmentKey *string `json:"environment_key,omitempty"`
+
+	// FlowIds Tests chosen by hand, added to those of the tags. A test that both name runs once.
+	FlowIds *[]openapi_types.UUID `json:"flow_ids,omitempty"`
+
+	// MinTests The fewest tests to run. With fewer, the step starts nothing and fails. Omitted means 1.
+	MinTests *int `json:"min_tests,omitempty"`
+
+	// OnFailure What a `run_tests` step does after a test failed. `run_all` still runs the others; `stop` starts no other test and lets the running ones finish. Omitted means `run_all`.
+	OnFailure *RunTestsOnFailure `json:"on_failure,omitempty"`
+
+	// Parallel How many tests run at the same time. Omitted means 3.
+	Parallel *int `json:"parallel,omitempty"`
+
+	// RunnerType Where the tests run, as for a launch. `ephemeral` is refused on save with 400 `INVALID_FLOW_DEFINITION`, because no caller claims the jobs.
+	RunnerType *RunnerType `json:"runner_type,omitempty"`
+
+	// TagMatchMode Whether a test needs any or all of the tags. Omitted means any.
+	TagMatchMode *TagMatchMode `json:"tag_match_mode,omitempty"`
+
+	// Tags Runs the tests of the workspace with these tags. Give `tags`, `flow_ids` or both.
+	//
+	// Examples: ["checkout"]
+	Tags *[]string `json:"tags,omitempty"`
+
+	// TimeoutMs How long the step waits for all its tests, in milliseconds. Then it stops them and fails. Omitted means 600000 (10 minutes). The step always ends a little before the limit of its run. A launch refuses a longer wait than the run may last with 400 `RUN_TESTS_TIMEOUT_TOO_LONG`.
+	TimeoutMs *int `json:"timeout_ms,omitempty"`
+
+	// WorkspaceId The workspace of the tests. Omitted means the workspace of this flow. Another workspace must allow this one (`listWorkspaceTestGrants`).
+	WorkspaceId *string `json:"workspace_id,omitempty"`
+}
+
+// RunTestsOnFailure What a `run_tests` step does after a test failed. `run_all` still runs the others; `stop` starts no other test and lets the running ones finish. Omitted means `run_all`.
+type RunTestsOnFailure string
+
+// RunTestsTriggerMetadata Provenance for a `run_tests` launch: the run whose step started this test.
+type RunTestsTriggerMetadata struct {
+	ParentExecutionId openapi_types.UUID `json:"parent_execution_id"`
+	ParentFlowId      openapi_types.UUID `json:"parent_flow_id"`
+
+	// ParentNodeId The `run_tests` step.
+	ParentNodeId      string `json:"parent_node_id"`
+	ParentWorkspaceId string `json:"parent_workspace_id"`
+}
+
 // RunnerCapability A feature a runner build supports. `secret_outputs`: the runner masks the values of
 // node outputs declared `secret` in everything it reports (ADR-0018). `form_body`: the
 // runner sends a request node with `body_encoding: form` form-encoded (ADR-0024).
@@ -10051,6 +10490,8 @@ type RunOpenAPISyncNowRequest struct {
 // `follow_redirects`: the runner applies `follow_redirects` of a `request` or `sse` node,
 // and does not follow a redirect when the field is absent. A runner without it ignores the
 // field, so only a claim that declares it is handed a job with a step that has it.
+// `run_tests_node`: the runner can execute a `run_tests` step. Only a claim that declares it is
+// handed a job with one.
 type RunnerCapability string
 
 // RunnerInputs Effective root inputs snapshot resolved for a runner execution.
@@ -10248,7 +10689,7 @@ type RunnerRunCount struct {
 	// `cloud` runs on Echopoint infrastructure, `self_hosted` is claimed by a long-lived
 	// customer runner, and `ephemeral` creates a one-shot Job for a caller-owned runner.
 	// A launch with no runner type runs on `cloud`, or on `self_hosted` when the flow has a
-	// step on a private network.
+	// step that Echopoint Cloud cannot run (see `launchFlow`).
 	RunnerType RunnerType `json:"runner_type"`
 	Runs       int64      `json:"runs"`
 }
@@ -10257,7 +10698,7 @@ type RunnerRunCount struct {
 // `cloud` runs on Echopoint infrastructure, `self_hosted` is claimed by a long-lived
 // customer runner, and `ephemeral` creates a one-shot Job for a caller-owned runner.
 // A launch with no runner type runs on `cloud`, or on `self_hosted` when the flow has a
-// step on a private network.
+// step that Echopoint Cloud cannot run (see `launchFlow`).
 type RunnerType string
 
 // SaveStatusPageRequest defines model for SaveStatusPageRequest.
@@ -10299,17 +10740,14 @@ type ScheduleRunExecution struct {
 	Status ExecutionStatus `json:"status"`
 }
 
-// ScheduleTagPreviewRequest Resolve which organization flows currently match a tag selector.
+// ScheduleTagPreviewRequest Resolve which tests of the workspace currently match a tag selector.
 type ScheduleTagPreviewRequest struct {
-	// IgnoreModules Skip flows whose role is `function` when resolving the tag selector. Omitted defaults to true.
-	IgnoreModules *bool `json:"ignore_modules,omitempty"`
-
 	// TagMatchMode Whether any or all of the provided tags must match.
 	TagMatchMode *TagMatchMode `json:"tag_match_mode,omitempty"`
 	Tags         []string      `json:"tags"`
 }
 
-// ScheduleTagPreviewResponse Flows currently matching a tag selector.
+// ScheduleTagPreviewResponse Tests currently matching a tag selector.
 type ScheduleTagPreviewResponse struct {
 	Flows []FlowSearchItem `json:"flows"`
 
@@ -11000,7 +11438,7 @@ type StepRunRequest struct {
 	// `cloud` runs on Echopoint infrastructure, `self_hosted` is claimed by a long-lived
 	// customer runner, and `ephemeral` creates a one-shot Job for a caller-owned runner.
 	// A launch with no runner type runs on `cloud`, or on `self_hosted` when the flow has a
-	// step on a private network.
+	// step that Echopoint Cloud cannot run (see `launchFlow`).
 	RunnerType *RunnerType `json:"runner_type,omitempty"`
 
 	// SecretValues Like `values`, for secret outputs. Each value must be a string; it is encrypted before storage and masked in every report.
@@ -11028,9 +11466,87 @@ type StepRunRequestWrites string
 // TagMatchMode Whether any or all of the provided tags must match.
 type TagMatchMode string
 
+// TestBatch The tests of one `run_tests` step of one run.
+type TestBatch struct {
+	// Failed Tests that failed or were cancelled. A test that did not start is not counted.
+	Failed int    `json:"failed"`
+	NodeId string `json:"node_id"`
+	Passed int    `json:"passed"`
+
+	// Status `running`: a test is queued, waiting or running. `passed`: every test passed. `failed`: a test did not pass. `cancelled`: the step or its run was stopped.
+	Status TestBatchStatus `json:"status"`
+	Tests  []TestRun       `json:"tests"`
+	Total  int             `json:"total"`
+}
+
+// TestBatchStatus `running`: a test is queued, waiting or running. `passed`: every test passed. `failed`: a test did not pass. `cancelled`: the step or its run was stopped.
+type TestBatchStatus string
+
+// TestParentRun The run whose `run_tests` step started a test.
+type TestParentRun struct {
+	ExecutionId openapi_types.UUID `json:"execution_id"`
+	FlowId      openapi_types.UUID `json:"flow_id"`
+
+	// FlowName The current name of the flow. Absent when the flow is deleted.
+	FlowName *string `json:"flow_name,omitempty"`
+
+	// NodeId The `run_tests` step that started the test.
+	NodeId      string `json:"node_id"`
+	WorkspaceId string `json:"workspace_id"`
+}
+
+// TestRun One test of a `run_tests` step.
+type TestRun struct {
+	// DurationMs How long the test ran. Absent while it runs.
+	DurationMs *int64 `json:"duration_ms,omitempty"`
+
+	// ErrorMessage Why the test failed or did not start.
+	ErrorMessage *string `json:"error_message,omitempty"`
+
+	// ExecutionId The run of the test. Absent when the test did not start.
+	ExecutionId *openapi_types.UUID `json:"execution_id,omitempty"`
+	FlowId      openapi_types.UUID  `json:"flow_id"`
+
+	// FlowName The name of the test when the step started.
+	FlowName string `json:"flow_name"`
+
+	// StartedAt When a runner started the test.
+	StartedAt *time.Time `json:"started_at,omitempty"`
+
+	// Status `queued`: not started yet. `waiting`: started, and no runner took it yet. `running`, `passed`,
+	// `failed`, `cancelled`: as its run. `not_started`: the step ended before it started this test.
+	Status TestRunStatus `json:"status"`
+
+	// WorkspaceId The workspace of the test and of its run.
+	WorkspaceId string `json:"workspace_id"`
+}
+
+// TestRunStatus `queued`: not started yet. `waiting`: started, and no runner took it yet. `running`, `passed`,
+// `failed`, `cancelled`: as its run. `not_started`: the step ended before it started this test.
+type TestRunStatus string
+
+// TestsPreview What a `run_tests` step would run now, or why it would start nothing.
+type TestsPreview struct {
+	// Refusal Why a `run_tests` step would start nothing.
+	Refusal *TestsRefusal `json:"refusal,omitempty"`
+
+	// Tests The tests that match, in the order they start. Empty when the refusal says that this workspace may not run them.
+	Tests []PreviewedTest `json:"tests"`
+
+	// WorkspaceId The workspace of the tests.
+	WorkspaceId string `json:"workspace_id"`
+}
+
+// TestsRefusal Why a `run_tests` step would start nothing.
+type TestsRefusal struct {
+	// Code The code the run would fail with, such as `TESTS_NOT_FOUND`.
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
 // TriggerMetadata Trigger provenance, discriminated by the sibling `trigger_type`: `manual` →
 // ManualTriggerMetadata, `git` → GitTriggerMetadata, `scheduled` → ScheduledTriggerMetadata,
-// `event` → EventTriggerMetadata.
+// `event` → EventTriggerMetadata, `run_tests` → RunTestsTriggerMetadata.
 type TriggerMetadata struct {
 	union json.RawMessage
 }
@@ -11047,8 +11563,9 @@ type TriggerRunCount struct {
 // TriggerType How a flow execution was triggered. `manual` is a UI/API launch; `git` is a CI/CD launch
 // (e.g. GitHub Actions) carrying source-control provenance; `scheduled` is an app-owned flow
 // schedule launching the flow on its cadence; `event` is an automation started by an outside
-// event that matched one of its `event` nodes (ADR-0059). The shape of `trigger_metadata` is
-// determined by this value. Only Echopoint sets `scheduled` and `event`: a launch request
+// event that matched one of its `event` nodes (ADR-0059); `run_tests` is a test started by a
+// `run_tests` step of another run. The shape of `trigger_metadata` is determined by this
+// value. Only Echopoint sets `scheduled`, `event` and `run_tests`: a launch request
 // that sends any value other than `git` is recorded as `manual`. The list can grow, so
 // clients must accept a value they do not know.
 type TriggerType string
@@ -11095,6 +11612,11 @@ type UpdateFlowRequest struct {
 	// AutoLayout Discard the saved node positions and clear every edge's pinned borders. The editor lays the flow out from the size each node renders at the next time it is opened, and saves those positions.
 	AutoLayout *bool `json:"auto_layout,omitempty"`
 
+	// ConfirmLeaveMonitors Confirms that a test which changes to another role leaves the monitors that pick it. Without
+	// it the change answers 409 `FLOW_LEAVES_MONITORS` with the `monitors` (`id` and `name`) and
+	// changes nothing. With it, the flow is also removed from the monitors that name it by id.
+	ConfirmLeaveMonitors *bool `json:"confirm_leave_monitors,omitempty"`
+
 	// Description Optional description of the flow.
 	//
 	// Examples: Test user endpoints with branching logic
@@ -11103,7 +11625,7 @@ type UpdateFlowRequest struct {
 	// ExpectedDefinitionHash The `definition_hash` that came with the copy you changed, from Get Flow (`get_flow` over MCP) or the answer of your last save; with a hash read later, your old copy removes the steps added since. When the steps changed since, the call returns 409 `FLOW_CHANGED_SINCE_READ` and saves nothing; read the flow again, make your change in the new copy, and save that. REST takes a save without it, and then the last save wins.
 	ExpectedDefinitionHash *string `json:"expected_definition_hash,omitempty"`
 
-	// ExposeOnMcp Expose this Function flow as a callable tool on `/mcp`. Omit to preserve the current setting; demoting a flow to `test` without setting this field automatically resets it to `false`. Setting `true` on a `test` flow returns 400 `EXPOSE_ON_MCP_REQUIRES_FUNCTION`.
+	// ExposeOnMcp Expose this Function flow as a callable tool on `/mcp`. Omit to preserve the current setting; changing a function to another role without setting this field resets it to `false`. Setting `true` on a flow that is not a function returns 400 `EXPOSE_ON_MCP_REQUIRES_FUNCTION`.
 	ExposeOnMcp    *bool           `json:"expose_on_mcp,omitempty"`
 	FlowDefinition *FlowDefinition `json:"flow_definition,omitempty"`
 
@@ -11115,7 +11637,9 @@ type UpdateFlowRequest struct {
 	// Examples: User API Test Flow
 	Name *string `json:"name,omitempty"`
 
-	// Role How the flow may be run. Omit to preserve the current role.
+	// Role What the flow is for. Omit to keep the current role. A flow that holds an `event` or
+	// `run_tests` step stays an automation (400 `STEP_NEEDS_AUTOMATION`), and a function that
+	// other flows call stays a function (409 `FLOW_HAS_CALLERS`, with the `callers`).
 	Role *FlowRole `json:"role,omitempty"`
 
 	// RunnerLabels Labels a self-hosted runner must declare to run this flow. Omit to keep the current
@@ -11166,9 +11690,6 @@ type UpdateMonitorRequest struct {
 	// HealthPolicy Turns a monitor into a health measurement. Requires interval_seconds; freshness_seconds must cover interval_seconds + timeout_seconds.
 	HealthPolicy *MonitorHealthPolicy `json:"health_policy,omitempty"`
 
-	// IgnoreModules Skip flows whose role is `function` when resolving the tag selector. Omit to keep the current value.
-	IgnoreModules *bool `json:"ignore_modules,omitempty"`
-
 	// IntervalSeconds Interval cadence in seconds; only with a health policy.
 	IntervalSeconds *int   `json:"interval_seconds,omitempty"`
 	Name            string `json:"name"`
@@ -11180,7 +11701,7 @@ type UpdateMonitorRequest struct {
 	// `cloud` runs on Echopoint infrastructure, `self_hosted` is claimed by a long-lived
 	// customer runner, and `ephemeral` creates a one-shot Job for a caller-owned runner.
 	// A launch with no runner type runs on `cloud`, or on `self_hosted` when the flow has a
-	// step on a private network.
+	// step that Echopoint Cloud cannot run (see `launchFlow`).
 	RunnerType RunnerType `json:"runner_type"`
 	StartsAt   *time.Time `json:"starts_at,omitempty"`
 
@@ -11777,6 +12298,99 @@ type WorkspaceSearchResponse struct {
 	Total int64 `json:"total"`
 }
 
+// WorkspaceTestGrant A workspace that may run the tests of another one with a `run_tests` step.
+type WorkspaceTestGrant struct {
+	CreatedAt time.Time `json:"created_at"`
+
+	// Name The name of that workspace.
+	Name *string `json:"name,omitempty"`
+
+	// WorkspaceId The workspace that may run the tests.
+	WorkspaceId string `json:"workspace_id"`
+}
+
+// WorkspaceTestGrantListResponse defines model for WorkspaceTestGrantListResponse.
+type WorkspaceTestGrantListResponse struct {
+	Items []WorkspaceTestGrant `json:"items"`
+}
+
+// WorkspaceWarning defines model for WorkspaceWarning.
+type WorkspaceWarning struct {
+	ApiKey    *WorkspaceWarningApiKey    `json:"api_key,omitempty"`
+	CloudPlan *WorkspaceWarningCloudPlan `json:"cloud_plan,omitempty"`
+
+	// Kind What is wrong. monitor_* kinds set `monitor`, api_key_* kinds set `api_key`, and
+	// cloud_plan_over_limit sets `cloud_plan`.
+	Kind WorkspaceWarningKind `json:"kind"`
+
+	// Launches The flows of the monitor's latest occurrence, for monitor_launch_failed.
+	Launches *WorkspaceWarningLaunches `json:"launches,omitempty"`
+
+	// Level broken does not work now, soon stops working without a change, setup works with a gap that hides a later failure.
+	Level   WorkspaceWarningLevel    `json:"level"`
+	Monitor *WorkspaceWarningMonitor `json:"monitor,omitempty"`
+
+	// Reason Why, for the kinds with several causes. monitor_runs_nothing: no_matching_flow, flow_missing
+	// or too_many_flows. monitor_launch_failed: daily_cloud_limit or launch_refused.
+	// monitor_failing: some_flows_failed or all_flows_failed.
+	Reason *WorkspaceWarningReason `json:"reason,omitempty"`
+
+	// Since When it broke: the first run that launched nothing, or the expiry of the key. For
+	// monitor_launch_failed and monitor_failing, the monitor's latest run. Absent when
+	// nothing broke yet.
+	Since *time.Time `json:"since,omitempty"`
+}
+
+// WorkspaceWarningApiKey defines model for WorkspaceWarningApiKey.
+type WorkspaceWarningApiKey struct {
+	ExpiresAt  time.Time `json:"expires_at"`
+	Id         string    `json:"id"`
+	LastUsedAt time.Time `json:"last_used_at"`
+	Name       string    `json:"name"`
+}
+
+// WorkspaceWarningCloudPlan defines model for WorkspaceWarningCloudPlan.
+type WorkspaceWarningCloudPlan struct {
+	DailyLimit    int64 `json:"daily_limit"`
+	PlannedPerDay int64 `json:"planned_per_day"`
+}
+
+// WorkspaceWarningKind What is wrong. monitor_* kinds set `monitor`, api_key_* kinds set `api_key`, and
+// cloud_plan_over_limit sets `cloud_plan`.
+type WorkspaceWarningKind string
+
+// WorkspaceWarningLaunches The flows of the monitor's latest occurrence, for monitor_launch_failed.
+type WorkspaceWarningLaunches struct {
+	// Failed How many flows did not start.
+	Failed int `json:"failed"`
+	Total  int `json:"total"`
+}
+
+// WorkspaceWarningLevel broken does not work now, soon stops working without a change, setup works with a gap that hides a later failure.
+type WorkspaceWarningLevel string
+
+// WorkspaceWarningListResponse defines model for WorkspaceWarningListResponse.
+type WorkspaceWarningListResponse struct {
+	Items []WorkspaceWarning `json:"items"`
+}
+
+// WorkspaceWarningMonitor defines model for WorkspaceWarningMonitor.
+type WorkspaceWarningMonitor struct {
+	Id   openapi_types.UUID `json:"id"`
+	Name string             `json:"name"`
+
+	// TagMatchMode Whether any or all of the provided tags must match.
+	TagMatchMode TagMatchMode `json:"tag_match_mode"`
+
+	// Tags The tags the monitor selects flows by. Empty when it names its flows.
+	Tags []string `json:"tags"`
+}
+
+// WorkspaceWarningReason Why, for the kinds with several causes. monitor_runs_nothing: no_matching_flow, flow_missing
+// or too_many_flows. monitor_launch_failed: daily_cloud_limit or launch_refused.
+// monitor_failing: some_flows_failed or all_flows_failed.
+type WorkspaceWarningReason string
+
 // WorkspaceWriteRequest defines model for WorkspaceWriteRequest.
 type WorkspaceWriteRequest struct {
 	// Name Workspace display name.
@@ -11796,11 +12410,14 @@ type XMLPathExtractorConfig struct {
 	Path string `json:"path"`
 }
 
-// AnalyticsFlowRoleQuery How a flow may be run (ADR-0037). A `test` flow verifies a scenario and produces a
-// pass/fail verdict. A `function` flow is a reusable parameterized building block
-// with `input`/`output` contract nodes that other flows call through a module
-// (`Function call`) step: you can still launch it directly to test it, but schedules
-// skip it when their tags match it unless the schedule sets `ignore_modules` to false.
+// AnalyticsFlowRoleQuery What a flow is for. Its author chooses it; Echopoint never changes it.
+//
+//   - `test` checks a scenario and passes or fails. Only tests are picked by a tag: by a
+//     monitor, by the CLI and by a `run_tests` step.
+//   - `function` is a building block with `input`/`output` contract nodes. Only a function
+//     can be called by a module (`Function call`) step.
+//   - `automation` does work, such as a deploy. Only an automation may hold an `event` or a
+//     `run_tests` step, and no tag ever picks it.
 type AnalyticsFlowRoleQuery = FlowRole
 
 // AnalyticsWindowQuery How far back analytics look. `24h` covers the current hour and the 23
@@ -11825,6 +12442,9 @@ type DatabaseTableParameter = string
 
 // EnvironmentPath defines model for EnvironmentPath.
 type EnvironmentPath = string
+
+// FlowAnalyticsIncludeQuery defines model for FlowAnalyticsIncludeQuery.
+type FlowAnalyticsIncludeQuery = []FlowAnalyticsInclude
 
 // GithubAppIdParameter defines model for GithubAppIdParameter.
 type GithubAppIdParameter = openapi_types.UUID
@@ -11930,7 +12550,7 @@ type ListEndpointAnalyticsParams struct {
 	// Window How far back to look. Defaults to 7d.
 	Window *AnalyticsWindowQuery `form:"window,omitempty" json:"window,omitempty"`
 
-	// FlowRole Filter analytics to executions of flows with this role (`test` or `function`). Omit to include both.
+	// FlowRole Filter analytics to executions of flows with this role . Omit to include every role. A run keeps the role its flow had when the run ended.
 	FlowRole *AnalyticsFlowRoleQuery `form:"flow_role,omitempty" json:"flow_role,omitempty"`
 
 	// FlowId Keep only the calls this flow's runs sent.
@@ -11948,8 +12568,11 @@ type ListFlowAnalyticsParams struct {
 	// Window How far back to look. Defaults to 7d.
 	Window *AnalyticsWindowQuery `form:"window,omitempty" json:"window,omitempty"`
 
-	// FlowRole Filter analytics to executions of flows with this role (`test` or `function`). Omit to include both.
+	// FlowRole Filter analytics to executions of flows with this role . Omit to include every role. A run keeps the role its flow had when the run ended.
 	FlowRole *AnalyticsFlowRoleQuery `form:"flow_role,omitempty" json:"flow_role,omitempty"`
+
+	// Include Data to add to each flow. `series` adds the buckets of the window in which it finished a run.
+	Include *FlowAnalyticsIncludeQuery `form:"include,omitempty" json:"include,omitempty"`
 
 	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
 	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
@@ -11963,7 +12586,7 @@ type GetExecutionAnalyticsSummaryParams struct {
 	// Window How far back to look. Defaults to 7d.
 	Window *AnalyticsWindowQuery `form:"window,omitempty" json:"window,omitempty"`
 
-	// FlowRole Filter analytics to executions of flows with this role (`test` or `function`). Omit to include both.
+	// FlowRole Filter analytics to executions of flows with this role . Omit to include every role. A run keeps the role its flow had when the run ended.
 	FlowRole *AnalyticsFlowRoleQuery `form:"flow_role,omitempty" json:"flow_role,omitempty"`
 
 	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
@@ -12558,6 +13181,15 @@ type GetExecutionParams struct {
 	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
 }
 
+// CancelFlowExecutionParams defines parameters for CancelFlowExecution.
+type CancelFlowExecutionParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
 // GetExecutionNodeResultsParams defines parameters for GetExecutionNodeResults.
 type GetExecutionNodeResultsParams struct {
 	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
@@ -12603,6 +13235,15 @@ type StreamExecutionParams struct {
 	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
 }
 
+// ListExecutionTestsParams defines parameters for ListExecutionTests.
+type ListExecutionTestsParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
 // GetNodeExecutionHistoryParams defines parameters for GetNodeExecutionHistory.
 type GetNodeExecutionHistoryParams struct {
 	// Limit Maximum number of items per page.
@@ -12638,6 +13279,15 @@ type RunFlowStepParams struct {
 
 // CancelStepRunParams defines parameters for CancelStepRun.
 type CancelStepRunParams struct {
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
+
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// PreviewTestsParams defines parameters for PreviewTests.
+type PreviewTestsParams struct {
 	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
 	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
 
@@ -13317,7 +13967,7 @@ type GetOrganizationAnalyticsParams struct {
 	// Window How far back to look. Defaults to 7d.
 	Window *AnalyticsWindowQuery `form:"window,omitempty" json:"window,omitempty"`
 
-	// FlowRole Filter analytics to executions of flows with this role (`test` or `function`). Omit to include both.
+	// FlowRole Filter analytics to executions of flows with this role . Omit to include every role. A run keeps the role its flow had when the run ended.
 	FlowRole *AnalyticsFlowRoleQuery `form:"flow_role,omitempty" json:"flow_role,omitempty"`
 
 	// XOrganizationID Organization context for the request. The authenticated user must be a member.
@@ -13579,6 +14229,15 @@ type PublishStatusPageParams struct {
 type UnpublishStatusPageParams struct {
 	// XOrganizationID Organization context for the request. The authenticated user must be a member.
 	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// ListWarningsParams defines parameters for ListWarnings.
+type ListWarningsParams struct {
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+
+	// XWorkspaceId Workspace selection. Authentication verifies that a sent workspace belongs to the authenticated organization and that the caller holds the operation's permissions on it, from a role on the workspace or from an organization role. The operation reaches only the resources of that workspace. When the header is omitted, the request uses the organization's oldest workspace, which holds every resource created before workspaces; an organization with no workspace receives 400 WORKSPACE_REQUIRED.
+	XWorkspaceId *RequiredWorkspaceIDHeader `json:"X-Workspace-Id,omitempty"`
 }
 
 // ListWebhooksParams defines parameters for ListWebhooks.
@@ -13850,6 +14509,24 @@ type ListWorkspaceRolesParams struct {
 	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
 }
 
+// ListWorkspaceTestGrantsParams defines parameters for ListWorkspaceTestGrants.
+type ListWorkspaceTestGrantsParams struct {
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// RemoveWorkspaceTestGrantParams defines parameters for RemoveWorkspaceTestGrant.
+type RemoveWorkspaceTestGrantParams struct {
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
+// AddWorkspaceTestGrantParams defines parameters for AddWorkspaceTestGrant.
+type AddWorkspaceTestGrantParams struct {
+	// XOrganizationID Organization context for the request. The authenticated user must be a member.
+	XOrganizationID RequiredOrganizationIDHeader `json:"X-Organization-ID"`
+}
+
 // UpdateCloudFleetJSONRequestBody defines body for UpdateCloudFleet for application/json ContentType.
 type UpdateCloudFleetJSONRequestBody = UpdateCloudFleetRequest
 
@@ -13966,6 +14643,9 @@ type SearchNodeExecutionHistoryJSONRequestBody = NodeExecutionHistorySearchReque
 
 // RunFlowStepJSONRequestBody defines body for RunFlowStep for application/json ContentType.
 type RunFlowStepJSONRequestBody = StepRunRequest
+
+// PreviewTestsJSONRequestBody defines body for PreviewTests for application/json ContentType.
+type PreviewTestsJSONRequestBody = PreviewTestsRequest
 
 // UpdateFlowJSONRequestBody defines body for UpdateFlow for application/json ContentType.
 type UpdateFlowJSONRequestBody = UpdateFlowRequest
@@ -14590,6 +15270,14 @@ func (a *FlowMetadata) UnmarshalJSON(b []byte) error {
 		delete(object, "node_positions")
 	}
 
+	if raw, found := object["notes"]; found {
+		err = json.Unmarshal(raw, &a.Notes)
+		if err != nil {
+			return fmt.Errorf("error reading 'notes': %w", err)
+		}
+		delete(object, "notes")
+	}
+
 	if raw, found := object["target_environment_key"]; found {
 		err = json.Unmarshal(raw, &a.TargetEnvironmentKey)
 		if err != nil {
@@ -14621,6 +15309,13 @@ func (a FlowMetadata) MarshalJSON() ([]byte, error) {
 		object["node_positions"], err = json.Marshal(a.NodePositions)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'node_positions': %w", err)
+		}
+	}
+
+	if a.Notes != nil {
+		object["notes"], err = json.Marshal(a.Notes)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'notes': %w", err)
 		}
 	}
 
@@ -15770,6 +16465,40 @@ func (t *FlowNode) MergeBrowserFlowNode(v BrowserFlowNode) error {
 	return err
 }
 
+// AsRunTestsFlowNode returns the union data inside the FlowNode as a RunTestsFlowNode
+func (t FlowNode) AsRunTestsFlowNode() (RunTestsFlowNode, error) {
+	var body RunTestsFlowNode
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRunTestsFlowNode overwrites any union data inside the FlowNode as the provided RunTestsFlowNode
+func (t *FlowNode) FromRunTestsFlowNode(v RunTestsFlowNode) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"run_tests"}`))
+	t.union = b
+	return err
+}
+
+// MergeRunTestsFlowNode performs a merge with any union data inside the FlowNode, using the provided RunTestsFlowNode
+func (t *FlowNode) MergeRunTestsFlowNode(v RunTestsFlowNode) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"run_tests"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsInputFlowNode returns the union data inside the FlowNode as a InputFlowNode
 func (t FlowNode) AsInputFlowNode() (InputFlowNode, error) {
 	var body InputFlowNode
@@ -15916,6 +16645,8 @@ func (t FlowNode) ValueByDiscriminator() (interface{}, error) {
 		return t.AsRedisFlowNode()
 	case "request":
 		return t.AsRequestFlowNode()
+	case "run_tests":
+		return t.AsRunTestsFlowNode()
 	case "set_variable":
 		return t.AsSetVariableFlowNode()
 	case "sse":
@@ -16197,6 +16928,32 @@ func (t *TriggerMetadata) MergeEventTriggerMetadata(v EventTriggerMetadata) erro
 	return err
 }
 
+// AsRunTestsTriggerMetadata returns the union data inside the TriggerMetadata as a RunTestsTriggerMetadata
+func (t TriggerMetadata) AsRunTestsTriggerMetadata() (RunTestsTriggerMetadata, error) {
+	var body RunTestsTriggerMetadata
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRunTestsTriggerMetadata overwrites any union data inside the TriggerMetadata as the provided RunTestsTriggerMetadata
+func (t *TriggerMetadata) FromRunTestsTriggerMetadata(v RunTestsTriggerMetadata) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRunTestsTriggerMetadata performs a merge with any union data inside the TriggerMetadata, using the provided RunTestsTriggerMetadata
+func (t *TriggerMetadata) MergeRunTestsTriggerMetadata(v RunTestsTriggerMetadata) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t TriggerMetadata) MarshalJSON() ([]byte, error) {
 	b, err := t.union.MarshalJSON()
 	return b, err
@@ -16429,7 +17186,7 @@ type ClientInterface interface {
 	// One row per flow that finished a run in the window, most runs first:
 	// how often it ran and failed, how long its runs took, and how many HTTP
 	// calls they sent. A deleted flow has no row, and its runs count in no
-	// analytics read.
+	// analytics read. `include=series` adds when each flow ran and failed.
 	// Not paginated: an aggregate computed per request over the window, not a persisted collection, so it has no search.
 	//
 	// Corresponds with GET /analytics/flows (the `ListFlowAnalytics` operationId).
@@ -17317,6 +18074,17 @@ type ClientInterface interface {
 	// Corresponds with GET /flows/{flowId}/executions/{executionId} (the `GetExecution` operationId).
 	GetExecution(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, params *GetExecutionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CancelFlowExecution Stop a run
+	//
+	// Stops a run that is waiting or running: it ends `cancelled` at once and its runner job is
+	// failed, so nothing that a runner reports later changes it. The runner stops when Echopoint
+	// next refuses its progress or its heartbeat, so a step that already started can still finish.
+	// Steps that always run (clean-up) do not run after a stop. A run that already ended is
+	// returned as it is.
+	//
+	// Corresponds with POST /flows/{flowId}/executions/{executionId}/cancel (the `CancelFlowExecution` operationId).
+	CancelFlowExecution(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, params *CancelFlowExecutionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetExecutionNodeResults Get All Node Results
 	//
 	// Retrieves execution results for all nodes in a flow execution. Not paginated: bounded by the nodes of one execution, so it has no search.
@@ -17365,6 +18133,13 @@ type ClientInterface interface {
 	// Corresponds with GET /flows/{flowId}/executions/{executionId}/stream (the `StreamExecution` operationId).
 	StreamExecution(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, params *StreamExecutionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListExecutionTests List the tests of a run
+	//
+	// Returns each test that the `run_tests` steps of a run started, with its state and its run, and, for a test that such a step started, the run that started it. Not paginated: a run holds a handful of steps, and each holds at most the flows-per-run limit of the plan.
+	//
+	// Corresponds with GET /flows/{flowId}/executions/{executionId}/tests (the `ListExecutionTests` operationId).
+	ListExecutionTests(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, params *ListExecutionTestsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetNodeExecutionHistory Deprecated: use search_node_execution_history instead, which pages with a cursor. Get Node Execution History
 	//
 	// Deprecated: use `searchNodeExecutionHistory`, which pages with a cursor. Retrieves execution history for a specific node across all flow executions with pagination.
@@ -17402,6 +18177,8 @@ type ClientInterface interface {
 	// deleted 7 days after it ends. Follow it on `/flows/{flowId}/executions/{executionId}/stream`.
 	//
 	// Only `postgres` and `redis` steps run; another kind answers 400 `STEP_RUN_UNSUPPORTED_NODE`.
+	// The saved flow passes the same checks as at a launch: 409 `STEP_NEEDS_AUTOMATION` and 409
+	// `MODULE_TARGET_NOT_FUNCTION` mean what they mean there.
 	//
 	// `values` gives the outputs of the upstream steps the step reads, as
 	// `{"<node id>": {"<output>": value}}`; a step in a loop or poll body also reads `item` and
@@ -17446,6 +18223,8 @@ type ClientInterface interface {
 	// deleted 7 days after it ends. Follow it on `/flows/{flowId}/executions/{executionId}/stream`.
 	//
 	// Only `postgres` and `redis` steps run; another kind answers 400 `STEP_RUN_UNSUPPORTED_NODE`.
+	// The saved flow passes the same checks as at a launch: 409 `STEP_NEEDS_AUTOMATION` and 409
+	// `MODULE_TARGET_NOT_FUNCTION` mean what they mean there.
 	//
 	// `values` gives the outputs of the upstream steps the step reads, as
 	// `{"<node id>": {"<output>": value}}`; a step in a loop or poll body also reads `item` and
@@ -17490,6 +18269,28 @@ type ClientInterface interface {
 	// Corresponds with POST /flows/{flowId}/nodes/{nodeId}/runs/{executionId}/cancel (the `CancelStepRun` operationId).
 	CancelStepRun(ctx context.Context, flowId openapi_types.UUID, nodeId string, executionId openapi_types.UUID, params *CancelStepRunParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PreviewTestsWithBody Preview the tests of a step
+	//
+	// Resolves the settings of a `run_tests` step exactly as a run would, and starts nothing. The answer
+	// lists the tests, or says in `refusal` why the step would start none. Tests of another
+	// workspace are listed only when that workspace allows this one to run them.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /flows/{flowId}/preview-tests (the `PreviewTests` operationId).
+	PreviewTestsWithBody(ctx context.Context, flowId openapi_types.UUID, params *PreviewTestsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PreviewTests Preview the tests of a step
+	//
+	// Resolves the settings of a `run_tests` step exactly as a run would, and starts nothing. The answer
+	// lists the tests, or says in `refusal` why the step would start none. Tests of another
+	// workspace are listed only when that workspace allows this one to run them.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /flows/{flowId}/preview-tests (the `PreviewTests` operationId).
+	PreviewTests(ctx context.Context, flowId openapi_types.UUID, params *PreviewTestsParams, body PreviewTestsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// DeleteFlow Delete Flow
 	//
 	// Deletes a flow. This is a destructive operation.
@@ -17506,10 +18307,11 @@ type ClientInterface interface {
 
 	// UpdateFlowWithBody Update Flow
 	//
-	// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+	// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to make a function or an automation a test. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
 	// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a save over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the last save wins. A save that sends no steps, such as a rename, does not need it.
 	// A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 	// Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
+	// An `event` or `run_tests` step needs `role: automation` (400 `STEP_NEEDS_AUTOMATION`). A module step calls a function only (400 `MODULE_TARGET_NOT_FUNCTION`). Changing the role of a function that has callers returns 409 `FLOW_HAS_CALLERS`, and changing the role of a test that monitors pick returns 409 `FLOW_LEAVES_MONITORS` until the call repeats with `confirm_leave_monitors`.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -17518,10 +18320,11 @@ type ClientInterface interface {
 
 	// UpdateFlow Update Flow
 	//
-	// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+	// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to make a function or an automation a test. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
 	// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a save over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the last save wins. A save that sends no steps, such as a rename, does not need it.
 	// A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 	// Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
+	// An `event` or `run_tests` step needs `role: automation` (400 `STEP_NEEDS_AUTOMATION`). A module step calls a function only (400 `MODULE_TARGET_NOT_FUNCTION`). Changing the role of a function that has callers returns 409 `FLOW_HAS_CALLERS`, and changing the role of a test that monitors pick returns 409 `FLOW_LEAVES_MONITORS` until the call repeats with `confirm_leave_monitors`.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -17573,15 +18376,31 @@ type ClientInterface interface {
 	// survives deletion of flows and executions, excludes self-hosted and
 	// ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 	//
+	// A run with a browser step on Cloud counts in every limit above and in two of its own, one
+	// for the organization and one for the fleet, both in any 24 hours. Past them the launch
+	// answers 429 `DAILY_EXECUTION_LIMIT_EXCEEDED` with `scope: organization_cloud_browser` or
+	// `scope: cloud_browser_fleet`. Such a run lasts at most 300 seconds.
+	//
 	// A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
 	// `redis`, `bash` or `browser` step, or a request with `internal_network` true, cannot run on
 	// Cloud: a database step or an internal request reaches a private network, a `bash` step runs
 	// a command on the runner host and a `browser` step runs Chromium there. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
-	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
+	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. Browser steps are different for an
+	// organization whose license usage answers `rules.browser_steps_on_cloud` true: a flow whose
+	// only steps of this list are browser steps runs on Cloud with `cloud`, and also without a
+	// `runner_type` unless the flow has runner labels. When it has other steps of this list too,
+	// the refusal names only those. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
 	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, `browser_page_errors` when the step fails on errors of the page, and `browser_session` when the step keeps a session or starts with one: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
+	//
+	// A flow that calls, at any depth, a flow that is not a function answers 409
+	// `MODULE_TARGET_NOT_FUNCTION` with the step and the flow it calls. A stored flow, or a function it
+	// calls, with an `event` or `run_tests` step and another role than automation answers 409
+	// `STEP_NEEDS_AUTOMATION`. A `run_tests` step whose `timeout_ms` is longer than the run may last answers
+	// 400 `RUN_TESTS_TIMEOUT_TOO_LONG`. An ephemeral launch of an
+	// automation needs `accepts_automation` (409 `AUTOMATION_LAUNCH_NOT_ACCEPTED`).
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -17617,15 +18436,31 @@ type ClientInterface interface {
 	// survives deletion of flows and executions, excludes self-hosted and
 	// ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 	//
+	// A run with a browser step on Cloud counts in every limit above and in two of its own, one
+	// for the organization and one for the fleet, both in any 24 hours. Past them the launch
+	// answers 429 `DAILY_EXECUTION_LIMIT_EXCEEDED` with `scope: organization_cloud_browser` or
+	// `scope: cloud_browser_fleet`. Such a run lasts at most 300 seconds.
+	//
 	// A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
 	// `redis`, `bash` or `browser` step, or a request with `internal_network` true, cannot run on
 	// Cloud: a database step or an internal request reaches a private network, a `bash` step runs
 	// a command on the runner host and a `browser` step runs Chromium there. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
-	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
+	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. Browser steps are different for an
+	// organization whose license usage answers `rules.browser_steps_on_cloud` true: a flow whose
+	// only steps of this list are browser steps runs on Cloud with `cloud`, and also without a
+	// `runner_type` unless the flow has runner labels. When it has other steps of this list too,
+	// the refusal names only those. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
 	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, `browser_page_errors` when the step fails on errors of the page, and `browser_session` when the step keeps a session or starts with one: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
+	//
+	// A flow that calls, at any depth, a flow that is not a function answers 409
+	// `MODULE_TARGET_NOT_FUNCTION` with the step and the flow it calls. A stored flow, or a function it
+	// calls, with an `event` or `run_tests` step and another role than automation answers 409
+	// `STEP_NEEDS_AUTOMATION`. A `run_tests` step whose `timeout_ms` is longer than the run may last answers
+	// 400 `RUN_TESTS_TIMEOUT_TOO_LONG`. An ephemeral launch of an
+	// automation needs `accepts_automation` (409 `AUTOMATION_LAUNCH_NOT_ACCEPTED`).
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -17700,6 +18535,7 @@ type ClientInterface interface {
 	//
 	// Copies a saved version's definition and metadata back into the flow.
 	// The original version is preserved. Execution history of steps the restored definition no longer holds is deleted, as on an update.
+	// A version keeps no role, and a restore never changes the role of the flow: a version with an `event` or `run_tests` step restores on an automation only (400 `STEP_NEEDS_AUTOMATION`), and one with an `input` or `output` step on a function only (400 `INVALID_FLOW_DEFINITION`).
 	// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a restore over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the restore replaces whatever the flow holds.
 	// A concurrent write to the flow returns 409 `FLOW_VERSION_CONFLICT`; read the flow again and retry.
 	//
@@ -17712,6 +18548,7 @@ type ClientInterface interface {
 	//
 	// Copies a saved version's definition and metadata back into the flow.
 	// The original version is preserved. Execution history of steps the restored definition no longer holds is deleted, as on an update.
+	// A version keeps no role, and a restore never changes the role of the flow: a version with an `event` or `run_tests` step restores on an automation only (400 `STEP_NEEDS_AUTOMATION`), and one with an `input` or `output` step on a function only (400 `INVALID_FLOW_DEFINITION`).
 	// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a restore over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the restore replaces whatever the flow holds.
 	// A concurrent write to the flow returns 409 `FLOW_VERSION_CONFLICT`; read the flow again and retry.
 	//
@@ -18721,7 +19558,7 @@ type ClientInterface interface {
 
 	// PreviewScheduleTagsWithBody Preview Tag-Suite Flows
 	//
-	// Resolves which workspace flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
+	// Resolves which tests of the workspace currently match a tag selector. Callable by bearer users and API keys scoped with flows:read.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -18730,7 +19567,7 @@ type ClientInterface interface {
 
 	// PreviewScheduleTags Preview Tag-Suite Flows
 	//
-	// Resolves which workspace flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
+	// Resolves which tests of the workspace currently match a tag selector. Callable by bearer users and API keys scoped with flows:read.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -19259,6 +20096,40 @@ type ClientInterface interface {
 	// Corresponds with GET /runner/jobs/{jobId}/payload (the `GetCloudJobPayload` operationId).
 	GetCloudJobPayload(ctx context.Context, jobId RunnerJobIDParameter, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// StopRunnerJobTests Stop the tests of a step
+	//
+	// Stops the tests of a `run_tests` step that still run and starts no other one. Repeating it
+	// changes nothing. Authenticate with the job token. A step that started no tests answers 409
+	// `TESTS_NOT_STARTED`. The request is refused with 401 once the run has ended: Echopoint stops
+	// the tests of an ended run itself.
+	//
+	// Corresponds with DELETE /runner/jobs/{jobId}/tests/{nodeId} (the `StopRunnerJobTests` operationId).
+	StopRunnerJobTests(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetRunnerJobTests Read the tests of a step
+	//
+	// Reads the tests of a `run_tests` step and starts the next ones when there is room, so the
+	// runner that waits keeps the step going. Authenticate with the job token. A step that started
+	// no tests answers 409 `TESTS_NOT_STARTED`. The request is refused with 401 once the run has
+	// ended.
+	//
+	// Corresponds with GET /runner/jobs/{jobId}/tests/{nodeId} (the `GetRunnerJobTests` operationId).
+	GetRunnerJobTests(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// StartRunnerJobTests Start the tests of a step
+	//
+	// Chooses the tests of a `run_tests` step from the run's own copy of the flow, and starts the
+	// first ones. Repeating it starts no test twice: it answers the tests that exist and starts the
+	// next ones when there is room. Launch injects the URL without the node id as `run_tests.url`.
+	// Authenticate with the job token.
+	//
+	// When nothing can start, it answers 409 with `TESTS_NOT_FOUND`, `TESTS_LIMIT`,
+	// `TESTS_WORKSPACE_NOT_ALLOWED`, `TESTS_CANNOT_RUN_TESTS` or `TESTS_NO_RUNNER`, and the message names
+	// the fault. The request is refused with 401 once the run has ended.
+	//
+	// Corresponds with PUT /runner/jobs/{jobId}/tests/{nodeId} (the `StartRunnerJobTests` operationId).
+	StartRunnerJobTests(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListRunnerJobWebhookRequests List the webhook requests of a job's run
 	//
 	// Returns the requests captured by the run webhook of this job's execution,
@@ -19604,6 +20475,21 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /status-pages/current/unpublish (the `UnpublishStatusPage` operationId).
 	UnpublishStatusPage(ctx context.Context, params *UnpublishStatusPageParams, body UnpublishStatusPageJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListWarnings List Warnings
+	//
+	// Returns what a member should fix in the workspace, for the Home page: enabled monitors that
+	// run nothing, could not start their flows, or failed more than 24 hours ago; monitors of a
+	// public status page whose failures alert nobody; API keys used in the last 14 days that
+	// expired or expire within 14 days, unless they were made to live no longer than that; and Cloud monitors that plan more runs than the daily
+	// limit. An empty list means that nothing is wrong. Each request reads the current state, so
+	// a warning ends as soon as its cause does. API keys and the Cloud limit belong to the
+	// organization, not to the workspace; a caller without api_key:read gets no API key warning.
+	// A flow that failed in the last 24 hours is not a warning: read the executions. The order
+	// is not significant. Callable by bearer users and API keys scoped with flows:read.
+	//
+	// Corresponds with GET /warnings (the `ListWarnings` operationId).
+	ListWarnings(ctx context.Context, params *ListWarningsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ReceiveWebhookDeleteWithBody Receive Webhook via DELETE
 	//
@@ -20058,6 +20944,27 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /workspaces/{workspaceId}/roles (the `ListWorkspaceRoles` operationId).
 	ListWorkspaceRoles(ctx context.Context, workspaceId WorkspaceIDPathParameter, params *ListWorkspaceRolesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListWorkspaceTestGrants List the workspaces that may run these tests
+	//
+	// Lists the other workspaces whose `run_tests` steps may run the tests of this workspace. The tests still run here, with the variables and secrets of this workspace. Not paginated: one entry at most per workspace of the organization. Requires workspace.settings:update on the workspace.
+	//
+	// Corresponds with GET /workspaces/{workspaceId}/test-grants (the `ListWorkspaceTestGrants` operationId).
+	ListWorkspaceTestGrants(ctx context.Context, workspaceId WorkspaceIDPathParameter, params *ListWorkspaceTestGrantsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RemoveWorkspaceTestGrant Stop letting a workspace run these tests
+	//
+	// Removes the permission. Tests that already run finish; no other one starts. Repeating it changes nothing. Requires workspace.settings:update on the workspace that owns the tests.
+	//
+	// Corresponds with DELETE /workspaces/{workspaceId}/test-grants/{grantedWorkspaceId} (the `RemoveWorkspaceTestGrant` operationId).
+	RemoveWorkspaceTestGrant(ctx context.Context, workspaceId WorkspaceIDPathParameter, grantedWorkspaceId string, params *RemoveWorkspaceTestGrantParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AddWorkspaceTestGrant Let a workspace run these tests
+	//
+	// Lets the `run_tests` steps of another workspace of the organization run the tests of this one. Repeating it changes nothing. A workspace always runs its own tests, so naming this one answers 409 `TEST_GRANT_NOT_NEEDED`; an unknown workspace answers 404 `WORKSPACE_NOT_FOUND`. Requires workspace.settings:update on the workspace that owns the tests.
+	//
+	// Corresponds with PUT /workspaces/{workspaceId}/test-grants/{grantedWorkspaceId} (the `AddWorkspaceTestGrant` operationId).
+	AddWorkspaceTestGrant(ctx context.Context, workspaceId WorkspaceIDPathParameter, grantedWorkspaceId string, params *AddWorkspaceTestGrantParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 }
 
 // RebuildExecutionAnalytics Rebuild Execution Analytics
@@ -20248,7 +21155,7 @@ func (c *Client) ListEndpointAnalytics(ctx context.Context, params *ListEndpoint
 // One row per flow that finished a run in the window, most runs first:
 // how often it ran and failed, how long its runs took, and how many HTTP
 // calls they sent. A deleted flow has no row, and its runs count in no
-// analytics read.
+// analytics read. `include=series` adds when each flow ran and failed.
 // Not paginated: an aggregate computed per request over the window, not a persisted collection, so it has no search.
 //
 // Corresponds with GET /analytics/flows (the `ListFlowAnalytics` operationId).
@@ -22097,6 +23004,27 @@ func (c *Client) GetExecution(ctx context.Context, flowId openapi_types.UUID, ex
 	return c.Client.Do(req)
 }
 
+// CancelFlowExecution Stop a run
+//
+// Stops a run that is waiting or running: it ends `cancelled` at once and its runner job is
+// failed, so nothing that a runner reports later changes it. The runner stops when Echopoint
+// next refuses its progress or its heartbeat, so a step that already started can still finish.
+// Steps that always run (clean-up) do not run after a stop. A run that already ended is
+// returned as it is.
+//
+// Corresponds with POST /flows/{flowId}/executions/{executionId}/cancel (the `CancelFlowExecution` operationId).
+func (c *Client) CancelFlowExecution(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, params *CancelFlowExecutionParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCancelFlowExecutionRequest(c.Server, flowId, executionId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetExecutionNodeResults Get All Node Results
 //
 // Retrieves execution results for all nodes in a flow execution. Not paginated: bounded by the nodes of one execution, so it has no search.
@@ -22195,6 +23123,23 @@ func (c *Client) StreamExecution(ctx context.Context, flowId openapi_types.UUID,
 	return c.Client.Do(req)
 }
 
+// ListExecutionTests List the tests of a run
+//
+// Returns each test that the `run_tests` steps of a run started, with its state and its run, and, for a test that such a step started, the run that started it. Not paginated: a run holds a handful of steps, and each holds at most the flows-per-run limit of the plan.
+//
+// Corresponds with GET /flows/{flowId}/executions/{executionId}/tests (the `ListExecutionTests` operationId).
+func (c *Client) ListExecutionTests(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, params *ListExecutionTestsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListExecutionTestsRequest(c.Server, flowId, executionId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetNodeExecutionHistory Deprecated: use search_node_execution_history instead, which pages with a cursor. Get Node Execution History
 //
 // Deprecated: use `searchNodeExecutionHistory`, which pages with a cursor. Retrieves execution history for a specific node across all flow executions with pagination.
@@ -22261,6 +23206,8 @@ func (c *Client) SearchNodeExecutionHistory(ctx context.Context, flowId openapi_
 // deleted 7 days after it ends. Follow it on `/flows/{flowId}/executions/{executionId}/stream`.
 //
 // Only `postgres` and `redis` steps run; another kind answers 400 `STEP_RUN_UNSUPPORTED_NODE`.
+// The saved flow passes the same checks as at a launch: 409 `STEP_NEEDS_AUTOMATION` and 409
+// `MODULE_TARGET_NOT_FUNCTION` mean what they mean there.
 //
 // `values` gives the outputs of the upstream steps the step reads, as
 // `{"<node id>": {"<output>": value}}`; a step in a loop or poll body also reads `item` and
@@ -22315,6 +23262,8 @@ func (c *Client) RunFlowStepWithBody(ctx context.Context, flowId openapi_types.U
 // deleted 7 days after it ends. Follow it on `/flows/{flowId}/executions/{executionId}/stream`.
 //
 // Only `postgres` and `redis` steps run; another kind answers 400 `STEP_RUN_UNSUPPORTED_NODE`.
+// The saved flow passes the same checks as at a launch: 409 `STEP_NEEDS_AUTOMATION` and 409
+// `MODULE_TARGET_NOT_FUNCTION` mean what they mean there.
 //
 // `values` gives the outputs of the upstream steps the step reads, as
 // `{"<node id>": {"<output>": value}}`; a step in a loop or poll body also reads `item` and
@@ -22379,6 +23328,48 @@ func (c *Client) CancelStepRun(ctx context.Context, flowId openapi_types.UUID, n
 	return c.Client.Do(req)
 }
 
+// PreviewTestsWithBody Preview the tests of a step
+//
+// Resolves the settings of a `run_tests` step exactly as a run would, and starts nothing. The answer
+// lists the tests, or says in `refusal` why the step would start none. Tests of another
+// workspace are listed only when that workspace allows this one to run them.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /flows/{flowId}/preview-tests (the `PreviewTests` operationId).
+func (c *Client) PreviewTestsWithBody(ctx context.Context, flowId openapi_types.UUID, params *PreviewTestsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPreviewTestsRequestWithBody(c.Server, flowId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PreviewTests Preview the tests of a step
+//
+// Resolves the settings of a `run_tests` step exactly as a run would, and starts nothing. The answer
+// lists the tests, or says in `refusal` why the step would start none. Tests of another
+// workspace are listed only when that workspace allows this one to run them.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /flows/{flowId}/preview-tests (the `PreviewTests` operationId).
+func (c *Client) PreviewTests(ctx context.Context, flowId openapi_types.UUID, params *PreviewTestsParams, body PreviewTestsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPreviewTestsRequest(c.Server, flowId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // DeleteFlow Delete Flow
 //
 // Deletes a flow. This is a destructive operation.
@@ -22415,10 +23406,11 @@ func (c *Client) GetFlow(ctx context.Context, id openapi_types.UUID, params *Get
 
 // UpdateFlowWithBody Update Flow
 //
-// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to make a function or an automation a test. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
 // Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a save over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the last save wins. A save that sends no steps, such as a rename, does not need it.
 // A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 // Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
+// An `event` or `run_tests` step needs `role: automation` (400 `STEP_NEEDS_AUTOMATION`). A module step calls a function only (400 `MODULE_TARGET_NOT_FUNCTION`). Changing the role of a function that has callers returns 409 `FLOW_HAS_CALLERS`, and changing the role of a test that monitors pick returns 409 `FLOW_LEAVES_MONITORS` until the call repeats with `confirm_leave_monitors`.
 //
 // Takes any type of body and a specified content type.
 //
@@ -22437,10 +23429,11 @@ func (c *Client) UpdateFlowWithBody(ctx context.Context, id openapi_types.UUID, 
 
 // UpdateFlow Update Flow
 //
-// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to make a function or an automation a test. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
 // Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a save over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the last save wins. A save that sends no steps, such as a rename, does not need it.
 // A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 // Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
+// An `event` or `run_tests` step needs `role: automation` (400 `STEP_NEEDS_AUTOMATION`). A module step calls a function only (400 `MODULE_TARGET_NOT_FUNCTION`). Changing the role of a function that has callers returns 409 `FLOW_HAS_CALLERS`, and changing the role of a test that monitors pick returns 409 `FLOW_LEAVES_MONITORS` until the call repeats with `confirm_leave_monitors`.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -22521,15 +23514,31 @@ func (c *Client) ExportFlow(ctx context.Context, id openapi_types.UUID, params *
 // survives deletion of flows and executions, excludes self-hosted and
 // ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 //
+// A run with a browser step on Cloud counts in every limit above and in two of its own, one
+// for the organization and one for the fleet, both in any 24 hours. Past them the launch
+// answers 429 `DAILY_EXECUTION_LIMIT_EXCEEDED` with `scope: organization_cloud_browser` or
+// `scope: cloud_browser_fleet`. Such a run lasts at most 300 seconds.
+//
 // A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
 // `redis`, `bash` or `browser` step, or a request with `internal_network` true, cannot run on
 // Cloud: a database step or an internal request reaches a private network, a `bash` step runs
 // a command on the runner host and a `browser` step runs Chromium there. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
-// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
+// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. Browser steps are different for an
+// organization whose license usage answers `rules.browser_steps_on_cloud` true: a flow whose
+// only steps of this list are browser steps runs on Cloud with `cloud`, and also without a
+// `runner_type` unless the flow has runner labels. When it has other steps of this list too,
+// the refusal names only those. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
 // declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, `browser_page_errors` when the step fails on errors of the page, and `browser_session` when the step keeps a session or starts with one: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
+//
+// A flow that calls, at any depth, a flow that is not a function answers 409
+// `MODULE_TARGET_NOT_FUNCTION` with the step and the flow it calls. A stored flow, or a function it
+// calls, with an `event` or `run_tests` step and another role than automation answers 409
+// `STEP_NEEDS_AUTOMATION`. A `run_tests` step whose `timeout_ms` is longer than the run may last answers
+// 400 `RUN_TESTS_TIMEOUT_TOO_LONG`. An ephemeral launch of an
+// automation needs `accepts_automation` (409 `AUTOMATION_LAUNCH_NOT_ACCEPTED`).
 //
 // Takes any type of body and a specified content type.
 //
@@ -22575,15 +23584,31 @@ func (c *Client) LaunchFlowWithBody(ctx context.Context, id openapi_types.UUID, 
 // survives deletion of flows and executions, excludes self-hosted and
 // ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 //
+// A run with a browser step on Cloud counts in every limit above and in two of its own, one
+// for the organization and one for the fleet, both in any 24 hours. Past them the launch
+// answers 429 `DAILY_EXECUTION_LIMIT_EXCEEDED` with `scope: organization_cloud_browser` or
+// `scope: cloud_browser_fleet`. Such a run lasts at most 300 seconds.
+//
 // A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
 // `redis`, `bash` or `browser` step, or a request with `internal_network` true, cannot run on
 // Cloud: a database step or an internal request reaches a private network, a `bash` step runs
 // a command on the runner host and a `browser` step runs Chromium there. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
-// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
+// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. Browser steps are different for an
+// organization whose license usage answers `rules.browser_steps_on_cloud` true: a flow whose
+// only steps of this list are browser steps runs on Cloud with `cloud`, and also without a
+// `runner_type` unless the flow has runner labels. When it has other steps of this list too,
+// the refusal names only those. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
 // declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, `browser_page_errors` when the step fails on errors of the page, and `browser_session` when the step keeps a session or starts with one: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
+//
+// A flow that calls, at any depth, a flow that is not a function answers 409
+// `MODULE_TARGET_NOT_FUNCTION` with the step and the flow it calls. A stored flow, or a function it
+// calls, with an `event` or `run_tests` step and another role than automation answers 409
+// `STEP_NEEDS_AUTOMATION`. A `run_tests` step whose `timeout_ms` is longer than the run may last answers
+// 400 `RUN_TESTS_TIMEOUT_TOO_LONG`. An ephemeral launch of an
+// automation needs `accepts_automation` (409 `AUTOMATION_LAUNCH_NOT_ACCEPTED`).
 //
 // Takes a body of the `application/json` content type.
 //
@@ -22748,6 +23773,7 @@ func (c *Client) GetFlowVersion(ctx context.Context, id openapi_types.UUID, vers
 //
 // Copies a saved version's definition and metadata back into the flow.
 // The original version is preserved. Execution history of steps the restored definition no longer holds is deleted, as on an update.
+// A version keeps no role, and a restore never changes the role of the flow: a version with an `event` or `run_tests` step restores on an automation only (400 `STEP_NEEDS_AUTOMATION`), and one with an `input` or `output` step on a function only (400 `INVALID_FLOW_DEFINITION`).
 // Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a restore over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the restore replaces whatever the flow holds.
 // A concurrent write to the flow returns 409 `FLOW_VERSION_CONFLICT`; read the flow again and retry.
 //
@@ -22770,6 +23796,7 @@ func (c *Client) RestoreFlowVersionWithBody(ctx context.Context, id openapi_type
 //
 // Copies a saved version's definition and metadata back into the flow.
 // The original version is preserved. Execution history of steps the restored definition no longer holds is deleted, as on an update.
+// A version keeps no role, and a restore never changes the role of the flow: a version with an `event` or `run_tests` step restores on an automation only (400 `STEP_NEEDS_AUTOMATION`), and one with an `input` or `output` step on a function only (400 `INVALID_FLOW_DEFINITION`).
 // Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a restore over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the restore replaces whatever the flow holds.
 // A concurrent write to the flow returns 409 `FLOW_VERSION_CONFLICT`; read the flow again and retry.
 //
@@ -24565,7 +25592,7 @@ func (c *Client) EstimateMonitor(ctx context.Context, params *EstimateMonitorPar
 
 // PreviewScheduleTagsWithBody Preview Tag-Suite Flows
 //
-// Resolves which workspace flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
+// Resolves which tests of the workspace currently match a tag selector. Callable by bearer users and API keys scoped with flows:read.
 //
 // Takes any type of body and a specified content type.
 //
@@ -24584,7 +25611,7 @@ func (c *Client) PreviewScheduleTagsWithBody(ctx context.Context, params *Previe
 
 // PreviewScheduleTags Preview Tag-Suite Flows
 //
-// Resolves which workspace flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
+// Resolves which tests of the workspace currently match a tag selector. Callable by bearer users and API keys scoped with flows:read.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -25681,6 +26708,70 @@ func (c *Client) GetCloudJobPayload(ctx context.Context, jobId RunnerJobIDParame
 	return c.Client.Do(req)
 }
 
+// StopRunnerJobTests Stop the tests of a step
+//
+// Stops the tests of a `run_tests` step that still run and starts no other one. Repeating it
+// changes nothing. Authenticate with the job token. A step that started no tests answers 409
+// `TESTS_NOT_STARTED`. The request is refused with 401 once the run has ended: Echopoint stops
+// the tests of an ended run itself.
+//
+// Corresponds with DELETE /runner/jobs/{jobId}/tests/{nodeId} (the `StopRunnerJobTests` operationId).
+func (c *Client) StopRunnerJobTests(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStopRunnerJobTestsRequest(c.Server, jobId, nodeId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetRunnerJobTests Read the tests of a step
+//
+// Reads the tests of a `run_tests` step and starts the next ones when there is room, so the
+// runner that waits keeps the step going. Authenticate with the job token. A step that started
+// no tests answers 409 `TESTS_NOT_STARTED`. The request is refused with 401 once the run has
+// ended.
+//
+// Corresponds with GET /runner/jobs/{jobId}/tests/{nodeId} (the `GetRunnerJobTests` operationId).
+func (c *Client) GetRunnerJobTests(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetRunnerJobTestsRequest(c.Server, jobId, nodeId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// StartRunnerJobTests Start the tests of a step
+//
+// Chooses the tests of a `run_tests` step from the run's own copy of the flow, and starts the
+// first ones. Repeating it starts no test twice: it answers the tests that exist and starts the
+// next ones when there is room. Launch injects the URL without the node id as `run_tests.url`.
+// Authenticate with the job token.
+//
+// When nothing can start, it answers 409 with `TESTS_NOT_FOUND`, `TESTS_LIMIT`,
+// `TESTS_WORKSPACE_NOT_ALLOWED`, `TESTS_CANNOT_RUN_TESTS` or `TESTS_NO_RUNNER`, and the message names
+// the fault. The request is refused with 401 once the run has ended.
+//
+// Corresponds with PUT /runner/jobs/{jobId}/tests/{nodeId} (the `StartRunnerJobTests` operationId).
+func (c *Client) StartRunnerJobTests(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStartRunnerJobTestsRequest(c.Server, jobId, nodeId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListRunnerJobWebhookRequests List the webhook requests of a job's run
 //
 // Returns the requests captured by the run webhook of this job's execution,
@@ -26275,6 +27366,31 @@ func (c *Client) UnpublishStatusPageWithBody(ctx context.Context, params *Unpubl
 // Corresponds with POST /status-pages/current/unpublish (the `UnpublishStatusPage` operationId).
 func (c *Client) UnpublishStatusPage(ctx context.Context, params *UnpublishStatusPageParams, body UnpublishStatusPageJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUnpublishStatusPageRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListWarnings List Warnings
+//
+// Returns what a member should fix in the workspace, for the Home page: enabled monitors that
+// run nothing, could not start their flows, or failed more than 24 hours ago; monitors of a
+// public status page whose failures alert nobody; API keys used in the last 14 days that
+// expired or expire within 14 days, unless they were made to live no longer than that; and Cloud monitors that plan more runs than the daily
+// limit. An empty list means that nothing is wrong. Each request reads the current state, so
+// a warning ends as soon as its cause does. API keys and the Cloud limit belong to the
+// organization, not to the workspace; a caller without api_key:read gets no API key warning.
+// A flow that failed in the last 24 hours is not a warning: read the executions. The order
+// is not significant. Callable by bearer users and API keys scoped with flows:read.
+//
+// Corresponds with GET /warnings (the `ListWarnings` operationId).
+func (c *Client) ListWarnings(ctx context.Context, params *ListWarningsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListWarningsRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -27278,6 +28394,57 @@ func (c *Client) ListWorkspaceRoles(ctx context.Context, workspaceId WorkspaceID
 	return c.Client.Do(req)
 }
 
+// ListWorkspaceTestGrants List the workspaces that may run these tests
+//
+// Lists the other workspaces whose `run_tests` steps may run the tests of this workspace. The tests still run here, with the variables and secrets of this workspace. Not paginated: one entry at most per workspace of the organization. Requires workspace.settings:update on the workspace.
+//
+// Corresponds with GET /workspaces/{workspaceId}/test-grants (the `ListWorkspaceTestGrants` operationId).
+func (c *Client) ListWorkspaceTestGrants(ctx context.Context, workspaceId WorkspaceIDPathParameter, params *ListWorkspaceTestGrantsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListWorkspaceTestGrantsRequest(c.Server, workspaceId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RemoveWorkspaceTestGrant Stop letting a workspace run these tests
+//
+// Removes the permission. Tests that already run finish; no other one starts. Repeating it changes nothing. Requires workspace.settings:update on the workspace that owns the tests.
+//
+// Corresponds with DELETE /workspaces/{workspaceId}/test-grants/{grantedWorkspaceId} (the `RemoveWorkspaceTestGrant` operationId).
+func (c *Client) RemoveWorkspaceTestGrant(ctx context.Context, workspaceId WorkspaceIDPathParameter, grantedWorkspaceId string, params *RemoveWorkspaceTestGrantParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRemoveWorkspaceTestGrantRequest(c.Server, workspaceId, grantedWorkspaceId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AddWorkspaceTestGrant Let a workspace run these tests
+//
+// Lets the `run_tests` steps of another workspace of the organization run the tests of this one. Repeating it changes nothing. A workspace always runs its own tests, so naming this one answers 409 `TEST_GRANT_NOT_NEEDED`; an unknown workspace answers 404 `WORKSPACE_NOT_FOUND`. Requires workspace.settings:update on the workspace that owns the tests.
+//
+// Corresponds with PUT /workspaces/{workspaceId}/test-grants/{grantedWorkspaceId} (the `AddWorkspaceTestGrant` operationId).
+func (c *Client) AddWorkspaceTestGrant(ctx context.Context, workspaceId WorkspaceIDPathParameter, grantedWorkspaceId string, params *AddWorkspaceTestGrantParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddWorkspaceTestGrantRequest(c.Server, workspaceId, grantedWorkspaceId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // NewRebuildExecutionAnalyticsRequest constructs an http.Request for the RebuildExecutionAnalytics method
 func NewRebuildExecutionAnalyticsRequest(server string, params *RebuildExecutionAnalyticsParams) (*http.Request, error) {
 	var err error
@@ -27657,6 +28824,18 @@ func NewListFlowAnalyticsRequest(server string, params *ListFlowAnalyticsParams)
 		if params.FlowRole != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "flow_role", *params.FlowRole, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Include != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "include", *params.Include, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -32049,6 +33228,71 @@ func NewGetExecutionRequest(server string, flowId openapi_types.UUID, executionI
 	return req, nil
 }
 
+// NewCancelFlowExecutionRequest constructs an http.Request for the CancelFlowExecution method
+func NewCancelFlowExecutionRequest(server string, flowId openapi_types.UUID, executionId openapi_types.UUID, params *CancelFlowExecutionParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "flowId", flowId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "executionId", executionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/flows/%s/executions/%s/cancel", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
 // NewGetExecutionNodeResultsRequest constructs an http.Request for the GetExecutionNodeResults method
 func NewGetExecutionNodeResultsRequest(server string, flowId openapi_types.UUID, executionId openapi_types.UUID, params *GetExecutionNodeResultsParams) (*http.Request, error) {
 	var err error
@@ -32402,6 +33646,71 @@ func NewStreamExecutionRequest(server string, flowId openapi_types.UUID, executi
 	return req, nil
 }
 
+// NewListExecutionTestsRequest constructs an http.Request for the ListExecutionTests method
+func NewListExecutionTestsRequest(server string, flowId openapi_types.UUID, executionId openapi_types.UUID, params *ListExecutionTestsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "flowId", flowId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "executionId", executionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/flows/%s/executions/%s/tests", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
 // NewGetNodeExecutionHistoryRequest constructs an http.Request for the GetNodeExecutionHistory method
 func NewGetNodeExecutionHistoryRequest(server string, flowId openapi_types.UUID, nodeId string, params *GetNodeExecutionHistoryParams) (*http.Request, error) {
 	var err error
@@ -32698,6 +34007,77 @@ func NewCancelStepRunRequest(server string, flowId openapi_types.UUID, nodeId st
 	if err != nil {
 		return nil, err
 	}
+
+	if params != nil {
+
+		if params.XWorkspaceId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam0)
+		}
+
+		var headerParam1 string
+
+		headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam1)
+
+	}
+
+	return req, nil
+}
+
+// NewPreviewTestsRequest calls the generic PreviewTests builder with application/json body
+func NewPreviewTestsRequest(server string, flowId openapi_types.UUID, params *PreviewTestsParams, body PreviewTestsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPreviewTestsRequestWithBody(server, flowId, params, "application/json", bodyReader)
+}
+
+// NewPreviewTestsRequestWithBody constructs an http.Request for the PreviewTests method, with any body, and a specified content type
+func NewPreviewTestsRequestWithBody(server string, flowId openapi_types.UUID, params *PreviewTestsParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "flowId", flowId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/flows/%s/preview-tests", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	if params != nil {
 
@@ -38875,6 +40255,129 @@ func NewGetCloudJobPayloadRequest(server string, jobId RunnerJobIDParameter) (*h
 	return req, nil
 }
 
+// NewStopRunnerJobTestsRequest constructs an http.Request for the StopRunnerJobTests method
+func NewStopRunnerJobTestsRequest(server string, jobId RunnerJobIDParameter, nodeId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "jobId", jobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "nodeId", nodeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/runner/jobs/%s/tests/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetRunnerJobTestsRequest constructs an http.Request for the GetRunnerJobTests method
+func NewGetRunnerJobTestsRequest(server string, jobId RunnerJobIDParameter, nodeId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "jobId", jobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "nodeId", nodeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/runner/jobs/%s/tests/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewStartRunnerJobTestsRequest constructs an http.Request for the StartRunnerJobTests method
+func NewStartRunnerJobTestsRequest(server string, jobId RunnerJobIDParameter, nodeId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "jobId", jobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "nodeId", nodeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/runner/jobs/%s/tests/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListRunnerJobWebhookRequestsRequest constructs an http.Request for the ListRunnerJobWebhookRequests method
 func NewListRunnerJobWebhookRequestsRequest(server string, jobId RunnerJobIDParameter) (*http.Request, error) {
 	var err error
@@ -39933,6 +41436,57 @@ func NewUnpublishStatusPageRequestWithBody(server string, params *UnpublishStatu
 		}
 
 		req.Header.Set("X-Organization-ID", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewListWarningsRequest constructs an http.Request for the ListWarnings method
+func NewListWarningsRequest(server string, params *ListWarningsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/warnings")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam0)
+
+		if params.XWorkspaceId != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-Id", *params.XWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-Id", headerParam1)
+		}
 
 	}
 
@@ -42130,6 +43684,161 @@ func NewListWorkspaceRolesRequest(server string, workspaceId WorkspaceIDPathPara
 	return req, nil
 }
 
+// NewListWorkspaceTestGrantsRequest constructs an http.Request for the ListWorkspaceTestGrants method
+func NewListWorkspaceTestGrantsRequest(server string, workspaceId WorkspaceIDPathParameter, params *ListWorkspaceTestGrantsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "workspaceId", workspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/workspaces/%s/test-grants", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewRemoveWorkspaceTestGrantRequest constructs an http.Request for the RemoveWorkspaceTestGrant method
+func NewRemoveWorkspaceTestGrantRequest(server string, workspaceId WorkspaceIDPathParameter, grantedWorkspaceId string, params *RemoveWorkspaceTestGrantParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "workspaceId", workspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "grantedWorkspaceId", grantedWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/workspaces/%s/test-grants/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewAddWorkspaceTestGrantRequest constructs an http.Request for the AddWorkspaceTestGrant method
+func NewAddWorkspaceTestGrantRequest(server string, workspaceId WorkspaceIDPathParameter, grantedWorkspaceId string, params *AddWorkspaceTestGrantParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "workspaceId", workspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "grantedWorkspaceId", grantedWorkspaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/workspaces/%s/test-grants/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Organization-ID", params.XOrganizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Organization-ID", headerParam0)
+
+	}
+
+	return req, nil
+}
+
 func (c *Client) applyEditors(ctx context.Context, req *http.Request, additionalEditors []RequestEditorFn) error {
 	for _, r := range c.RequestEditors {
 		if err := r(ctx, req); err != nil {
@@ -42282,7 +43991,7 @@ type ClientWithResponsesInterface interface {
 	// One row per flow that finished a run in the window, most runs first:
 	// how often it ran and failed, how long its runs took, and how many HTTP
 	// calls they sent. A deleted flow has no row, and its runs count in no
-	// analytics read.
+	// analytics read. `include=series` adds when each flow ran and failed.
 	// Not paginated: an aggregate computed per request over the window, not a persisted collection, so it has no search.
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -43224,6 +44933,19 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /flows/{flowId}/executions/{executionId} (the `GetExecution` operationId).
 	GetExecutionWithResponse(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, params *GetExecutionParams, reqEditors ...RequestEditorFn) (*GetExecutionResponse, error)
 
+	// CancelFlowExecutionWithResponse Stop a run
+	//
+	// Stops a run that is waiting or running: it ends `cancelled` at once and its runner job is
+	// failed, so nothing that a runner reports later changes it. The runner stops when Echopoint
+	// next refuses its progress or its heartbeat, so a step that already started can still finish.
+	// Steps that always run (clean-up) do not run after a stop. A run that already ended is
+	// returned as it is.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /flows/{flowId}/executions/{executionId}/cancel (the `CancelFlowExecution` operationId).
+	CancelFlowExecutionWithResponse(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, params *CancelFlowExecutionParams, reqEditors ...RequestEditorFn) (*CancelFlowExecutionResponse, error)
+
 	// GetExecutionNodeResultsWithResponse Get All Node Results
 	//
 	// Retrieves execution results for all nodes in a flow execution. Not paginated: bounded by the nodes of one execution, so it has no search.
@@ -43282,6 +45004,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /flows/{flowId}/executions/{executionId}/stream (the `StreamExecution` operationId).
 	StreamExecutionWithResponse(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, params *StreamExecutionParams, reqEditors ...RequestEditorFn) (*StreamExecutionResponse, error)
 
+	// ListExecutionTestsWithResponse List the tests of a run
+	//
+	// Returns each test that the `run_tests` steps of a run started, with its state and its run, and, for a test that such a step started, the run that started it. Not paginated: a run holds a handful of steps, and each holds at most the flows-per-run limit of the plan.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /flows/{flowId}/executions/{executionId}/tests (the `ListExecutionTests` operationId).
+	ListExecutionTestsWithResponse(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, params *ListExecutionTestsParams, reqEditors ...RequestEditorFn) (*ListExecutionTestsResponse, error)
+
 	// GetNodeExecutionHistoryWithResponse Deprecated: use search_node_execution_history instead, which pages with a cursor. Get Node Execution History
 	//
 	// Deprecated: use `searchNodeExecutionHistory`, which pages with a cursor. Retrieves execution history for a specific node across all flow executions with pagination.
@@ -43321,6 +45052,8 @@ type ClientWithResponsesInterface interface {
 	// deleted 7 days after it ends. Follow it on `/flows/{flowId}/executions/{executionId}/stream`.
 	//
 	// Only `postgres` and `redis` steps run; another kind answers 400 `STEP_RUN_UNSUPPORTED_NODE`.
+	// The saved flow passes the same checks as at a launch: 409 `STEP_NEEDS_AUTOMATION` and 409
+	// `MODULE_TARGET_NOT_FUNCTION` mean what they mean there.
 	//
 	// `values` gives the outputs of the upstream steps the step reads, as
 	// `{"<node id>": {"<output>": value}}`; a step in a loop or poll body also reads `item` and
@@ -43365,6 +45098,8 @@ type ClientWithResponsesInterface interface {
 	// deleted 7 days after it ends. Follow it on `/flows/{flowId}/executions/{executionId}/stream`.
 	//
 	// Only `postgres` and `redis` steps run; another kind answers 400 `STEP_RUN_UNSUPPORTED_NODE`.
+	// The saved flow passes the same checks as at a launch: 409 `STEP_NEEDS_AUTOMATION` and 409
+	// `MODULE_TARGET_NOT_FUNCTION` mean what they mean there.
 	//
 	// `values` gives the outputs of the upstream steps the step reads, as
 	// `{"<node id>": {"<output>": value}}`; a step in a loop or poll body also reads `item` and
@@ -43411,6 +45146,28 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /flows/{flowId}/nodes/{nodeId}/runs/{executionId}/cancel (the `CancelStepRun` operationId).
 	CancelStepRunWithResponse(ctx context.Context, flowId openapi_types.UUID, nodeId string, executionId openapi_types.UUID, params *CancelStepRunParams, reqEditors ...RequestEditorFn) (*CancelStepRunResponse, error)
 
+	// PreviewTestsWithBodyWithResponse Preview the tests of a step
+	//
+	// Resolves the settings of a `run_tests` step exactly as a run would, and starts nothing. The answer
+	// lists the tests, or says in `refusal` why the step would start none. Tests of another
+	// workspace are listed only when that workspace allows this one to run them.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /flows/{flowId}/preview-tests (the `PreviewTests` operationId).
+	PreviewTestsWithBodyWithResponse(ctx context.Context, flowId openapi_types.UUID, params *PreviewTestsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PreviewTestsResponse, error)
+
+	// PreviewTestsWithResponse Preview the tests of a step
+	//
+	// Resolves the settings of a `run_tests` step exactly as a run would, and starts nothing. The answer
+	// lists the tests, or says in `refusal` why the step would start none. Tests of another
+	// workspace are listed only when that workspace allows this one to run them.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /flows/{flowId}/preview-tests (the `PreviewTests` operationId).
+	PreviewTestsWithResponse(ctx context.Context, flowId openapi_types.UUID, params *PreviewTestsParams, body PreviewTestsJSONRequestBody, reqEditors ...RequestEditorFn) (*PreviewTestsResponse, error)
+
 	// DeleteFlowWithResponse Delete Flow
 	//
 	// Deletes a flow. This is a destructive operation.
@@ -43431,10 +45188,11 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateFlowWithBodyWithResponse Update Flow
 	//
-	// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+	// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to make a function or an automation a test. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
 	// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a save over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the last save wins. A save that sends no steps, such as a rename, does not need it.
 	// A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 	// Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
+	// An `event` or `run_tests` step needs `role: automation` (400 `STEP_NEEDS_AUTOMATION`). A module step calls a function only (400 `MODULE_TARGET_NOT_FUNCTION`). Changing the role of a function that has callers returns 409 `FLOW_HAS_CALLERS`, and changing the role of a test that monitors pick returns 409 `FLOW_LEAVES_MONITORS` until the call repeats with `confirm_leave_monitors`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -43443,10 +45201,11 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateFlowWithResponse Update Flow
 	//
-	// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+	// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to make a function or an automation a test. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
 	// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a save over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the last save wins. A save that sends no steps, such as a rename, does not need it.
 	// A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 	// Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
+	// An `event` or `run_tests` step needs `role: automation` (400 `STEP_NEEDS_AUTOMATION`). A module step calls a function only (400 `MODULE_TARGET_NOT_FUNCTION`). Changing the role of a function that has callers returns 409 `FLOW_HAS_CALLERS`, and changing the role of a test that monitors pick returns 409 `FLOW_LEAVES_MONITORS` until the call repeats with `confirm_leave_monitors`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -43502,15 +45261,31 @@ type ClientWithResponsesInterface interface {
 	// survives deletion of flows and executions, excludes self-hosted and
 	// ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 	//
+	// A run with a browser step on Cloud counts in every limit above and in two of its own, one
+	// for the organization and one for the fleet, both in any 24 hours. Past them the launch
+	// answers 429 `DAILY_EXECUTION_LIMIT_EXCEEDED` with `scope: organization_cloud_browser` or
+	// `scope: cloud_browser_fleet`. Such a run lasts at most 300 seconds.
+	//
 	// A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
 	// `redis`, `bash` or `browser` step, or a request with `internal_network` true, cannot run on
 	// Cloud: a database step or an internal request reaches a private network, a `bash` step runs
 	// a command on the runner host and a `browser` step runs Chromium there. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
-	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
+	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. Browser steps are different for an
+	// organization whose license usage answers `rules.browser_steps_on_cloud` true: a flow whose
+	// only steps of this list are browser steps runs on Cloud with `cloud`, and also without a
+	// `runner_type` unless the flow has runner labels. When it has other steps of this list too,
+	// the refusal names only those. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
 	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, `browser_page_errors` when the step fails on errors of the page, and `browser_session` when the step keeps a session or starts with one: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
+	//
+	// A flow that calls, at any depth, a flow that is not a function answers 409
+	// `MODULE_TARGET_NOT_FUNCTION` with the step and the flow it calls. A stored flow, or a function it
+	// calls, with an `event` or `run_tests` step and another role than automation answers 409
+	// `STEP_NEEDS_AUTOMATION`. A `run_tests` step whose `timeout_ms` is longer than the run may last answers
+	// 400 `RUN_TESTS_TIMEOUT_TOO_LONG`. An ephemeral launch of an
+	// automation needs `accepts_automation` (409 `AUTOMATION_LAUNCH_NOT_ACCEPTED`).
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -43546,15 +45321,31 @@ type ClientWithResponsesInterface interface {
 	// survives deletion of flows and executions, excludes self-hosted and
 	// ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 	//
+	// A run with a browser step on Cloud counts in every limit above and in two of its own, one
+	// for the organization and one for the fleet, both in any 24 hours. Past them the launch
+	// answers 429 `DAILY_EXECUTION_LIMIT_EXCEEDED` with `scope: organization_cloud_browser` or
+	// `scope: cloud_browser_fleet`. Such a run lasts at most 300 seconds.
+	//
 	// A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
 	// `redis`, `bash` or `browser` step, or a request with `internal_network` true, cannot run on
 	// Cloud: a database step or an internal request reaches a private network, a `bash` step runs
 	// a command on the runner host and a `browser` step runs Chromium there. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
 	// Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
-	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
+	// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. Browser steps are different for an
+	// organization whose license usage answers `rules.browser_steps_on_cloud` true: a flow whose
+	// only steps of this list are browser steps runs on Cloud with `cloud`, and also without a
+	// `runner_type` unless the flow has runner labels. When it has other steps of this list too,
+	// the refusal names only those. A `bash` step runs only on a
 	// self-hosted runner that declares `bash_node`, and a `browser` step only on one that
 	// declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, `browser_page_errors` when the step fails on errors of the page, and `browser_session` when the step keeps a session or starts with one: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way. A `postgres` or `redis` step that
 	// names no matching database package answers 400 `DATABASE_STEP_INVALID`.
+	//
+	// A flow that calls, at any depth, a flow that is not a function answers 409
+	// `MODULE_TARGET_NOT_FUNCTION` with the step and the flow it calls. A stored flow, or a function it
+	// calls, with an `event` or `run_tests` step and another role than automation answers 409
+	// `STEP_NEEDS_AUTOMATION`. A `run_tests` step whose `timeout_ms` is longer than the run may last answers
+	// 400 `RUN_TESTS_TIMEOUT_TOO_LONG`. An ephemeral launch of an
+	// automation needs `accepts_automation` (409 `AUTOMATION_LAUNCH_NOT_ACCEPTED`).
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -43637,6 +45428,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Copies a saved version's definition and metadata back into the flow.
 	// The original version is preserved. Execution history of steps the restored definition no longer holds is deleted, as on an update.
+	// A version keeps no role, and a restore never changes the role of the flow: a version with an `event` or `run_tests` step restores on an automation only (400 `STEP_NEEDS_AUTOMATION`), and one with an `input` or `output` step on a function only (400 `INVALID_FLOW_DEFINITION`).
 	// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a restore over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the restore replaces whatever the flow holds.
 	// A concurrent write to the flow returns 409 `FLOW_VERSION_CONFLICT`; read the flow again and retry.
 	//
@@ -43649,6 +45441,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Copies a saved version's definition and metadata back into the flow.
 	// The original version is preserved. Execution history of steps the restored definition no longer holds is deleted, as on an update.
+	// A version keeps no role, and a restore never changes the role of the flow: a version with an `event` or `run_tests` step restores on an automation only (400 `STEP_NEEDS_AUTOMATION`), and one with an `input` or `output` step on a function only (400 `INVALID_FLOW_DEFINITION`).
 	// Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a restore over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the restore replaces whatever the flow holds.
 	// A concurrent write to the flow returns 409 `FLOW_VERSION_CONFLICT`; read the flow again and retry.
 	//
@@ -44710,7 +46503,7 @@ type ClientWithResponsesInterface interface {
 
 	// PreviewScheduleTagsWithBodyWithResponse Preview Tag-Suite Flows
 	//
-	// Resolves which workspace flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
+	// Resolves which tests of the workspace currently match a tag selector. Callable by bearer users and API keys scoped with flows:read.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -44719,7 +46512,7 @@ type ClientWithResponsesInterface interface {
 
 	// PreviewScheduleTagsWithResponse Preview Tag-Suite Flows
 	//
-	// Resolves which workspace flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
+	// Resolves which tests of the workspace currently match a tag selector. Callable by bearer users and API keys scoped with flows:read.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -45296,6 +47089,46 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /runner/jobs/{jobId}/payload (the `GetCloudJobPayload` operationId).
 	GetCloudJobPayloadWithResponse(ctx context.Context, jobId RunnerJobIDParameter, reqEditors ...RequestEditorFn) (*GetCloudJobPayloadResponse, error)
 
+	// StopRunnerJobTestsWithResponse Stop the tests of a step
+	//
+	// Stops the tests of a `run_tests` step that still run and starts no other one. Repeating it
+	// changes nothing. Authenticate with the job token. A step that started no tests answers 409
+	// `TESTS_NOT_STARTED`. The request is refused with 401 once the run has ended: Echopoint stops
+	// the tests of an ended run itself.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /runner/jobs/{jobId}/tests/{nodeId} (the `StopRunnerJobTests` operationId).
+	StopRunnerJobTestsWithResponse(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, reqEditors ...RequestEditorFn) (*StopRunnerJobTestsResponse, error)
+
+	// GetRunnerJobTestsWithResponse Read the tests of a step
+	//
+	// Reads the tests of a `run_tests` step and starts the next ones when there is room, so the
+	// runner that waits keeps the step going. Authenticate with the job token. A step that started
+	// no tests answers 409 `TESTS_NOT_STARTED`. The request is refused with 401 once the run has
+	// ended.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /runner/jobs/{jobId}/tests/{nodeId} (the `GetRunnerJobTests` operationId).
+	GetRunnerJobTestsWithResponse(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, reqEditors ...RequestEditorFn) (*GetRunnerJobTestsResponse, error)
+
+	// StartRunnerJobTestsWithResponse Start the tests of a step
+	//
+	// Chooses the tests of a `run_tests` step from the run's own copy of the flow, and starts the
+	// first ones. Repeating it starts no test twice: it answers the tests that exist and starts the
+	// next ones when there is room. Launch injects the URL without the node id as `run_tests.url`.
+	// Authenticate with the job token.
+	//
+	// When nothing can start, it answers 409 with `TESTS_NOT_FOUND`, `TESTS_LIMIT`,
+	// `TESTS_WORKSPACE_NOT_ALLOWED`, `TESTS_CANNOT_RUN_TESTS` or `TESTS_NO_RUNNER`, and the message names
+	// the fault. The request is refused with 401 once the run has ended.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /runner/jobs/{jobId}/tests/{nodeId} (the `StartRunnerJobTests` operationId).
+	StartRunnerJobTestsWithResponse(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, reqEditors ...RequestEditorFn) (*StartRunnerJobTestsResponse, error)
+
 	// ListRunnerJobWebhookRequestsWithResponse List the webhook requests of a job's run
 	//
 	// Returns the requests captured by the run webhook of this job's execution,
@@ -45657,6 +47490,23 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /status-pages/current/unpublish (the `UnpublishStatusPage` operationId).
 	UnpublishStatusPageWithResponse(ctx context.Context, params *UnpublishStatusPageParams, body UnpublishStatusPageJSONRequestBody, reqEditors ...RequestEditorFn) (*UnpublishStatusPageResponse, error)
+
+	// ListWarningsWithResponse List Warnings
+	//
+	// Returns what a member should fix in the workspace, for the Home page: enabled monitors that
+	// run nothing, could not start their flows, or failed more than 24 hours ago; monitors of a
+	// public status page whose failures alert nobody; API keys used in the last 14 days that
+	// expired or expire within 14 days, unless they were made to live no longer than that; and Cloud monitors that plan more runs than the daily
+	// limit. An empty list means that nothing is wrong. Each request reads the current state, so
+	// a warning ends as soon as its cause does. API keys and the Cloud limit belong to the
+	// organization, not to the workspace; a caller without api_key:read gets no API key warning.
+	// A flow that failed in the last 24 hours is not a warning: read the executions. The order
+	// is not significant. Callable by bearer users and API keys scoped with flows:read.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /warnings (the `ListWarnings` operationId).
+	ListWarningsWithResponse(ctx context.Context, params *ListWarningsParams, reqEditors ...RequestEditorFn) (*ListWarningsResponse, error)
 
 	// ReceiveWebhookDeleteWithBodyWithResponse Receive Webhook via DELETE
 	//
@@ -46145,6 +47995,33 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /workspaces/{workspaceId}/roles (the `ListWorkspaceRoles` operationId).
 	ListWorkspaceRolesWithResponse(ctx context.Context, workspaceId WorkspaceIDPathParameter, params *ListWorkspaceRolesParams, reqEditors ...RequestEditorFn) (*ListWorkspaceRolesResponse, error)
+
+	// ListWorkspaceTestGrantsWithResponse List the workspaces that may run these tests
+	//
+	// Lists the other workspaces whose `run_tests` steps may run the tests of this workspace. The tests still run here, with the variables and secrets of this workspace. Not paginated: one entry at most per workspace of the organization. Requires workspace.settings:update on the workspace.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /workspaces/{workspaceId}/test-grants (the `ListWorkspaceTestGrants` operationId).
+	ListWorkspaceTestGrantsWithResponse(ctx context.Context, workspaceId WorkspaceIDPathParameter, params *ListWorkspaceTestGrantsParams, reqEditors ...RequestEditorFn) (*ListWorkspaceTestGrantsResponse, error)
+
+	// RemoveWorkspaceTestGrantWithResponse Stop letting a workspace run these tests
+	//
+	// Removes the permission. Tests that already run finish; no other one starts. Repeating it changes nothing. Requires workspace.settings:update on the workspace that owns the tests.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /workspaces/{workspaceId}/test-grants/{grantedWorkspaceId} (the `RemoveWorkspaceTestGrant` operationId).
+	RemoveWorkspaceTestGrantWithResponse(ctx context.Context, workspaceId WorkspaceIDPathParameter, grantedWorkspaceId string, params *RemoveWorkspaceTestGrantParams, reqEditors ...RequestEditorFn) (*RemoveWorkspaceTestGrantResponse, error)
+
+	// AddWorkspaceTestGrantWithResponse Let a workspace run these tests
+	//
+	// Lets the `run_tests` steps of another workspace of the organization run the tests of this one. Repeating it changes nothing. A workspace always runs its own tests, so naming this one answers 409 `TEST_GRANT_NOT_NEEDED`; an unknown workspace answers 404 `WORKSPACE_NOT_FOUND`. Requires workspace.settings:update on the workspace that owns the tests.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /workspaces/{workspaceId}/test-grants/{grantedWorkspaceId} (the `AddWorkspaceTestGrant` operationId).
+	AddWorkspaceTestGrantWithResponse(ctx context.Context, workspaceId WorkspaceIDPathParameter, grantedWorkspaceId string, params *AddWorkspaceTestGrantParams, reqEditors ...RequestEditorFn) (*AddWorkspaceTestGrantResponse, error)
 }
 
 type RebuildExecutionAnalyticsResponse struct {
@@ -50887,6 +52764,75 @@ func (r GetExecutionResponse) ContentType() string {
 	return ""
 }
 
+type CancelFlowExecutionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *LaunchFlowAcceptedResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CancelFlowExecutionResponse) GetJSON200() *LaunchFlowAcceptedResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CancelFlowExecutionResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CancelFlowExecutionResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CancelFlowExecutionResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CancelFlowExecutionResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r CancelFlowExecutionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CancelFlowExecutionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CancelFlowExecutionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CancelFlowExecutionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetExecutionNodeResultsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -51255,6 +53201,75 @@ func (r StreamExecutionResponse) ContentType() string {
 	return ""
 }
 
+type ListExecutionTestsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ExecutionTests
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListExecutionTestsResponse) GetJSON200() *ExecutionTests {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListExecutionTestsResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListExecutionTestsResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListExecutionTestsResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListExecutionTestsResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r ListExecutionTestsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListExecutionTestsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListExecutionTestsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListExecutionTestsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetNodeExecutionHistoryResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -51539,6 +53554,75 @@ func (r CancelStepRunResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r CancelStepRunResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PreviewTestsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TestsPreview
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PreviewTestsResponse) GetJSON200() *TestsPreview {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PreviewTestsResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PreviewTestsResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r PreviewTestsResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PreviewTestsResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r PreviewTestsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PreviewTestsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PreviewTestsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PreviewTestsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -58705,6 +60789,192 @@ func (r GetCloudJobPayloadResponse) ContentType() string {
 	return ""
 }
 
+type StopRunnerJobTestsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TestBatch
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r StopRunnerJobTestsResponse) GetJSON200() *TestBatch {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r StopRunnerJobTestsResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r StopRunnerJobTestsResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r StopRunnerJobTestsResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r StopRunnerJobTestsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r StopRunnerJobTestsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r StopRunnerJobTestsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r StopRunnerJobTestsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetRunnerJobTestsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TestBatch
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetRunnerJobTestsResponse) GetJSON200() *TestBatch {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetRunnerJobTestsResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r GetRunnerJobTestsResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetRunnerJobTestsResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetRunnerJobTestsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetRunnerJobTestsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetRunnerJobTestsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetRunnerJobTestsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type StartRunnerJobTestsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TestBatch
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalServerError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r StartRunnerJobTestsResponse) GetJSON200() *TestBatch {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r StartRunnerJobTestsResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r StartRunnerJobTestsResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r StartRunnerJobTestsResponse) GetJSON500() *InternalServerError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r StartRunnerJobTestsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r StartRunnerJobTestsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r StartRunnerJobTestsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r StartRunnerJobTestsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListRunnerJobWebhookRequestsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -59956,6 +62226,61 @@ func (r UnpublishStatusPageResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UnpublishStatusPageResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListWarningsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *WorkspaceWarningListResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListWarningsResponse) GetJSON200() *WorkspaceWarningListResponse {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListWarningsResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListWarningsResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r ListWarningsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListWarningsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListWarningsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListWarningsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -62423,6 +64748,178 @@ func (r ListWorkspaceRolesResponse) ContentType() string {
 	return ""
 }
 
+type ListWorkspaceTestGrantsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *WorkspaceTestGrantListResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListWorkspaceTestGrantsResponse) GetJSON200() *WorkspaceTestGrantListResponse {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListWorkspaceTestGrantsResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListWorkspaceTestGrantsResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r ListWorkspaceTestGrantsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListWorkspaceTestGrantsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListWorkspaceTestGrantsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListWorkspaceTestGrantsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RemoveWorkspaceTestGrantResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RemoveWorkspaceTestGrantResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RemoveWorkspaceTestGrantResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r RemoveWorkspaceTestGrantResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RemoveWorkspaceTestGrantResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RemoveWorkspaceTestGrantResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RemoveWorkspaceTestGrantResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AddWorkspaceTestGrantResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *WorkspaceTestGrant
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r AddWorkspaceTestGrantResponse) GetJSON200() *WorkspaceTestGrant {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r AddWorkspaceTestGrantResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r AddWorkspaceTestGrantResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r AddWorkspaceTestGrantResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r AddWorkspaceTestGrantResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetBody returns the raw response body bytes
+func (r AddWorkspaceTestGrantResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AddWorkspaceTestGrantResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AddWorkspaceTestGrantResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AddWorkspaceTestGrantResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // RebuildExecutionAnalyticsWithResponse Rebuild Execution Analytics
 //
 // Re-projects the execution analytics of the organization in `X-Organization-ID` from its executions and node results. Every execution the organization finished in the last 30 days is recorded again, replacing its earlier rows; older runs keep the rows they have, because their HTTP calls are past raw retention. The rebuild runs in the background: the response reports when it was accepted, and the rows converge within minutes.
@@ -62585,7 +65082,7 @@ func (c *ClientWithResponses) ListEndpointAnalyticsWithResponse(ctx context.Cont
 // One row per flow that finished a run in the window, most runs first:
 // how often it ran and failed, how long its runs took, and how many HTTP
 // calls they sent. A deleted flow has no row, and its runs count in no
-// analytics read.
+// analytics read. `include=series` adds when each flow ran and failed.
 // Not paginated: an aggregate computed per request over the window, not a persisted collection, so it has no search.
 //
 // Returns a wrapper object for the known response body format(s).
@@ -64109,6 +66606,25 @@ func (c *ClientWithResponses) GetExecutionWithResponse(ctx context.Context, flow
 	return ParseGetExecutionResponse(rsp)
 }
 
+// CancelFlowExecutionWithResponse Stop a run
+//
+// Stops a run that is waiting or running: it ends `cancelled` at once and its runner job is
+// failed, so nothing that a runner reports later changes it. The runner stops when Echopoint
+// next refuses its progress or its heartbeat, so a step that already started can still finish.
+// Steps that always run (clean-up) do not run after a stop. A run that already ended is
+// returned as it is.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /flows/{flowId}/executions/{executionId}/cancel (the `CancelFlowExecution` operationId).
+func (c *ClientWithResponses) CancelFlowExecutionWithResponse(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, params *CancelFlowExecutionParams, reqEditors ...RequestEditorFn) (*CancelFlowExecutionResponse, error) {
+	rsp, err := c.CancelFlowExecution(ctx, flowId, executionId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCancelFlowExecutionResponse(rsp)
+}
+
 // GetExecutionNodeResultsWithResponse Get All Node Results
 //
 // Retrieves execution results for all nodes in a flow execution. Not paginated: bounded by the nodes of one execution, so it has no search.
@@ -64197,6 +66713,21 @@ func (c *ClientWithResponses) StreamExecutionWithResponse(ctx context.Context, f
 	return ParseStreamExecutionResponse(rsp)
 }
 
+// ListExecutionTestsWithResponse List the tests of a run
+//
+// Returns each test that the `run_tests` steps of a run started, with its state and its run, and, for a test that such a step started, the run that started it. Not paginated: a run holds a handful of steps, and each holds at most the flows-per-run limit of the plan.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /flows/{flowId}/executions/{executionId}/tests (the `ListExecutionTests` operationId).
+func (c *ClientWithResponses) ListExecutionTestsWithResponse(ctx context.Context, flowId openapi_types.UUID, executionId openapi_types.UUID, params *ListExecutionTestsParams, reqEditors ...RequestEditorFn) (*ListExecutionTestsResponse, error) {
+	rsp, err := c.ListExecutionTests(ctx, flowId, executionId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListExecutionTestsResponse(rsp)
+}
+
 // GetNodeExecutionHistoryWithResponse Deprecated: use search_node_execution_history instead, which pages with a cursor. Get Node Execution History
 //
 // Deprecated: use `searchNodeExecutionHistory`, which pages with a cursor. Retrieves execution history for a specific node across all flow executions with pagination.
@@ -64254,6 +66785,8 @@ func (c *ClientWithResponses) SearchNodeExecutionHistoryWithResponse(ctx context
 // deleted 7 days after it ends. Follow it on `/flows/{flowId}/executions/{executionId}/stream`.
 //
 // Only `postgres` and `redis` steps run; another kind answers 400 `STEP_RUN_UNSUPPORTED_NODE`.
+// The saved flow passes the same checks as at a launch: 409 `STEP_NEEDS_AUTOMATION` and 409
+// `MODULE_TARGET_NOT_FUNCTION` mean what they mean there.
 //
 // `values` gives the outputs of the upstream steps the step reads, as
 // `{"<node id>": {"<output>": value}}`; a step in a loop or poll body also reads `item` and
@@ -64304,6 +66837,8 @@ func (c *ClientWithResponses) RunFlowStepWithBodyWithResponse(ctx context.Contex
 // deleted 7 days after it ends. Follow it on `/flows/{flowId}/executions/{executionId}/stream`.
 //
 // Only `postgres` and `redis` steps run; another kind answers 400 `STEP_RUN_UNSUPPORTED_NODE`.
+// The saved flow passes the same checks as at a launch: 409 `STEP_NEEDS_AUTOMATION` and 409
+// `MODULE_TARGET_NOT_FUNCTION` mean what they mean there.
 //
 // `values` gives the outputs of the upstream steps the step reads, as
 // `{"<node id>": {"<output>": value}}`; a step in a loop or poll body also reads `item` and
@@ -64362,6 +66897,40 @@ func (c *ClientWithResponses) CancelStepRunWithResponse(ctx context.Context, flo
 	return ParseCancelStepRunResponse(rsp)
 }
 
+// PreviewTestsWithBodyWithResponse Preview the tests of a step
+//
+// Resolves the settings of a `run_tests` step exactly as a run would, and starts nothing. The answer
+// lists the tests, or says in `refusal` why the step would start none. Tests of another
+// workspace are listed only when that workspace allows this one to run them.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /flows/{flowId}/preview-tests (the `PreviewTests` operationId).
+func (c *ClientWithResponses) PreviewTestsWithBodyWithResponse(ctx context.Context, flowId openapi_types.UUID, params *PreviewTestsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PreviewTestsResponse, error) {
+	rsp, err := c.PreviewTestsWithBody(ctx, flowId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePreviewTestsResponse(rsp)
+}
+
+// PreviewTestsWithResponse Preview the tests of a step
+//
+// Resolves the settings of a `run_tests` step exactly as a run would, and starts nothing. The answer
+// lists the tests, or says in `refusal` why the step would start none. Tests of another
+// workspace are listed only when that workspace allows this one to run them.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /flows/{flowId}/preview-tests (the `PreviewTests` operationId).
+func (c *ClientWithResponses) PreviewTestsWithResponse(ctx context.Context, flowId openapi_types.UUID, params *PreviewTestsParams, body PreviewTestsJSONRequestBody, reqEditors ...RequestEditorFn) (*PreviewTestsResponse, error) {
+	rsp, err := c.PreviewTests(ctx, flowId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePreviewTestsResponse(rsp)
+}
+
 // DeleteFlowWithResponse Delete Flow
 //
 // Deletes a flow. This is a destructive operation.
@@ -64394,10 +66963,11 @@ func (c *ClientWithResponses) GetFlowWithResponse(ctx context.Context, id openap
 
 // UpdateFlowWithBodyWithResponse Update Flow
 //
-// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to make a function or an automation a test. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
 // Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a save over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the last save wins. A save that sends no steps, such as a rename, does not need it.
 // A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 // Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
+// An `event` or `run_tests` step needs `role: automation` (400 `STEP_NEEDS_AUTOMATION`). A module step calls a function only (400 `MODULE_TARGET_NOT_FUNCTION`). Changing the role of a function that has callers returns 409 `FLOW_HAS_CALLERS`, and changing the role of a test that monitors pick returns 409 `FLOW_LEAVES_MONITORS` until the call repeats with `confirm_leave_monitors`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -64412,10 +66982,11 @@ func (c *ClientWithResponses) UpdateFlowWithBodyWithResponse(ctx context.Context
 
 // UpdateFlowWithResponse Update Flow
 //
-// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+// Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to make a function or an automation a test. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
 // Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a save over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the last save wins. A save that sends no steps, such as a rename, does not need it.
 // A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
 // Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
+// An `event` or `run_tests` step needs `role: automation` (400 `STEP_NEEDS_AUTOMATION`). A module step calls a function only (400 `MODULE_TARGET_NOT_FUNCTION`). Changing the role of a function that has callers returns 409 `FLOW_HAS_CALLERS`, and changing the role of a test that monitors pick returns 409 `FLOW_LEAVES_MONITORS` until the call repeats with `confirm_leave_monitors`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -64489,15 +67060,31 @@ func (c *ClientWithResponses) ExportFlowWithResponse(ctx context.Context, id ope
 // survives deletion of flows and executions, excludes self-hosted and
 // ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 //
+// A run with a browser step on Cloud counts in every limit above and in two of its own, one
+// for the organization and one for the fleet, both in any 24 hours. Past them the launch
+// answers 429 `DAILY_EXECUTION_LIMIT_EXCEEDED` with `scope: organization_cloud_browser` or
+// `scope: cloud_browser_fleet`. Such a run lasts at most 300 seconds.
+//
 // A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
 // `redis`, `bash` or `browser` step, or a request with `internal_network` true, cannot run on
 // Cloud: a database step or an internal request reaches a private network, a `bash` step runs
 // a command on the runner host and a `browser` step runs Chromium there. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
-// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
+// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. Browser steps are different for an
+// organization whose license usage answers `rules.browser_steps_on_cloud` true: a flow whose
+// only steps of this list are browser steps runs on Cloud with `cloud`, and also without a
+// `runner_type` unless the flow has runner labels. When it has other steps of this list too,
+// the refusal names only those. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
 // declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, `browser_page_errors` when the step fails on errors of the page, and `browser_session` when the step keeps a session or starts with one: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
+//
+// A flow that calls, at any depth, a flow that is not a function answers 409
+// `MODULE_TARGET_NOT_FUNCTION` with the step and the flow it calls. A stored flow, or a function it
+// calls, with an `event` or `run_tests` step and another role than automation answers 409
+// `STEP_NEEDS_AUTOMATION`. A `run_tests` step whose `timeout_ms` is longer than the run may last answers
+// 400 `RUN_TESTS_TIMEOUT_TOO_LONG`. An ephemeral launch of an
+// automation needs `accepts_automation` (409 `AUTOMATION_LAUNCH_NOT_ACCEPTED`).
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -64539,15 +67126,31 @@ func (c *ClientWithResponses) LaunchFlowWithBodyWithResponse(ctx context.Context
 // survives deletion of flows and executions, excludes self-hosted and
 // ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 //
+// A run with a browser step on Cloud counts in every limit above and in two of its own, one
+// for the organization and one for the fleet, both in any 24 hours. Past them the launch
+// answers 429 `DAILY_EXECUTION_LIMIT_EXCEEDED` with `scope: organization_cloud_browser` or
+// `scope: cloud_browser_fleet`. Such a run lasts at most 300 seconds.
+//
 // A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
 // `redis`, `bash` or `browser` step, or a request with `internal_network` true, cannot run on
 // Cloud: a database step or an internal request reaches a private network, a `bash` step runs
 // a command on the runner host and a `browser` step runs Chromium there. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
 // Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
-// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
+// `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. Browser steps are different for an
+// organization whose license usage answers `rules.browser_steps_on_cloud` true: a flow whose
+// only steps of this list are browser steps runs on Cloud with `cloud`, and also without a
+// `runner_type` unless the flow has runner labels. When it has other steps of this list too,
+// the refusal names only those. A `bash` step runs only on a
 // self-hosted runner that declares `bash_node`, and a `browser` step only on one that
 // declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, `browser_page_errors` when the step fails on errors of the page, and `browser_session` when the step keeps a session or starts with one: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way. A `postgres` or `redis` step that
 // names no matching database package answers 400 `DATABASE_STEP_INVALID`.
+//
+// A flow that calls, at any depth, a flow that is not a function answers 409
+// `MODULE_TARGET_NOT_FUNCTION` with the step and the flow it calls. A stored flow, or a function it
+// calls, with an `event` or `run_tests` step and another role than automation answers 409
+// `STEP_NEEDS_AUTOMATION`. A `run_tests` step whose `timeout_ms` is longer than the run may last answers
+// 400 `RUN_TESTS_TIMEOUT_TOO_LONG`. An ephemeral launch of an
+// automation needs `accepts_automation` (409 `AUTOMATION_LAUNCH_NOT_ACCEPTED`).
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -64684,6 +67287,7 @@ func (c *ClientWithResponses) GetFlowVersionWithResponse(ctx context.Context, id
 //
 // Copies a saved version's definition and metadata back into the flow.
 // The original version is preserved. Execution history of steps the restored definition no longer holds is deleted, as on an update.
+// A version keeps no role, and a restore never changes the role of the flow: a version with an `event` or `run_tests` step restores on an automation only (400 `STEP_NEEDS_AUTOMATION`), and one with an `input` or `output` step on a function only (400 `INVALID_FLOW_DEFINITION`).
 // Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a restore over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the restore replaces whatever the flow holds.
 // A concurrent write to the flow returns 409 `FLOW_VERSION_CONFLICT`; read the flow again and retry.
 //
@@ -64702,6 +67306,7 @@ func (c *ClientWithResponses) RestoreFlowVersionWithBodyWithResponse(ctx context
 //
 // Copies a saved version's definition and metadata back into the flow.
 // The original version is preserved. Execution history of steps the restored definition no longer holds is deleted, as on an update.
+// A version keeps no role, and a restore never changes the role of the flow: a version with an `event` or `run_tests` step restores on an automation only (400 `STEP_NEEDS_AUTOMATION`), and one with an `input` or `output` step on a function only (400 `INVALID_FLOW_DEFINITION`).
 // Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a restore over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the restore replaces whatever the flow holds.
 // A concurrent write to the flow returns 409 `FLOW_VERSION_CONFLICT`; read the flow again and retry.
 //
@@ -66237,7 +68842,7 @@ func (c *ClientWithResponses) EstimateMonitorWithResponse(ctx context.Context, p
 
 // PreviewScheduleTagsWithBodyWithResponse Preview Tag-Suite Flows
 //
-// Resolves which workspace flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
+// Resolves which tests of the workspace currently match a tag selector. Callable by bearer users and API keys scoped with flows:read.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -66252,7 +68857,7 @@ func (c *ClientWithResponses) PreviewScheduleTagsWithBodyWithResponse(ctx contex
 
 // PreviewScheduleTagsWithResponse Preview Tag-Suite Flows
 //
-// Resolves which workspace flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
+// Resolves which tests of the workspace currently match a tag selector. Callable by bearer users and API keys scoped with flows:read.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -67171,6 +69776,64 @@ func (c *ClientWithResponses) GetCloudJobPayloadWithResponse(ctx context.Context
 	return ParseGetCloudJobPayloadResponse(rsp)
 }
 
+// StopRunnerJobTestsWithResponse Stop the tests of a step
+//
+// Stops the tests of a `run_tests` step that still run and starts no other one. Repeating it
+// changes nothing. Authenticate with the job token. A step that started no tests answers 409
+// `TESTS_NOT_STARTED`. The request is refused with 401 once the run has ended: Echopoint stops
+// the tests of an ended run itself.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /runner/jobs/{jobId}/tests/{nodeId} (the `StopRunnerJobTests` operationId).
+func (c *ClientWithResponses) StopRunnerJobTestsWithResponse(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, reqEditors ...RequestEditorFn) (*StopRunnerJobTestsResponse, error) {
+	rsp, err := c.StopRunnerJobTests(ctx, jobId, nodeId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStopRunnerJobTestsResponse(rsp)
+}
+
+// GetRunnerJobTestsWithResponse Read the tests of a step
+//
+// Reads the tests of a `run_tests` step and starts the next ones when there is room, so the
+// runner that waits keeps the step going. Authenticate with the job token. A step that started
+// no tests answers 409 `TESTS_NOT_STARTED`. The request is refused with 401 once the run has
+// ended.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /runner/jobs/{jobId}/tests/{nodeId} (the `GetRunnerJobTests` operationId).
+func (c *ClientWithResponses) GetRunnerJobTestsWithResponse(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, reqEditors ...RequestEditorFn) (*GetRunnerJobTestsResponse, error) {
+	rsp, err := c.GetRunnerJobTests(ctx, jobId, nodeId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetRunnerJobTestsResponse(rsp)
+}
+
+// StartRunnerJobTestsWithResponse Start the tests of a step
+//
+// Chooses the tests of a `run_tests` step from the run's own copy of the flow, and starts the
+// first ones. Repeating it starts no test twice: it answers the tests that exist and starts the
+// next ones when there is room. Launch injects the URL without the node id as `run_tests.url`.
+// Authenticate with the job token.
+//
+// When nothing can start, it answers 409 with `TESTS_NOT_FOUND`, `TESTS_LIMIT`,
+// `TESTS_WORKSPACE_NOT_ALLOWED`, `TESTS_CANNOT_RUN_TESTS` or `TESTS_NO_RUNNER`, and the message names
+// the fault. The request is refused with 401 once the run has ended.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /runner/jobs/{jobId}/tests/{nodeId} (the `StartRunnerJobTests` operationId).
+func (c *ClientWithResponses) StartRunnerJobTestsWithResponse(ctx context.Context, jobId RunnerJobIDParameter, nodeId string, reqEditors ...RequestEditorFn) (*StartRunnerJobTestsResponse, error) {
+	rsp, err := c.StartRunnerJobTests(ctx, jobId, nodeId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStartRunnerJobTestsResponse(rsp)
+}
+
 // ListRunnerJobWebhookRequestsWithResponse List the webhook requests of a job's run
 //
 // Returns the requests captured by the run webhook of this job's execution,
@@ -67687,6 +70350,29 @@ func (c *ClientWithResponses) UnpublishStatusPageWithResponse(ctx context.Contex
 		return nil, err
 	}
 	return ParseUnpublishStatusPageResponse(rsp)
+}
+
+// ListWarningsWithResponse List Warnings
+//
+// Returns what a member should fix in the workspace, for the Home page: enabled monitors that
+// run nothing, could not start their flows, or failed more than 24 hours ago; monitors of a
+// public status page whose failures alert nobody; API keys used in the last 14 days that
+// expired or expire within 14 days, unless they were made to live no longer than that; and Cloud monitors that plan more runs than the daily
+// limit. An empty list means that nothing is wrong. Each request reads the current state, so
+// a warning ends as soon as its cause does. API keys and the Cloud limit belong to the
+// organization, not to the workspace; a caller without api_key:read gets no API key warning.
+// A flow that failed in the last 24 hours is not a warning: read the executions. The order
+// is not significant. Callable by bearer users and API keys scoped with flows:read.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /warnings (the `ListWarnings` operationId).
+func (c *ClientWithResponses) ListWarningsWithResponse(ctx context.Context, params *ListWarningsParams, reqEditors ...RequestEditorFn) (*ListWarningsResponse, error) {
+	rsp, err := c.ListWarnings(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListWarningsResponse(rsp)
 }
 
 // ReceiveWebhookDeleteWithBodyWithResponse Receive Webhook via DELETE
@@ -68499,6 +71185,51 @@ func (c *ClientWithResponses) ListWorkspaceRolesWithResponse(ctx context.Context
 		return nil, err
 	}
 	return ParseListWorkspaceRolesResponse(rsp)
+}
+
+// ListWorkspaceTestGrantsWithResponse List the workspaces that may run these tests
+//
+// Lists the other workspaces whose `run_tests` steps may run the tests of this workspace. The tests still run here, with the variables and secrets of this workspace. Not paginated: one entry at most per workspace of the organization. Requires workspace.settings:update on the workspace.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /workspaces/{workspaceId}/test-grants (the `ListWorkspaceTestGrants` operationId).
+func (c *ClientWithResponses) ListWorkspaceTestGrantsWithResponse(ctx context.Context, workspaceId WorkspaceIDPathParameter, params *ListWorkspaceTestGrantsParams, reqEditors ...RequestEditorFn) (*ListWorkspaceTestGrantsResponse, error) {
+	rsp, err := c.ListWorkspaceTestGrants(ctx, workspaceId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListWorkspaceTestGrantsResponse(rsp)
+}
+
+// RemoveWorkspaceTestGrantWithResponse Stop letting a workspace run these tests
+//
+// Removes the permission. Tests that already run finish; no other one starts. Repeating it changes nothing. Requires workspace.settings:update on the workspace that owns the tests.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /workspaces/{workspaceId}/test-grants/{grantedWorkspaceId} (the `RemoveWorkspaceTestGrant` operationId).
+func (c *ClientWithResponses) RemoveWorkspaceTestGrantWithResponse(ctx context.Context, workspaceId WorkspaceIDPathParameter, grantedWorkspaceId string, params *RemoveWorkspaceTestGrantParams, reqEditors ...RequestEditorFn) (*RemoveWorkspaceTestGrantResponse, error) {
+	rsp, err := c.RemoveWorkspaceTestGrant(ctx, workspaceId, grantedWorkspaceId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRemoveWorkspaceTestGrantResponse(rsp)
+}
+
+// AddWorkspaceTestGrantWithResponse Let a workspace run these tests
+//
+// Lets the `run_tests` steps of another workspace of the organization run the tests of this one. Repeating it changes nothing. A workspace always runs its own tests, so naming this one answers 409 `TEST_GRANT_NOT_NEEDED`; an unknown workspace answers 404 `WORKSPACE_NOT_FOUND`. Requires workspace.settings:update on the workspace that owns the tests.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /workspaces/{workspaceId}/test-grants/{grantedWorkspaceId} (the `AddWorkspaceTestGrant` operationId).
+func (c *ClientWithResponses) AddWorkspaceTestGrantWithResponse(ctx context.Context, workspaceId WorkspaceIDPathParameter, grantedWorkspaceId string, params *AddWorkspaceTestGrantParams, reqEditors ...RequestEditorFn) (*AddWorkspaceTestGrantResponse, error) {
+	rsp, err := c.AddWorkspaceTestGrant(ctx, workspaceId, grantedWorkspaceId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddWorkspaceTestGrantResponse(rsp)
 }
 
 // ParseRebuildExecutionAnalyticsResponse parses an HTTP response from a RebuildExecutionAnalyticsWithResponse call
@@ -72224,6 +74955,60 @@ func ParseGetExecutionResponse(rsp *http.Response) (*GetExecutionResponse, error
 	return response, nil
 }
 
+// ParseCancelFlowExecutionResponse parses an HTTP response from a CancelFlowExecutionWithResponse call
+func ParseCancelFlowExecutionResponse(rsp *http.Response) (*CancelFlowExecutionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CancelFlowExecutionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest LaunchFlowAcceptedResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetExecutionNodeResultsResponse parses an HTTP response from a GetExecutionNodeResultsWithResponse call
 func ParseGetExecutionNodeResultsResponse(rsp *http.Response) (*GetExecutionNodeResultsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -72541,6 +75326,60 @@ func ParseStreamExecutionResponse(rsp *http.Response) (*StreamExecutionResponse,
 	return response, nil
 }
 
+// ParseListExecutionTestsResponse parses an HTTP response from a ListExecutionTestsWithResponse call
+func ParseListExecutionTestsResponse(rsp *http.Response) (*ListExecutionTestsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListExecutionTestsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ExecutionTests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetNodeExecutionHistoryResponse parses an HTTP response from a GetNodeExecutionHistoryWithResponse call
 func ParseGetNodeExecutionHistoryResponse(rsp *http.Response) (*GetNodeExecutionHistoryResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -72765,6 +75604,60 @@ func ParseCancelStepRunResponse(rsp *http.Response) (*CancelStepRunResponse, err
 			return nil, err
 		}
 		response.JSON409 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePreviewTestsResponse parses an HTTP response from a PreviewTestsWithResponse call
+func ParsePreviewTestsResponse(rsp *http.Response) (*PreviewTestsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PreviewTestsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TestsPreview
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	}
 
@@ -78407,6 +81300,147 @@ func ParseGetCloudJobPayloadResponse(rsp *http.Response) (*GetCloudJobPayloadRes
 	return response, nil
 }
 
+// ParseStopRunnerJobTestsResponse parses an HTTP response from a StopRunnerJobTestsWithResponse call
+func ParseStopRunnerJobTestsResponse(rsp *http.Response) (*StopRunnerJobTestsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &StopRunnerJobTestsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TestBatch
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetRunnerJobTestsResponse parses an HTTP response from a GetRunnerJobTestsWithResponse call
+func ParseGetRunnerJobTestsResponse(rsp *http.Response) (*GetRunnerJobTestsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetRunnerJobTestsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TestBatch
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseStartRunnerJobTestsResponse parses an HTTP response from a StartRunnerJobTestsWithResponse call
+func ParseStartRunnerJobTestsResponse(rsp *http.Response) (*StartRunnerJobTestsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &StartRunnerJobTestsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TestBatch
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListRunnerJobWebhookRequestsResponse parses an HTTP response from a ListRunnerJobWebhookRequestsWithResponse call
 func ParseListRunnerJobWebhookRequestsResponse(rsp *http.Response) (*ListRunnerJobWebhookRequestsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -79428,6 +82462,46 @@ func ParseUnpublishStatusPageResponse(rsp *http.Response) (*UnpublishStatusPageR
 			headers.CacheControl = &value
 		}
 		response.Headers200 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseListWarningsResponse parses an HTTP response from a ListWarningsWithResponse call
+func ParseListWarningsResponse(rsp *http.Response) (*ListWarningsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListWarningsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WorkspaceWarningListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	}
 
 	return response, nil
@@ -81369,6 +84443,136 @@ func ParseListWorkspaceRolesResponse(rsp *http.Response) (*ListWorkspaceRolesRes
 			return nil, err
 		}
 		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListWorkspaceTestGrantsResponse parses an HTTP response from a ListWorkspaceTestGrantsWithResponse call
+func ParseListWorkspaceTestGrantsResponse(rsp *http.Response) (*ListWorkspaceTestGrantsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListWorkspaceTestGrantsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WorkspaceTestGrantListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRemoveWorkspaceTestGrantResponse parses an HTTP response from a RemoveWorkspaceTestGrantWithResponse call
+func ParseRemoveWorkspaceTestGrantResponse(rsp *http.Response) (*RemoveWorkspaceTestGrantResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RemoveWorkspaceTestGrantResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAddWorkspaceTestGrantResponse parses an HTTP response from a AddWorkspaceTestGrantWithResponse call
+func ParseAddWorkspaceTestGrantResponse(rsp *http.Response) (*AddWorkspaceTestGrantResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AddWorkspaceTestGrantResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WorkspaceTestGrant
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	}
 

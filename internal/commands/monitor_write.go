@@ -16,44 +16,71 @@ import (
 	"echopoint-cli/internal/output"
 )
 
-const monitorInputLimit = 1 << 20
+const (
+	requestInputLimit = 1 << 20
 
-// readMonitorRequest reads a JSON or YAML request from a file (- reads stdin),
-// checks it against its schema in the API contract, then decodes it into the
-// generated type. Checking the document before decoding is what stops a field
-// the API does not know, or one with the wrong type, from being dropped quietly.
+	ignoreModulesFlag = "ignore-modules"
+)
+
+// errMonitorIgnoresModules answers the setting that monitors had up to CLI v8.1.0.
+var errMonitorIgnoresModules = errors.New("monitors run only tests now: remove ignore_modules")
+
+// readMonitorRequest is readRequest for a monitor. A file written for an older CLI may
+// still have ignore_modules, and the schema alone would call it an unknown field.
 func readMonitorRequest[T any](cmd *cobra.Command, path, schema string) (T, error) {
 	var request T
+	value, err := readRequestObject(cmd, path, "monitor input")
+	if err != nil {
+		return request, err
+	}
+	if _, old := value["ignore_modules"]; old {
+		return request, errMonitorIgnoresModules
+	}
+	return decodeRequest[T](value, schema)
+}
+
+// readRequestObject reads one JSON or YAML object from a file (- reads stdin). what
+// names the input in an error.
+func readRequestObject(cmd *cobra.Command, path, what string) (map[string]any, error) {
 	reader := cmd.InOrStdin()
 	if path != "-" {
 		file, err := os.Open(path)
 		if err != nil {
-			return request, err
+			return nil, err
 		}
 		defer file.Close()
 		reader = file
 	}
-	data, err := io.ReadAll(io.LimitReader(reader, monitorInputLimit+1))
+	data, err := io.ReadAll(io.LimitReader(reader, requestInputLimit+1))
 	if err != nil {
-		return request, err
+		return nil, err
 	}
-	if len(data) > monitorInputLimit {
-		return request, errors.New("monitor input exceeds 1 MiB")
+	if len(data) > requestInputLimit {
+		return nil, fmt.Errorf("%s exceeds 1 MiB", what)
 	}
 	value, err := decodeJSONOrYAML(data)
 	if err != nil {
-		return request, fmt.Errorf("invalid monitor input: %w", err)
+		return nil, fmt.Errorf("invalid %s: %w", what, err)
 	}
-	if _, isObject := value.(map[string]any); !isObject {
-		return request, errors.New("monitor input must be an object")
+	object, isObject := value.(map[string]any)
+	if !isObject {
+		return nil, fmt.Errorf("%s must be an object", what)
 	}
+	return object, nil
+}
+
+// decodeRequest checks a document against its schema in the API contract, then decodes
+// it into the generated type. Checking the document before decoding is what stops a
+// field the API does not know, or one with the wrong type, from being dropped quietly.
+func decodeRequest[T any](value map[string]any, schema string) (T, error) {
+	var request T
 	spec, err := apiContract()
 	if err != nil {
-		return request, fmt.Errorf("load monitor schema: %w", err)
+		return request, fmt.Errorf("load schema: %w", err)
 	}
 	ref, exists := spec.Components.Schemas[schema]
 	if !exists || ref.Value == nil {
-		return request, fmt.Errorf("monitor schema %s is unavailable", schema)
+		return request, fmt.Errorf("schema %s is unavailable", schema)
 	}
 	if err := ref.Value.VisitJSON(value); err != nil {
 		return request, fmt.Errorf("invalid %s: %w", schema, err)
@@ -228,16 +255,18 @@ func printMonitorEstimate(w io.Writer, estimate api.MonitorEstimate) error {
 func newMonitorPreviewTagsCmd(state *AppState) *cobra.Command {
 	var tags []string
 	var matchMode string
-	var ignoreModules bool
 	cmd := quietOnError(&cobra.Command{
 		Use:   "preview-tags --tag <tag>",
-		Short: "List the flows a tag selector matches right now",
-		Long:  `List the flows a tag selector matches right now, as a monitor with those tags would select them at its next run. Module flows are skipped unless --ignore-modules=false.`,
+		Short: "List the tests a tag selector matches right now",
+		Long:  `List the tests a tag selector matches right now, as a monitor with those tags would select them at its next run: only tests, never a function or an automation.`,
 		Example: `  echopoint monitor preview-tags --tag checkout
-  echopoint monitor preview-tags --tag checkout --tag smoke --match-mode all --ignore-modules=false -o json`,
+  echopoint monitor preview-tags --tag checkout --tag smoke --match-mode all -o json`,
 		Args:              cobra.NoArgs,
 		ValidArgsFunction: cobra.NoFileCompletions,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			if cmd.Flags().Changed(ignoreModulesFlag) {
+				return errMonitorIgnoresModules
+			}
 			cleaned := make([]string, 0, len(tags))
 			for _, tag := range tags {
 				tag = strings.TrimSpace(tag)
@@ -250,9 +279,6 @@ func newMonitorPreviewTagsCmd(state *AppState) *cobra.Command {
 			if cmd.Flags().Changed("match-mode") {
 				mode := api.TagMatchMode(matchMode)
 				request.TagMatchMode = &mode
-			}
-			if cmd.Flags().Changed("ignore-modules") {
-				request.IgnoreModules = &ignoreModules
 			}
 			if err := requireToken(state); err != nil {
 				return err
@@ -276,8 +302,8 @@ func newMonitorPreviewTagsCmd(state *AppState) *cobra.Command {
 	})
 	cmd.Flags().StringArrayVar(&tags, "tag", nil, "Tag to select flows by (repeatable)")
 	cmd.Flags().StringVar(&matchMode, "match-mode", "any", "Match any or all of the tags")
-	cmd.Flags().
-		BoolVar(&ignoreModules, "ignore-modules", true, "Skip module flows; --ignore-modules=false includes them")
+	cmd.Flags().Bool(ignoreModulesFlag, false, "Refused: monitors run only tests")
+	_ = cmd.Flags().MarkHidden(ignoreModulesFlag)
 	_ = cmd.MarkFlagRequired("tag")
 	_ = cmd.RegisterFlagCompletionFunc("match-mode", staticCompletion("any", "all"))
 	return cmd

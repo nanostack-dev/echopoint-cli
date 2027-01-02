@@ -138,9 +138,18 @@ func (s step) launchReference() string {
 // HasBrowserStep tells whether one of the definitions has a browser step, also in
 // a loop or poll body.
 func HasBrowserStep(definitions ...json.RawMessage) bool {
+	return hasStep(kindBrowser, definitions)
+}
+
+// HasRunTestsStep tells whether one of the definitions has a step that runs tests.
+func HasRunTestsStep(definitions ...json.RawMessage) bool {
+	return hasStep(string(spi.KindRunTests), definitions)
+}
+
+func hasStep(kind string, definitions []json.RawMessage) bool {
 	return slices.ContainsFunc(definitions, func(definition json.RawMessage) bool {
 		steps, err := stepsOf(definition)
-		return err == nil && slices.ContainsFunc(steps, func(s step) bool { return s.kind == kindBrowser })
+		return err == nil && slices.ContainsFunc(steps, func(s step) bool { return s.kind == kind })
 	})
 }
 

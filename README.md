@@ -351,8 +351,7 @@ an **Ephemeral** runner (a short-lived runner the caller operates).
 # 0 (passed), 1 (failed), 2 (cancelled), 3 (error) or 4 (timeout).
 echopoint flow run <flow-id>
 echopoint flow run <flow-id> <flow-id> --parallel 2 -e dev -o json
-echopoint flow run --tag smoke
-echopoint flow run --tag smoke --ignore-modules   # skip module flows
+echopoint flow run --tag smoke                    # the tests with the tag, no function or automation
 echopoint flow run --tag smoke --max-flows 200    # a suite past the default cap of 50
 
 # The same, with your own app in place of the one of dev, and nothing stored in EchoPoint.
@@ -371,6 +370,10 @@ echopoint flow launch <flow-id> --runner self_hosted -e prd
 # Look at the executions
 echopoint flow execution list <flow-id>
 echopoint flow execution view <flow-id> <execution-id>
+echopoint flow execution tests <flow-id> <execution-id>   # the tests its Run tests steps started
+
+# List the tests a Run tests step would run now; nothing starts
+echopoint flow preview-tests <flow-id> -f step.yaml
 ```
 
 `-e/--environment` overlays a named environment on both. `echopoint flows run ... -o json` is
@@ -605,10 +608,17 @@ echopoint workspace role list <workspace-id>               # workspace_admin, wo
 echopoint workspace member list <workspace-id>
 echopoint workspace member set <workspace-id> <user-id> --role workspace_editor
 echopoint workspace member remove <workspace-id> <user-id>
+echopoint workspace test-grant list <workspace-id>         # who else may run the tests of this workspace
+echopoint workspace test-grant add <workspace-id> <granted-workspace-id>
+echopoint workspace test-grant remove <workspace-id> <granted-workspace-id>
 ```
 
 Adding an organization member to a workspace takes effect at once, with no
 invitation. Nobody changes or removes their own role.
+
+An automation with a Run tests step can run the tests of another workspace only
+when that workspace grants it with `workspace test-grant add`. The tests run in
+their own workspace, with its variables and secrets.
 
 ### Monitors
 
