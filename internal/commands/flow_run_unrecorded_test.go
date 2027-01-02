@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/nanostack-dev/echopoint-runner/pkg/jobrunner"
 
 	"echopoint-cli/internal/api"
 )
@@ -39,6 +40,8 @@ type recorder struct {
 	change func(flowID string, job *api.RunnerJobPayload)
 	// refuse answers a launch itself when it returns true.
 	refuse func(w http.ResponseWriter) bool
+	// verdict is how the tests of a Run tests step end.
+	verdict string
 
 	mu       sync.Mutex
 	launches []string            // "<flow id> <body>"
@@ -81,6 +84,8 @@ func (f *recorder) serve(w http.ResponseWriter, r *http.Request) {
 	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
 	w.Header().Set("Content-Type", "application/json")
 	switch last := parts[len(parts)-1]; {
+	case last == "search":
+		_ = json.NewEncoder(w).Encode(searchListResponse([]string{remoteFlow}, 1))
 	case last == "launch":
 		f.launches = append(f.launches, parts[1]+" "+string(body))
 		f.keys = append(f.keys, r.Header.Get("Idempotency-Key"))
@@ -101,6 +106,8 @@ func (f *recorder) serve(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		w.WriteHeader(http.StatusNotFound)
+	case len(parts) == 5 && parts[3] == "tests":
+		f.serveTests(w, r, parts[2], last)
 	case last == "heartbeat":
 		_, _ = w.Write([]byte("[]"))
 	case last == "discard" || last == "complete":
@@ -118,6 +125,22 @@ func (f *recorder) serve(w http.ResponseWriter, r *http.Request) {
 		f.calls = append(f.calls, r.Method+" "+r.URL.Path)
 		w.WriteHeader(http.StatusNotFound)
 	}
+}
+
+// serveTests starts the one test of a step, and ends it at the next read.
+func (f *recorder) serveTests(w http.ResponseWriter, r *http.Request, jobID, nodeID string) {
+	f.calls = append(f.calls, "tests "+r.Method+" "+nodeID)
+	if r.Header.Get("X-Job-Token") != jobTokenOf+f.flows[jobID] {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+	batch := map[string]any{"status": "running", "total": 1, "passed": 0, "failed": 0}
+	test := map[string]any{"flow_id": otherFlow, "flow_name": "Sign in", "status": "running"}
+	if r.Method == http.MethodGet {
+		batch["status"], test["status"], batch[f.verdict] = f.verdict, f.verdict, 1
+	}
+	batch["tests"] = []any{test}
+	_ = json.NewEncoder(w).Encode(batch)
 }
 
 func (f *recorder) launch(w http.ResponseWriter, flowID string, body []byte) {
@@ -218,7 +241,7 @@ func TestAReplacedValueRunsAStoredFlowWithoutARecord(t *testing.T) {
 	if code != exitSuccess || !slices.Equal(app.opened(), []string{"/key", "/key"}) {
 		t.Fatalf("exit %d, the app got %v\n%s%s", code, app.opened(), stdout, stderr)
 	}
-	want := remoteFlow + ` {"environment_key":"dev","ephemeral_job_version":2,"record":false,` +
+	want := remoteFlow + ` {"accepts_automation":true,"environment_key":"dev","ephemeral_job_version":2,"record":false,` +
 		`"replaced_inputs":["appUrl","key"],"runner_type":"ephemeral"}`
 	if !slices.Equal(fake.launches, []string{want}) || !slices.Equal(fake.keys, []string{""}) {
 		t.Errorf("launches %v with keys %q", fake.launches, fake.keys)
@@ -269,7 +292,7 @@ func TestNoRecordRunsWithTheValuesOfTheEnvironment(t *testing.T) {
 	if code != exitSuccess || stdout != "" {
 		t.Fatalf("exit %d\n%s%s", code, stdout, stderr)
 	}
-	want := remoteFlow + ` {"ephemeral_job_version":2,"record":false,"runner_type":"ephemeral"}`
+	want := remoteFlow + ` {"accepts_automation":true,"ephemeral_job_version":2,"record":false,"runner_type":"ephemeral"}`
 	if !slices.Equal(fake.launches, []string{want}) {
 		t.Errorf("launches %v", fake.launches)
 	}
@@ -279,12 +302,12 @@ func TestNoRecordRunsWithTheValuesOfTheEnvironment(t *testing.T) {
 	fake.onlyDiscards(t)
 }
 
-func TestAPlainRunSendsNothingNew(t *testing.T) {
+func TestAPlainRunSendsNothingOfAnUnrecordedRun(t *testing.T) {
 	fake := newRecorder(t, nil)
 
 	_, stderr, code := fake.runCLI(t, "flow", "run", remoteFlow, "-e", "dev", "--record")
 
-	want := remoteFlow + ` {"environment_key":"dev","ephemeral_job_version":1,"runner_type":"ephemeral"}`
+	want := remoteFlow + ` {"accepts_automation":true,"environment_key":"dev","ephemeral_job_version":1,"runner_type":"ephemeral"}`
 	if code != exitSuccess || !slices.Equal(fake.launches, []string{want}) {
 		t.Errorf("exit %d, launches %v\n%s", code, fake.launches, stderr)
 	}
@@ -293,6 +316,88 @@ func TestAPlainRunSendsNothingNew(t *testing.T) {
 	}
 	if strings.Contains(stderr, "stored") || strings.Contains(stderr, "recorded") {
 		t.Errorf("stderr = %s", stderr)
+	}
+}
+
+// A tag can select a flow that became an automation a moment ago. The launch must not
+// say that the caller meant it.
+func TestATagNeverAcceptsAnAutomation(t *testing.T) {
+	for name, want := range map[string]string{
+		"--record":    remoteFlow + ` {"ephemeral_job_version":1,"runner_type":"ephemeral"}`,
+		"--no-record": remoteFlow + ` {"ephemeral_job_version":2,"record":false,"runner_type":"ephemeral"}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			fake := newRecorder(t, nil)
+
+			_, stderr, code := fake.runCLI(t, "flow", "run", "--tag", "smoke", name)
+
+			if code != exitSuccess || !slices.Equal(fake.launches, []string{want}) {
+				t.Errorf("exit %d, launches %v\n%s", code, fake.launches, stderr)
+			}
+		})
+	}
+}
+
+// The step calls Echopoint with the address and the token of the claimed Job, also in
+// a run that Echopoint does not keep.
+func TestAClaimedRunStartsAndReadsItsTests(t *testing.T) {
+	for _, tc := range []struct {
+		record, verdict, end string
+		exit                 int
+	}{
+		{"--record", "passed", "complete ", exitSuccess},
+		{"--record", "failed", "complete ", exitFlowFailed},
+		{"--no-record", "passed", "discard ", exitSuccess},
+		{"--no-record", "failed", "discard ", exitFlowFailed},
+	} {
+		t.Run(tc.record+" "+tc.verdict, func(t *testing.T) {
+			fake := newRecorder(t, nil)
+			fake.verdict = tc.verdict
+			fake.change = func(_ string, job *api.RunnerJobPayload) {
+				job.Inputs = api.RunnerInputs{
+					"run_tests.url": fake.URL + "/runner/jobs/" + job.JobId.String() + "/tests",
+				}
+				if err := json.Unmarshal(
+					[]byte(`{"name":"Deploy","version":"1.0","nodes":[{"id":"check","type":"run_tests",`+
+						`"display_name":"Check","data":{"tags":["anchor"]}}],"edges":[]}`),
+					&job.FlowDefinition,
+				); err != nil {
+					t.Error(err)
+				}
+			}
+
+			stdout, stderr, code := fake.runCLI(t, "flow", "run", remoteFlow, tc.record, "-o", "json")
+
+			if code != tc.exit {
+				t.Errorf("exit %d, want %d\n%s%s", code, tc.exit, stdout, stderr)
+			}
+			if tc.exit == exitFlowFailed && !strings.Contains(stdout, "1 of 1 tests did not pass") {
+				t.Errorf("the result does not say which tests failed:\n%s", stdout)
+			}
+			want := []string{"claim " + remoteFlow, "tests PUT check", "tests GET check", tc.end + remoteFlow}
+			if got := fake.callsTo("claim", "tests", "complete", "discard"); !slices.Equal(got, want) {
+				t.Errorf("calls = %v, want %v", got, want)
+			}
+			if !slices.Contains(fake.caps[remoteFlow], "run_tests_node") {
+				t.Errorf("the claim declares %v, without run_tests_node", fake.caps[remoteFlow])
+			}
+		})
+	}
+}
+
+// Only a flow with the step needs the capability, and a claim that names one that
+// Echopoint does not know is refused.
+func TestAClaimWithoutARunTestsStepDoesNotDeclareIt(t *testing.T) {
+	if !slices.Contains(jobrunner.Capabilities(), "run_tests_node") {
+		t.Fatal("the embedded runner does not run tests, so this test proves nothing")
+	}
+	for _, record := range []string{"--record", "--no-record"} {
+		fake := newRecorder(t, nil)
+		_, stderr, code := fake.runCLI(t, "flow", "run", remoteFlow, record)
+		if code != exitSuccess || len(fake.caps[remoteFlow]) == 0 ||
+			slices.Contains(fake.caps[remoteFlow], "run_tests_node") {
+			t.Errorf("%s: exit %d, the claim declares %v\n%s", record, code, fake.caps[remoteFlow], stderr)
+		}
 	}
 }
 
@@ -345,7 +450,7 @@ func TestAValueThatTheFlowDoesNotRead(t *testing.T) {
 		t.Setenv("ECHOPOINT_IDEMPOTENCY_KEY", "k")
 		_, stderr, code := fake.runCLI(t, "flow", "run", remoteFlow)
 		if code != exitSuccess || len(fake.launches) != 2 ||
-			fake.launches[1] != remoteFlow+` {"ephemeral_job_version":1,"runner_type":"ephemeral"}` ||
+			fake.launches[1] != remoteFlow+` {"accepts_automation":true,"ephemeral_job_version":1,"runner_type":"ephemeral"}` ||
 			!slices.Equal(fake.keys, []string{"", "k"}) {
 			t.Fatalf("exit %d, launches %v, keys %v\n%s", code, fake.launches, fake.keys, stderr)
 		}
@@ -405,7 +510,7 @@ func TestOutsideARepositoryTheLocalFileDoesNotCount(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, stderr, code := fake.runCLI(t, "flow", "run", remoteFlow)
-	want := remoteFlow + ` {"ephemeral_job_version":1,"runner_type":"ephemeral"}`
+	want := remoteFlow + ` {"accepts_automation":true,"ephemeral_job_version":1,"runner_type":"ephemeral"}`
 	if code != exitSuccess || !slices.Equal(fake.launches, []string{want}) ||
 		strings.Count(stderr, "Warning: ") != 1 || !strings.Contains(stderr, "--values-file") {
 		t.Errorf("exit %d, launches %v\n%s", code, fake.launches, stderr)

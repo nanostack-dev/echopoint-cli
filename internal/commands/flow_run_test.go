@@ -301,7 +301,7 @@ func TestIntegration_ClaimConflictNeverRunsFlow(t *testing.T) {
 
 	state := makeState(t, "test-api-key", "", srv.URL)
 	results, code := executeFlows(
-		context.Background(), state, []string{flowUUID().String()}, "", "", 1, "", nil,
+		context.Background(), state, []string{flowUUID().String()}, "", "", 1, "", true, nil,
 	)
 	if code != exitError || len(results) != 1 || reports != 0 {
 		t.Fatalf(
@@ -328,7 +328,7 @@ func TestIntegration_SuccessfulEphemeralExecution(t *testing.T) {
 		"",
 		"",
 		1,
-		"", nil,
+		"", true, nil,
 	)
 
 	if exitCode != exitSuccess {
@@ -369,7 +369,7 @@ func TestIntegration_TerminalIdempotentReplay(t *testing.T) {
 		"",
 		"",
 		1,
-		"", nil,
+		"", true, nil,
 	)
 
 	if len(results) != 1 {
@@ -415,7 +415,7 @@ func TestIntegration_MultipleFlowsSequential(t *testing.T) {
 		"base-key",
 		"",
 		1,
-		"", nil,
+		"", true, nil,
 	)
 
 	if exitCode != exitSuccess {
@@ -487,7 +487,7 @@ func TestIntegration_ParallelBounding(t *testing.T) {
 		"",
 		"",
 		maxParallel,
-		"", nil,
+		"", true, nil,
 	)
 
 	if len(results) != len(flowIDs) {
@@ -534,7 +534,7 @@ func TestIntegration_JSONOutputOnAPIError(t *testing.T) {
 		"",
 		"",
 		1,
-		"json", nil,
+		"json", true, nil,
 	)
 
 	if exitCode != exitError {
@@ -573,12 +573,16 @@ func TestIntegration_EphemeralClaimDeclaresEveryGatedCapability(t *testing.T) {
 	defer srv.Close()
 
 	state := makeState(t, "test-api-key", "", srv.URL)
-	executeFlows(context.Background(), state, []string{flowUUID().String()}, "", "", 1, "", nil)
+	executeFlows(context.Background(), state, []string{flowUUID().String()}, "", "", 1, "", true, nil)
 
 	for _, want := range []string{"secret_outputs", "form_body", "email_wait", "contract_nodes", "postgres_node", "redis_node", "postgres_rollback", "follow_redirects"} {
 		if !slices.Contains(capabilities, want) {
 			t.Errorf("the ephemeral claim must declare %s, got %v", want, capabilities)
 		}
+	}
+	if slices.Contains(capabilities, "run_tests_node") {
+		t.Error("the claim of a flow without a Run tests step declares run_tests_node, " +
+			"and an Echopoint that does not know it refuses the whole claim")
 	}
 	// The CLI starts a browser only for a flow that has a browser step.
 	for _, unwanted := range browserCapabilities() {

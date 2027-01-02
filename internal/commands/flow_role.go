@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"errors"
 	"fmt"
 
 	"echopoint-cli/internal/api"
@@ -17,23 +18,32 @@ type flowRoleResult struct {
 
 func newFlowRoleCmd(state *AppState) *cobra.Command {
 	var set string
+	var leaveMonitors bool
 
 	cmd := &cobra.Command{
 		Use:   "role <flow-id>",
 		Short: "Show a flow's role, or set it with --set",
 		Long: `Show a flow's role, or change it with --set.
 
-A flow is either test or function. A Function flow is a reusable parameterized
-flow that other flows, callers, or MCP agents invoke: it can still be launched
-directly to test it, but a schedule skips it when its tags match the flow,
-unless the schedule sets ignore_modules to false. A Test flow is a test of
-its own, and is the default.
+A flow is a test, a function or an automation:
 
---set changes only the role; every other field of the flow stays.`,
+  test        checks something, and is the default. Only tests are picked by a tag:
+              by a monitor, by 'flow run --tag' and by a Run tests step
+  function    a reusable flow with inputs and outputs. Only functions are called by
+              the module steps of other flows
+  automation  does something when an event starts it or when a person runs it, such as a
+              deploy. Only automations have event steps and Run tests steps
+
+Every flow can be run by its id.
+
+--set changes only the role; every other field of the flow stays. A test that
+monitors run keeps its role, and the error names the monitors, unless you add
+--confirm-leave-monitors: they stop running it then.`,
 		Example: `  echopoint flow role <flow-id>
   echopoint flow role <flow-id> -o json
   echopoint flow role <flow-id> --set function
-  echopoint flow role <flow-id> --set test`,
+  echopoint flow role <flow-id> --set test
+  echopoint flow role <flow-id> --set automation --confirm-leave-monitors`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireToken(state); err != nil {
@@ -48,6 +58,8 @@ its own, and is the default.
 					return err
 				}
 				role = parsed
+			} else if leaveMonitors {
+				return errors.New("--" + confirmLeaveMonitorsFlag + " only applies with --set")
 			}
 
 			id, err := resolveFlowID(args[0])
@@ -57,7 +69,7 @@ its own, and is the default.
 
 			var current api.FlowRole
 			if setting {
-				current, err = setFlowRole(cmd, state, id, role)
+				current, err = setFlowRole(cmd, state, id, role, leaveMonitors)
 			} else {
 				current, err = getFlowRole(cmd, state, id)
 			}
@@ -74,27 +86,36 @@ its own, and is the default.
 		},
 	}
 
-	cmd.Flags().StringVar(&set, "set", "", "New role: test or function")
-	_ = cmd.RegisterFlagCompletionFunc("set", staticCompletion(
-		string(api.Test), string(api.Function)))
+	cmd.Flags().StringVar(&set, "set", "", "New role: test, function or automation")
+	addConfirmLeaveMonitorsFlag(cmd, &leaveMonitors)
+	_ = cmd.RegisterFlagCompletionFunc("set", completeFlowRole())
 	return quietOnError(cmd)
+}
+
+func completeFlowRole() completionFunc {
+	return staticCompletion(string(api.Test), string(api.Function), string(api.Automation))
 }
 
 func parseFlowRole(value string) (api.FlowRole, error) {
 	role := api.FlowRole(value)
 	if !role.Valid() {
-		return "", fmt.Errorf("invalid role %q; must be %q or %q", value, api.Test, api.Function)
+		return "", fmt.Errorf("invalid role %q; must be %q, %q or %q",
+			value, api.Test, api.Function, api.Automation)
 	}
 	return role, nil
 }
 
-func setFlowRole(cmd *cobra.Command, state *AppState, id uuid.UUID, role api.FlowRole) (api.FlowRole, error) {
-	resp, err := state.Client.API().UpdateFlowWithResponse(cmd.Context(), id, nil, api.UpdateFlowRequest{Role: &role})
+func setFlowRole(
+	cmd *cobra.Command, state *AppState, id uuid.UUID, role api.FlowRole, leaveMonitors bool,
+) (api.FlowRole, error) {
+	request := api.UpdateFlowRequest{Role: &role}
+	confirmLeaveMonitors(&request, leaveMonitors)
+	resp, err := state.Client.API().UpdateFlowWithResponse(cmd.Context(), id, nil, request)
 	if err != nil {
 		return "", err
 	}
 	if resp.JSON200 == nil {
-		return "", formatAPIError(resp.HTTPResponse, resp.Body)
+		return "", formatFlowUpdateError(resp.HTTPResponse, resp.Body)
 	}
 	return resp.JSON200.Role, nil
 }

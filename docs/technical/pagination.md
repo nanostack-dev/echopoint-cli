@@ -33,6 +33,6 @@ These commands page by cursor and share one set of flags:
 Internal reads never page by offset. `walkSearch`, `walkAll` and `walkSome` in `internal/commands/pagination.go` follow `next_cursor`, stop on an absent cursor (never on `count` or `total`) and fail rather than loop when the API returns a cursor twice:
 
 - `flow folder list` and every folder lookup read all folders (the tree needs them); `flow folder list --counts` reads all flows.
-- `flow tag` with `--query` or `--match-tag`, and `flow run --tag --ignore-modules`, walk every match. `flow run --tag` without `--ignore-modules` is one request: its safety cap of 50 flows is checked against `total`.
+- `flow tag` with `--query` or `--match-tag`, and `flow run --tag`, walk every match. `flow run --tag` reads the role of each to keep the tests; it gives up on a `total` above 1000, and its safety cap of 50 counts the tests.
 - `org env environments list` prints the sorted names of all environments.
 - Tab completion reads at most 5 pages of 100 (`completionMaxPages`) within the 2 second timeout and answers with what it read; completion of folder paths needs the whole tree and answers nothing if it cannot read it. Recent-execution and recent-run completions read the first page only.

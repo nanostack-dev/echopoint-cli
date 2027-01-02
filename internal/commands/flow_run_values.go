@@ -76,7 +76,7 @@ func refuseMixedModes(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("flow ids cannot be combined with -f; use one or the other")
 	}
 	for _, name := range []string{
-		"tag", "match-mode", "ignore-modules", "max-flows", environmentFlag, "idempotency-key", "record", "no-record",
+		"tag", "match-mode", "max-flows", environmentFlag, "idempotency-key", "record", "no-record",
 	} {
 		if !cmd.Flags().Changed(name) {
 			continue

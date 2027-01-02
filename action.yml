@@ -50,8 +50,8 @@ inputs:
     default: '1'
   tags:
     description: >
-      Comma- or newline-separated flow tags to run. Flows are selected via flow
-      search. Mutually exclusive with flow-id / flow-ids.
+      Comma- or newline-separated flow tags. Runs the tests with them, never a
+      function or an automation. Mutually exclusive with flow-id / flow-ids.
     required: false
   match-mode:
     description: 'Tag match mode when using tags: any (default) or all.'
@@ -66,9 +66,9 @@ inputs:
     default: ''
   ignore-modules:
     description: >
-      With tags, skip module flows (reusable building blocks other flows call)
-      among the matches: 'true' or 'false' (default). Ignored with flow-id /
-      flow-ids.
+      No effect with the CLI after v8.1.0: tags run only tests, never functions
+      or automations. Passed on for workflows that pin an older cli-version:
+      'true' or 'false' (default).
     required: false
     default: 'false'
   api-url:

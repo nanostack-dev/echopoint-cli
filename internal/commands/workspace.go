@@ -14,7 +14,12 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const columnRole = "Role"
+const (
+	columnRole = "Role"
+
+	// listInWorkspace is the use line of the lists that belong to one workspace.
+	listInWorkspace = "list <workspace-id>"
+)
 
 // newWorkspaceCmd groups the commands that manage the organization's
 // workspaces and who holds a role on them.
@@ -22,7 +27,7 @@ func newWorkspaceCmd(state *AppState) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     workspaceCommandName,
 		Aliases: []string{"workspaces"},
-		Short:   "Manage workspaces and the members who hold a role on them",
+		Short:   "Manage workspaces, their members and who may run their tests",
 		Long: `Manage the organization's workspaces.
 
 A workspace holds flows, collections, webhooks, monitors and specs. A member
@@ -40,6 +45,7 @@ act in.`,
 		newWorkspaceMemberCmd(state),
 		newWorkspaceRoleCmd(state),
 		newWorkspaceEnvCmd(state),
+		newWorkspaceTestGrantCmd(state),
 	)
 	return cmd
 }
@@ -317,7 +323,7 @@ to list and workspace.access:manage to change.`,
 func newWorkspaceMemberListCmd(state *AppState) *cobra.Command {
 	var pages pageFlags
 	cmd := &cobra.Command{
-		Use:   "list <workspace-id>",
+		Use:   listInWorkspace,
 		Short: "List the members who hold a role on a workspace",
 		Long: `List the members who hold a role on a workspace, oldest first. They are
 everyone who reaches it, organization admins included.`,
@@ -443,7 +449,7 @@ func newWorkspaceRoleCmd(state *AppState) *cobra.Command {
 		Short:   "Show the roles a member can hold on a workspace",
 	}
 	cmd.AddCommand(&cobra.Command{
-		Use:   "list <workspace-id>",
+		Use:   listInWorkspace,
 		Short: "List the roles a member can hold on a workspace, with their permissions",
 		Example: `  echopoint workspace role list ws_2abc
   echopoint workspace role list ws_2abc -o json`,

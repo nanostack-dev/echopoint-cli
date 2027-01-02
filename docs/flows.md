@@ -148,7 +148,7 @@ An output is `$.path`, `header:<name>`, `html:<selector>[@attribute]`, `regex:<p
 
 A node has exactly one kind: `request`, `module`, `integration`, `delay`, `set`, `assert`, `branch`, `poll`, `loop`, `webhook_wait`, `email_wait`, `sse`, `input`, or `output`. `delay: 1000` waits that many milliseconds. `set` writes variables, and those names are its outputs. A branch names a `target` node per case and a `default`; compile adds the success edges. `folder` is a folder id. A folder path is a warning and is left unset, because the API wants the id.
 
-`input` and `output` are contract nodes allowed only on `role: function` flows (`flowdsl` v0.8.0). `role: module` and `role: standalone` in older `*.flow.yaml` files now fail compile with `role must be test or function`; migrate them to `function` or `test`.
+`input` and `output` are contract nodes allowed only on `role: function` flows (`flowdsl` v0.8.0). `role: module` and `role: standalone` in older `*.flow.yaml` files fail compile; migrate them to `function` or `test` ([roles](#flow-role)).
 
 ```yaml
 name: "tenant: provision"
@@ -268,6 +268,40 @@ A JSONPath that contains a space is quoted, so a filter survives: `"$.items[?(@.
 
 A poll or loop body does not see the parent flow's node outputs: it sees its own nodes, the flow's initial inputs, and, for a loop, the current item and index (`item` and `index` unless `item_var` / `index_var` set others). The poll's own check reads the body outputs, for example `$["probe.state"] equals ready`. An `on_failure` target needs `run_when: always`, or it does not run after the failure. `flow compile` and `compile --check` only warn, because they compile on your machine, but the API refuses to save it: `flow create -f` and `flow update -f` answer 400 `FAILURE_EDGE_TARGET_NEVER_RUNS`, at the top level or in a loop or poll body. Add `run_when: always` to the target, or replace `on_failure` with `next`.
 
+#### Run Tests from an Automation
+
+A `run_tests` node starts test flows, waits for them and passes when every one passes. Only a file with `role: automation` can have it, at the top level and not in a loop or poll body.
+
+```yaml
+name: "shop: deploy and check"
+role: automation
+nodes:
+  deploy:
+    request:
+      method: post
+      url: "{{deployUrl}}"
+    expect: "status: 202"
+    next: check
+  check:
+    run_tests:
+      tags: [shop, smoke]
+      tag_match_mode: all
+      min_tests: 2
+      timeout_ms: 900000
+    next: report
+  report:
+    request:
+      method: post
+      url: "{{chatUrl}}"
+      body:
+        text: "{{check.passed}} of {{check.total}} tests passed"
+    run_when: always
+```
+
+Give `tags`, `flow_ids` or both. The other fields are `workspace_id`, `environment_key`, `runner_type` (`cloud` or `self_hosted`), `parallel` (3 by default, at most 50) and `on_failure` (`run_all` or `stop`). None of them is a template. The node gives `total`, `passed`, `failed` and `tests`, also when it fails. [`flow preview-tests`](#preview-the-tests-of-a-run-tests-step) lists what it would run.
+
+`flow run <flow-id>` runs such a flow on this machine, and Echopoint runs its tests. `flow run -f` [refuses it](#run-a-flow-file).
+
 #### Redirects
 
 A `request` or `sse` step follows a redirect only with `follow_redirects: true`. With `false`, or without the field, the redirect is the result of a `request` step, with its status (such as 302) and its `Location` header; an `sse` step fails on it, because it holds no stream. An `integration` step with an `operation` takes the field too.
@@ -298,7 +332,18 @@ Only the flags given change; the other fields stay.
 With a flow file, the file replaces the name, version and graph. `tags`, `description` and `role` follow the file: a key the file leaves out keeps the stored value, and an explicit `tags: []` or `description: ""` clears it.
 
 ### Flow Role
-A flow is either **test** (the default: a test of its own) or a **function**: a reusable building block that other flows call through a module node (or callers invoke directly over HTTP / MCP). A Function flow can still be launched directly to test it, but a schedule skips it when its tags match the flow, unless the schedule sets `ignore_modules` to false (the API default is true). `flow run --tag` runs function flows too unless you pass `--ignore-modules`.
+A flow has one of three roles. Its author chooses it, and the default is `test`.
+
+| Role | What it is for | Picked by a tag | Called by a `module` step | Special steps |
+| --- | --- | --- | --- | --- |
+| `test` | checks something, and passes or fails | yes | no | none |
+| `function` | a building block with inputs and outputs | no | yes | `input`, `output` |
+| `automation` | does work, such as a deploy, when an event or a person starts it | no | no | `event`, `run_tests` |
+
+"Picked by a tag" is the same for a monitor, for `flow run --tag`, for the GitHub Action with `tags` and for a Run tests step. Every flow can be run by its id.
+
+A tag leaves automations out only when Echopoint stores the role `automation`: an older Echopoint answers `test` for a flow with an `event` node, and `--tag` then runs it.
+
 ```bash
 # show the role
 echopoint flow role <flow-id>
@@ -306,8 +351,20 @@ echopoint flow role <flow-id> -o json
 
 # change it; only the role is sent, every other field stays
 echopoint flow role <flow-id> --set function
-echopoint flow role <flow-id> --set test
+echopoint flow role <flow-id> --set automation
+
+# list the flows with one role
+echopoint flow list --role automation
 ```
+
+A test that monitors run keeps its role until you confirm, because monitors run only tests. The error names the monitors:
+
+```bash
+echopoint flow role <flow-id> --set automation --confirm-leave-monitors
+```
+
+The monitors then stop running the flow. `flow update -f` takes the same flag, for a file whose `role` is new; an update that sends no role refuses it. A function that other flows call keeps its role, and nothing confirms that away: change the callers first.
+
 `-o json` and `-o yaml` print `{"id": ..., "role": ...}` for both forms. An unknown role fails before any request. `flow view -o json` and `flow list -o json` carry `role`, and a `CreateFlowRequest` or `UpdateFlowRequest` file may set it.
 
 ### Run or Launch a Flow
@@ -319,7 +376,6 @@ A flow runs on **Cloud** (EchoPoint runs it), on a **Self-hosted** runner (a lon
 echopoint flow run <flow-id>
 echopoint flow run <flow-id> <flow-id> --parallel 2 -e dev
 echopoint flow run --tag smoke -o json
-echopoint flow run --tag smoke --ignore-modules
 
 # EchoPoint runs it on Cloud (or a Self-hosted runner): it prints the execution id and returns
 echopoint flow launch <flow-id>
@@ -343,7 +399,13 @@ Waiting: no online self-hosted runner has the label this run needs: gpu
 
 A run that no runner took in time fails, and both commands print the API's message after `Error:`. A waiting or failed run does not change their exit code: it is 0 when the API answers.
 
-`--ignore-modules` (with `--tag` only; combining it with flow IDs is a usage error, exit 3) drops function flows from the tag matches before launch, as schedules do. The search endpoint does not filter by role here, so the CLI pages through all matches and filters client-side. The 50-flow safety cap counts only the flows that will be launched; at most 1000 matches are scanned. A match made only of function flows fails like "no flows matched" (exit 3), and the skipped count (`Skipped 2 function flow(s) matched by the tags.`) goes to stderr, never into the `-o json` result.
+`--tag` runs only tests. Functions and automations with the tag are skipped, and a line on stderr says how many (`Skipped 1 automation and 2 functions with the given tags: --tag runs only tests.`); it is never in the `-o json` result. When the tags match no test, the command exits 3 and says what they match instead. The CLI reads the role of every match, at most 1000, and the safety cap of 50 (`--max-flows`) counts only the tests.
+
+A flow given by id runs whatever its role is, so `flow run <flow-id>` of an automation does its work. The launch tells Echopoint that this is meant (`accepts_automation`); a launch by tag never does, and Echopoint then refuses an automation.
+
+> **Changed after v8.1.0.** `flow run --tag` no longer runs functions. `--ignore-modules`, which skipped them, is still accepted and has no effect. To run a function or an automation, give its id.
+>
+> `flow run -f` refuses a `module` step that calls a file without `role: function`. `flow list` and `flow view` no longer print `is_automation` with `-o json` or `-o yaml`: read `role`.
 
 `-e/--environment` overlays a named organization environment (`dev`, `prd`) on the flow's variables, on both commands.
 
@@ -428,7 +490,7 @@ echopoint flow run -f e2e/open-shop.flow.yaml -f e2e/pay.flow.yaml --root e2e --
 
 **Values.** The file has no variables of an Echopoint environment, so give each `{{name}}` that it reads. The variables `ECHOPOINT_VALUE_<name>` and `ECHOPOINT_SECRET_<name>` and the file `.echopoint/local.yaml` count here too, in the [same order](#run-a-stored-flow-without-storing-the-run). A flag whose name no file reads is an error, and any other source a warning; an empty `ECHOPOINT_SECRET_<name>` is an error when a file reads the name. A value that the file itself reads and nobody gave stops the run before it starts. One that only a function, or the body of a loop or a poll, reads is found when that step runs. A name cannot be plain and secret in one level of that order; across levels the higher one gives the value, and it stays secret. There is no flag that takes a secret itself, because the list of processes would show it. Every output has `***` in place of a secret, so a very short one also hides the same text elsewhere.
 
-**Functions.** A module step runs the file below `--root` with that path, or the file whose `id:` is the flow id that the step calls. A function needs an `id:` also when it is called by path; one that is not stored in Echopoint can have any new UUID. An error in a file that the test does not reach does not matter. Two files with one id are an error when the test reaches them. A file with `role: function` cannot be run itself.
+**Functions.** A module step runs the file below `--root` with that path, or the file whose `id:` is the flow id that the step calls. A function needs an `id:` also when it is called by path; one that is not stored in Echopoint can have any new UUID. A module step that reaches a file without `role: function` is an error, as in Echopoint. An error in a file that the test does not reach does not matter. Two files with one id are an error when the test reaches them. A file with `role: function` cannot be run itself.
 
 **Steps that are refused.** These need something that only Echopoint gives. The run stops before anything starts, exits 3, and names the file and the step, also when the step is in a function or in the body of a loop or a poll:
 
@@ -439,6 +501,7 @@ echopoint flow run -f e2e/open-shop.flow.yaml -f e2e/pay.flow.yaml --root e2e --
 | `integration`, an operation or an event | The integration of the workspace, which a launch fills in |
 | `postgres`, `redis` | The database connection of the workspace |
 | `bash` | A self-hosted runner that allows it |
+| `run_tests` | The tests of the workspace, which Echopoint chooses and starts |
 
 All other steps work, also requests to the mock API of Echopoint and the `mocks` of a browser step. There is no limit on the number of HTTP calls. A redirect is followed only with `follow_redirects: true` on the step, as in a stored run ([Redirects](#redirects)).
 
@@ -588,9 +651,27 @@ echopoint flow execution list <flow-id>
 echopoint flow execution list <flow-id> --limit 100 --cursor <next_cursor> -o json
 echopoint flow execution view <flow-id> <execution-id>
 echopoint flow execution view <flow-id> <execution-id> -o json
+echopoint flow execution tests <flow-id> <execution-id>
+echopoint flow execution tests <flow-id> <execution-id> -o json
 ```
 `execution list` is newest first and pages like `flow list`.
 `get` is an alias of `view`.
+`execution tests` lists the tests that the Run tests steps of a run started, with the status and the execution of each one, and the run that started this one when a Run tests step did. `-o json` prints `batches`, one per step, and `started_by`.
+
+### Preview the tests of a Run tests step
+```bash
+echopoint flow preview-tests <flow-id> -f step.yaml
+echo '{"tags":["checkout"]}' | echopoint flow preview-tests <flow-id> -f - -o json
+```
+
+```yaml
+# step.yaml: what the run_tests node has under data
+tags: [checkout]
+tag_match_mode: any
+min_tests: 2
+```
+
+It lists the tests the step would run now, and starts nothing. The step does not have to be saved in the flow. When the step would start nothing, the command says why, `-o json` carries it as `refusal` (`code` and `message`), and the exit code is still 0. An unknown or badly typed setting fails before any request.
 
 ### Tag Flows
 Add or remove tags on flows. Select flows by ID, or by a search filter (the same

@@ -71,9 +71,9 @@ Use a dedicated, least-privilege organization API key for CI and store it as a r
 | `organization-id` | yes | — | Echopoint organization ID. |
 | `flow-id` | one of | — | A single flow ID. Mutually exclusive with `flow-ids` / `tags`. |
 | `flow-ids` | one of | — | Comma- or newline-separated flow IDs. Mutually exclusive with `flow-id` / `tags`. |
-| `tags` | one of | — | Comma- or newline-separated flow tags; flows are selected via flow search. Mutually exclusive with `flow-id` / `flow-ids`. Also requires `flows:read`. |
+| `tags` | one of | — | Comma- or newline-separated flow tags; runs the tests with them, never a function or an automation. Mutually exclusive with `flow-id` / `flow-ids`. Also requires `flows:read`. |
 | `match-mode` | no | `any` | Tag match mode when using `tags`: `any` or `all`. |
-| `ignore-modules` | no | `false` | With `tags`, skip module flows among the matches (passes `--ignore-modules`). `true` or `false`; ignored, with a warning, when selecting by `flow-id` / `flow-ids`. |
+| `ignore-modules` | no | `false` | No effect since the CLI after v8.1.0: `tags` runs only tests. Still passed on, for a workflow that pins an older `cli-version`. `true` or `false`. |
 | `api-url` | no | CLI default | Echopoint API base URL, e.g. `https://apidev.echopoint.dev`. |
 | `environment` | no | — | Environment key for resolved inputs/env. |
 | `cli-version` | no | `latest` | `echopoint` CLI release to download. |
@@ -137,16 +137,9 @@ Run a tagged suite against a specific environment (e.g. a post-deploy smoke gate
     parallel: '3'
 ```
 
-Skip module flows (reusable building blocks other flows call) among the tag matches, as schedules do:
+`tags` runs only the flows whose role is `test`. To run a function or an automation, such as a deploy, give its id with `flow-id` or `flow-ids` ([roles](flows.md#flow-role)). Automations are left out only when Echopoint stores the role `automation`; an older Echopoint answers `test` for them.
 
-```yaml
-- uses: nanostack-dev/echopoint-cli@v1
-  with:
-    api-key: ${{ secrets.ECHOPOINT_API_KEY }}
-    organization-id: ${{ secrets.ECHOPOINT_ORG_ID }}
-    tags: smoke
-    ignore-modules: 'true'
-```
+> **Changed after CLI v8.1.0.** `tags` no longer runs functions. Workflows that pass `ignore-modules` keep working.
 
 Run against an environment:
 

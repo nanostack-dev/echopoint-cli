@@ -7,11 +7,13 @@
 | Environment | Named overlay of variables, one entry of the organization's catalog (Echopoint ADR-0043). A shared environment is seen by every workspace; a workspace environment by its workspace only. A name is unique in the organization. |
 | Flow | Graph identified by an ID and free-text name; it has no slug. |
 | Flow file | YAML file `*.flow.yaml`. `flow create -f` and `flow update -f` compile it into the JSON the API stores. `--json` sends a JSON file unchanged. The API does not store the YAML. |
-| Monitor | Recurring execution configuration selecting flows by tags or explicit IDs, on a cron or interval cadence. It is the API's flow schedule: the `/monitors` paths keep the `FlowSchedule` operation names. |
+| Monitor | Recurring execution configuration selecting tests by tags or explicit IDs, on a cron or interval cadence. It is the API's flow schedule: the `/monitors` paths keep the `FlowSchedule` operation names. |
 | Health policy | The `health_policy` of a monitor (`confirmation_runs`, `recovery_runs`, `freshness_seconds`). A monitor with one runs on an interval of 60 to 86400 seconds, measures health from its scheduled runs and can be bound to a status page. Diagnostic runs never confirm health. A probe was this concept under another name and no longer exists. |
 | Flow history | Undo list of a flow's earlier states (`flow history`). Each entry is a version: a snapshot that is never changed. A save stores the state it replaces when the newest version is at least 10 minutes old; a restore always stores it; a flow keeps 30. Launches and monitors run the flow as it is now, never a version. There is no publish step. |
-| Flow role | `test` (default) or `function`; set with `flow role <flow-id> --set`. |
-| Function flow | Flow with role `function`: a reusable parameterized flow (`input` and `output` contract nodes) that other flows call through a module node or callers invoke directly over HTTP / MCP. Monitors skip it when their tags match unless the monitor sets `ignore_modules` to false. `flow run --tag` runs it unless `--ignore-modules` is passed. |
+| Flow role | What a flow is for: `test` (default), `function` or `automation`; set with `flow role <flow-id> --set`. Only a test is picked by a tag, only a function is called by a module node. |
+| Function flow | Flow with role `function`: a reusable parameterized flow (`input` and `output` contract nodes) that other flows call through a module node or callers invoke directly over HTTP / MCP. |
+| Automation | Flow with role `automation`: it does work, such as a deploy, when an event or a person starts it. Only an automation has `event` and `run_tests` nodes. |
+| Test grant | Permission of a workspace for another one to run its tests from a Run tests step (`workspace test-grant`). |
 | Collection | API request grouping identified by an ID and name. |
 | Spec | OpenAPI document stored in Echopoint, addressed by a unique slug with a separate title. |
 | Cloud | Echopoint operates the execution runner. |

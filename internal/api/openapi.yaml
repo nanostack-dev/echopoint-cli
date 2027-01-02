@@ -2039,15 +2039,31 @@ paths:
         survives deletion of flows and executions, excludes self-hosted and
         ephemeral launches, and leaves accepted jobs and idempotent replays valid.
 
+        A run with a browser step on Cloud counts in every limit above and in two of its own, one
+        for the organization and one for the fleet, both in any 24 hours. Past them the launch
+        answers 429 `DAILY_EXECUTION_LIMIT_EXCEEDED` with `scope: organization_cloud_browser` or
+        `scope: cloud_browser_fleet`. Such a run lasts at most 300 seconds.
+
         A flow whose definition, a referenced flow or a loop or poll body has a `postgres`,
         `redis`, `bash` or `browser` step, or a request with `internal_network` true, cannot run on
         Cloud: a database step or an internal request reaches a private network, a `bash` step runs
         a command on the runner host and a `browser` step runs Chromium there. Without a `runner_type` it runs on a self-hosted runner (any other flow runs on
         Cloud); `self_hosted` and `ephemeral` are kept; `cloud` answers 400
-        `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. A `bash` step runs only on a
+        `FLOW_NEEDS_SELF_HOSTED_RUNNER` naming the steps. Browser steps are different for an
+        organization whose license usage answers `rules.browser_steps_on_cloud` true: a flow whose
+        only steps of this list are browser steps runs on Cloud with `cloud`, and also without a
+        `runner_type` unless the flow has runner labels. When it has other steps of this list too,
+        the refusal names only those. A `bash` step runs only on a
         self-hosted runner that declares `bash_node`, and a `browser` step only on one that
         declares `browser_node`, and `browser_page_settings` when the step has page settings such as `device` or `mocks`, `browser_video` when the step records a video, `browser_page_errors` when the step fails on errors of the page, and `browser_session` when the step keeps a session or starts with one: a runner or CLI without it that claims the job fails the run with `RUNNER_UPGRADE_REQUIRED`. A request or stream step with `follow_redirects` needs `follow_redirects` in the same way. A `postgres` or `redis` step that
         names no matching database package answers 400 `DATABASE_STEP_INVALID`.
+
+        A flow that calls, at any depth, a flow that is not a function answers 409
+        `MODULE_TARGET_NOT_FUNCTION` with the step and the flow it calls. A stored flow, or a function it
+        calls, with an `event` or `run_tests` step and another role than automation answers 409
+        `STEP_NEEDS_AUTOMATION`. A `run_tests` step whose `timeout_ms` is longer than the run may last answers
+        400 `RUN_TESTS_TIMEOUT_TOO_LONG`. An ephemeral launch of an
+        automation needs `accepts_automation` (409 `AUTOMATION_LAUNCH_NOT_ACCEPTED`).
       operationId: launchFlow
       parameters:
         - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
@@ -3239,10 +3255,11 @@ paths:
         - Flows
       summary: Update Flow
       description: |
-        Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to demote a function. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
+        Updates an existing flow. Send `source` to save a flow file; the server compiles it and stores JSON. The file replaces the whole flow: name, version, definition and layout come from the file. For `description`, `tags`, `role` and `metadata` a value the file sets wins, a value sent alongside the file applies when the file leaves it out, and with neither the stored value is kept. Send `tags: []` or `description: ""` in the file or alongside it to clear them, and `role: test` to make a function or an automation a test. A folder in the file does not move the flow. A file that does not compile returns 400 `INVALID_FLOW_DEFINITION` and changes nothing; that includes a tag that breaks the tag pattern, more than 32 tags and edges that form a cycle. Omit `source` to send JSON as before.
         Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a save over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the last save wins. A save that sends no steps, such as a rename, does not need it.
         A browser step that the update adds or changes is checked as a run checks it: one that cannot run returns 400 `INVALID_FLOW_DEFINITION` with `reason: browser_step`, `node_id` and, for a mistake in one of its steps, `browser_step`, and changes nothing. The other steps may be unfinished; a launch checks them.
         Saving a definition with a step of an integration the organization's plan does not include returns 403 `INTEGRATION_NOT_LICENSED` and changes nothing; a change that sends no definition, such as a rename, is not checked.
+        An `event` or `run_tests` step needs `role: automation` (400 `STEP_NEEDS_AUTOMATION`). A module step calls a function only (400 `MODULE_TARGET_NOT_FUNCTION`). Changing the role of a function that has callers returns 409 `FLOW_HAS_CALLERS`, and changing the role of a test that monitors pick returns 409 `FLOW_LEAVES_MONITORS` until the call repeats with `confirm_leave_monitors`.
       operationId: updateFlow
       parameters:
         - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
@@ -5851,6 +5868,7 @@ paths:
       description: |
         Copies a saved version's definition and metadata back into the flow.
         The original version is preserved. Execution history of steps the restored definition no longer holds is deleted, as on an update.
+        A version keeps no role, and a restore never changes the role of the flow: a version with an `event` or `run_tests` step restores on an automation only (400 `STEP_NEEDS_AUTOMATION`), and one with an `input` or `output` step on a function only (400 `INVALID_FLOW_DEFINITION`).
         Send `expected_definition_hash`, the `definition_hash` of the flow you read, to keep what others changed since: a restore over changed steps returns 409 `FLOW_CHANGED_SINCE_READ` and changes nothing. Without it the restore replaces whatever the flow holds.
         A concurrent write to the flow returns 409 `FLOW_VERSION_CONFLICT`; read the flow again and retry.
       operationId: restoreFlowVersion
@@ -6113,13 +6131,14 @@ paths:
         One row per flow that finished a run in the window, most runs first:
         how often it ran and failed, how long its runs took, and how many HTTP
         calls they sent. A deleted flow has no row, and its runs count in no
-        analytics read.
+        analytics read. `include=series` adds when each flow ran and failed.
         Not paginated: an aggregate computed per request over the window, not a persisted collection, so it has no search.
       operationId: listFlowAnalytics
       parameters:
         - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
         - $ref: '#/components/parameters/AnalyticsWindowQuery'
         - $ref: '#/components/parameters/AnalyticsFlowRoleQuery'
+        - $ref: '#/components/parameters/FlowAnalyticsIncludeQuery'
       responses:
         "200":
           description: Per-flow analytics.
@@ -6388,6 +6407,153 @@ paths:
       x-ai-tool: true
       x-ai-title: Get execution
       x-ai-read-only: true
+  /flows/{flowId}/executions/{executionId}/cancel:
+    parameters:
+      - name: flowId
+        in: path
+        description: The unique identifier of the flow.
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: executionId
+        in: path
+        description: The unique identifier of the execution.
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    post:
+      tags:
+        - Flows
+      summary: Stop a run
+      description: |
+        Stops a run that is waiting or running: it ends `cancelled` at once and its runner job is
+        failed, so nothing that a runner reports later changes it. The runner stops when Echopoint
+        next refuses its progress or its heartbeat, so a step that already started can still finish.
+        Steps that always run (clean-up) do not run after a stop. A run that already ended is
+        returned as it is.
+      operationId: cancelFlowExecution
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      responses:
+        "200":
+          description: The run, cancelled or already ended.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaunchFlowAcceptedResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+      security:
+        - BearerAuth:
+            - workspace.flows:execute
+        - ApiKeys:
+            - flows:execute
+      x-ai-description: Stop a run that is waiting or running. Its clean-up steps do not run.
+      x-ai-tool: true
+      x-ai-title: Stop a run
+      x-ai-read-only: false
+  /runner/jobs/{jobId}/tests/{nodeId}:
+    parameters:
+      - $ref: '#/components/parameters/RunnerJobIDParameter'
+      - name: nodeId
+        in: path
+        description: The `run_tests` step of the job's run.
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+    put:
+      tags:
+        - Runner
+      summary: Start the tests of a step
+      description: |
+        Chooses the tests of a `run_tests` step from the run's own copy of the flow, and starts the
+        first ones. Repeating it starts no test twice: it answers the tests that exist and starts the
+        next ones when there is room. Launch injects the URL without the node id as `run_tests.url`.
+        Authenticate with the job token.
+
+        When nothing can start, it answers 409 with `TESTS_NOT_FOUND`, `TESTS_LIMIT`,
+        `TESTS_WORKSPACE_NOT_ALLOWED`, `TESTS_CANNOT_RUN_TESTS` or `TESTS_NO_RUNNER`, and the message names
+        the fault. The request is refused with 401 once the run has ended.
+      operationId: startRunnerJobTests
+      responses:
+        "200":
+          description: The tests of the step.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestBatch'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security:
+        - JobToken: []
+      x-ai-danger: 'Not a person action: runner protocol, machine-to-machine and authenticated by a job token.'
+    get:
+      tags:
+        - Runner
+      summary: Read the tests of a step
+      description: |
+        Reads the tests of a `run_tests` step and starts the next ones when there is room, so the
+        runner that waits keeps the step going. Authenticate with the job token. A step that started
+        no tests answers 409 `TESTS_NOT_STARTED`. The request is refused with 401 once the run has
+        ended.
+      operationId: getRunnerJobTests
+      responses:
+        "200":
+          description: The tests of the step.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestBatch'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security:
+        - JobToken: []
+      x-ai-danger: 'Not a person action: runner protocol, machine-to-machine and authenticated by a job token.'
+    delete:
+      tags:
+        - Runner
+      summary: Stop the tests of a step
+      description: |
+        Stops the tests of a `run_tests` step that still run and starts no other one. Repeating it
+        changes nothing. Authenticate with the job token. A step that started no tests answers 409
+        `TESTS_NOT_STARTED`. The request is refused with 401 once the run has ended: Echopoint stops
+        the tests of an ended run itself.
+      operationId: stopRunnerJobTests
+      responses:
+        "200":
+          description: The tests of the step.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestBatch'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security:
+        - JobToken: []
+      x-ai-danger: 'Not a person action: runner protocol, machine-to-machine and authenticated by a job token.'
   /runner/jobs/{jobId}/webhook-requests:
     parameters:
       - $ref: '#/components/parameters/RunnerJobIDParameter'
@@ -6455,6 +6621,104 @@ paths:
       security:
         - JobToken: []
       x-ai-danger: 'Not a person action: runner protocol, machine-to-machine and authenticated by a job token.'
+  /flows/{flowId}/executions/{executionId}/tests:
+    parameters:
+      - name: flowId
+        in: path
+        description: The unique identifier of the flow.
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: executionId
+        in: path
+        description: The unique identifier of the execution.
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    get:
+      tags:
+        - Flows
+      summary: List the tests of a run
+      description: 'Returns each test that the `run_tests` steps of a run started, with its state and its run, and, for a test that such a step started, the run that started it. Not paginated: a run holds a handful of steps, and each holds at most the flows-per-run limit of the plan.'
+      operationId: listExecutionTests
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      responses:
+        "200":
+          description: The tests.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionTests'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+      security:
+        - BearerAuth:
+            - workspace.flows:read
+        - ApiKeys:
+            - flows:read
+      x-ai-tool: true
+      x-ai-title: List the tests of a run
+      x-ai-read-only: true
+  /flows/{flowId}/preview-tests:
+    parameters:
+      - name: flowId
+        in: path
+        description: The flow that holds, or will hold, the step.
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+    post:
+      tags:
+        - Flows
+      summary: Preview the tests of a step
+      description: |
+        Resolves the settings of a `run_tests` step exactly as a run would, and starts nothing. The answer
+        lists the tests, or says in `refusal` why the step would start none. Tests of another
+        workspace are listed only when that workspace allows this one to run them.
+      operationId: previewTests
+      parameters:
+        - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreviewTestsRequest'
+      responses:
+        "200":
+          description: The tests, or the refusal.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestsPreview'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+      security:
+        - BearerAuth:
+            - workspace.flows:read
+        - ApiKeys:
+            - flows:read
+      x-ai-tool: true
+      x-ai-title: Preview the tests of a step
+      x-ai-read-only: true
   /flows/{flowId}/executions/{executionId}/stream:
     parameters:
       - name: flowId
@@ -6796,6 +7060,8 @@ paths:
         deleted 7 days after it ends. Follow it on `/flows/{flowId}/executions/{executionId}/stream`.
 
         Only `postgres` and `redis` steps run; another kind answers 400 `STEP_RUN_UNSUPPORTED_NODE`.
+        The saved flow passes the same checks as at a launch: 409 `STEP_NEEDS_AUTOMATION` and 409
+        `MODULE_TARGET_NOT_FUNCTION` mean what they mean there.
 
         `values` gives the outputs of the upstream steps the step reads, as
         `{"<node id>": {"<output>": value}}`; a step in a loop or poll body also reads `item` and
@@ -7026,6 +7292,42 @@ paths:
       x-ai-tool: true
       x-ai-title: Search node execution history
       x-ai-read-only: true
+  /warnings:
+    parameters:
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+      - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
+    get:
+      tags:
+        - Warnings
+      summary: List Warnings
+      description: |
+        Returns what a member should fix in the workspace, for the Home page: enabled monitors that
+        run nothing, could not start their flows, or failed more than 24 hours ago; monitors of a
+        public status page whose failures alert nobody; API keys used in the last 14 days that
+        expired or expire within 14 days, unless they were made to live no longer than that; and Cloud monitors that plan more runs than the daily
+        limit. An empty list means that nothing is wrong. Each request reads the current state, so
+        a warning ends as soon as its cause does. API keys and the Cloud limit belong to the
+        organization, not to the workspace; a caller without api_key:read gets no API key warning.
+        A flow that failed in the last 24 hours is not a warning: read the executions. The order
+        is not significant. Callable by bearer users and API keys scoped with flows:read.
+      operationId: listWarnings
+      responses:
+        "200":
+          description: Warnings retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceWarningListResponse'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      security:
+        - BearerAuth:
+            - workspace.flows:read
+        - ApiKeys:
+            - flows:read
+      x-ai-danger: 'Web app only: one answer mixes monitors, API keys and the plan, which the member allows an agent to read one by one (ADR-0040).'
   /workspaces:
     parameters:
       - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
@@ -7317,6 +7619,97 @@ paths:
             - workspaces:join
       x-ai-tool: true
       x-ai-title: Join workspace
+      x-ai-read-only: false
+  /workspaces/{workspaceId}/test-grants:
+    parameters:
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+      - $ref: '#/components/parameters/WorkspaceIDPathParameter'
+    get:
+      tags:
+        - Workspaces
+      summary: List the workspaces that may run these tests
+      description: 'Lists the other workspaces whose `run_tests` steps may run the tests of this workspace. The tests still run here, with the variables and secrets of this workspace. Not paginated: one entry at most per workspace of the organization. Requires workspace.settings:update on the workspace.'
+      operationId: listWorkspaceTestGrants
+      responses:
+        "200":
+          description: The workspaces that may run the tests.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceTestGrantListResponse'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      security:
+        - BearerAuth:
+            - workspace.settings:update
+        - ApiKeys:
+            - workspace.settings:update
+      x-ai-tool: true
+      x-ai-title: List workspaces that may run these tests
+      x-ai-read-only: true
+  /workspaces/{workspaceId}/test-grants/{grantedWorkspaceId}:
+    parameters:
+      - $ref: '#/components/parameters/RequiredOrganizationIDHeader'
+      - $ref: '#/components/parameters/WorkspaceIDPathParameter'
+      - name: grantedWorkspaceId
+        in: path
+        description: The workspace that runs the tests.
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+    put:
+      tags:
+        - Workspaces
+      summary: Let a workspace run these tests
+      description: Lets the `run_tests` steps of another workspace of the organization run the tests of this one. Repeating it changes nothing. A workspace always runs its own tests, so naming this one answers 409 `TEST_GRANT_NOT_NEEDED`; an unknown workspace answers 404 `WORKSPACE_NOT_FOUND`. Requires workspace.settings:update on the workspace that owns the tests.
+      operationId: addWorkspaceTestGrant
+      responses:
+        "200":
+          description: The workspace may run the tests.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceTestGrant'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+      security:
+        - BearerAuth:
+            - workspace.settings:update
+        - ApiKeys:
+            - workspace.settings:update
+      x-ai-tool: true
+      x-ai-title: Let a workspace run these tests
+      x-ai-read-only: false
+    delete:
+      tags:
+        - Workspaces
+      summary: Stop letting a workspace run these tests
+      description: Removes the permission. Tests that already run finish; no other one starts. Repeating it changes nothing. Requires workspace.settings:update on the workspace that owns the tests.
+      operationId: removeWorkspaceTestGrant
+      responses:
+        "204":
+          description: The workspace may not run the tests.
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      security:
+        - BearerAuth:
+            - workspace.settings:update
+        - ApiKeys:
+            - workspace.settings:update
+      x-ai-tool: true
+      x-ai-title: Stop letting a workspace run these tests
       x-ai-read-only: false
   /workspaces/{workspaceId}/roles:
     parameters:
@@ -8122,7 +8515,7 @@ paths:
       tags:
         - Monitors
       summary: Preview Tag-Suite Flows
-      description: Resolves which workspace flows currently match a tag selector, reporting truncation against an optional fan-out cap. Callable by bearer users and API keys scoped with flows:read.
+      description: Resolves which tests of the workspace currently match a tag selector. Callable by bearer users and API keys scoped with flows:read.
       operationId: previewScheduleTags
       parameters:
         - $ref: '#/components/parameters/RequiredWorkspaceIDHeader'
@@ -10825,15 +11218,19 @@ components:
       default: any
     FlowRole:
       description: |
-        How a flow may be run (ADR-0037). A `test` flow verifies a scenario and produces a
-        pass/fail verdict. A `function` flow is a reusable parameterized building block
-        with `input`/`output` contract nodes that other flows call through a module
-        (`Function call`) step: you can still launch it directly to test it, but schedules
-        skip it when their tags match it unless the schedule sets `ignore_modules` to false.
+        What a flow is for. Its author chooses it; Echopoint never changes it.
+
+        - `test` checks a scenario and passes or fails. Only tests are picked by a tag: by a
+          monitor, by the CLI and by a `run_tests` step.
+        - `function` is a building block with `input`/`output` contract nodes. Only a function
+          can be called by a module (`Function call`) step.
+        - `automation` does work, such as a deploy. Only an automation may hold an `event` or a
+          `run_tests` step, and no tag ever picks it.
       type: string
       enum:
         - test
         - function
+        - automation
     SearchRequest:
       description: Generic search request template
       type: object
@@ -13563,6 +13960,7 @@ components:
           redis: '#/components/schemas/RedisFlowNode'
           bash: '#/components/schemas/BashFlowNode'
           browser: '#/components/schemas/BrowserFlowNode'
+          run_tests: '#/components/schemas/RunTestsFlowNode'
           input: '#/components/schemas/InputFlowNode'
           output: '#/components/schemas/OutputFlowNode'
           event: '#/components/schemas/EventFlowNode'
@@ -13582,6 +13980,7 @@ components:
         - $ref: '#/components/schemas/RedisFlowNode'
         - $ref: '#/components/schemas/BashFlowNode'
         - $ref: '#/components/schemas/BrowserFlowNode'
+        - $ref: '#/components/schemas/RunTestsFlowNode'
         - $ref: '#/components/schemas/InputFlowNode'
         - $ref: '#/components/schemas/OutputFlowNode'
         - $ref: '#/components/schemas/EventFlowNode'
@@ -13693,6 +14092,286 @@ components:
               const: sse
             data:
               $ref: '#/components/schemas/SseNodeData'
+    RunTestsFlowNode:
+      description: |
+        Runs test flows, each as a run of its own, and waits for them. The step passes when every test
+        passes. Only a flow with `role: automation` may hold one (400 `STEP_NEEDS_AUTOMATION`), at the top
+        level, not in a loop or a poll. Its outputs are `total`, `passed`, `failed` and `tests`.
+      allOf:
+        - $ref: '#/components/schemas/BaseFlowNode'
+        - type: object
+          required:
+            - data
+          properties:
+            type:
+              type: string
+              const: run_tests
+            data:
+              $ref: '#/components/schemas/RunTestsNodeData'
+    RunTestsNodeData:
+      description: |
+        Which tests a `run_tests` step runs, and how. Echopoint chooses the tests when the step starts,
+        and the list does not change after that. When the step cannot run what it names, it starts
+        nothing and fails with one of these codes:
+
+        - `TESTS_NOT_FOUND`: no test matches, fewer than `min_tests` match, or a flow chosen by id is gone
+          or is not a test.
+        - `TESTS_LIMIT`: more tests than the flows-per-run limit of the plan.
+        - `TESTS_WORKSPACE_NOT_ALLOWED`: the workspace of the tests does not let this one run them.
+        - `TESTS_CANNOT_RUN_TESTS`: a `run_tests` step started this run.
+        - `TESTS_NO_RUNNER`: no runner would be left for the tests. The only self-hosted runner that could
+          take them is the one that waits for them, and it runs one flow at a time. Or every
+          place on Echopoint Cloud that a test needs would be held by a run that waits for tests.
+
+        A test that is no test any more when its turn comes fails, and the others still run.
+      type: object
+      properties:
+        tags:
+          description: Runs the tests of the workspace with these tags. Give `tags`, `flow_ids` or both.
+          type: array
+          maxItems: 32
+          items:
+            type: string
+            maxLength: 20
+          examples:
+            - - checkout
+        tag_match_mode:
+          $ref: '#/components/schemas/TagMatchMode'
+          description: Whether a test needs any or all of the tags. Omitted means any.
+        flow_ids:
+          description: Tests chosen by hand, added to those of the tags. A test that both name runs once.
+          type: array
+          maxItems: 200
+          items:
+            type: string
+            format: uuid
+        workspace_id:
+          description: The workspace of the tests. Omitted means the workspace of this flow. Another workspace must allow this one (`listWorkspaceTestGrants`).
+          type: string
+          minLength: 1
+          maxLength: 255
+        environment_key:
+          description: The environment the tests run in, read in the workspace of the tests. Omitted means the environment of this run.
+          type: string
+          maxLength: 255
+          examples:
+            - dev
+        runner_type:
+          $ref: '#/components/schemas/RunnerType'
+          description: Where the tests run, as for a launch. `ephemeral` is refused on save with 400 `INVALID_FLOW_DEFINITION`, because no caller claims the jobs.
+        parallel:
+          description: How many tests run at the same time. Omitted means 3.
+          type: integer
+          minimum: 1
+          maximum: 50
+        min_tests:
+          description: The fewest tests to run. With fewer, the step starts nothing and fails. Omitted means 1.
+          type: integer
+          minimum: 1
+        on_failure:
+          $ref: '#/components/schemas/RunTestsOnFailure'
+        timeout_ms:
+          description: How long the step waits for all its tests, in milliseconds. Then it stops them and fails. Omitted means 600000 (10 minutes). The step always ends a little before the limit of its run. A launch refuses a longer wait than the run may last with 400 `RUN_TESTS_TIMEOUT_TOO_LONG`.
+          type: integer
+          minimum: 1000
+          maximum: 3600000
+    RunTestsOnFailure:
+      description: What a `run_tests` step does after a test failed. `run_all` still runs the others; `stop` starts no other test and lets the running ones finish. Omitted means `run_all`.
+      type: string
+      enum:
+        - run_all
+        - stop
+    TestRunStatus:
+      description: |
+        `queued`: not started yet. `waiting`: started, and no runner took it yet. `running`, `passed`,
+        `failed`, `cancelled`: as its run. `not_started`: the step ended before it started this test.
+      type: string
+      enum:
+        - queued
+        - waiting
+        - running
+        - passed
+        - failed
+        - cancelled
+        - not_started
+    TestRun:
+      description: One test of a `run_tests` step.
+      type: object
+      required:
+        - flow_id
+        - flow_name
+        - workspace_id
+        - status
+      properties:
+        flow_id:
+          type: string
+          format: uuid
+        flow_name:
+          description: The name of the test when the step started.
+          type: string
+        workspace_id:
+          description: The workspace of the test and of its run.
+          type: string
+        execution_id:
+          description: The run of the test. Absent when the test did not start.
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/TestRunStatus'
+        started_at:
+          description: When a runner started the test.
+          type: string
+          format: date-time
+        duration_ms:
+          description: How long the test ran. Absent while it runs.
+          type: integer
+          format: int64
+          minimum: 0
+        error_message:
+          description: Why the test failed or did not start.
+          type: string
+    TestBatchStatus:
+      description: '`running`: a test is queued, waiting or running. `passed`: every test passed. `failed`: a test did not pass. `cancelled`: the step or its run was stopped.'
+      type: string
+      enum:
+        - running
+        - passed
+        - failed
+        - cancelled
+    TestBatch:
+      description: The tests of one `run_tests` step of one run.
+      type: object
+      required:
+        - node_id
+        - status
+        - total
+        - passed
+        - failed
+        - tests
+      properties:
+        node_id:
+          type: string
+        status:
+          $ref: '#/components/schemas/TestBatchStatus'
+        total:
+          type: integer
+        passed:
+          type: integer
+        failed:
+          description: Tests that failed or were cancelled. A test that did not start is not counted.
+          type: integer
+        tests:
+          type: array
+          items:
+            $ref: '#/components/schemas/TestRun'
+    TestParentRun:
+      description: The run whose `run_tests` step started a test.
+      type: object
+      required:
+        - execution_id
+        - flow_id
+        - workspace_id
+        - node_id
+      properties:
+        execution_id:
+          type: string
+          format: uuid
+        flow_id:
+          type: string
+          format: uuid
+        flow_name:
+          description: The current name of the flow. Absent when the flow is deleted.
+          type: string
+        workspace_id:
+          type: string
+        node_id:
+          description: The `run_tests` step that started the test.
+          type: string
+    ExecutionTests:
+      description: The tests that a run started, and the run that started it.
+      type: object
+      required:
+        - batches
+      properties:
+        batches:
+          description: One entry per `run_tests` step that started, in the order they started.
+          type: array
+          items:
+            $ref: '#/components/schemas/TestBatch'
+        started_by:
+          $ref: '#/components/schemas/TestParentRun'
+    PreviewTestsRequest:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/RunTestsNodeData'
+    TestsPreview:
+      description: What a `run_tests` step would run now, or why it would start nothing.
+      type: object
+      required:
+        - workspace_id
+        - tests
+      properties:
+        workspace_id:
+          description: The workspace of the tests.
+          type: string
+        tests:
+          description: The tests that match, in the order they start. Empty when the refusal says that this workspace may not run them.
+          type: array
+          items:
+            $ref: '#/components/schemas/PreviewedTest'
+        refusal:
+          $ref: '#/components/schemas/TestsRefusal'
+    PreviewedTest:
+      type: object
+      required:
+        - flow_id
+        - flow_name
+      properties:
+        flow_id:
+          type: string
+          format: uuid
+        flow_name:
+          type: string
+    TestsRefusal:
+      description: Why a `run_tests` step would start nothing.
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          description: The code the run would fail with, such as `TESTS_NOT_FOUND`.
+          type: string
+        message:
+          type: string
+    WorkspaceTestGrant:
+      description: A workspace that may run the tests of another one with a `run_tests` step.
+      type: object
+      required:
+        - workspace_id
+        - created_at
+      properties:
+        workspace_id:
+          description: The workspace that may run the tests.
+          type: string
+        name:
+          description: The name of that workspace.
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    WorkspaceTestGrantListResponse:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkspaceTestGrant'
     WebhookWaitFlowNode:
       allOf:
         - $ref: '#/components/schemas/BaseFlowNode'
@@ -13959,15 +14638,18 @@ components:
               $ref: '#/components/schemas/BrowserNodeData'
     BrowserNodeData:
       description: |
-        Runs steps in Chromium on a self-hosted runner: open a page, fill a form, click, check
+        Runs steps in Chromium: open a page, fill a form, click, check
         what a person sees, read a value. The result body is `values` (what `read` steps saved,
         by `save_as`), `final_url`, `title` and `duration_ms`; the result also reports each step
         and its screenshots, the files in `downloads`, `video` when the step records one, and
         `page_errors` when `fail_on_page_errors` failed it. With `keep_session` it also has the
-        secret output `session`. It runs only on a self-hosted runner whose operator enabled browser
-        steps (the runner declares the capability `browser_node`) or in the echopoint CLI on a machine
-        with Chromium, never on Echopoint Cloud. A launch with no runner type goes to a self-hosted runner, and a launch
-        on a Cloud runner is refused with `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Each node starts its own
+        secret output `session`. It runs on a self-hosted runner whose operator enabled browser
+        steps (the runner declares the capability `browser_node`), in the echopoint CLI on a machine
+        with Chromium, and on Echopoint Cloud for an organization whose license usage answers
+        `rules.browser_steps_on_cloud` true. On Cloud the pages must be on public addresses and the
+        run lasts at most 300 seconds. For any other organization a launch with no runner type goes
+        to a self-hosted runner, and a launch on a Cloud runner is refused with
+        `FLOW_NEEDS_SELF_HOSTED_RUNNER`. Each node starts its own
         browser with a new profile, and all its steps share it. The first step that fails ends
         the node, and no step is retried. Inside a loop, a poll or a module flow the result
         keeps no list of steps, no screenshots and no `page_errors`.
@@ -14513,13 +15195,12 @@ components:
           minItems: 1
     EventFlowNode:
       description: |
-        A control-plane node that starts a run when an outside event arrives (ADR-0059). A flow
-        with at least one event node is an automation (`Flow.is_automation`); when several event
+        A control-plane node that starts a run when an outside event arrives (ADR-0059). Only a
+        flow with `role: automation` may hold one (400 `STEP_NEEDS_AUTOMATION`); when several event
         nodes exist, whichever fires starts the run. An event node has no incoming edges, its
         outgoing edges are `success`, and it carries no `assertions`, `outputs` or `run_when`;
         a definition that breaks one of these rules is refused with 400 `INVALID_FLOW_DEFINITION`.
-        A function flow (`role: function`) with an event node is refused with 400
-        `EVENT_NODE_IN_FUNCTION_FLOW`. An event node id that equals a flow variable key is
+        An event node id that equals a flow variable key is
         refused with 400 `EVENT_NODE_ID_CONFLICT`. Launch removes event nodes and their edges
         before it parses the flow or builds the runner payload, and passes the event as one
         object input named after the node id, so a later node reads `{{<event node id>.ref}}`.
@@ -14559,8 +15240,7 @@ components:
         read; with it, from that workspace GitHub App's trigger webhook. A push that deletes its
         branch or tag starts nothing. The run receives the event as the object input
         `{{<node id>}}`, with the fields of `GithubEventInput`; that input wins over a workspace or
-        flow variable of the same name. A module step cannot call a flow that holds an event node
-        (400 `MODULE_TARGET_IS_AUTOMATION`).
+        flow variable of the same name.
       type: object
       required:
         - source
@@ -15254,7 +15934,6 @@ components:
         - tags
         - role
         - expose_on_mcp
-        - is_automation
         - created_at
         - updated_at
       properties:
@@ -15313,12 +15992,8 @@ components:
         role:
           $ref: '#/components/schemas/FlowRole'
         expose_on_mcp:
-          description: Whether this Function flow is registered as a callable tool on the remote /mcp endpoint. Always false for `test` flows.
+          description: Whether this Function flow is registered as a callable tool on the remote /mcp endpoint. Always false for a flow that is not a function.
           type: boolean
-        is_automation:
-          description: Whether the flow has at least one `event` node, so an outside event starts its runs (ADR-0059). Derived from the definition; never sent.
-          type: boolean
-          readOnly: true
         event_node_failures:
           description: |
             The last launch each event node's delivery could not start, present on `getFlow`,
@@ -15400,7 +16075,10 @@ components:
           uniqueItems: true
         role:
           $ref: '#/components/schemas/FlowRole'
-          description: How the flow may be run. Omitted defaults to `test`.
+          description: |
+            What the flow is for. Omitted defaults to `test`. A definition with an `event` or `run_tests`
+            step needs `automation`: any other role, and an omitted one, answers 400
+            `STEP_NEEDS_AUTOMATION` with `node_id`, `node_type` and `role`.
         expose_on_mcp:
           description: Expose this Function flow as a callable tool on `/mcp`. Only valid when `role` is `function` (400 `EXPOSE_ON_MCP_REQUIRES_FUNCTION` otherwise). Omitted defaults to `false`.
           type: boolean
@@ -15470,9 +16148,18 @@ components:
           uniqueItems: true
         role:
           $ref: '#/components/schemas/FlowRole'
-          description: How the flow may be run. Omit to preserve the current role.
+          description: |
+            What the flow is for. Omit to keep the current role. A flow that holds an `event` or
+            `run_tests` step stays an automation (400 `STEP_NEEDS_AUTOMATION`), and a function that
+            other flows call stays a function (409 `FLOW_HAS_CALLERS`, with the `callers`).
+        confirm_leave_monitors:
+          description: |
+            Confirms that a test which changes to another role leaves the monitors that pick it. Without
+            it the change answers 409 `FLOW_LEAVES_MONITORS` with the `monitors` (`id` and `name`) and
+            changes nothing. With it, the flow is also removed from the monitors that name it by id.
+          type: boolean
         expose_on_mcp:
-          description: Expose this Function flow as a callable tool on `/mcp`. Omit to preserve the current setting; demoting a flow to `test` without setting this field automatically resets it to `false`. Setting `true` on a `test` flow returns 400 `EXPOSE_ON_MCP_REQUIRES_FUNCTION`.
+          description: Expose this Function flow as a callable tool on `/mcp`. Omit to preserve the current setting; changing a function to another role without setting this field resets it to `false`. Setting `true` on a flow that is not a function returns 400 `EXPOSE_ON_MCP_REQUIRES_FUNCTION`.
           type: boolean
         source:
           description: |
@@ -15749,12 +16436,69 @@ components:
                 type: number
               "y":
                 type: number
+        notes:
+          description: What people write on the canvas to explain the flow. Notes never run.
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/FlowNote'
         target_environment_key:
           description: Optional default environment key to use when launching this flow. It names an environment of the organization or of the flow's workspace.
           type: string
           examples:
             - staging
       additionalProperties: true
+    FlowNote:
+      description: A `note` is a sticky note, free or linked to steps; a `section` is a titled area drawn around its steps.
+      type: object
+      required:
+        - id
+        - kind
+        - text
+      properties:
+        id:
+          description: Unique in the flow; the author chooses it.
+          type: string
+          minLength: 1
+          maxLength: 64
+        kind:
+          type: string
+          enum:
+            - note
+            - section
+          x-enum-varnames:
+            - FlowNoteKindNote
+            - FlowNoteKindSection
+        title:
+          description: Heading of a section.
+          type: string
+          maxLength: 120
+        text:
+          description: "Markdown: headings, `-` lists, bold, code and links."
+          type: string
+          maxLength: 5000
+        node_ids:
+          description: Steps the note is about. A step belongs to one section at most.
+          type: array
+          maxItems: 200
+          items:
+            type: string
+        position:
+          description: Top-left corner of a `note`, from the corner of its first step, or from the canvas origin when free. Omit it and the editor picks a spot.
+          type: object
+          required:
+            - x
+            - "y"
+          properties:
+            x:
+              type: number
+            "y":
+              type: number
+        width:
+          description: Width of a `note`.
+          type: number
+          minimum: 160
+          maximum: 640
     FlowSearchRequest:
       allOf:
         - $ref: '#/components/schemas/SearchRequest'
@@ -15787,13 +16531,24 @@ components:
               default: false
             role:
               $ref: '#/components/schemas/FlowRole'
-              description: Filter results to flows with this role (`test` or `function`). Omit to return both roles.
+              description: Keep the flows with this role. Omit to keep every role. Sent with `roles`, a flow must match both.
+            roles:
+              description: Keep the flows with one of these roles. Omitted or empty keeps every role.
+              type: array
+              items:
+                $ref: '#/components/schemas/FlowRole'
+              maxItems: 3
             expose_on_mcp:
               description: Filter results by whether the flow is exposed as a callable tool on `/mcp`. Omit to include both.
               type: boolean
-            automation:
-              description: '`true` returns only automations (flows with an `event` node, ADR-0059); `false` leaves them out. Omit to include both.'
-              type: boolean
+            calls_flow_id:
+              description: Return only the flows with a step that runs this flow, at any depth (loop and poll bodies included). A flow that nothing runs, or that was deleted and is not referenced any more, gives an empty page.
+              type: string
+              format: uuid
+            calls_flow_in_folder_id:
+              description: Return only the flows outside this folder with a step that runs a flow inside it (its descendants count as inside). These are the flows that stop working when the folder is deleted with its flows. A folder unknown to the organization yields 400 INVALID_FOLDER_ID.
+              type: string
+              format: uuid
     FlowRunStatus:
       description: 'Outcome of a flow''s most recent terminal execution, folded to the states the Flow Library list renders: passed (completed), failed (failed), or none (no terminal run yet). In-flight and cancelled runs are ignored: they never erase the last real pass/fail badge.'
       type: string
@@ -15812,9 +16567,9 @@ components:
         - tags
         - role
         - expose_on_mcp
-        - is_automation
         - node_count
         - last_run_status
+        - used_by_count
         - created_at
         - updated_at
       properties:
@@ -15838,12 +16593,8 @@ components:
         role:
           $ref: '#/components/schemas/FlowRole'
         expose_on_mcp:
-          description: Whether this Function flow is registered as a callable tool on the remote /mcp endpoint. Always false for `test` flows.
+          description: Whether this Function flow is registered as a callable tool on the remote /mcp endpoint. Always false for a flow that is not a function.
           type: boolean
-        is_automation:
-          description: Whether the flow has at least one `event` node, so an outside event starts its runs (ADR-0059). Derived from the definition; never sent.
-          type: boolean
-          readOnly: true
         folder_id:
           description: The flow's folder, or null when it is uncategorized.
           type:
@@ -15855,6 +16606,9 @@ components:
           type: integer
         last_run_status:
           $ref: '#/components/schemas/FlowRunStatus'
+        used_by_count:
+          description: Number of other flows in the workspace with a step that runs this flow. List them with `calls_flow_id`.
+          type: integer
         definition_hash:
           description: Identifies the steps of flow_definition, as on a flow. Present only with flow_definition.
           type: string
@@ -16011,6 +16765,7 @@ components:
         - redis
         - bash
         - browser
+        - run_tests
         - input
         - output
     FlowNodeRunWhen:
@@ -16025,8 +16780,9 @@ components:
         How a flow execution was triggered. `manual` is a UI/API launch; `git` is a CI/CD launch
         (e.g. GitHub Actions) carrying source-control provenance; `scheduled` is an app-owned flow
         schedule launching the flow on its cadence; `event` is an automation started by an outside
-        event that matched one of its `event` nodes (ADR-0059). The shape of `trigger_metadata` is
-        determined by this value. Only Echopoint sets `scheduled` and `event`: a launch request
+        event that matched one of its `event` nodes (ADR-0059); `run_tests` is a test started by a
+        `run_tests` step of another run. The shape of `trigger_metadata` is determined by this
+        value. Only Echopoint sets `scheduled`, `event` and `run_tests`: a launch request
         that sends any value other than `git` is recorded as `manual`. The list can grow, so
         clients must accept a value they do not know.
       type: string
@@ -16035,6 +16791,7 @@ components:
         - git
         - scheduled
         - event
+        - run_tests
     ManualTriggerMetadata:
       description: |
         Trigger metadata for a manual (UI/API) launch: the principal that triggered it.
@@ -16150,23 +16907,44 @@ components:
         actor:
           description: Login of the sender.
           type: string
+    RunTestsTriggerMetadata:
+      description: 'Provenance for a `run_tests` launch: the run whose step started this test.'
+      type: object
+      required:
+        - parent_execution_id
+        - parent_flow_id
+        - parent_workspace_id
+        - parent_node_id
+      properties:
+        parent_execution_id:
+          type: string
+          format: uuid
+        parent_flow_id:
+          type: string
+          format: uuid
+        parent_workspace_id:
+          type: string
+        parent_node_id:
+          description: The `run_tests` step.
+          type: string
     TriggerMetadata:
       description: |
         Trigger provenance, discriminated by the sibling `trigger_type`: `manual` →
         ManualTriggerMetadata, `git` → GitTriggerMetadata, `scheduled` → ScheduledTriggerMetadata,
-        `event` → EventTriggerMetadata.
+        `event` → EventTriggerMetadata, `run_tests` → RunTestsTriggerMetadata.
       oneOf:
         - $ref: '#/components/schemas/GitTriggerMetadata'
         - $ref: '#/components/schemas/ManualTriggerMetadata'
         - $ref: '#/components/schemas/ScheduledTriggerMetadata'
         - $ref: '#/components/schemas/EventTriggerMetadata'
+        - $ref: '#/components/schemas/RunTestsTriggerMetadata'
     RunnerType:
       description: |
         Execution backend used to run a flow.
         `cloud` runs on Echopoint infrastructure, `self_hosted` is claimed by a long-lived
         customer runner, and `ephemeral` creates a one-shot Job for a caller-owned runner.
         A launch with no runner type runs on `cloud`, or on `self_hosted` when the flow has a
-        step on a private network.
+        step that Echopoint Cloud cannot run (see `launchFlow`).
       type: string
       enum:
         - cloud
@@ -16275,9 +17053,15 @@ components:
             and keys marked `secret: true` must be strings so they are encrypted before storage.
             Overrides flow variables, environment overlays, organization base variables, and input
             node defaults (ADR-0037). Rejected with 400 `FLOW_INPUTS_NOT_ALLOWED` when sent to a
-            `test` flow.
+            flow that is not a function.
           type: object
           additionalProperties: true
+        accepts_automation:
+          description: |
+            Says that the caller knows the flow may be an automation. An `ephemeral` launch of an
+            automation without it answers 409 `AUTOMATION_LAUNCH_NOT_ACCEPTED` and stores nothing, so a
+            client that picks flows by tag cannot start a deploy by mistake. Other launches ignore it.
+          type: boolean
     RunnerJobTerminalStatus:
       description: Terminal status reported by a runner for a claimed job
       type: string
@@ -16514,6 +17298,8 @@ components:
         `follow_redirects`: the runner applies `follow_redirects` of a `request` or `sse` node,
         and does not follow a redirect when the field is absent. A runner without it ignores the
         field, so only a claim that declares it is handed a job with a step that has it.
+        `run_tests_node`: the runner can execute a `run_tests` step. Only a claim that declares it is
+        handed a job with one.
       type: string
       enum:
         - secret_outputs
@@ -16530,6 +17316,7 @@ components:
         - browser_page_errors
         - browser_session
         - follow_redirects
+        - run_tests_node
     EphemeralJobClaimResponse:
       description: One-time delivery of the Job credential and runnable payload.
       type: object
@@ -16903,7 +17690,7 @@ components:
             - string
             - "null"
         timeout_seconds:
-          description: Per-execution wall-clock bound enforced by the execution layer.
+          description: Time limit of the run in seconds, counted from when a runner starts it. A run that no runner takes counts from its creation.
           type:
             - integer
             - "null"
@@ -17487,7 +18274,7 @@ components:
             format: int64
             minimum: 0
     LicenseRules:
-      description: License limits that shape a single run or schedule rather than a count.
+      description: Limits that shape a single run or schedule rather than a count.
       type: object
       required:
         - max_http_calls_per_execution
@@ -17503,7 +18290,14 @@ components:
         - max_files_size_per_step_mib
         - max_video_size_mib
         - max_download_size_mib
+        - browser_steps_on_cloud
       properties:
+        browser_steps_on_cloud:
+          description: |
+            Whether the organization may run a flow with browser steps on Echopoint Cloud. False means that such
+            a flow runs only on a self-hosted runner or in the CLI. Echopoint sets it for the deployment; no
+            license value changes it.
+          type: boolean
         max_http_calls_per_execution:
           description: Outbound HTTP calls one execution may send across every node, nested body, retry and followed redirect. The next call is refused and the sending node fails.
           type: integer
@@ -17520,7 +18314,7 @@ components:
           format: int64
           minimum: 1
         max_flows_per_scheduled_run:
-          description: A tag suite matching more flows runs the first ones only.
+          description: A monitor or a `run_tests` step that picks more tests starts none of them.
           type: integer
           format: int64
           minimum: 1
@@ -19610,7 +20404,6 @@ components:
         - flow_ids
         - tags
         - tag_match_mode
-        - ignore_modules
         - name
         - enabled
         - interval_seconds
@@ -19646,9 +20439,6 @@ components:
             type: string
         tag_match_mode:
           $ref: '#/components/schemas/TagMatchMode'
-        ignore_modules:
-          description: Whether the tag selector skips flows whose role is `function`.
-          type: boolean
         name:
           type: string
         description:
@@ -19683,7 +20473,7 @@ components:
         environment_key:
           type: string
         timeout_seconds:
-          description: Per-run-item timeout in seconds.
+          description: Time limit of each flow run in seconds, counted from when a runner starts it. A run that no runner takes counts from its creation.
           type: integer
           format: int32
         recipient_emails:
@@ -19710,7 +20500,7 @@ components:
             - "null"
           readOnly: true
     CreateMonitorRequest:
-      description: Create a monitor. Choose either flow_ids or tags. Use cron_expression for a monitor without a health policy (at most every 15 minutes) or interval_seconds (60-86400) with a health policy.
+      description: Create a monitor. Choose either flow_ids or tags. A monitor runs tests only. An id of a flow that is not a test answers 400 `MONITOR_TAKES_TESTS_ONLY`, and a tag picks only the tests that have it. Use cron_expression for a monitor without a health policy (at most every 15 minutes) or interval_seconds (60-86400) with a health policy.
       type: object
       required:
         - name
@@ -19729,10 +20519,6 @@ components:
           maxItems: 100
         tag_match_mode:
           $ref: '#/components/schemas/TagMatchMode'
-        ignore_modules:
-          description: Skip flows whose role is `function` when resolving the tag selector. Omitted defaults to true.
-          type: boolean
-          default: true
         name:
           type: string
           minLength: 1
@@ -19793,9 +20579,6 @@ components:
           maxItems: 100
         tag_match_mode:
           $ref: '#/components/schemas/TagMatchMode'
-        ignore_modules:
-          description: Skip flows whose role is `function` when resolving the tag selector. Omit to keep the current value.
-          type: boolean
         name:
           type: string
           minLength: 1
@@ -20018,8 +20801,6 @@ components:
           maxItems: 100
         tag_match_mode:
           $ref: '#/components/schemas/TagMatchMode'
-        ignore_modules:
-          type: boolean
         cron_expression:
           type: string
         interval_seconds:
@@ -20027,7 +20808,7 @@ components:
           minimum: 60
           maximum: 86400
         health_policy:
-          description: Whether the monitor will have a health policy (a health monitor over the flows-per-run limit never launches).
+          description: Whether the monitor will have a health policy.
           type: boolean
         runner_type:
           $ref: '#/components/schemas/RunnerType'
@@ -20155,6 +20936,144 @@ components:
           type: string
           format: date-time
       additionalProperties: false
+    WorkspaceWarningListResponse:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkspaceWarning'
+      additionalProperties: false
+    WorkspaceWarningKind:
+      description: |
+        What is wrong. monitor_* kinds set `monitor`, api_key_* kinds set `api_key`, and
+        cloud_plan_over_limit sets `cloud_plan`.
+      type: string
+      enum:
+        - monitor_runs_nothing
+        - monitor_launch_failed
+        - monitor_failing
+        - monitor_alerts_nobody
+        - api_key_expired
+        - api_key_expires
+        - cloud_plan_over_limit
+    WorkspaceWarningLevel:
+      description: broken does not work now, soon stops working without a change, setup works with a gap that hides a later failure.
+      type: string
+      enum:
+        - broken
+        - soon
+        - setup
+    WorkspaceWarningReason:
+      description: |
+        Why, for the kinds with several causes. monitor_runs_nothing: no_matching_flow, flow_missing
+        or too_many_flows. monitor_launch_failed: daily_cloud_limit or launch_refused.
+        monitor_failing: some_flows_failed or all_flows_failed.
+      type: string
+      enum:
+        - no_matching_flow
+        - flow_missing
+        - too_many_flows
+        - daily_cloud_limit
+        - launch_refused
+        - some_flows_failed
+        - all_flows_failed
+    WorkspaceWarning:
+      type: object
+      required:
+        - kind
+        - level
+      properties:
+        kind:
+          $ref: '#/components/schemas/WorkspaceWarningKind'
+        level:
+          $ref: '#/components/schemas/WorkspaceWarningLevel'
+        reason:
+          $ref: '#/components/schemas/WorkspaceWarningReason'
+        since:
+          description: |
+            When it broke: the first run that launched nothing, or the expiry of the key. For
+            monitor_launch_failed and monitor_failing, the monitor's latest run. Absent when
+            nothing broke yet.
+          type: string
+          format: date-time
+        monitor:
+          $ref: '#/components/schemas/WorkspaceWarningMonitor'
+        launches:
+          $ref: '#/components/schemas/WorkspaceWarningLaunches'
+        api_key:
+          $ref: '#/components/schemas/WorkspaceWarningApiKey'
+        cloud_plan:
+          $ref: '#/components/schemas/WorkspaceWarningCloudPlan'
+      additionalProperties: false
+    WorkspaceWarningMonitor:
+      type: object
+      required:
+        - id
+        - name
+        - tags
+        - tag_match_mode
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        tags:
+          description: The tags the monitor selects flows by. Empty when it names its flows.
+          type: array
+          items:
+            type: string
+        tag_match_mode:
+          $ref: '#/components/schemas/TagMatchMode'
+      additionalProperties: false
+    WorkspaceWarningLaunches:
+      description: The flows of the monitor's latest occurrence, for monitor_launch_failed.
+      type: object
+      required:
+        - failed
+        - total
+      properties:
+        failed:
+          description: How many flows did not start.
+          type: integer
+        total:
+          type: integer
+      additionalProperties: false
+    WorkspaceWarningApiKey:
+      type: object
+      required:
+        - id
+        - name
+        - expires_at
+        - last_used_at
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        last_used_at:
+          type: string
+          format: date-time
+      additionalProperties: false
+    WorkspaceWarningCloudPlan:
+      type: object
+      required:
+        - planned_per_day
+        - daily_limit
+      properties:
+        planned_per_day:
+          type: integer
+          format: int64
+        daily_limit:
+          type: integer
+          format: int64
+      additionalProperties: false
     ScheduleLaunchFailure:
       description: |
         A flow that could not be launched when a schedule run fired (flow deleted between
@@ -20207,7 +21126,7 @@ components:
             - string
             - "null"
     ScheduleTagPreviewRequest:
-      description: Resolve which organization flows currently match a tag selector.
+      description: Resolve which tests of the workspace currently match a tag selector.
       type: object
       required:
         - tags
@@ -20219,12 +21138,8 @@ components:
           minItems: 1
         tag_match_mode:
           $ref: '#/components/schemas/TagMatchMode'
-        ignore_modules:
-          description: Skip flows whose role is `function` when resolving the tag selector. Omitted defaults to true.
-          type: boolean
-          default: true
     ScheduleTagPreviewResponse:
-      description: Flows currently matching a tag selector.
+      description: Tests currently matching a tag selector.
       type: object
       required:
         - matched_flow_count
@@ -21590,7 +22505,7 @@ components:
           type: string
         flow_role:
           $ref: '#/components/schemas/FlowRole'
-          description: The flow's current role (`test` or `function`).
+          description: The flow's current role.
         runs:
           type: integer
           format: int64
@@ -21641,6 +22556,44 @@ components:
           format: date-time
         last_status:
           $ref: '#/components/schemas/ExecutionStatus'
+        series:
+          description: |
+            The buckets in which the flow finished a run, oldest first: an hour
+            each for `24h`, a UTC day each for `7d` and `30d`. A bucket without
+            a run is left out. Present only with `include=series`.
+          type: array
+          items:
+            $ref: '#/components/schemas/FlowAnalyticsPoint'
+    FlowAnalyticsPoint:
+      description: One flow's runs that finished in one bucket.
+      type: object
+      required:
+        - bucket_start
+        - runs
+        - failed_runs
+      properties:
+        bucket_start:
+          type: string
+          format: date-time
+        runs:
+          type: integer
+          format: int64
+          minimum: 1
+        failed_runs:
+          type: integer
+          format: int64
+          minimum: 0
+        last_failed_execution_id:
+          description: The bucket's newest failed run. Absent when none failed.
+          type: string
+          format: uuid
+    FlowAnalyticsInclude:
+      description: Data that the flow analytics add to each flow on request.
+      type: string
+      enum:
+        - series
+      x-enum-varnames:
+        - FlowAnalyticsIncludeSeries
     OrganizationAnalytics:
       description: Organization-wide execution analytics summary and per-workspace breakdown over the window.
       type: object
@@ -22221,10 +23174,22 @@ components:
       required: false
       schema:
         $ref: '#/components/schemas/AnalyticsWindow'
+    FlowAnalyticsIncludeQuery:
+      name: include
+      in: query
+      description: Data to add to each flow. `series` adds the buckets of the window in which it finished a run.
+      required: false
+      style: form
+      explode: false
+      schema:
+        type: array
+        maxItems: 1
+        items:
+          $ref: '#/components/schemas/FlowAnalyticsInclude'
     AnalyticsFlowRoleQuery:
       name: flow_role
       in: query
-      description: Filter analytics to executions of flows with this role (`test` or `function`). Omit to include both.
+      description: Filter analytics to executions of flows with this role . Omit to include every role. A run keeps the role its flow had when the run ended.
       required: false
       schema:
         $ref: '#/components/schemas/FlowRole'
@@ -22434,6 +23399,8 @@ tags:
     description: Manage Requests flows
   - name: Monitors
     description: Monitors run selected flows on a cadence, optionally measure health, and keep their run history
+  - name: Warnings
+    description: What a member should fix in a workspace
   - name: Collections
     description: Manage request collections with folders and requests
   - name: Resources

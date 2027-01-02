@@ -103,6 +103,17 @@ func TestLoadFindsEveryFunctionThatTheFileReaches(t *testing.T) {
 	}
 }
 
+func TestAStepCallsOnlyAFunction(t *testing.T) {
+	root := library(t, map[string]string{
+		"caller.flow.yaml": "name: Caller\nnodes:\n  other:\n    module: " + loginID + "\n",
+		"other.flow.yaml":  "name: Other\nid: " + loginID + "\nnodes:\n" + wait,
+	})
+
+	_, err := load(t, root, "caller.flow.yaml")
+
+	refuses(t, err, `step "other" calls `, "other.flow.yaml", "a step calls only a function")
+}
+
 func TestOnlyFilesThatTheTestReachesCanStopIt(t *testing.T) {
 	broken := "name: Broken\nid: " + ticketID + "\nrole: function\nnodes:\n  wait:\n    delay: -1\n"
 	files := map[string]string{
@@ -230,6 +241,16 @@ func TestAStepThatNeedsEchopointIsRefusedWhereverItIs(t *testing.T) {
 	}
 }
 
+// Only an automation has this step, and never in a body, so it has one place.
+func TestARunTestsStepNeedsEchopoint(t *testing.T) {
+	root := library(t, map[string]string{"deploy.flow.yaml": "name: Deploy\nrole: automation\nnodes:\n" +
+		"  check:\n    run_tests: {tags: [anchor]}\n"})
+
+	_, err := load(t, root, "deploy.flow.yaml")
+
+	refuses(t, err, "deploy.flow.yaml", `"check" (run_tests)`, "needs a stored run in Echopoint")
+}
+
 func TestAStepOfTheFlowMayBeCalledWebhook(t *testing.T) {
 	root := library(t, map[string]string{"own.flow.yaml": "name: Own\nnodes:\n" +
 		"  webhook:\n    set: {url: a}\n    next: read\n" +
@@ -272,6 +293,14 @@ func TestABrowserStepIsFoundWhereverItIs(t *testing.T) {
 		if got := localflow.HasBrowserStep(definitions...); got != want {
 			t.Errorf("%s: HasBrowserStep = %v", file, got)
 		}
+	}
+}
+
+func TestARunTestsStepIsFound(t *testing.T) {
+	deploy := json.RawMessage(`{"nodes":[{"id":"check","type":"run_tests","data":{"tags":["anchor"]}}]}`)
+	other := json.RawMessage(`{"nodes":[{"id":"wait","type":"delay","data":{"duration":1}}]}`)
+	if localflow.HasRunTestsStep(other) || !localflow.HasRunTestsStep(other, deploy) {
+		t.Error("want the step found in the second definition only")
 	}
 }
 

@@ -33,6 +33,9 @@ type localRun struct {
 	record         bool
 	idempotencyKey bool
 
+	// named is set for flows given by id, not found by a tag.
+	named bool
+
 	artifacts string
 	video     bool
 	limit     time.Duration
@@ -100,7 +103,9 @@ func (l *localRun) prepare(ctx context.Context, state *AppState, flowIDs []strin
 		if flowID, err := resolveFlowID(id); err == nil {
 			targets = append(
 				targets,
-				localTarget{state: state, flowID: flowID, environment: environment, outputFormat: format},
+				localTarget{
+					state: state, flowID: flowID, environment: environment, outputFormat: format, named: l.named,
+				},
 			)
 		}
 	}
@@ -327,6 +332,7 @@ type localTarget struct {
 	flowID       uuid.UUID
 	environment  string
 	outputFormat string
+	named        bool
 }
 
 // errCannotRunUnrecorded is for an Echopoint that would store the run.
@@ -347,6 +353,7 @@ func (t localTarget) launch(ctx context.Context, replaced []string) (*api.FlowEx
 	version := api.LaunchFlowRequestEphemeralJobVersionN2
 	request := api.LaunchFlowRequest{
 		RunnerType: new(api.Ephemeral), EphemeralJobVersion: &version, Record: new(false),
+		AcceptsAutomation: acceptsAutomation(t.named),
 	}
 	if len(replaced) > 0 {
 		request.ReplacedInputs = &replaced
@@ -423,7 +430,7 @@ func (t localTarget) claim(
 // giveUp ends a launch whose flow does not run. The claim is for the token that this
 // needs. Echopoint deletes one that nobody claims by itself.
 func (t localTarget) giveUp(ctx context.Context, execution *api.FlowExecution) {
-	capabilities := append(runnerCapabilities(), browserClaimCapabilities()...)
+	capabilities := append(claimCapabilities(launchedDefinitions(*execution)), browserClaimCapabilities()...)
 	job, client, err := t.claim(ctx, execution, capabilities, jobrunner.Config{})
 	if err == nil {
 		err = client.Discard(ctx, job)

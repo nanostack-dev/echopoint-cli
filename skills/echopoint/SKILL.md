@@ -118,6 +118,24 @@ Such a run is not stored in Echopoint; `--no-record` does that without a replace
 
 A secret is encrypted, a read never returns it, and results show `***`. Take its value from a variable the user set in the shell, as `$API_TOKEN` above, so the value appears in no file and no message.
 
+### The role of a flow
+
+A flow is a `test` (the default), a `function` that other flows call, or an `automation` that does work such as a deploy. A monitor, `flow run --tag` and the GitHub Action with `tags` run only tests. Running an automation by its id does its work for real, so ask the user first.
+
+```bash
+echopoint flow list --role automation
+echopoint flow role <flow-id> --set automation   # test, function or automation
+```
+
+When the error names monitors that run the flow, tell the user which ones before you add `--confirm-leave-monitors`.
+
+An automation can run tests with a Run tests step:
+
+```bash
+echo '{"tags":["checkout"]}' | echopoint flow preview-tests <flow-id> -f - -o json   # what the step would run; starts nothing
+echopoint flow execution tests <flow-id> <execution-id> -o json                      # what its steps ran
+```
+
 ### Edit a flow
 
 ```bash
@@ -139,7 +157,7 @@ echopoint flow run -f e2e/checkout.flow.yaml --root e2e --value appUrl=http://lo
 - A failed browser step leaves its picture in `out/checkout/`; the paths are in `artifacts` of the JSON. `--video` adds a video, which shows secrets that are on the page.
 - `fail_on_page_errors: true` beside the `steps` of a browser step fails it when a script of the page throws. The error, its place and its stack are in `page_errors` of the node in the JSON. An error that is expected goes into `fail_on_page_errors: {allow: [{contains: "part of the text"}]}`.
 - Sign in once: `keep_session: true` in the browser step that signs in, and `session: "{{sign-in.session}}"` in each browser step after it. They can run at the same time.
-- `webhook_wait`, `email_wait`, `integration`, `postgres`, `redis` and `bash` steps are refused with exit code 3: they need a stored run.
+- `webhook_wait`, `email_wait`, `integration`, `postgres`, `redis`, `bash` and `run_tests` steps are refused with exit code 3: they need a stored run.
 - A browser step needs Chromium. When there is none, the error has the command that installs it.
 
 A `request` or `sse` step gives a redirect as its result (302 with `Location`; an `sse` step fails). To follow it, set `follow_redirects: true` on the step. CLI v7.13.0 and older always follow and refuse the field.

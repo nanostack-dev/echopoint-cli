@@ -26,6 +26,7 @@ func TestLaunchFlowRequestBody(t *testing.T) {
 	}{
 		{name: "defaults to cloud", runner: "", environment: "", wantRunner: api.Cloud},
 		{name: "normalizes runner casing", runner: " Self_Hosted ", wantRunner: api.SelfHosted},
+		{name: "names the flow for an ephemeral launch", runner: "ephemeral", wantRunner: api.Ephemeral},
 		{name: "invalid runner", runner: "banana", wantErr: true},
 		{name: "environment overlay", runner: "cloud", environment: "dev", wantRunner: api.Cloud, wantEnv: new("dev")},
 		{name: "blank environment omitted", runner: "cloud", environment: "  ", wantRunner: api.Cloud},
@@ -63,6 +64,11 @@ func TestLaunchFlowRequestBody(t *testing.T) {
 			}
 			if payload.RunnerType == nil || *payload.RunnerType != tc.wantRunner {
 				t.Fatalf("runner = %v, want %v", payload.RunnerType, tc.wantRunner)
+			}
+			// Only an Ephemeral launch of an automation needs it.
+			if accepted := payload.AcceptsAutomation != nil && *payload.AcceptsAutomation; accepted !=
+				(tc.wantRunner == api.Ephemeral) {
+				t.Errorf("accepts_automation = %v for %s", payload.AcceptsAutomation, tc.wantRunner)
 			}
 			switch {
 			case tc.wantEnv == nil && payload.EnvironmentKey != nil:

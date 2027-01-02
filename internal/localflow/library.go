@@ -119,7 +119,7 @@ func (l *Library) Load(file string) (Test, error) {
 	}
 	if request, compiled := l.compiled[path]; compiled {
 		test.Name = request.Name
-		if request.Role != nil && *request.Role == wire.FlowRoleFunction {
+		if isFunction(request) {
 			return Test{}, fmt.Errorf("%s is a function: run a test that calls it", file)
 		}
 	}
@@ -134,6 +134,10 @@ func (l *Library) Load(file string) (Test, error) {
 		return test, errors.New(strings.Join(reach.problems, "\n"))
 	}
 	return test, nil
+}
+
+func isFunction(request wire.CreateFlowRequest) bool {
+	return request.Role != nil && *request.Role == wire.FlowRoleFunction
 }
 
 func (l *Library) modulePath(file string) (string, error) {
@@ -284,6 +288,11 @@ func (r *reacher) call(file string, step step) error {
 		cycle := append(slices.Clone(r.stack[from:]), paths[0])
 		r.problem("%s: step %q: the function calls itself: %s",
 			file, step.name, strings.Join(r.library.files(cycle), " -> "))
+		return nil
+	}
+	if request, compiled := r.library.compiled[paths[0]]; compiled && !isFunction(request) {
+		r.problem("%s: step %q calls %s, and a step calls only a function: add 'role: function' to that file",
+			file, step.name, r.library.sources[paths[0]].file)
 		return nil
 	}
 	if _, known := r.test.Functions[id]; known {
